@@ -1,0 +1,299 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "Le foie se situe dans quelle région de l’abdomen?",
+      "options": [
+        "l’hypochondre droit",
+        "l’hypochondre gauche",
+        "l’hypochondre droit s’étend jusqu’au l’hypochondre gauche",
+        "l’épigastre"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 2,
+      "question": "Le foie est divisé en deux lobe droit et gauche par quel ligament?",
+      "options": [
+        "ligament ronde",
+        "ligament coronaire",
+        "ligament falciforme",
+        "ligament triangulaire"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 3,
+      "question": "Choisissez vous laquelle qui est la dimension du foie?",
+      "options": [
+        "longueur de 28 cm, hauteur de 16 cm, épaisseur de 8 cm",
+        "longueur de 32 cm, hauteur de 16 cm, épaisseur de 8 cm",
+        "longueur de 28 cm, hauteur de 14 cm, épaisseur de 6 cm",
+        "longueur de 32 cm, hauteur de 14 cm, épaisseur de 6 cm"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 4,
+      "question": "Le lobe droit du foie (face viscérale) est rapport avec quels organes ?",
+      "options": [
+        "colon transverse, duodénum, vésicule bilaire, rein droit",
+        "angle colique droit, duodénum, vésicule biliaire, rein droit",
+        "colon droit, vésicule biliaire, reint droit, duodénum",
+        "angle colique droit, duodénum, veine cave inférieur, l’estomac"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 5,
+      "question": "Aspect du foie normale est de :",
+      "options": [
+        "couleur rouge, consistance ferme, bord mouse",
+        "couleur rouge brun, consistance ferme, bord tranchant",
+        "couleur brun, consistance mou, bord tranchant",
+        "couleur brun, consistance dure, bord mouse"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 6,
+      "question": "Combien groupe de vaisseux et nerf que le foie se forme?",
+      "options": [
+        "1 groupes",
+        "2 groupes",
+        "3 groupes",
+        "4 groupes"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 7,
+      "question": "Les éléments ci dessous ce sont des éléments du pédicule hépatique, except un, lequel?",
+      "options": [
+        "artère hépatique",
+        "veine porte",
+        "canal cholédoque",
+        "vésicule biliaire",
+        "Lymphnoeud et nerf hépatique"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 8,
+      "question": "La veine porte s’est constituée par quelles veines?",
+      "options": [
+        "veine mésentérique supérieure et veine splénique",
+        "veine mésentérique supérieure et veine mésentérique inférieure",
+        "veine mésentérique inférieure et veine splénique",
+        "veine splénique et veine mésentérique inférieure"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 9,
+      "question": "La veine hépatique est la veine qui draine le sang dans le foie vers la veine cave inférieure et se divise en :",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 10,
+      "question": "Les anastomoses porto-cave représentent une voie de supléant de drainage veineux, se situent au niveau de :",
+      "options": [
+        "l’oesophage, estomac, duodénum",
+        "l’oesophage, cardia et anus",
+        "l’oesophage , cardia et rectum",
+        "l’oesophage, estomac et colon"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 11,
+      "question": "Le foie est un organe noble, présente une plusieure fonction cité si dessous except une, laquelle?",
+      "options": [
+        "fonction glycogénique",
+        "fonction épuration du sang et élimination du substance toxique",
+        "sécrétion de bile",
+        "production de facteurs coagulations",
+        "production des hormones hypoglycémiantes"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 12,
+      "question": "L’estomac est un segment dilaté du tube digestif, qui fait suite à l’oesophage et se situe à la région :",
+      "options": [
+        "hypochondre droite et épigastrique",
+        "épigastrique et l’ombilic",
+        "épigastrique et hypochondre gauche",
+        "épigastrique"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 13,
+      "question": "L’estomac présente :",
+      "options": [
+        "2 faces, 3 bords et 2 orifices",
+        "3 faces, 2 bords et 2 orifices",
+        "2 faces, 2 bords et 2 orifices",
+        "3 faces, 3 bords et 2 orifices"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 14,
+      "question": "Le rapport de la face antérieure de l’estomac est avec certains organes si dessous, except un, lequel?",
+      "options": [
+        "paroi thoracique et rebord costal gauche",
+        "lobe gauche du foie",
+        "coeur, péricarde et plèvre gauche",
+        "rate"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 15,
+      "question": "Le rapport de la face postérieure de l’estomac est avec certains organes si dessous, except un, lequel?",
+      "options": [
+        "diaphragme",
+        "arrières cavités des épiploons",
+        "corps et queue du pancréas et vaisseaux spléniques",
+        "rein gauche et colon transverse",
+        "veine porte"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 16,
+      "question": "Les artères qui irrigues l’estomac sont cité si dessous, except une, laquelle?",
+      "options": [
+        "artère coronaire stomachique",
+        "artère pylorique",
+        "artère gastro-épiplooique droit et gauche",
+        "des vaisseaux courtes",
+        "artère mésentérique supérieure"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 17,
+      "question": "L’estomac est innervé par : qui est le vrai nerf?",
+      "options": [
+        "IXème pair",
+        "Xème pair",
+        "XIème pair",
+        "XIIème pair"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 18,
+      "question": "L’estomac présente une plusieure fonction cité si dessous, qui est le faux?",
+      "options": [
+        "réservoir, broyage, évacuation",
+        "sécrétion d’acide chloridrique (HCL) et pepsinogène",
+        "sécrétion de gastrine",
+        "résorption de protéine",
+        "sécrétion de facteur intrinsèque"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 19,
+      "question": "La rate est le plus volumineux des organes lymphoide, situé dans :",
+      "options": [
+        "hypochondre droit",
+        "hypochondre gauche",
+        "épigastrique",
+        "flanc gauche"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 20,
+      "question": "Choississez la fausse réponse, laquelle? la rate est",
+      "options": [
+        "situé dans l’hypochondre gauche et ne dépasse pas le rebord costale gauche",
+        "présente une consistance ferme et cohésion faible",
+        "présente 2 faces, 2 bords, 2 extrémités",
+        "poids de 1100g"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 21,
+      "question": "Choississez la fausse réponse, laquelle? la rate est fixé par:",
+      "options": [
+        "ligament gastro-splénique",
+        "ligament spléno-rénal",
+        "ligament phrénico-splénique",
+        "ligament phrénico-gastrique",
+        "des viscères qui entoure le loge splénique"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 22,
+      "question": "La face viscérale de la rate est au contact des viscère si dessous, except un, lequel?",
+      "options": [
+        "estomac",
+        "rein gauche",
+        "diaphragme",
+        "angle colique gauche",
+        "hile splénique"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 23,
+      "question": "La rate est irriguée par l’artère splénique qui est en général d’origine de :",
+      "options": [
+        "l’artère mésentérique supérieure",
+        "l’aorte",
+        "du tronc coeliaque",
+        "l’artère coronaire stomachique"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 24,
+      "question": "Des branches collatérales de l’artère splénique sont :, il y a une réponse fausse, laquelle?",
+      "options": [
+        "l’artère pancréatique dorsale",
+        "l’artère grande pancréatique",
+        "l’artère de la queue du pancréas",
+        "l’artère gastro-omentale gauche et l’artère gastrique courte",
+        "l’artère pancréatique inférieure"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 25,
+      "question": "La veine splénique draine des veines : il y a une réponse fausse, laquelle?",
+      "options": [
+        "veine gastrique courte",
+        "veine gastro-omentale gauche",
+        "veines pancréatiques",
+        "veine gastro-épiplooique droite",
+        "veine mésentérique inférieure"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 26,
+      "question": "l’organe qui est situé à la hile splénique est :",
+      "options": [
+        "lestomac",
+        "rein gauche",
+        "queue du pancréas",
+        "angle colique gauche"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}
