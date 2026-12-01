@@ -1,0 +1,232 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "Une articulation du poignet est une articulation synoviale entre la partie distale du radius et la rangé proximale des os du carpe. Une des propositions suivantes concerne une articulation du poignet. Laquelle est une bonne réponse?",
+      "options": [
+        "Une articulation tibio-fémorale",
+        "Une articulation tibio-talienne",
+        "Une articulation radio-carpienne",
+        "Une articulation métacarpo-phalangienne",
+        "Une articulation métatarso-phalangienne."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 2,
+      "question": "L’articulation radio-carpienne est une articulation synoviale entre la partie distale du radius et la rangé proximale des os du carpe. La surface articulaire carpienne du radius est divisée par une crête mousse sagittale en deux parties. Quelle surface articulaire radio-carpienne qui s’articule avec le scaphoïde?",
+      "options": [
+        "Partie médiale",
+        "Partie antérieure",
+        "Partie latérale",
+        "Partie postérieure",
+        "Partie antéro-postérieure"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 3,
+      "question": "Le poignet est maintenu par différents ligaments qui se distribuent depuis les os de l'avant bras (radius et ulna) vers les os du carpe. Quel est le ligament qui est tendu du processus styloïde du radius au scaphoïde?",
+      "options": [
+        "Ligament collatéral ulnaire du carpe",
+        "Ligament collatéral radial du carpe",
+        "Ligament radio-carpien dorsal",
+        "Ligament radio-carpien palmaire",
+        "Ligament ulno-carpien palmaire."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 4,
+      "question": "Le poignet est maintenu par différents ligaments qui se distribuent depuis les os de l'avant bras (radius et ulna) vers les os du carpe. Quel est le ligament qui est tendu du processus styloïde de l’ulna au pisiforme et au triquétrum?",
+      "options": [
+        "Ligament collatéral ulnaire du carpe",
+        "Ligament collatéral radial du carpe",
+        "Ligament radio-carpien dorsal",
+        "Ligament radio-carpien palmaire",
+        "Ligament ulno-carpien palmaire."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 5,
+      "question": "Les os du carpe sont maintenus par différents ligaments qui se distribuent entre chaque os. Les propositions suivantes concernent l’articulation intercarpiennes. Quelle proposition est destinée à une articulation intercarpienne proximale?",
+      "options": [
+        "Articulation trapézo-trapézoïdienne",
+        "Articulation capitato-trapézoïdienne",
+        "Articulation capitato-hamatienne",
+        "Articulation lunato-scaphoïdienne",
+        "Articulation médio-carpienne"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 6,
+      "question": "Les os du carpe sont maintenus par différents ligaments qui se distribuent entre chaque os. Les propositions suivantes concernent l’articulation intercarpiennes. Quelle proposition est destinée à une articulation intercarpienne proximale?",
+      "options": [
+        "Articulation lunato-triquétrale",
+        "Articulation trapézo-trapézoïdienne",
+        "Articulation capitato-trapézoïdienne",
+        "Articulation capitato-hamatienne",
+        "Articulation médio-carpienne"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 7,
+      "question": "Les os du carpe sont maintenus par différents ligaments qui se distribuent entre chaque os. Les propositions concernent l’articulation intercarpiennes. Quelle proposition est destinée à une articulation intercarpienne distale?",
+      "options": [
+        "Articulation de l’os pisiforme",
+        "Articulation capitato-trapézoïdienne",
+        "Articulation lunato-triquétrale",
+        "Articulation lunato-scaphoïdienne",
+        "Articulation médio-carpienne"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 8,
+      "question": "Les os du carpe sont maintenus par différents ligaments qui se distribuent entre chaque os. Les propositions concernent l’articulation intercarpiennes. Quelle proposition est destinée à une articulation intercarpienne distale?",
+      "options": [
+        "Articulation de l’os pisiforme",
+        "Articulation trapézo-trapézoïdienne",
+        "Articulation lunato-triquétrale",
+        "Articulation lunato-scaphoïdienne",
+        "Articulation médio-carpienne"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 9,
+      "question": "Un doigt est composé de trois phalanges, sauf le pouce, qui n'en a que deux. Quelle est la proposition qui concerne une articulation de doigt?",
+      "options": [
+        "Articulations médio-carpiennes",
+        "Articulations carpo-métacarpiennes",
+        "Articulation radio-carpienne",
+        "Articulations interphalangiennes",
+        "Articulations intercarpiennes"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 10,
+      "question": "L’éminence thénar est une saillie musculaire qui est constituée par 4 muscles, cités de la superficie à la profondeur. Quelle proposition est destinée à un des muscles de l’éminence thénar?",
+      "options": [
+        "Muscle court palmaire",
+        "Muscles abducteurs du petit doigt",
+        "Muscle court fléchisseur du petit doigt",
+        "Muscle opposant du petit doigt",
+        "Muscle court abducteur du pouce"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 11,
+      "question": "L’éminence thénar est une saillie musculaire qui est constituée par 4 muscles, cités de la superficie à la profondeur. Quelle proposition est destinée à un des muscles de l’éminence thénar?",
+      "options": [
+        "Muscle court palmaire",
+        "Muscles abducteurs du petit doigt",
+        "Muscle court fléchisseur du petit doigt",
+        "Muscle opposant du pouce",
+        "Muscle opposant du petit doigt"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 12,
+      "question": "L’éminence thénar est une saillie musculaire qui est constituée par 4 muscles, cités de la superficie à la profondeur. Quelle proposition est destinée à un des muscles de l’éminence thénar?",
+      "options": [
+        "Muscle court palmaire;",
+        "Muscles abducteurs du petit doigt",
+        "Muscle court fléchisseur du pouce",
+        "Muscle court fléchisseur du petit doigt",
+        "Muscle opposant du petit doigt."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 13,
+      "question": "L’éminence hypothénar est une saillie musculaire qui est constituée par 4 muscles, cités de la superficie à la profondeur. Quelle proposition est destinée à un des muscles de l’éminence hypothénar?",
+      "options": [
+        "Muscles abducteurs du petit doigt",
+        "Muscle court abducteur du pouce",
+        "Muscle opposant du pouce",
+        "Muscle court fléchisseur du pouce",
+        "Muscle adducteur du pouce"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 14,
+      "question": "L’éminence hypothénar est une saillie musculaire qui est constituée par 4 muscles, cités de la superficie à la profondeur. Quelle proposition est destinée à un des muscles de l’éminence hypothénar?",
+      "options": [
+        "Muscle court abducteur du pouce",
+        "Muscle opposant du pouce",
+        "Muscle opposant du petit doigt",
+        "Muscle court fléchisseur du pouce",
+        "Muscle adducteur du pouce"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 15,
+      "question": "L’éminence hypothénar est une saillie musculaire qui est constituée par 4 muscles, cités de la superficie à la profondeur. Quelle proposition est destinée à un des muscles de l’éminence hypothénar?",
+      "options": [
+        "Muscle court abducteur du pouce",
+        "Muscle court fléchisseur du petit doigt",
+        "Muscle opposant du pouce",
+        "Muscle court fléchisseur du pouce",
+        "Muscle adducteur du pouce"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 16,
+      "question": "Les artères de la main proviennent des artères radiale et ulnaire. La vascularisation de la main est constituée par 4 anastomoses des artères de la main. Quelle est la proposition destinée à une arcade palmaire superficielle?",
+      "options": [
+        "Union de l’artère ulnaire et du rameau palmaire superficiel de l’artère radiale",
+        "Union de l’artère radiale et du rameau palmaire profond de l’artère ulnaire",
+        "Union des rameaux carpiens dorsaux médical et latéral",
+        "Union des rameaux dorsaux du carpe",
+        "Union de l’artère radiale et ulnaire (artère principale)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 17,
+      "question": "Les artères de la main proviennent des artères radiale et ulnaire. La vascularisation de la main est constituée par 4 anastomoses des artères de la main. Quelle est la proposition destinée à une arcade palmaire profonde?",
+      "options": [
+        "Union de l’artère ulnaire et du rameau palmaire superficiel de l’artère radiale",
+        "Union de l’artère radiale et du rameau palmaire profond de l’artère ulnaire",
+        "Union des rameaux carpiens dorsaux médical et latéral",
+        "Union des rameaux dorsaux du carpe",
+        "Union de l’artère radiale et ulnaire (artère principale)"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 18,
+      "question": "L’innervation de la main est assurée par les trois nerfs principaux qui prennent leur origine au brachial plexus puis descendent dans le bras pour innerver la main avec des fonctions sensitives et motrices. Quel muscle de la main est destiné à une innervation motrice du nerf médian?",
+      "options": [
+        "Muscle opposant de petit doigt",
+        "Muscle abducteur de petit doigt",
+        "Muscle court fléchisseur de petit doigt",
+        "Chef superficiel du muscle court fléchisseur du pouce",
+        "Chef profond du muscle court fléchisseur du pouce"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 19,
+      "question": "L’innervation de la main est assurée par les trois nerfs principaux qui prennent leur origine au brachial plexus puis descendent dans le bras pour innerver la main avec des fonctions sensitives et motrices. Quel muscle de la main est destiné à une innervation motrice du nerf ulnaire?",
+      "options": [
+        "Muscle court abducteur du pouce",
+        "Muscle court abducteur du petit doigt",
+        "Muscle opposant du pouce",
+        "Chef superficiel du muscle court fléchisseur du pouce",
+        "Les 1er et 2ème muscles lombricaux."
+      ],
+      "correctIndex": 1
+    }
+  ]
+}
