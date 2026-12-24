@@ -1,0 +1,563 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "1) Ascaridiose ជាជំងឺដែលបណ្តាលមកពី ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "-ព្រូន Ascaris lumbricoides",
+        "-វត្តមាននៃ Ascaris lumbricoides នៅក្នុងខ្លួនមនុស្ស",
+        "-វត្តមាននៃព្រូន Ascaris ឈ្មោល នៅក្នុងខ្លួនមនុស្ស",
+        "-វត្តមាននៃព្រូន Ascaris ញី នៅក្នុងខ្លួនមនុស្ស"
+      ],
+      "correctIndex": 1,
+      "unsure": false
+    },
+    {
+      "id": 2,
+      "question": "2) Ascaris ពេលស្លាប់ មានពណ៌",
+      "images": [],
+      "image": "",
+      "options": ["-ស", "-ក្រហមព្រៀងៗ", "-ស ក្រហមព្រៀងៗ", "-សស្លាំង", "-លឿងទុំ"],
+      "correctIndex": 3,
+      "unsure": false
+    },
+    {
+      "id": 3,
+      "question": "3) Ascaris ពេលនៅរស់វាគ្របដណ្តប់ដោយស្បែកស្តើងពណ៌",
+      "images": [],
+      "image": "",
+      "options": ["-ស", "-ក្រហមព្រៀងៗ", "-ស ក្រហមគ្រឿងៗ", "-សស្លាំង", "-លឿងទុំ"],
+      "correctIndex": 2,
+      "unsure": false
+    },
+    {
+      "id": 4,
+      "question": "4) Ascaris ឈ្មោលមានប្រវែង ៖",
+      "images": [],
+      "image": "",
+      "options": ["-១៥ស.ម", "- ១១ ស.ម", "-១៨ ស.ម", "-២០ ស.ម", "-១៩ ស.ម"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 5,
+      "question": "5) Ascaris ញីមានប្រវែង ៖",
+      "images": [],
+      "image": "",
+      "options": ["-១៥ស.ម", "-១៤ ស.ម", "-១៧ ស.ម", "-២០ ស.ម", "-១៩ ស.ម"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 6,
+      "question": "6) Les ascaris adultes vivent de",
+      "images": [],
+      "image": "",
+      "options": [
+        "-6 à 18 mois dans le jéjunum",
+        "-3 à 18 mois dans le jéjunum",
+        "-4 à 18 mois dans le jéjunum",
+        "-12 à 18 mois dans le jéjunum",
+        "-16 à 18 mois dans le jéjunum"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 7,
+      "question": "7) Syndrom de LOFFLER កើតមាននៅដំណាក់កាល ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Phase de migration larvaires",
+        "- Phase d'etat",
+        "- Phase de complications",
+        "- Phase d'intermitant",
+        "- គ្រប់ចម្លើយខាងលើ"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 8,
+      "question": "8) Troubles digestifs ជាញឹកញាប់ កើតមាននៅដំណាក់កាល ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Phase de migration larvaires",
+        "-Phase d'etat",
+        "- Phase de complications",
+        "- Phase d'intermitant",
+        "-គ្រប់ចម្លើយខាងលើ"
+      ],
+      "correctIndex": 1,
+      "unsure": true
+    },
+    {
+      "id": 9,
+      "question": "9) ការធ្វើរោគវិនិច្ឆ័យ Ascaridiose ផ្អែកលើ ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- ការសាកសួរប្រវត្តិជម្ងឺ",
+        "- ការពិនិត្យរាងកាយ",
+        "- វិភាគអមវេជ្ជសាស្ត្រ",
+        "- Diagnostic de certitude",
+        "- គ្រប់ចម្លើយខាងលើ"
+      ],
+      "correctIndex": 4,
+      "unsure": false
+    },
+    {
+      "id": 10,
+      "question": "10) ការព្យាបាល Ascaridiose ដោយ Solaskil (Levamisole): Comprimé 30-150mg:",
+      "images": [],
+      "image": "",
+      "options": [
+        "- កំរិតប្រើ Adulte: 1cp à 150mg PO (Dose unique)",
+        "- កំរិតប្រើ Adulte: 2cp à 300mg PO (Dose unique)",
+        "- កំរិតប្រើ Adulte: 11/2cp à 175mg PO (Dose unique)",
+        "- កំរិតប្រើ Adulte: 21/2cp à 375mg PO (Dose unique)",
+        "- កំរិតប្រើ Adulte: 3cp à 450mg PO (Dose unique)"
+      ],
+      "correctIndex": 0,
+      "unsure": false
+    },
+    {
+      "id": 11,
+      "question": "11) -ការព្យាបាល Ascaridiose ដោយ Solaskil (Levamisole): Comprimé 30-150mg:",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Enfant: 3~mg/Kg (Dose unique)",
+        "- Enfant: 4~mg/Kg (Dose unique)",
+        "- Enfant: 5mg/Kg (Dose unique)",
+        "- Enfant: 6mg/Kg (Dose unique)",
+        "- Enfant: 3.50mg/Kg (Dose unique)"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 12,
+      "question": "12) -ការព្យាបាល Ascaridiose ដោយ Flubendazole (Fluvermal®), comprime ou suspension : un comprime dose a 100 mg matin et soir, pendant",
+      "images": [],
+      "image": "",
+      "options": ["- trois jours", "- deux jours", "- quatre jours", "- Five jours", "- Un jours"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 13,
+      "question": "13) ការព្យាបាល Ascaridiose ដោយLe Pamoate de pyrantel (CombantrinR)",
+      "images": [],
+      "image": "",
+      "options": [
+        "- 12~mg/kg en cure unique est une alternative.",
+        "- 50~mg/kg en cure unique est une alternative.",
+        "- 15~mg/kg en cure unique est une alternative.",
+        "- 20~mg/kg en cure unique est une alternative.",
+        "- 30~mg/kg en cure unique est une alternative."
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 14,
+      "question": "14) L'anguillulose ជាជំងឺដែលបណ្តាលមកពី ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- ព្រូន Strongyloides stercoralis.",
+        "- វត្តមាននៅក្នុងសរីរាង្គ មនុស្សនូវពពួក Necator americanus",
+        "- វត្តមាននៃ Nematodes hematophages នៅក្នុងខ្លួនមនុស្ស",
+        "- វត្តមាននៃព្រូន Ascaris ញី នៅក្នុងខ្លួនមនុស្ស",
+        "- វត្តមាននៃព្រូន Strongyloides"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 15,
+      "question": "15) Les anguillules peuvent se multiplier dans",
+      "images": [],
+      "image": "",
+      "options": [
+        "- l'intestin de l'homme.",
+        "- l'estomac de l'homme.",
+        "- Poumon de l'homme.",
+        "- Voie lymphatique de l'homme.",
+        "- Hépatique de l'homme."
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 16,
+      "question": "16) Strongyloides stercoralis ជាប៉ារ៉ាស៊ីត ដែលបង្ករជម្ងឺ លើ ៖",
+      "images": [],
+      "image": "",
+      "options": ["- មនុស្ស", "- សត្វគោ", "- សត្វឆ្មារ", "- សត្វឆ្កែ", "- សត្វ សេះ"],
+      "correctIndex": 0,
+      "unsure": false
+    },
+    {
+      "id": 17,
+      "question": "17) Cycle direct endogène (Cycle biologique propre ) របស់ Anguillule គឺជាCycle interne ដោយការផ្លាស់ប្តូរ direct  larves rhabditoide ទៅជា larves strongyloides infestantes ដោយមិនឆ្លងកាត់មជ្ឈដ្ឋានក្រៅ បានន័យថាការផ្លាស់ប្តូរនេះ ធ្វើនៅ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Tube digestif",
+        "- Poumon",
+        "- Anale",
+        "- Estomac",
+        "- Intestin"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 18,
+      "question": "18) រោគសញ្ញាគ្លីនិក ដែលកំណត់ការវិវត្ត របស់ Anguillulose មាន ៖",
+      "images": [],
+      "image": "",
+      "options": ["- ៣ ក្រុម", "- ២ ក្រុម", "- ៤ ក្រុម", "- ១ ក្រុម", "- ៥ ក្រុម"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 19,
+      "question": "19) Les signes intestineaux កើតមានញឹកញាប់ ដែលកំណត់ការវិវត្តនៃជម្ងឺព្រូន Anguillulose :",
+      "images": [],
+      "image": "",
+      "options": ["- ២០%", "- ៤០%", "-  %", "- ៥០%", "- ៧០%"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 20,
+      "question": "20) ការធ្វើរោគវិនិច្ឆ័យ Anguillulose ពឹងផ្អែកលើ :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Signes d'orientations",
+        "- Le sero-diagnostic",
+        "- Signes de certitudes",
+        "- Interrogatoire",
+        "- ចម្លើយទាំងអស់ខាងលើ"
+      ],
+      "correctIndex": 4,
+      "unsure": false
+    },
+    {
+      "id": 21,
+      "question": "21) Signes d'orientations របស់ Anguillulose ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Hyper-eosinophile sanguine: 70-80% periode d'invasion et re-infestation",
+        "- Hyper-eosinophile sanguine: 50-60% periode d'invasion et re-infestation",
+        "- Hyper-eosinophile sanguine: 30-40% periode d'invasion et re-infestation",
+        "- Hyper-eosinophile sanguine: 80-90% periode d'invasion et re-infestation",
+        "- Hyper-eosinophile sanguine: 65-80% periode d'invasion et re-infestation"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 22,
+      "question": "22) ការព្យាបាល Anguillulose ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Zentel® (Albendazole): 25~mg/Kg/jour pdt 3 jour.",
+        "- Zentel® (Albendazole): 25~mg/Kg/jour pdt 5 jour.",
+        "-Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 3 jour.",
+        "-Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 5 jour.",
+        "- Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 2 jour."
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 23,
+      "question": "23) វិធានការបង្ការ ដែលមានប្រសិទ្ធិភាពក្នុងការប្រឆាំង Anguillulose គឺ ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- ការអប់រំសុខភាព",
+        "- ពាក់ស្បែកជើង",
+        "- ហូបស្អាត",
+        "- រស់នៅស្អាត",
+        "- ផឹកទឹកបរិសុទ្ធ"
+      ],
+      "correctIndex": 0,
+      "unsure": false
+    },
+    {
+      "id": 24,
+      "question": "24) Ankylostomose ជាជំងឺដែលបណ្តាលមកពី ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "-វត្តមាននៅក្នុងសរីរាង្គ មនុស្សនូវពពួកnematodes hematophages ពីរ ប្រភេទ Ankylostoma duodenale et Necator americanus",
+        "-វត្តមាននៅក្នុងសរីរាង្គ មនុស្សនូវពពួកAnkylostoma duodenale",
+        "-វត្តមាននៅក្នុងសរីរាង្គ មនុស្សនូវពពួក Necator americanus",
+        "- Nematodes hematophages."
+      ],
+      "correctIndex": 0,
+      "unsure": false
+    },
+    {
+      "id": 25,
+      "question": "25) Ankylostom ពេញវ័យទាំងពីរប្រភេទមានពណ៌៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "-ស ក្រហមព្រៀង ៗ",
+        "- ក្រហមព្រៀង ៗ",
+        "-ស",
+        "-សស្រអាប់",
+        "-ចម្លើយខាងលើ ទាំងអស់"
+      ],
+      "correctIndex": 0,
+      "unsure": false
+    },
+    {
+      "id": 26,
+      "question": "26) ជីវិតរស់នៅរបស់ Necator americanus ក្នុងសរីរាង្គមនុស្ស ៖",
+      "images": [],
+      "image": "",
+      "options": ["- ៤ ទៅ ៥ ឆ្នាំ", "- ៥ ទៅ ៦ ឆ្នាំ", "- ៦ ទៅ ៧ ឆ្នាំ", "- ១០ ឆ្នាំ", "- ១២ ឆ្នាំ"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 27,
+      "question": "27) ជីវិតរស់នៅរបស់ Ankylostoma duodenal ក្នុងសរីរាង្គមនុស្ស ៖",
+      "images": [],
+      "image": "",
+      "options": ["- ៤ ទៅ ៥ ឆ្នាំ", "- ៥ ទៅ ៦ ឆ្នាំ", "- ៦ ទៅ ៧ ឆ្នាំ", "- ១០ ឆ្នាំ", "- ១២ ឆ្នាំ"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 28,
+      "question": "28) ការចម្លងមកមនុស្ស នៃព្រូន Ankylostom par voie",
+      "images": [],
+      "image": "",
+      "options": ["- transcutanée", "- buccale", "-transplacentaire", "-l'allaitement.", "-sexuel"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 29,
+      "question": "29) Ankylostom ពេញវ័យញីមានទំហំ៖",
+      "images": [],
+      "image": "",
+      "options": ["- ៩-១៣ មម", "- ៥-១១ មម", "-៩-១១ មម", "-៩-១៥ មម", "-៥-១៣ មម"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 30,
+      "question": "30) Ankylostom ពេញវ័យឈ្មោលមានទំហំ៖",
+      "images": [],
+      "image": "",
+      "options": ["- ៩-១៣ មម", "- ៥-១១ មម", "-៩-១១ មម", "-៩-១៥ មម", "-៥-១៣ មម"],
+      "correctIndex": 1,
+      "unsure": false
+    },
+    {
+      "id": 31,
+      "question": "31) រោគសញ្ញាគ្លីនិកនៃ Ankylostomose នៅដំណាក់កាល période d'invasion គឺ ៖",
+      "images": [],
+      "image": "",
+      "options": ["- Dermite", "- Anémie", "- Signe digestive", "- Toux", "- Dyspnée"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 32,
+      "question": "32) រោគសញ្ញាគ្លីនិកនៃ Ankylostomose នៅដំណាក់កាល période de migration គឺ ៖",
+      "images": [],
+      "image": "",
+      "options": ["- Dermite", "- Catarrhe des gourmes", "- Signe digestive", "- Toux", "- Dyspnée"],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 33,
+      "question": "33) រោគសញ្ញាគ្លីនិកនៃ Ankylostomose នៅដំណាក់កាល La période d'etat ou chronique គឺ ៖",
+      "images": [],
+      "image": "",
+      "options": ["- Dermite", "- Catarrhe des gourmes", "- Signe digestive", "- Toux", "- Dyspnée"],
+      "correctIndex": 2,
+      "unsure": true
+    },
+    {
+      "id": 34,
+      "question": "34) ការព្យាបាល Ankylostomose",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Zentel® (Albendazole): un comprimé à 400 mg en cure unique.",
+        "- Zentel® (Albendazole): 25~mg/Kg/jour pdt 5 jour.",
+        "- Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 7 jour.",
+        "- Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 5 jour.",
+        "- Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 2 jour."
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 35,
+      "question": "35) -ការព្យាបាល Ankylostomose jours.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Flubendazole (Fluvermal  ): un comprimé dosé à 100 mg matin et soir pendant trois",
+        "- Zentel® (Albendazole): 25~mg/Kg/jour pdt 5 jour.",
+        "-Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 7 jour.",
+        "- Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 5 jour.",
+        "- Flubendazole (Fluvermal®), comprime ou suspension un comprime dose a 100 mg matin et soir, pendant 2 jour."
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 36,
+      "question": "36) ជម្ងឺ Trichinose ou Trichinellose ជាជម្ងឺព្រូន៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "-របស់មនុស្ស ដែលបណ្តាលមកពីពពួកព្រូនមូលប្រភេទ Trichinella spiralis រស់នៅក្នុងពោះវៀន ។",
+        "-របស់មនុស្ស ដែលបណ្តាលមកពីពពួកព្រូនមូលប្រភេទ Trichinella spiralis រស់នៅក្នុង សាច់ដុំ ។",
+        "-របស់មនុស្សដែលបណ្តាលមកពីពពួកព្រូនមូលប្រភេទ Trichinella spiralis រស់នៅក្នុងពោះវៀន និង សាច់ដុំ ។",
+        "-របស់សត្វពាហនៈ ។",
+        "-របស់មនុស្ស ដែលបណ្តាលមកពីពពួកព្រូនមូលប្រភេទ Trichinella spiralis។"
+      ],
+      "correctIndex": 2,
+      "unsure": false
+    },
+    {
+      "id": 37,
+      "question": "37) -ការចម្លង របស់ Trichinella spiralis មាន៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "-Cycle sauvage",
+        "-Cycle fermé",
+        "-Hotes définitifs ទៅ Hotes intermédiaires.",
+        "-Contamination humain",
+        "- Cycle sauvage et Contamination humain."
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 38,
+      "question": "38) -Trichinella spiralis រស់នៅក្នុង ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Intestin grele នៃមនុស្ស",
+        "- ពោះវៀនធំ នៃមនុស្ស",
+        "- សួតនៃមនុស្ស",
+        "- ថ្លើម របស់មនុស្ស",
+        "- ក្រពះរបស់មនុស្ស"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 39,
+      "question": "39) Trichinella spiralis ឈ្មោលមានទំហំ ៖",
+      "images": [],
+      "image": "",
+      "options": ["- 2,5 mm", "- 3,5 mm", "- 1,5 mm", "- 4,5 mm", "- 5,5 mm"],
+      "correctIndex": 2,
+      "unsure": true
+    },
+    {
+      "id": 40,
+      "question": "40) Trichinella spiralis ញីមានទំហំ ៖",
+      "images": [],
+      "image": "",
+      "options": ["- 2,5 mm", "- 3,5 mm", "- 1,5 mm", "- 4,5 mm", "- 5,5 mm"],
+      "correctIndex": 1,
+      "unsure": true
+    },
+    {
+      "id": 41,
+      "question": "41) -ការចម្លងមកមនុស្ស នៃព្រូន Trichinella spiralis par",
+      "images": [],
+      "image": "",
+      "options": ["- transcutanée", "- ingestion de kyste", "-transplacentaire", "-l'allaitement.", "-sexuel"],
+      "correctIndex": 1,
+      "unsure": true
+    },
+    {
+      "id": 42,
+      "question": "42) រោគសញ្ញាគ្លីនិក នៅ Période de catarrhe intestinale គឺ ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "-Trouble digestive",
+        "-Trouble respiratoire",
+        "-Trouble de consciences",
+        "-Trouble cardiaque",
+        "-Trouble vision"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 43,
+      "question": "43) គោលបំណងនៃការព្យាបាលជម្ងឺ Trichinellose គឺ ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "-សម្លាប់ព្រូន និង ការពារកុំអោយអ្នកជម្ងឺស្តុក។",
+        "-ការពារកុំអោយអ្នកជម្ងឺស្ដុក",
+        "-បង្ការការឆ្លងទៅអ្នកដទៃ",
+        "-ដើម្បីសេដ្ឋកិច្ច",
+        "-សម្លាប់ព្រូន"
+      ],
+      "correctIndex": 0,
+      "unsure": false
+    },
+    {
+      "id": 44,
+      "question": "44) ថ្នាំដែលមានប្រសិទ្ធិភាពព្យាបាល Trichinellose គឺ ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Dérivé benzimidazolé, l'albendazole (Zentel).",
+        "- Corticoide.",
+        "- Antalgic.",
+        "-Flubendazole (Fluvermal®).",
+        "- Dérivé benzimidazolé."
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 45,
+      "question": "45) វិធានការដ៏មានប្រសិទ្ធិភាព ក្នុងការបង្ការជម្ងឺ Trichinellose គឺ ៖",
+      "images": [],
+      "image": "",
+      "options": [
+        "-ពិនិត្យសាច់ជ្រូក មុននឹងបរិភោគ ។",
+        "- អប់រំសុខភាព ។",
+        "- បញ្ឈប់ការបរិភោគសាច់ជ្រូក ឬសាច់ជ្រូកព្រៃ ។",
+        "-ត្រួតពិនិត្យមន្ទីរសត្តឃាត ។",
+        "-អប់រំសុខភាព និង ពិនិត្យមន្ទីរសត្តឃាតអោយបានម៉ត់ចត់បំផុត ។"
+      ],
+      "correctIndex": 4,
+      "unsure": false
+    }
+  ]
+}
