@@ -154,8 +154,20 @@
       }
     },
     "4": {
-      "1": {},
-      "2": {}
+      "1": {
+        "PATHOLOGIE-CHIRURGIE": [
+          "Dr. Iv Vichet",
+          "Dr. Ngin Kanora",
+          "Pr. Pa Ponnareth",
+          "Dr. Tuon Vannsathya"
+        ]
+      },
+      "2": {
+        "ANAPATHOLOGIE": [
+          "Pr. Ast. Cheng Sam Ang",
+          "Pr. Ast. Chhut Sereyvathana"
+        ]
+      }
     },
     "5": {
       "1": {},

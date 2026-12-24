@@ -1,0 +1,606 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "L’examen paraclinique est plus mieux pour anémie ferriprive:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Sérum ferritine et hémosidérine par Prussian blue de la moelle osseuse",
+        ". Transferrine",
+        ". TIBC (total iron binding capacity)",
+        ". Sérum ferrique",
+        ". VGM (volume globulaire moyen)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 2,
+      "question": "L’anémie par carence en fer est caractérisée par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une microcytose",
+        ". Une macrocytose",
+        ". Une normocytose",
+        ". Tous en haut",
+        ". Pas de tous"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 3,
+      "question": "L’anémie mégaloblastique est caractérisée par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une microcytose",
+        ". Une macrocytose",
+        ". Une normocytose",
+        ". Tous en haut",
+        ". Pas de tous"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 4,
+      "question": "L’anémie autoimmune hémolytique est causée par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une hypersensibilité de type I",
+        ". Une hypersensibilité de type II",
+        ". Une hypersensibilité de type III",
+        ". Une hypersensibilité de type IV",
+        ". Pas de tous en haut"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 5,
+      "question": "Les syndromes myéloprolifératifs sont caractérisés par:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Un excès des globules rouges",
+        ". Un excès des plaquettes",
+        ". Un excès des granulocytes",
+        ". Tous en haut",
+        ". Pas de tous en haut"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 6,
+      "question": "Les syndromes myélodysplasiques sont caractérisés par:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Anémie réfractaire",
+        ". Anémie réfractaire sidéroblastique",
+        ". Anémie réfractaire avec excès de blastes",
+        ". Tous en haut",
+        ". Pas de tous"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 7,
+      "question": "Le myélome multiple est un cancer hématologique de:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Plasmocytes",
+        ". Lymphocytes",
+        ". Leucocytes",
+        ". Monocytes",
+        ". Plaquettes"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 8,
+      "question": "La leucémie aiguë est caractérisée par une accumulation dans le sang et la moelle osseuse des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Cellules matures",
+        ". Cellules blastiques",
+        ". Cellules de Reed-Sternberg",
+        ". Leucocytes",
+        ". Pas de tous"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 9,
+      "question": "La leucémie chronique est caractérisée par une accumulation dans le sang et la moelle osseuse des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Cellules matures",
+        ". Cellules blastiques",
+        ". Cellules de Reed-Sternberg",
+        ". Plaquettes",
+        ". Pas de tous"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 10,
+      "question": "Les lymphomes sont des proliférations cellulaires malignes des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Tissus lymphoïdes",
+        ". Tissus épithéliaux",
+        ". Tissus conjonctifs",
+        ". Tissus musculaires",
+        ". Pas de tous"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 11,
+      "question": "La polyglobulie primaire est une prolifération de la lignée des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Globules rouges",
+        ". Plaquettes",
+        ". Granulocytes",
+        ". Tous en haut",
+        ". Pas de tous"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 12,
+      "question": "La thrombocytémie essentielle est une prolifération de la lignée des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Globules rouges",
+        ". Plaquettes",
+        ". Granulocytes",
+        ". Tous en haut",
+        ". Pas de tous"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 13,
+      "question": "L’aplasie médullaire est caractérisée par une diminution importante dans la moelle osseuse des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Tissus adipeux",
+        ". Tissus fibreux",
+        ". Vaisseaux sanguins",
+        ". Cellules hématopoiétiques",
+        ". Tous en haut"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 14,
+      "question": "La myélofibrose est caractérisée par une accumulation importante dans la moelle osseuse des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Tissus adipeux",
+        ". Tissus fibreux",
+        ". Vaisseaux sanguins",
+        ". Cellules hématopoiétiques",
+        ". Tout en haut"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 15,
+      "question": "L’examen paraclinique est plus mieux pour l’anémie autoimmune hémolytique est :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Test de Coombs",
+        ". Bilirubine",
+        ". Haptoglobine",
+        ". Réticulocytes",
+        ". LDH (Lactic dehydrogenase)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 16,
+      "question": "Le lymphome de Hodgkin est caractérisé par une accumulation dans le ganglion des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Cellules matures",
+        ". Cellules blastiques",
+        ". Cellules de Reed-Sternberg",
+        ". Plasmocytes",
+        ". Lymphocytes"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 17,
+      "question": "L’anémie par maladies chroniques est caractérisée par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une microcytose",
+        ". Une macrocytose",
+        ". Une normocytose",
+        ". Tous en haut",
+        ". Pas de tous"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 18,
+      "question": "L’examen paraclinique est plus mieux pour thalassemie est :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Electrophorèse de l’hémoglobine",
+        ". VGM (volume globulaire moyen)",
+        ". Haptoglobine",
+        ". Réticulocytes",
+        ". LDH (Lactic dehydrogenase)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 19,
+      "question": "L’anémie mégaloblastique est causée par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une carence en fer",
+        ". Une carence en vitamine B9 ou B12",
+        ". Une carence en hormones thyroidiennes",
+        ". Une carence en vitamine D",
+        ". Pas de tous"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 20,
+      "question": "La leucémie aiguë myéloblastique est caractérisée par une accumulation dans le sang et la moelle osseuse des:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Cellules matures",
+        ". Cellules blastiques avec Auer rods",
+        ". Cellules de Reed-Sternberg",
+        ". Leucocytes",
+        ". Plasmoblastes"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 21,
+      "question": "De quelle hémopathie, parmi les suivantes, la présence de bâtonnets d'Auer dans le cytoplasme de cellules qui envahissent la moelle est-elle caractéristique ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Leucémie à tricholeucocytes",
+        ". Leucémie aiguë Iymphoblastique",
+        ". Leucémie à plasmocytes",
+        ". Leucémie lymphoïde chronique",
+        ". Leucémie aiguë myéloïde"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 22,
+      "question": "La leucémie myéloïde chronique classique comporte :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La présence d'un chromosome Philadelphie",
+        ". Une splénomégalie",
+        ". Une myélémie",
+        ". Un acide urique souvent élevé",
+        ". Tous en haut"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 23,
+      "question": "Tous les caractères suivants sauf un peuvent caractériser une leucémie Iymphoïde chronique. Lequel ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Atteinte préférentielle en dessous de l'age de 25 ans",
+        ". Adénopathies superficielles dans de multiples territoires",
+        ". Infiltration lymphocytaire pathologique de la moelle osseuse",
+        ". Fréquence des complications infectieuses",
+        ". Symétrie des adénopathies superficielles"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 24,
+      "question": "Toutes ces complications directes de la maladie de Vaquez (polycythémie vraie) sont possibles, sauf une. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Transformation en leucémie aiguë",
+        ". Myélofibrose avec anémie",
+        ". Transformation en leucémie Iymphoïde chronique",
+        ". Infarctus du myocarde",
+        ". Ischémie des membres inférieurs"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 25,
+      "question": "Le diagnostic positif de leucémie aiguë est basé sur :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La lymphographie",
+        ". La scintigraphie médullaire",
+        ". La splénomégalie",
+        ". Le myélogramme",
+        ". L'etude cytogénétique"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 26,
+      "question": "Parmi les propositions suivantes, quelle est celle qui correspond au stade III anatomique de la maladie de Hodgkin ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Atteinte de 2 groupes ganglionnaires contigus d'un même côté du diaphragm",
+        ". Atteinte de la rate et de ganglions sous-diaphragmatiques",
+        ". Atteinte de ganglions sus et sous-diaphragmatiques",
+        ". Atteinte viscérale à distance d'une atteinte ganglionnaire",
+        ". Atteinte viscérale avec signes généraux"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 27,
+      "question": "Toutes ces complications sont observées dans la maladie de Hodgkin, sauf une. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Paraplégie par compression médullaire",
+        ". Zona",
+        ". Coagulation intravasculaire disséminée",
+        ". Pleurésie",
+        ". Anémie inflammatoire"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 28,
+      "question": "Parmi les éléments suivants, lequel est constamment présent lors du diagnostic de leucémie aiguë ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Blastes dans le sang",
+        ". Splénomégalie",
+        ". Blastes dans la moelle",
+        ". Hyperleucocytose",
+        ". Hyperuricémie"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 29,
+      "question": "Une pancytopénie peut être due à toutes ces causes, sauf une. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Leucémie aiguë",
+        ". Maladie de Biermer",
+        ". Métastase médullaire de cancer",
+        ". Syndrome myélodysplasique (anémie réfractaire)",
+        ". Maladie de Minkowski Chauffard"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 30,
+      "question": "Chez un homme, la découverte sur un hémogramme systématique des résultats suivants : GR = 6.500.000/mm3, HB = 13g/100ml, HT = 43%, évoque :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une polyglobulie vraie",
+        ". Une hémoconcentration",
+        ". Une erreur de laboratoire",
+        ". Une carence en fer",
+        ". Une thalassemia"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 31,
+      "question": "Un malade de 60 ans, par ailleurs asymptomatique, présente une polyadénopathie touchant l'ensemble des aires ganglionnaires superficielles et faite de ganglions symétriques, indolores, mobiles, dépourvus de signes inflammatoires et de taille modérée. Quel diagnostic envisageriez-vous en premier lieu ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Adénopathies tuberculeuses",
+        ". Adénopathies métastatiques d'un épithélioma",
+        ". Maladie de Hodgkin",
+        ". Leucose Iymphoïde chronique",
+        ". Amygdalite"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 32,
+      "question": "Quelle est la complication la plus fréquente à redouter chez un malade ayant une agranulocytose aiguë médicamenteuse ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une septicemia",
+        ". Une hémorragie",
+        ". Une transformation en leucémie aiguë",
+        ". Une évolution vers une aplasie médullaire",
+        ". Le passage à la chronicité"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 33,
+      "question": "Parmi les affections malignes suivantes, quelle est celle qui se complique le plus volontiers d'anémie hémolytique auto-immune ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Maladie de Hodgkin",
+        ". Leucémie Iymphoïde chronique",
+        ". Myélome multiple",
+        ". Leucémie aiguë Iymphoblastique",
+        ". Leucémie myéloïde chronique"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 34,
+      "question": "Au bout de trois mois de traitement par la vitamine B12 pour une anémie de Biermer, tous ces signes disparaissent sauf un, lequel ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Macrocytose",
+        ". Elevation des LDH",
+        ". Présence de métamyélocytes géants",
+        ". Mégaloblastose médullaire",
+        ". Achlorhydrie gastrique"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 35,
+      "question": "Parmi les propositions suivantes, laquelle est la plus compatible avec le diagnostic d'anémie inflammatoire?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Hémoglobine : 6 g/dl ; volume globulaire moyen : 60 fl ; réticulocytes : 20.10 exposant 9/l",
+        ". Hémoglobine : 9 g/dl ; volume globulaire moyen : 110 fl ; réticulocytes : 20.10 exposant 9/l",
+        ". Hémoglobine : 9 g/dl ; volume globulaire moyen : 80 fl ; réticulocytes : 20.10 exposant 9/l",
+        ". Hémoglobine : 9 g/dl ; volume globulaire moyen : 95 fl ; réticulocytes : 200.10 exposant 9/l",
+        ". Hémoglobine : 9 g/l ; volume globulaire moyen : 110 fl ; réticulocytes : 200.10 exposant 9/l"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 36,
+      "question": "Indiquer, parmi les caractères suivants, celui qui est commun à toutes les anémies arégenératives:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Taux d'hémoglobine inférieur à 8 g/dl",
+        ". Macrocytose",
+        ". Réticulocytopénie",
+        ". Siderémie normale",
+        ". Myélogramme de densité appauvrie"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 37,
+      "question": "Un hémogramme montre: Hémoglobine : 140 g/l, volume globulaire moyen : 90 fl, Globules blancs : 15.10 exposant 9/L dont Polynucléaires neutrophiles : 35%, monocytes : 4%, Polynucléaires éosinophiles : 1%, lymphocytes : 35%, lymphocytes d'aspect stimulé et hyperbasophiles : 25%, plaquettes : 175.10 exposant 9/l. Cet hémogramme suggère :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Leucémie aiguë myéloïde",
+        ". Leucémie aiguë lymphoïde",
+        ". Leucémie myéloïde chronique",
+        ". Leucémie lymphoïde chronique",
+        ". Mononucléose infectieuse"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 38,
+      "question": "Une carence en vitamine B12 peut s'observer dans les situations suivantes sauf une, laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Gastrectomie",
+        ". Grossesse",
+        ". Pullulation microbienne du grêle",
+        ". Bothriocéphalose",
+        ". Maladie de Biermer"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 39,
+      "question": "La découverte sur un hémogramme systématique d'une augmentation du nombre des hématies, avec un VGM à 65 fl et un taux d'hémoglobine à 12 g/dl évoque en premier :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une polyglobulie vraie",
+        ". Une hémoconcentration",
+        ". Une erreur de laboratoire",
+        ". Une maladie de Minkowski-Chauffard",
+        ". Une hémoglobinopathie"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 40,
+      "question": "L'hémogramme d'un homme de 30 ans montre: hématies : 6,8.10 exposant 12/l, hémoglobine : 133 g/l, hématocrite : 0,48 l/l, volume globulaire moyen : 70 fl, leucocytes : 7.10g/l, plaquettes : 270.10 exposant 9/l, fer sérique : 17 micromol/l. Il peut correspondre à :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une hémoconcentration",
+        ". Une hémodilution",
+        ". Une thalassémie heterozygote",
+        ". Une polyglobulie d'origine rénale",
+        ". Une polyglobulie d'insuffisance respiratoire chronique"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 41,
+      "question": "Quel est le principal site d'élimination des hématies chez un malade présentant une anémie hémolytique auto-immune causée par des anticorps IgG ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La rate",
+        ". Le foie",
+        ". Les vaisseaux sanguins (lyse intravasculaire)",
+        ". La moelle osseuse",
+        ". Les ganglions Iymphatiques"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 42,
+      "question": "Une carence en fer engendre habituellement :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une anémie microcytaire hypochrome avec un chiffre de réticulocytes élevé",
+        ". Une anémie microcytaire hypochrome avec un chiffre de réticulocytes faible",
+        ". Un excès de sidéroblastes médullaires",
+        ". Une élévation du chiffre des plaquettes",
+        ". Une hyperleucocytose à polynucléaires neutrophiles"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 43,
+      "question": "L'observation de cellules de Sternberg est indispensable au diagnostic de :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La maladie de Kahler",
+        ". La maladie de Hodgkin",
+        ". Le lymphome de Burkitt",
+        ". La leucémie à tricoleucocyte",
+        ". La leucémie myéloblastique"
+      ],
+      "correctIndex": 1
+    }
+  ]
+}

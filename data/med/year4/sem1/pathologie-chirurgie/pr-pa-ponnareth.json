@@ -1,0 +1,264 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "La variété de fractures de la rotule qui est extra-articulaire.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture du quadran supéro-externe,",
+        "- Fracture verticale,",
+        "- Fracture transversale,",
+        "- Fracture de la pointe."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 2,
+      "question": "Fracture stable de jambe :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture comminutive,",
+        "- Fracture en aile de papillon,",
+        "- Fracture transversale,",
+        "- Fracture oblique à biseau long"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 3,
+      "question": "Rupture isolée du ligament latéral interne s’il existe de laxité interne et l’examen se fait sur genou en :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Extension,",
+        "- Flexion,",
+        "- Extension forcée,",
+        "- Flexion forcée."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 4,
+      "question": "Définir une rotule qui se luxe spontanée lors de flexion du genou :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Luxation récidivante,",
+        "- Luxation permanente,",
+        "- Luxation habituelle,",
+        "- Luxation négligée."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 5,
+      "question": "Variété de fractures de la rotule qui provoque la perte d’extension active du genou.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture verticale,",
+        "- Fracture du quadran supéro-externe",
+        "- Fracture transversale sans déplacée",
+        "- Fracture transversale déplacée."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 6,
+      "question": "Complication la plus fréquemment rencontrée des fractures fermées de la rotule après le traitement orthopédique.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Ostéite",
+        "- Pseudarthrose",
+        "- Raideur",
+        "- Ankylose."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 7,
+      "question": "Comment peut-on diagnostiquer la luxation traumatique de la rotule qui est déjà réduit spontanément après un simple mouvement d’extension du genou ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- On ne peut pas la diagnostiquer,",
+        "- Douleur et ecchymose du bord interne de la rotule,",
+        "- Rupture de l’aileron interne de la rotule à la radiographie de standard,",
+        "- Douleur et ecchymose du bord externe de la rotule."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 8,
+      "question": "Pourquoi la luxation traumatique de la rotule est toujours en externe ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Les traumatismes de la rotule se font toujours à sa face interne,",
+        "- La résistance de l’aileron rotulien interne est moins que celui de l’externe,",
+        "- L’axe du fémur forme avec l’axe du tibia un angle obtu ouvert en dehors,",
+        "- La rotule se situe un peu au-dessus de la trochlée fémorale."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 9,
+      "question": "Valeur sémiologique du test de Latchmann et Trillat.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Rupture du ligament latéral interne,",
+        "- Rupture du ligament latérale externe,",
+        "- Rupture du tendon rotulien,",
+        "- Rupture du ligament croisé antérieur."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 10,
+      "question": "La variété des fractures du plateau tibial provoquée par une compression verticale et axiale du fémur sur le tibia.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture unitubérositaire,",
+        "- Fracture spino-tubérositaire,",
+        "- Fracture bitubérositaire",
+        "- Fracture de l’épine tibiale."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 11,
+      "question": "Le muscle de l’appareil extenseur du genou ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Le muscle quadriceps fémoral.",
+        "- Le muscle semi-tendineux.",
+        "- Le muscle tenseur du facia lata.",
+        "- Le muscle poplité."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 12,
+      "question": "Le ligament latéral externe du genou :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Est un ligament très grêle.",
+        "- Est tendu entre l’épicondyle médial et la tête du péroné.",
+        "- Est tendu entre l’épicondyle latéral et la tête du péroné.",
+        "- À une insertion sur le ménisque externe."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 13,
+      "question": "Le ligament croisé postérieur :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Naît de la face postérieure du ménisque externe.",
+        "- Se termine sur la face axiale du condyle latéral du fémur.",
+        "- Se termine sur la face axiale du condyle médial du fémur.",
+        "- Est croisé avec le ligament latéral interne dans le plan frontal."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 14,
+      "question": "Modalité de traitement le plus préférable des fractures transversales et déplacées de la rotule :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Vissage par 2 vis parallèles.",
+        "- Cerclage.",
+        "- Plaque vissée",
+        "- Haubanage sur 2 broches parallèles."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 15,
+      "question": "Modalités de traitement le plus préférables des fractures diaphysaires complexes, fermées et déplacées du tibia :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Plaque vissée.",
+        "- Enclouage centromédullaire verrouillée.",
+        "- Fixateur externe.",
+        "- Réduction fermée + plâtre."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 16,
+      "question": "Variété de fractures de la rotule qui ne provoque pas la perte d’extension active du genou.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture verticale déplacée",
+        "- Fracture comminutive déplacée",
+        "- Fracture de la pointe déplacée",
+        "- Fracture transversale déplacée."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 17,
+      "question": "La variété des fractures du plateau tibial provoquée par une compression verticale et axiale associée une composante latérale du fémur sur le tibia si les ligaments latéraux résistent.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture unitubérositaire,",
+        "- Fracture spino-tubérositaire,",
+        "- Fracture bitubérositaire",
+        "- Fracture de l’épine tibiale."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 18,
+      "question": "Fracture de l’épine tibiale. La variété des fractures du plateau tibial provoquée par une compression latérale du fémur sur le tibia si les ligaments latéraux résistent.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture unitubérositaire,",
+        "- Fracture spino-tubérositaire,",
+        "- Fracture bitubérositaire",
+        "- Fracture de l’épine tibiale."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 19,
+      "question": "Les éléments de l’appareil d’extenseur du genou",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Le tendon rotulien",
+        "- L’aileron rotulien interne",
+        "- Le ligament croisé antérieur",
+        "- Le ligament latéral interne"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 20,
+      "question": "Signe principal qui attire le patient au contact du docteur dans la laxité chronique de la rotule.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Douleur du genou",
+        "- Marche difficile",
+        "- Signe de Smellie",
+        "- Gros genou par hydarthrose à répétition."
+      ],
+      "correctIndex": 2
+    }
+  ]
+}

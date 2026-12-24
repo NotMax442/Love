@@ -1,0 +1,353 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "A la suite d’un accident par bâillement, depuis cette matin environ à 06h, la cultivatrice âgée de 60 ans qui présente avec une bouche ouverte et elle ne peut refermer malgré ses efforts, ainsi que ses joues sont aplaties, le menton est projeté en bas et vers l'avant, et il est abaissé par pression mais on ne peut le relever. A la palpation, on sent une dépression en avant du conduit auditif externe. Le relief de ces condyles est perceptible plus en avant de cette dépression. Le doigt introduit au fond du vestibule de la région molaire supérieure, révèle la saillie des apophyses coronoïdes. La salive s'écoule de la bouche, la déglutition et l'articulation des mots est très difficile, la mastication est impossible. Quel est le diagnostique ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Luxations antérieur de l’articulation temporo- mandibulaire",
+        "- Luxations postérieur de l’articulation temporo- mandibulaire",
+        "- Luxations supérieur de l’articulation temporo- mandibulaire",
+        "- Luxations latéral de l’articulation temporo- mandibulaire",
+        "- Luxations bilatéral de l’articulation temporo- mandibulaire"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 2,
+      "question": "Le cultivateur âgé de 50 ans qui a été victime d’un accident par un choc horizontal sur le mandibulaire gauche et s'accompagnent d'otorragie gauche. L'ouverture buccale est limitée et les incisives inférieures sont en retrait à 2 cm par rapport aux supérieures. Le scanner crânio-facial confirme la fracture du tympanal et le déplacement du condyle mandibulaire. Quel est le diagnostique ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Luxations antérieur de l’articulation temporo- mandibulaire gauche",
+        "- Luxations postérieur de l’articulation temporo- mandibulaire gauche",
+        "- Luxations supérieur de l’articulation temporo- mandibulaire gauche",
+        "- Luxations latéral de l’articulation temporo- mandibulaire gauche",
+        "- Luxations bilatéral de l’articulation temporo- mandibulaire"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 3,
+      "question": "La maçonne âgée 55 ans, qui a été victime d’un accident par un cri violent depuis cette après midi environ à 14h avec une bouche ouverte qu'elle ne peut refermer malgré ses efforts, ainsi que sa joue droite est aplatie, et elle parait creuse du coté gauche. C’est le motifs de son hospitalization. Son orthopantomogramme et l'incidence de Schüller conferment la position du condyle mandibulaire en avant de l'éminence temporale. Le dianostique conferment une luxation récent unilatéral droite. Elle doit être réduction par quelle Manoeuvre ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Manoeuvre de Barré",
+        "- Manoeuvre de Nélaton",
+        "- Manoeuvre de Lasèque",
+        "- Manoeuvre de Kernig"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 4,
+      "question": "Le maçon âgé 50 ans, qui a été victime d’un accident par un cri violent depuis cette après midi environ à 15h avec une bouche ouverte qu'elle ne peut refermer malgré ses efforts, ainsi que sa joue droite est aplatie, et elle parait creuse du coté gauche. C’est le motifs de son hospitalization. Son orthopantomogramme et l'incidence de Schüller conferment la position du condyle mandibulaire en avant de l'éminence temporale. Le dianostique conferment une luxation récent unilatéral droite. Elle a bénéfié une réduction par Manoeuvre Nélaton. Après de reduction, il doit être un bandage afin de réduire les mouvements d'ouverture de la bouche. Quel est la durée de cette immobilisations ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- il faut appliquer pendant 24 à 48 heures",
+        "- il faut appliquer pendant 48 à 72 heures",
+        "- il faut appliquer pendant 1 à 2 semains",
+        "- il faut appliquer pendant 2 à 3 semains",
+        "- il faut appliquer pendant 3 à 4 semains"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 5,
+      "question": "A la suite d’un accident par un cri violent depuis cette après midi environ à 09h matin, le journaliste âgé 57 ans, qui présente une bouche ouverte qu'elle ne peut refermer malgré ses efforts, ainsi que sa joue droite est aplatie, et elle parait creuse du coté gauche. C’est le motifs de son hospitalization. L'orthopantomogramme et l'incidence de Schüller conferment la position du condyle mandibulaire en avant de l'éminence temporale. Le dianostique conferment une luxation récent unilatéral droite. Elle a bénéfié une réduction par Manoeuvre Nélaton. Après de reduction, il doit être un bandage afin de réduire les mouvements d'ouverture de la bouche. Quel est la régime pour cet patient :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Nutrisions par ferfusion",
+        "- Alimentation par sond gavage",
+        "- Alimentation normal",
+        "- Alimentation liquide"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 6,
+      "question": "A la suite d’un accident par bâillement, depuis cette apres midi environ à 14h, la cultivateur âgé de 64 ans qui présente une bouche grande ouverte laissant échapper la salive au niveau des commissures labiales et il ne peut refermer malgré ses efforts, et l’impression de l’allongement de son visage, avec une béance antérieure. Suite de son panoramique dentaire de l’incidence de Schüller montre quel luxation de ATM ?",
+      "images": [
+        "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-1.jpg"
+      ],
+      "image": "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-1.jpg",
+      "options": [
+        "- Luxations antérieur gauche de l’articulation temporo- mandibulaire",
+        "- Luxations postérieur gauche de l’articulation temporo- mandibulaire",
+        "- Luxations supérieur droit de l’articulation temporo- mandibulaire",
+        "- Luxations latéral gauche de l’articulation temporo- mandibulaire",
+        "- Luxations bilatéral de l’articulation temporo- mandibulaire"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 7,
+      "question": "L’ouvrière âgée 30 ans, qui a été victime d’un accident par queurelle avec du plaie pénétrante par arme blanch du cou gauche. Elle présente des singes “ fort ” avec saignement actif et hématome expansif au n/v zone II Gauche. A la palpation : l’abolition des pouls en aval de la lésion, ainsi qu’un état de choc circulatoire importante. Le plaie pénétrante dans quel lésion ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Lésion vasculaires",
+        "- Lésion nerveuse",
+        "- Lésion des voies aériennes",
+        "- Lésion du tractus digestif",
+        "- Lésion neurologiques"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 8,
+      "question": "L’ouvrier âgé 35 ans, qui a été victime d’un accident par queurelle avec du plaie pénétrante par arme blanch du cou gauche. Il présente des singes “ faible ” un saignement de faible abondance et hématome de petite taille au n/v de la zone I Gauche. A la palpation : La présence de pouls en aval de la lésion. Le plaie pénétrante dans quel lésion ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Les lésions vasculaires",
+        "- Les lésions nerveuse",
+        "- Les lésions des voies aériennes",
+        "- Les lésions du tractus digestif",
+        "- Les lésions neurologiques"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 9,
+      "question": "L’ouvrière âgée 30 ans, qui a été victime d’un accident par queurelle avec du plaie pénétrante par arme blanc au n/v zone II du cou gauche. Elle présente des singes “ fort ” d’une détresse respiratoire aiguë et de bulles d’air extériorisées par la plaie cervicale Gauche. Ainsi qu’une hémoptysie quand il a toux. A la palpation : Présence d’un emphysème sous cutané au n/v zone II du cou gauche. Le plaie pénétrante dans quel lésion ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Les lésions vasculaires",
+        "- Les lésions nerveuse",
+        "- Les lésions des voies aériennes",
+        "- Les lésions du tractus digestif",
+        "- Les lésions neurologiques"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 10,
+      "question": "Le maçon âgée 39 ans, qui a été victime d’un accident par queurelle avec du plaie pénétrante par arme blanche au n/v zone II du cou droit. Elle présente les singes “ faible ” d’une détresse respiratoire aiguë et de bulles d’air extériorisées par la plaie cervicale Gauche. Ainsi qu’une hémoptysie quand il a toux. A la palpation : Présence d’un emphysème sous cutané au n/v zone II du cou gauche.",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Les lésions vasculaires",
+        "- Les lésions nerveuses",
+        "- Les lésions des voies aériennes",
+        "- Les lésions du tractus digestif",
+        "- Les lésions neurologiques"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 11,
+      "question": "L’ouvrière âgée 30 ans, qui a été victime d’un accident par querelle avec du plaie pénétrante par arme blanche au n/v zone II du cou droit. Elle présente les signes « faibles » d’une odynophagie (douleur à la déglutition), et d’une hématémèse. A la palpation : la présence d’un emphysème sous-cutané dans la même zone II du cou droit. Le plaie pénétrante dans quel lésion ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Lésions vasculaires",
+        "- Lésions nerveuse",
+        "- Lésions des voies aériennes",
+        "- Lésions du tractus digestif",
+        "- Lésions médullaires"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 12,
+      "question": "A la suite d’un accident dans son missionnaire, le police âgé de 39 ans, qui présent une plaie pénétrante par arm à feu au n/v du zone II du cou droit. Il exist tétraplégie, trouble sphinctérien, et signe de Babinskie bilatéraux, Le plaie pénétrante dans quel lésion ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Lésions vasculaires",
+        "- Lésions nerveuse",
+        "- Lésions des voies aériennes",
+        "- Lésions du tractus digestif",
+        "- Lésions médullaire cervicale"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 13,
+      "question": "A la suite d’un accident dans son missionnaire, le police âgé de 30 ans, qui présent une plaie pénétrante par arm à feu au n/v du zone II du cou gauche avec état comateuse Glasgow à 8/15, ainsi que l’emphysème sous-cutané majeur du cou gauche, hématoma expansif du cou gauche et stridor, c’est le motifs intérêt de l’intubation précoce, malheureusement intubation est difficile, dont il doit être une Airway chirurgical en urgent par quel méthod ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Tamponnage par sond de Foley",
+        "- Cricothyroidotomie",
+        "- Oropharyngeal Airway",
+        "- Nasopharyngeal Airway"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 14,
+      "question": "Le journalist âgé 35 ans, qui a été victime d’un accident dans son missionnaire par traumatisme au niveau de l’oreille droite. il existe de douleurs vive localisées en avant de l'oreille droite, survenant à l'ouverture et à la fermeture de la bouche, gênant la mastication. La palpation met en évidence une douleur localisée au niveau du col du condyle latéral droite. L'ouverture buccale est limitée et s'accompagne d'une légère latéro-déviation de la mandibule vers coté Droite. Le scanner du crâne confirme : Quel est le diagnostique ?",
+      "images": [
+        "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-2.jpg"
+      ],
+      "image": "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-2.jpg",
+      "options": [
+        "- Fracture capital mandibulaire droite",
+        "- Fracture condyle mandibulaire bilatéraux",
+        "- Fracture parasymphyse mandibulaire droite",
+        "- Fracture branche montant mandibulaire droite",
+        "- Fracture du coronée mandibulaire droite"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 15,
+      "question": "Le policier âgé 37 ans, qui a été victime d’un accident au cours de son missionnaire par traumatisme au niveau de mâchoire gauche. il existe une déformation avec oedème du menton gauche ainsi que la douleurs vive à la palpation du menton gauche. Examan Endobucal : La muqueuse gingivale du côté gauche est déchirée. A la suite du scanner du crâne quel est le diagnostique de fracture ?",
+      "images": [
+        "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-3.jpg"
+      ],
+      "image": "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-3.jpg",
+      "options": [
+        "- Fracture capital de la mandibulaire gauche",
+        "- Fracture condylienne de la mandibulaire gauche",
+        "- Fracture parasymphyse de la mandibulaire gauche",
+        "- Fracture ramus de la mandibulaire gauche",
+        "- Fracture du coronée de la mandibulaire gauche"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 16,
+      "question": "A la suite chute d’un arbre, par un choc direct sur le processus mentonnier droite, le commerçant âgé de 36 ans existe une béance controlatérale, une limitation douloureuse de l’ouverture buccale et une tuméfaction jugaler droite. Le scanner du crâne confirme : Quel est le diagnostique ?",
+      "images": [
+        "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-4.jpg"
+      ],
+      "image": "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-4.jpg",
+      "options": [
+        "- Fracture capital mandibulaire droite",
+        "- Fracture codylienne mandibulaire droite",
+        "- Fracture parasymphyse droite de la mandibulaire",
+        "- Fracture ramus mandibulaire droite",
+        "- Fracture du coronée mandibulaire droite"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 17,
+      "question": "A la suite d’un accident par coup violente sur le processus mentonnier gauche, Son scanner du crane réalisée après de l’accident montre de quel type fracture ?",
+      "images": [
+        "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-5.jpg"
+      ],
+      "image": "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-5.jpg",
+      "options": [
+        "- Fracture oblique du branche horizontal mandibulaire gauche",
+        "- Fracture oblique codylienne mandibulaire gauche",
+        "- Fracture oblique parasymphyse mandibulaire gauche",
+        "- Fracture tranversale parasymphyse mandibulaire gauche",
+        "- Fracture du tranversale coronée mandibulaire gauche"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 18,
+      "question": "A la suite d’un choc violent sur le globe oculaire peut entraîner une fracture en « trap-door ». Le plancher orbitaire s’ouvre puis se referme en incarcérant le muscle droit inférieure avec eventuelle compression du quel nerf ?",
+      "images": [
+        "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-6.jpg"
+      ],
+      "image": "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-6.jpg",
+      "options": [
+        "- Compression du nerf sous orbitaire",
+        "- Compression du nerf facial.",
+        "- Compression du nerf Trijumeau.",
+        "- Compression du nerf mandubillaire (V3).",
+        "- Compression du nerf ophtalmique (V1)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 19,
+      "question": "La policière âgée 30 ans, qui a été victime d’un traumatisme par chock direct au nivaux de l’angle mandibulaire gauche au cours de son missionnaire. Elle existe une déformation du visage, et l'œdème de l'angle mandibulaire gauche, la douleur et le trismus est importante. Le fracture déplacée de l’angle de la mandibule gauche d Quel est le diagnostique ?",
+      "images": [
+        "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-7.jpg"
+      ],
+      "image": "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-7.jpg",
+      "options": [
+        "- Fracture de l’angle mandibule gauche",
+        "- Fracture de l’angle mandibule droite",
+        "- Fracture du branche horizontal mandibulaire gauche",
+        "- Fracture du branche montante mandibulaire gauche",
+        "- Fracture du branche condylienne mandibulaire gauche"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 20,
+      "question": "L’ouvrière âgée 34 ans, qui a été victime d’un accident par traumatisme direct au nivaux de la machoire droite. il existe une visage est asymétrique, le menton est déporté du côté droite ainsi qu’une anesthésie labiomentonnière du côté droite. Son cliché panoramique dentaire montre qu’une fracture de l’angle mandibulaire droite et fracture parasymphyse gauche. Quel est le nerfs dentaire peut être atteint ?",
+      "images": [
+        "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-8.jpg"
+      ],
+      "image": "y4-pathologie-chir-dr-tuon-vannsathya-q24-image-8.jpg",
+      "options": [
+        "- nerf alvéolaire inférieur",
+        "- nerf ophtalmique (V1)",
+        "- nerf maxillaire (V2)",
+        "- nerf mandibulaire (V3)",
+        "- nerf infra-orbitaire"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 21,
+      "question": "A la suite d’une disjonction isolée, type Lefort I comporte l’un ou plusieurs des signes suivants :",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Une enophtalmie",
+        "- Une mobilité de la pyramide nasale",
+        "- Un trouble de l’articulé dentaire",
+        "- Une anesthésie sous-orbitaire bilatérale",
+        "- Un hémosinus"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 22,
+      "question": "A la suite d’un traumatisme de la face, un patient se plaint de diplopie dans le regard vers le haut. Quelle est l’étiologie la plus probable de cette diplopie ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture de Lefort III",
+        "- Fracture du plancher de l’orbite",
+        "- Paralysie traumatique du nerf III",
+        "- L’atteinte du nerf sous-orbitaire",
+        "- L’ébranlement rétinien dû au choc"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 23,
+      "question": "A la suite d’une chute de cheval, une jeune femme présente un traumatisme crânio-facial sans perte de connaissance avec impact au niveau du menton. L’examen neurologique est normal. On trouve une limitation de l’ouverture buccale et un trouble de l’articulé dentaire avec un contact molaire prématuré droit. De quelle fracture peut-il s’agir ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Fracture de l’apophyse coronoïde de la mandibule",
+        "- Fracture de l’arcade zygomatique",
+        "- Fracture de l’étage antérieur de la base du crâne",
+        "- Fracture mandibulaire de la région symphysaire",
+        "- Fracture du condyle mandibulaire droit"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 24,
+      "question": "A la suite une fracture de la paroi antérieure du sinus maxillaire est opératoire si elle est associée à:",
+      "images": [],
+      "image": "",
+      "options": [
+        "- Un hémosinus",
+        "- Une anesthésie de la lèvre inférieure",
+        "- Une anesthésie de la joue",
+        "- Un trouble oculomoteur",
+        "- Un trouble de l’articulé dentaire"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}

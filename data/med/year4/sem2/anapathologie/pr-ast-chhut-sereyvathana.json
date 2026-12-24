@@ -1,0 +1,844 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "Les surcharges cellulaires sont des lésions caractérisées par:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Nécrose cellulaire importante",
+        ". Apoptose",
+        ". L’accumulation, dans les cellules, d’un produit du métabolisme",
+        ". La rétention d’eau et des électrolytes",
+        ". La rétention de triglycéride"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 2,
+      "question": "La surcharge cellulaire qui concerne les anomalies du métabolisme cellulaire est:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La surcharge par intrusion",
+        ". La surcharge dysmétabolique",
+        ". La surcharge par pénétration",
+        ". La surcharge hypertrophique",
+        ". La surcharge atrophique"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 3,
+      "question": "La rétention de produit lipidique, le triglycéride, dans les hépatocytes est:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La glycogénose",
+        ". La stéatose",
+        ". La sidérose",
+        ". L’hémochromatose",
+        ". L’amylose"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 4,
+      "question": "L’accumulation de cholestérol dans les tissus est:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Le xanthome",
+        ". L’hématome",
+        ". L’athérome",
+        ". L’hypercholestérolémie",
+        ". L’inflammation"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 5,
+      "question": "La paroi artérielle qui présente l’accumulation de lipide LDL, des macrophages spumeuses, des cellules inflammatoire chroniques et quelques fibres collagènes est:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La strie lipidique",
+        ". La plaque athéromateuse",
+        ". La plaque athéromateuse compliquée",
+        ". L’artériosclérose",
+        ". L’artériolosclérose"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 6,
+      "question": "Parmi les lipoprotéines suivantes, laquelle qui contient la densité très faible ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Le chylomicron",
+        ". Le VLDL",
+        ". Le HDL",
+        ". L’IDL",
+        ". Le LDL"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 7,
+      "question": "Parmi les lipoprotéines suivantes, laquelle qui contient la densité très forte?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Le chylomicron",
+        ". Le VLDL",
+        ". Le HDL",
+        ". L’IDL",
+        ". Le LDL"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 8,
+      "question": "Les cholestérols sont transportés aux tissus par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Le chylomicron",
+        ". Le VLDL",
+        ". Le HDL",
+        ". L’IDL",
+        ". Le LDL"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 9,
+      "question": "Le triglycéride est transporté aux tissus par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Le chylomicron et le VLDL",
+        ". Le VLDL",
+        ". Le HDL",
+        ". L’IDL",
+        ". Le LDL"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 10,
+      "question": "Les lipoprotéines de faible densité (LDL.)",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Contiennent de l'apoprotéine B",
+        ". Transportent des triglycérides",
+        ". Sont riches en triglycérides",
+        ". Sont dégradées par la lipoprotéine lipase",
+        ". Sont synthétisés par les entérocytes"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 11,
+      "question": "Parmi les éléments suivants, indiquer celui qui définit le carcinome in situ ou intra-épithélium :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Epaississement de l'épithélium",
+        ". Présence d'une hypervascularisation",
+        ". Réaction inflammatoire péri-lésionnelle",
+        ". Absence de dépassement de la basale épithéliale",
+        ". Erosion en surface"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 12,
+      "question": "Toutes les affirmations suivantes sont exactes sauf une, laquelle? Un carcinome intra-épithélial d'un revêtement :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Peut être dépisté par examen cytologique",
+        ". Est destiné à évoluer en carcinome invasif",
+        ". Est synonyme de cancer au stade 0",
+        ". S'accompagne de thromboses néoplasiques",
+        ". N'a occasionné aucune rupture de basale"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 13,
+      "question": "Quelle est la lésion qui définit le caractère envahissant d'un carcinome d'un revêtement malpighien ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Anomalies cyto-nucléaires",
+        ". Foyer de nécrose",
+        ". Rupture de la membrane basale",
+        ". Nombre élevé de mitoses",
+        ". Présence de cellules indifférenciées"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 14,
+      "question": "Un cancer est dit \"in situ\" lorsqu'il :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Ne dépasse pas la membrane basale",
+        ". Est encapsulé",
+        ". N'est pas métastatique",
+        ". N'envahit pas les ganglions",
+        ". A moins de 3 cm"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 15,
+      "question": "Le stroma des cancers a tous les caractères suivants, sauf un:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Il est de nature conjonctive",
+        ". Il est dépourvu de vascularisation",
+        ". Il appartient à l'organe atteint par la tumeur",
+        ". Il assure la nutrition du cancer",
+        ". Il peut avoir un aspect tuberculoïde"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 16,
+      "question": "Le stroma cancéreux est :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La réaction inflammatoire qui accompagne toute prolifération tumorale",
+        ". Le tissu conjonctif de soutien du tissu tumoral",
+        ". Un tissu néoformé de nature",
+        ". Un tissu anormal préexistant à la tumeur et modifié par elle",
+        ". Un tissu conjonctivo-vasculaire qui n’est pas nécessaire au développement des carcinomes"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 17,
+      "question": "La durée de vie d'un polynucléaire neutrophile dans un foyer inflammatoire est de :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Quelques minutes",
+        ". Quelques heures",
+        ". Quelques jours",
+        ". Plusieurs semaines",
+        ". Plusieurs mois"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 18,
+      "question": "Le facteur étiologique essentiel de l'œdème inflammatoire est:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Augmentation de la pression veineuse",
+        ". Hypoprotéinémie",
+        ". Rétention hydrosodée",
+        ". Augmentation de la perméabilité vasculaire des capillaires et des veinules",
+        ". Augmentation de la pression artérielle"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 19,
+      "question": "Lequel des éléments suivants trouve-t-on dans la paroi d'un abcès collecté:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Nécrose fibrinoïde",
+        ". Polynucléaires altérés",
+        ". Granulome en cellules épithélioïdes",
+        ". Vascularite",
+        ". Tissu conjonctif jeune"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 20,
+      "question": "Un abcès se distingue d'un phlegmon par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Richesse en polynucléaires",
+        ". Présence de polynucléaires altérés",
+        ". Aspect collecté de la lésion",
+        ". Etendue des thromboses veineuses",
+        ". Intensité de l'exsudat fibrineux"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 21,
+      "question": "On observe dans un bourgeon charnu tous les éléments suivants, sauf un. Lequel ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Dépôts fibrineux",
+        ". Polynucléaires",
+        ". Fibroblastes",
+        ". Calcifications",
+        ". Capillaires"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 22,
+      "question": "Le bourgeon charnu :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Est le mode de régénération des épithéliums",
+        ". Ne s'observe qu'au niveau de revêtement cutané",
+        ". Comporte des cellules inflammatoires",
+        ". Ne ressemble pas à un angiome",
+        ". Est un état précancéreux"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 23,
+      "question": "Une des inflammations suivantes n'est pas aiguë. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Inflammation hémorragique",
+        ". Inflammation tuberculoïde",
+        ". Inflammation gangréneuse",
+        ". Inflammation fibrineuse",
+        ". Inflammation œdémateuse"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 24,
+      "question": "Un malade est porteur de lésions de tuberculose pulmonaire nécrotique. Quelle est la nature de la nécrose ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Fibrinoïde",
+        ". Ischémique",
+        ". Caséeuse",
+        ". Purulente",
+        ". Hyaline"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 25,
+      "question": "Tous ces éléments sont en faveur d'un diagnostic histologique de tuberculose sauf un. Lequel ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Présence de cellules géantes type Langhans",
+        ". Présence de nombreux polynucléaires",
+        ". Présence de nécrose caséeuse",
+        ". Présence de cellules épithélioïdes",
+        ". Présence de lymphocytes"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 26,
+      "question": "Une des affirmations suivantes concernant les tumeurs malignes est fausse. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Elles envahissent les tissus",
+        ". Elles métastasent",
+        ". Elles récidivent fréquemment",
+        ". Leur vitesse de croissance est toujours lente",
+        ". Les caractères cellulaires sont plus ou moins normaux"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 27,
+      "question": "Parmi les cinq caractères suivants, quel est celui ou quels sont ceux propre(s) aux tumeurs malignes :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Durée de croissance lente",
+        ". Vascularisation faible",
+        ". Nécrose non fréquente",
+        ". Démarcation nette avec les tissus normaux",
+        ". Activité mitotique élevée"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 28,
+      "question": "Quels sont des tumeurs épithéliales glandulaires :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Les condylomes",
+        ". Les léiomyomes",
+        ". Les papillomes",
+        ". Les lipomes",
+        ". Les adénomes"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 29,
+      "question": "Une seule des propriétés suivantes est particulière aux tumeurs malignes. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Vitesse de croissance élevée",
+        ". Degré de différenciation faible",
+        ". Potentiel à métastaser",
+        ". Encapsulation",
+        ". Index mitotique élevé"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 30,
+      "question": "Toutes ces propositions concernant l'athérosclérose sont exactes sauf une:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Elle prédomine dans l'intima des artères",
+        ". Elle peut détruire la lame élastique interne dans les lésions très évoluées",
+        ". Elle forme des plaques qui peuvent s'ulcérer",
+        ". Elle touche surtout les grosses veines",
+        ". Elle peut être à l'origine d'anévrismes"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 31,
+      "question": "Le constituant essentiel de la sclérose est :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". L'histiocyte",
+        ". Le granulome",
+        ". La fibre collagène",
+        ". La substance hyaline",
+        ". La fibre élastique"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 32,
+      "question": "Une des propositions suivantes concernant l'athérosclérose est fausse : laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Débute dans l'intima",
+        ". Intéresse les artères de la grande circulation",
+        ". Localisation préférentielle aux bifurcations et aux points de départ des collatérales",
+        ". Richesse en lipides",
+        ". Ne favorise pas les thromboses"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 33,
+      "question": "Les lésions microscopiques de l'athérosclérose :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Comportent des dépôts glycogéniques",
+        ". Peuvent se calcifier",
+        ". Débutent dans l'intima veineux",
+        ". Sont riches en polynucléaires",
+        ". Sont réversibles au stade compliqué"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 34,
+      "question": "Les images initiales de l'athérosclérose comportent :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une plaque d'œdème de l’adventice",
+        ". Une nécrose fibrinoïde sous-intimale",
+        ". Un dédoublement de la limitante élastique interne",
+        ". Une accumulation de cellules spumeuses",
+        ". Une fibrose du média"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 35,
+      "question": "Parmi les lésions suivantes de l'athérosclérose, laquelle ou lesquelles est (sont) réversible(s) ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Points lipidiques",
+        ". Stries lipidiques",
+        ". Pustules athéromateuses",
+        ". Plaques d'athérome",
+        ". Plaques gélatineuses (ou mucoïdes)"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 36,
+      "question": "Parmi les propositions suivantes concernant l'athérosclérose, indiquez celle qui est la complication majeure:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Elle lèse les artères de moyen et de gros calibre",
+        ". Elle rétrécit progressivement la lumière artérielle",
+        ". Elle représente le point d'appel d'une thrombose",
+        ". La migration d'un fragment de plaque d'athérome est responsable d'embolie pulmonaire",
+        ". Elle fragilise la paroi artérielle et donne alors naissance à un anévrysme"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 37,
+      "question": "L'œdème inflammatoire a tous les caractères suivants, sauf un:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Il est lié à une augmentation de la perméabilité des capillaires",
+        ". Il peut se collecter dans une cavité naturelle",
+        ". Il peut évoluer vers la fibrose",
+        ". Il est dû à une congestion passive",
+        ". Il est riche en protéines"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 38,
+      "question": "A l'examen anatomique d'un organe remanié par un infarctus récent de moins de 5 jours, on retrouve : la ou les lésion(s) suivante(s) :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Nombreux macrophages",
+        ". Nécrose caséeuse",
+        ". Fibrose",
+        ". Infiltrat à polynucléaires",
+        ". Nécrose fibrinoïde"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 39,
+      "question": "L'évolution habituelle d'un infarctus est :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La suppuration",
+        ". La calcification",
+        ". Le ramollissement",
+        ". La sclérose",
+        ". Le kystisation"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 40,
+      "question": "Toutes les propositions sur l'infarctus sont vraies sauf une :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Est une nécrose ischémique",
+        ". Peut exister sans sténose des artères irriguant le territoire correspondant",
+        ". Est parfois provoqué par une embolie",
+        ". Est consécutif à une ischémie lente",
+        ". Est parfois provoqué par une thrombose oblitérante"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 41,
+      "question": "Parmi les cellules des foyers inflammatoires, quelle est celle qui mérite le qualificatif de \"macrophage\" ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Polynucléaire neutrophile",
+        ". Polynucléaire éosinophile",
+        ". Lymphocyte",
+        ". Histiocyte",
+        ". Plasmocyte"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 42,
+      "question": "Dans l'inflammation tuberculeuse, la nécrose caséeuse peut évoluer vers toutes les situations ci-dessous sauf une. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Ramollissement",
+        ". Calcification",
+        ". Evacuation par un conduit naturel",
+        ". Sclérose d'enkystement",
+        ". Résorption spontanée"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 43,
+      "question": "Dans la première phase du processus inflammatoire, quelle est la cellule siégeant dans le tissu conjonctif qui est capable de libérer des substances vasoactives ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Polynucléaire neutrophile",
+        ". Fibroblaste",
+        ". Mastocyte",
+        ". Plasmocyte",
+        ". Histiocyte"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 44,
+      "question": "Les propositions suivantes sont des médiateurs chimiques intervenant plus particulièrement dans la phase vasculosanguine de la réaction inflammatoire sauf une. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Sérotonine",
+        ". Histamine",
+        ". Prostaglandines",
+        ". Kinines",
+        ". Lymphokines"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 45,
+      "question": "Parmi les lésions suivantes, laquelle est la plus évocatrice de l'inflammation tuberculeuse ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Exsudat",
+        ". Sclérose",
+        ". Granulome épithélioïde et gigantocellulaire",
+        ". Nécrose caséeuse",
+        ". Calcifications"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 46,
+      "question": "Une des cellules inflammatoires suivantes est évocatrice d'une inflammation allergique. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Lymphocyte",
+        ". Polynucléaire neutrophile",
+        ". Polynucléaire éosinophile",
+        ". Plasmocyte",
+        ". Polynucléaire basophile"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 47,
+      "question": "Parmi les lésions suivantes, quelle(s) est (sont) celle(s) qui correspond(nt) à une inflammation non granulomateuse ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Sarcoïdose",
+        ". Abcès staphylococcique",
+        ". Maladie de Crohn",
+        ". Lèpre",
+        ". Tuberculose"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 48,
+      "question": "Quel est le seul élément permettant de différencier avec certitude une tumeur maligne d'une tumeur bénigne ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Nécrose",
+        ". Infiltration",
+        ". Récidive",
+        ". Anomalies cytonucléaires",
+        ". Métastase"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 49,
+      "question": "Toutes ces propositions concernant le syndrome cholestatique sont exactes sauf une:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Il y a une augmentation de taux de bilirubine conjugué",
+        ". Il y a une augmentation de taux des acides (sels) biliaires secondaires",
+        ". Le patient peut avoir le prurit",
+        ". L’hémorragie peut survenir à cause de l’hypoprothrombinémie",
+        ". L’hypercholestérolémie est essentielle"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 50,
+      "question": "Une des propositions suivantes concernant l'ictère de charge est fausse : laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Le foie excrète une forte quantité de bilirubine conjuguée",
+        ". Les selles sont très colorées",
+        ". Le stercobilinogène fécal est diminué",
+        ". Les urines contiennent beaucoup d'urobiline",
+        ". L’ictère additionné peut développer à cause de forte concentration du pigment dans la bile"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 51,
+      "question": "Une des propositions suivantes concernant l'hémolyse intravasculaire est fausse : laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Elle peut être provoquée par des substances toxiques, des toxines microbiennes ou des venins",
+        ". Elle peut être provoquée par des prothèses valvulaires, rein artificiel, micro-angiopathie thrombotique",
+        ". Elle peut être provoquée par des parasites intraglobulaires",
+        ". La bilirubine indirecte est diminuée",
+        ". Elle peut donner l’hémoglobinurie"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 52,
+      "question": "Toutes les propositions sur l'ictère cholestatique sont vraies sauf une :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Ictères à bilirubine non conjuguée",
+        ". Urines jaune foncées",
+        ". Selles décolorées",
+        ". Ictères au cours des infections bactériennes",
+        ". Ictères souvent associés avec prurit"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 53,
+      "question": "Une absence totale de la glycuronyl-transférase, enzyme pour la conjugaison de la bilirubine, se trouve",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Dans la maladie de Gilbert",
+        ". Dans la maladie de Crigler-Najjar type I",
+        ". Dans la maladie de Crigler-Najjar type II",
+        ". Dans le syndrome de Lucey-Driscoll",
+        ". Dans la maladie de Dubin-Johnson"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 54,
+      "question": "Ictères à prédominante hyperbilirubinémie libre se trouve dans :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Les hépatites virales",
+        ". Les hépatites médicamenteuses",
+        ". Les anémies hémolytiques",
+        ". Le carcinome de la tête du pancréas",
+        ". Le syndrome de Rotor"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 55,
+      "question": "L'ictère est :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". un phénomène inflammatoire",
+        ". une imprégnation des tissus cutanés par l'albumine",
+        ". une affection virale",
+        ". une coloration jaune de la peau",
+        ". dû à une imprégnation des tissus par la bilirubine"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 56,
+      "question": "Chez un malade présentant un ictère avec urines foncées et selles blanches, parmi les diagnostics suivants, quel est celui qui est plausible ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". la maladie de Minkowski Chauffard",
+        ". la maladie de Gilbert",
+        ". le cancer de la tête du pancréas",
+        ". le paludisme",
+        ". la cirrhose alcoolique"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 57,
+      "question": "Dans la maladie de Gilbert, il existe :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". une augmentation de la leucocytose",
+        ". une augmentation des transaminases ALAT",
+        ". une augmentation des transaminases ASAT",
+        ". une augmentation des phosphatases alcalines",
+        ". une augmentation de la bilirubine libre"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 58,
+      "question": "Parmi les propositions suivantes, concernant l'ictère observé au cours de la maladie de Gilbert, indiquer celle(s) exacte(s).",
+      "images": [],
+      "image": "",
+      "options": [
+        ". il s'accompagne d'urines foncées",
+        ". il s'accompagne de selles plus colorées",
+        ". il est favorisé par le jeûne",
+        ". il est lié à une augmentation de la bilirubine conjuguée",
+        ". il s'accompagne d'une augmentation des gamma GT"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 59,
+      "question": "L'hyperuricémie peut être due à tous les mécanismes suivants sauf un. Lequel ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Excès d'apport alimentaire des purines",
+        ". Excès de catabolisme cellulaire",
+        ". Excès de synthèse des purines",
+        ". Défaut d'élimination rénale de l'acide urique",
+        ". Défaut d'élimination intestinale de l'acide urique"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 60,
+      "question": "Toutes ces propositions concernant la goutte sont exactes sauf une:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La goutte résulte de la précipitation dans les tissus d’acide urique, essentiellement sous forme de cristaux d'urate de sodium.",
+        ". Ses localisations préférentielles sont la peau, les articulations et le foie",
+        ". La crise douloureuse aiguë classique de la goutte est due à une inflammation exsudative aiguë",
+        ". Son aspect microscopique peut être confondu avec la tuberculose",
+        ". La précipitation peut être augmenté lors de l’insuffisant rénal"
+      ],
+      "correctIndex": 1
+    }
+  ]
+}
