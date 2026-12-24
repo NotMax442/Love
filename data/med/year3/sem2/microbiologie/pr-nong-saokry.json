@@ -1,0 +1,316 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "La trichocéphlose est une maladie parasitaire causée par le parasite:",
+      "options": ["Trichuris trichiura", "Enterobius vermicularis", "Entamœba histolytica.", "Balantidium coli", "Microsporidie"],
+      "correctIndex": 0
+    },
+    {
+      "id": 2,
+      "question": "Le réservoir du Trichocéphale est :",
+      "options": ["Strictement humain", "Strictement animal", "L’homme et animal", "Dans le sol et l’eau", "Dans le sol, l’eau et les légumes."],
+      "correctIndex": 0
+    },
+    {
+      "id": 3,
+      "question": "La forme de résistance et de dissémination du parasite est la forme :",
+      "options": ["kystique", "Trophozoite", "Végétative", "Trophozoite et végétative", "Kystique et trophozoite"],
+      "correctIndex": 0
+    },
+    {
+      "id": 4,
+      "question": "« Les vers adultes, longs d'environ 5 cm, ont un aspect caractéristique : la partie antérieure du corps, filiforme, est suivie d'une partie postérieure un peu moins longue, renflée « en banane ». La couleur varie du blanc au rougeâtre. » indique la morphologie du :",
+      "options": ["Trichomonas", "Trichocéphale", "Giardiose", "Balantidiose", "Divers (autres)"],
+      "correctIndex": 1
+    },
+    {
+      "id": 5,
+      "question": "La transmission du trichocéphale se fait par :",
+      "options": ["Voie orale", "Voie aérienne", "Contact direct", "Contact indirect", "Divers (autres)"],
+      "correctIndex": 0
+    },
+    {
+      "id": 6,
+      "question": "La durée du période d’incubation du trichocéphale est environ :",
+      "options": ["1 mois", "1 à 3 semaines", "7 à 14 jours", "2 mois", "15 à 20 jours"],
+      "correctIndex": 0
+    },
+    {
+      "id": 7,
+      "question": "Le diagnostic du trichocéphale se fait par :",
+      "options": ["Des signes cliniques", "Examen parasitologique des selles", "Examen parasitologique des selles ou sur pièce opératoire après appendicectomie.", "Examen parasitologique des selles ou sur pièce opératoire après biopsie de l’intestin grêle.", "Coproculture"],
+      "correctIndex": 2
+    },
+    {
+      "id": 8,
+      "question": "Parmi les 5 complications ci-dessous, il y a une complication qui n’est pas la complication du trichocéphale :",
+      "options": ["Appendicite", "Prolapsus rectaux", "Anémie", "Perforation intestinale", "Diarrhées sanglantes"],
+      "correctIndex": 3
+    },
+    {
+      "id": 9,
+      "question": "Evolution du trichocéphale :",
+      "options": ["Le parasite présente une résistance aux médicaments anti-parasitaires couramment utilisés.", "Le parasite ne présente pas de résistance aux médicaments anti-parasitaires couramment utilisés.", "Dans certains cas vers la guérison spontanée", "La guérison est obtenue 100% des cas sous traitement bien conduit.", "Divers (autres)"],
+      "correctIndex": 0
+    },
+    {
+      "id": 10,
+      "question": "Oxyure est une parasitose intestinale bénigne causée par un ver rond appelé :",
+      "options": ["Cryptosporidium", "Microsporidie", "Enterobius vermicularis", "Entamœba histolytica", "Divers (autres)"],
+      "correctIndex": 2
+    },
+    {
+      "id": 11,
+      "question": "Le réservoir de l’oxyure est :",
+      "options": ["Dans le sol et l’eau", "Strictement animal", "L’homme et animal", "L’homme", "Dans le sol, l’eau et les légumes."],
+      "correctIndex": 3
+    },
+    {
+      "id": 12,
+      "question": "Oxyurose est principalement rencontré chez les :",
+      "options": ["Adultes", "Personnes âgées", "Enfants", "Enfants et adultes", "Tous âges."],
+      "correctIndex": 2
+    },
+    {
+      "id": 13,
+      "question": "L’oxyurose mesure :",
+      "options": ["8 à 13 mm pour le mâle et 1 à 4 mm pour la femelle.", "1 à 4 mm pour le mâle et 8 à 13 mm pour la femelle", "2 à 6 mm pour le mâle et 10 à 15 mm pour la femelle", "8 à 13 mm pour le mâle et 10 à 15 mm pour la femelle", "Divers (autres)"],
+      "correctIndex": 1
+    },
+    {
+      "id": 14,
+      "question": "Les œufs de l’oxyurose mesurent :",
+      "options": ["De 40 à 45 μm de long par 20 à 25 μm de large.", "De 65 à 80 μm de long par 10 à 20 μm de large.", "De 20 à 30 μm de long par 5 à 15 μm de large.", "De 10 à 15 μm de long par 40 à 50 μm de large.", "Divers (autres)"],
+      "correctIndex": 4
+    },
+    {
+      "id": 15,
+      "question": "Le diagnostic de l’oxyurose repose sur :",
+      "options": ["Coproculture", "Hémoculture", "Biopsie du foie", "Examen des selles", "Examen LCR"],
+      "correctIndex": 3
+    },
+    {
+      "id": 16,
+      "question": "Complication de l’oxyurose:",
+      "options": ["Infectieuses urogénitale", "Abcès du foie", "Cancer du colon", "Méningite", "Encéphalite"],
+      "correctIndex": 0
+    },
+    {
+      "id": 17,
+      "question": "Les réponses suivantes sont des complications de l’oxyurose sauf :",
+      "options": ["Infection urinaire", "Vulvo-vaginite", "Salpingite", "Insuffisante rénale aigue", "Appendicite"],
+      "correctIndex": 3
+    },
+    {
+      "id": 18,
+      "question": "Cherchez une complication qui n’est pas la complication de l’oxyure :",
+      "options": ["Infection urinaire", "Vulvo-vaginite", "Endométrite", "Salpingite.", "Prostatite"],
+      "correctIndex": 4
+    },
+    {
+      "id": 19,
+      "question": "Le symptôme de l’oxyure est :",
+      "options": ["Dysentery", "Fièvre et céphalée", "Vomissement", "Irritabilité. Agitations", "Démangeaisons de la bouche"],
+      "correctIndex": 3
+    },
+    {
+      "id": 20,
+      "question": "Toxocara canis est un helminthe de la classe des :",
+      "options": ["Cestodes", "Nématodes", "Trématodes", "Bactéries", "Virus"],
+      "correctIndex": 1
+    },
+    {
+      "id": 21,
+      "question": "La Toxocara canis vit dans :",
+      "options": ["L’estomac du chien", "Les cellules du chien", "Le duodéno-jéjunum du chien", "Le foie du chien", "Le poumon du chien"],
+      "correctIndex": 2
+    },
+    {
+      "id": 22,
+      "question": "La taille du toxocara canis est que :",
+      "options": ["Le mâle mesure de 2 à 6 cm de long et la femelle mesure 4 à 5 cm", "Le mâle mesure de 12 à 18 cm de long et la femelle mesure 20 à 25 cm", "Le mâle mesure de 1 à 3 cm de long et la femelle mesure 2 à 4 cm", "Le mâle mesure de 20 à 30 cm de long et la femelle mesure 30 à 40 cm", "Divers (autres)"],
+      "correctIndex": 1
+    },
+    {
+      "id": 23,
+      "question": "La durée de l'embryonnement du toxocara canis dans le milieu extérieur dans des conditions de températures optimales est de :",
+      "options": ["3 jours", "7 jours", "12 jours", "21 jours", "Divers (autres)"],
+      "correctIndex": 3
+    },
+    {
+      "id": 24,
+      "question": "L’agent pathogène de l’amibiase est :",
+      "options": ["Toxocara canis", "Cryptosporidium", "Trichocéphale", "Entamœba histolytica.", "Balantidium coli"],
+      "correctIndex": 3
+    },
+    {
+      "id": 25,
+      "question": "Entamœba histolytica existe sous :",
+      "options": ["1 forme", "2 formes", "3 formes", "4 formes", "5 formes"],
+      "correctIndex": 2
+    },
+    {
+      "id": 26,
+      "question": "Le diagnostic de l’amibiase repose sur :",
+      "options": ["Examen para cliniques", "Contact avec un amibien connu", "Homosexualité", "Examen para cliniques, Contact avec un amibien connu", "Examen para cliniques, Contact avec un amibien connu, Homosexualité"],
+      "correctIndex": 3
+    },
+    {
+      "id": 27,
+      "question": "La balantidiase ou balantidiose est due à :",
+      "options": ["un parasite monocellulaire", "un parasite bicellulaire", "un parasite polycellulaire", "une bactérie", "un virus"],
+      "correctIndex": 0
+    },
+    {
+      "id": 28,
+      "question": "La morphologie du balantidiose existe sous :",
+      "options": ["1 forme", "2 formes", "3 formes", "4 formes", "5 formes"],
+      "correctIndex": 1
+    },
+    {
+      "id": 29,
+      "question": "Le symptôme du balantidiose est :",
+      "options": ["Dysentérique avec diarrhées", "Céphalée intense", "Toux sec", "Fièvre élevée", "Angine de poitrine"],
+      "correctIndex": 0
+    },
+    {
+      "id": 30,
+      "question": "Evolution du balantidiose:",
+      "options": ["Encéphalite", "Méningite", "Anémie hypochrome macrocytaire", "Perforation intestinale", "Insuffisance rénale aiguë"],
+      "correctIndex": 2
+    },
+    {
+      "id": 31,
+      "question": "Prévention du balantidiose",
+      "options": ["Hygiène personnel et communauté.", "Evitez le contact avec tous les hommes", "Se laver les mains après de manipuler les aliments et après les repas", "Vaccin anti balantidiose", "Chimio prophylaxie"],
+      "correctIndex": 0
+    },
+    {
+      "id": 32,
+      "question": "Le Giardia Duodenalis est classé dans le groupe des:",
+      "options": ["Bactéries", "Levures", "Protozoaires", "Cestodes", "Nématodes"],
+      "correctIndex": 2
+    },
+    {
+      "id": 33,
+      "question": "Le Giardia est répandu dans :",
+      "options": ["Le monde entier", "Seulement en Asie", "En Afrique", "En Amérique du nord", "Divers"],
+      "correctIndex": 0
+    },
+    {
+      "id": 34,
+      "question": "Le Trophozoite du Giardia est de la forme :",
+      "options": ["Face dorsale est concave", "8 à 10 μm de diamètre", "La paroi est épaisse (0,3 à 0,5 μm) donne un aspect de double membrane.", "4 paires de flagelles sont réparties sur chaque face et assurent la mobilité", "Divers"],
+      "correctIndex": 3
+    },
+    {
+      "id": 35,
+      "question": "Facteurs de risque pour la transmission du giardiase :",
+      "options": ["Manger des végétaux crus", "Natation dans les rivières, lacs", "Contact avec des jeunes enfants portant des couches (personnel des crèches)", "Des voyageurs dans les pays non endémiques", "Manger des végétaux crus, Natation dans les rivières, lacs, Contact avec des jeunes enfants portant des couches (personnel des crèches)"],
+      "correctIndex": 4
+    },
+    {
+      "id": 36,
+      "question": "Période d’incubation du giardiasis :",
+      "options": ["1-2 jours", "1-2 semaines", "2-4 semaines", "2-3 mois", "3-4 mois"],
+      "correctIndex": 1
+    },
+    {
+      "id": 37,
+      "question": "Le diagnostic différentiel du giardiose :",
+      "options": ["Cryptosporidiose", "Amibiasis", "Taeniasis", "Ankylostomiasis", "Oxyurose"],
+      "correctIndex": 0
+    },
+    {
+      "id": 38,
+      "question": "La trichomonas intestinale est une maladie parasitaire causée par :",
+      "options": ["un protozoaire flagellé", "un protozoaire non flagellé", "un parasite bicellulaire", "un parasite Trichuris trichiura", "un parasite Entamœba histolytica."],
+      "correctIndex": 0
+    },
+    {
+      "id": 39,
+      "question": "La taille du trichomonas intestinale mesure :",
+      "options": ["3 à 5 μm de long et 20-25 μm de large", "6 à 9 μm de long et 26-30 μm de large", "10 à 13 μm de long et 31-35 μm de large", "15 à 20 μm de long et 36-40 μm de large", "9 à 14 μm de long et 7-19 μm de large"],
+      "correctIndex": 4
+    },
+    {
+      "id": 40,
+      "question": "Le trichomonas intestinal a une forme :",
+      "options": ["Sphérique pointue aux 2 extrémités.", "En amande ovalée aux 2 extrémités.", "En amande pointue aux 2 extrémités.", "En filiforme", "Ovoïde ovalée aux 2 extrémités"],
+      "correctIndex": 2
+    },
+    {
+      "id": 41,
+      "question": "Le trichomonas intestinal comporte :",
+      "options": ["6 flagelles antérieurs : 5 flagelles se dirigent vers l’avant et 1 flagelle se dirige vers l’arrière", "5 flagelles antérieurs : 3 flagelles se dirigent vers l’avant et 2 flagelles se dirigent vers l’arrière", "4 flagelles antérieurs : 3 flagelles se dirigent vers l’avant et 1 flagelle se dirige vers l’arrière", "5 flagelles antérieurs : 4 flagelles se dirigent vers l’avant et 1 flagelle se dirige vers l’arrière", "3 flagelles antérieurs : 2 flagelles se dirigent vers l’avant et 1 flagelle se dirige vers l’arrière"],
+      "correctIndex": 3
+    },
+    {
+      "id": 42,
+      "question": "La période d'incubation du trichomonas uro-génital est en moyenne de :",
+      "options": ["3 jours", "4 jours", "5 jours", "6 jours", "7 jours"],
+      "correctIndex": 4
+    },
+    {
+      "id": 43,
+      "question": "La cryptosporidiose est due à un parasite :",
+      "options": ["Intracellulaire", "Extracellulaire", "Intra et extracellulaire", "Gastro-entérite", "Intra colite"],
+      "correctIndex": 0
+    },
+    {
+      "id": 44,
+      "question": "L’homme se contamine du cryptosporidiose par ingestion des :",
+      "options": ["Ookystes non sporulés de cryptosporidium", "Ookystes sporulés de cryptosporidium", "kystes de cryptosporidium", "Larves de cryptosporidium", "Divers (autres)"],
+      "correctIndex": 1
+    },
+    {
+      "id": 45,
+      "question": "Le réservoir du cryptosporidiose est que :",
+      "options": ["L’homme", "Le sol", "De nombreuses espèces animales", "L’eau", "Divers (autres)"],
+      "correctIndex": 2
+    },
+    {
+      "id": 46,
+      "question": "Le Cryptosporidium est localisé essentiellement dans :",
+      "options": ["Le colon", "L’intestin grêle", "Les cellules", "Le foie", "Le poumon"],
+      "correctIndex": 1
+    },
+    {
+      "id": 47,
+      "question": "L’évolution du microsporidiose peut en outre :",
+      "options": ["Se disséminer dans l'organisme (sinus, voies biliaires, poumons).", "Se guérir spontané", "Anémie hypochrome macrocytaire", "Perforation gastrique", "Péritonite"],
+      "correctIndex": 0
+    },
+    {
+      "id": 48,
+      "question": "Réservoirs du dientamoeba fragilis :",
+      "options": ["Cochon", "Homme", "Boeuf", "Chien", "Chat"],
+      "correctIndex": 1
+    },
+    {
+      "id": 49,
+      "question": "Symptomes du dientamoeba fragilis :",
+      "options": ["Anémie", "Flatulence", "Constipation", "Somnolence", "Dysenterie"],
+      "correctIndex": 1
+    },
+    {
+      "id": 50,
+      "question": "Diagnostic du dientamoeba fragilis :",
+      "options": ["Hémoculture", "Coproculture", "Biopsie de l’intestin", "LCR", "Examen parasitologique des selles"],
+      "correctIndex": 4
+    },
+    {
+      "id": 51,
+      "question": "Trichomonas tenax est classé dans le groupe :",
+      "options": ["Nématodes", "Cestodes", "Mammifères", "Protozoaires", "Divers"],
+      "correctIndex": 3
+    },
+    {
+      "id": 52,
+      "question": "Morphologie du trichomonas tenax",
+      "options": ["Plus grand parmi les trois Trichomonas de l'homme", "Avec de forme kystique", "Possède un axostyle court", "2 flagelles antérieurs", "6 à 8 microns de long sur 5 à 6 de large"],
+      "correctIndex": 2
+    }
+  ]
+}
