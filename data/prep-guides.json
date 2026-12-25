@@ -1,0 +1,131 @@
+[
+  {
+    "slug": "year-2-anatomy",
+    "title": {
+      "en": "How to Study UHS Year 2 Anatomy",
+      "km": "របៀបសិក្សាកាយវិភាគសាស្ត្រឆ្នាំទី២ UHS"
+    },
+    "description": {
+      "en": "A practical, step-by-step approach to revising UHS Year 2 anatomy with regional maps, active recall, and question practice.",
+      "km": "វិធីសាស្ត្រជាក់ស្តែងជាជំហានៗសម្រាប់រំលឹកកាយវិភាគសាស្ត្រឆ្នាំទី២ UHS ដោយប្រើផែនទីតំបន់ ការរំលឹកដោយខ្លួនឯង និងការអនុវត្តសំណួរ។"
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Build a regional map before memorizing details",
+          "km": "បង្កើតផែនទីតំបន់មុនចងចាំព័ត៌មានលម្អិត"
+        },
+        "text": {
+          "en": "Start each region with its boundaries and major landmarks. Add the organs, spaces, muscles, vessels, and nerves in layers, then describe how they relate to one another. For abdominal and pelvic topics, draw simple diagrams and label the route or position of each structure using your lecture material as the reference.",
+          "km": "ចាប់ផ្តើមតំបន់នីមួយៗដោយកំណត់ព្រំដែន និងចំណុចសម្គាល់សំខាន់ៗ។ បន្ថែមសរីរាង្គ ចន្លោះ សាច់ដុំ សរសៃឈាម និងសរសៃប្រសាទជាស្រទាប់ៗ រួចពន្យល់ទំនាក់ទំនងរវាងពួកវា។ សម្រាប់មេរៀនពោះ និងអាងត្រគាក គូរគំនូសតាងសាមញ្ញ ហើយដាក់ស្លាកផ្លូវ ឬទីតាំងរចនាសម្ព័ន្ធនីមួយៗ ដោយយោងតាមមេរៀនរបស់អ្នក។"
+        }
+      },
+      {
+        "title": {
+          "en": "Use short recall cycles",
+          "km": "ប្រើវគ្គរំលឹកខ្លីៗ"
+        },
+        "text": {
+          "en": "After a small topic, close your notes and redraw or explain the region from memory. Check what you missed, correct the diagram, and turn only the difficult facts into review prompts. Return to those prompts over several days rather than rereading the entire chapter in one sitting.",
+          "km": "បន្ទាប់ពីរៀនប្រធានបទតូចមួយ បិទកំណត់ត្រា ហើយគូរឡើងវិញ ឬពន្យល់តំបន់នោះពីការចងចាំ។ ពិនិត្យអ្វីដែលភ្លេច កែគំនូសតាង ហើយបង្កើតសំណួររំលឹកតែសម្រាប់ចំណុចពិបាក។ ត្រឡប់មកមើលសំណួរទាំងនោះក្នុងរយៈពេលច្រើនថ្ងៃ ជំនួសឱ្យអានជំពូកទាំងមូលម្តងទៀតក្នុងពេលតែមួយ។"
+        }
+      },
+      {
+        "title": {
+          "en": "Practise spatial and exam questions",
+          "km": "ហាត់សំណួរលំហ និងសំណួរប្រឡង"
+        },
+        "text": {
+          "en": "Use labelled illustrations, models, and practical-session material to practise identifying structures from different views. Then answer questions without looking at the options first: explain the relationship or landmark being tested, choose an answer, and review the reasoning against your official course notes.",
+          "km": "ប្រើរូបភាពមានស្លាក គំរូ និងសម្ភារម៉ោងអនុវត្ត ដើម្បីហាត់សម្គាល់រចនាសម្ព័ន្ធពីទិសផ្សេងៗ។ បន្ទាប់មកឆ្លើយសំណួរដោយមិនមើលជម្រើសជាមុន៖ ពន្យល់ទំនាក់ទំនង ឬចំណុចសម្គាល់ដែលកំពុងសួរ ជ្រើសរើសចម្លើយ ហើយផ្ទៀងផ្ទាត់ហេតុផលជាមួយកំណត់ត្រាផ្លូវការរបស់អ្នក។"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "exam-revision-plan",
+    "title": {
+      "en": "Plan a UHS Exam Revision Week",
+      "km": "រៀបចំផែនការរំលឹកមេរៀនប្រឡង UHS ក្នុងមួយសប្តាហ៍"
+    },
+    "description": {
+      "en": "A flexible weekly study plan for medical students that balances course review, active recall, question practice, and rest.",
+      "km": "ផែនការសិក្សាប្រចាំសប្តាហ៍ដែលអាចបត់បែនបាន សម្រាប់និស្សិតវេជ្ជសាស្ត្រ ដើម្បីថ្លឹងថ្លែងការរំលឹកមេរៀន ការរំលឹកដោយខ្លួនឯង ការអនុវត្តសំណួរ និងការសម្រាក។"
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Start with a realistic topic list",
+          "km": "ចាប់ផ្តើមដោយបញ្ជីប្រធានបទដែលអាចធ្វើបាន"
+        },
+        "text": {
+          "en": "List the subjects and examinable topics, then mark each one as familiar, uncertain, or not yet reviewed. Break broad subjects into manageable blocks. Put the topics that need the most work early in the week, while leaving time to revisit them after a gap.",
+          "km": "រាយបញ្ជីមុខវិជ្ជា និងប្រធានបទដែលត្រូវប្រឡង រួចសម្គាល់ថាប្រធានបទនីមួយៗស្គាល់ហើយ មិនប្រាកដ ឬមិនទាន់រំលឹក។ បំបែកមុខវិជ្ជាធំៗជាផ្នែកដែលអាចគ្រប់គ្រងបាន។ ដាក់ប្រធានបទដែលត្រូវការការងារច្រើននៅដើមសប្តាហ៍ ហើយទុកពេលត្រឡប់មករំលឹកម្ដងទៀតក្រោយពេលចន្លោះ។"
+        }
+      },
+      {
+        "title": {
+          "en": "Mix review with retrieval practice",
+          "km": "លាយការរំលឹកជាមួយការហាត់ទាញយកចំណេះដឹង"
+        },
+        "text": {
+          "en": "For each block, briefly review a trusted course source, close it, and write or explain the key ideas from memory. Follow with practice questions, then use incorrect or uncertain answers to choose the next review task. Keep an error list of concepts to revisit, not just a list of scores.",
+          "km": "សម្រាប់ផ្នែកនីមួយៗ រំលឹកឯកសារសិក្សាដែលទុកចិត្តបានក្នុងរយៈពេលខ្លី បិទឯកសារ ហើយសរសេរ ឬពន្យល់គំនិតសំខាន់ៗពីការចងចាំ។ បន្ទាប់មកអនុវត្តសំណួរ ហើយប្រើចម្លើយខុស ឬមិនប្រាកដ ដើម្បីជ្រើសរើសកិច្ចការរំលឹកបន្ទាប់។ កត់ត្រាគំនិតដែលត្រូវត្រឡប់មករំលឹក មិនមែនតែពិន្ទុទេ។"
+        }
+      },
+      {
+        "title": {
+          "en": "Protect time for rest and a final check",
+          "km": "រក្សាពេលសម្រាក និងការត្រួតពិនិត្យចុងក្រោយ"
+        },
+        "text": {
+          "en": "Use focused study periods with short breaks, and schedule sleep rather than trading it for another late review session. Near the exam, revisit the error list and the hardest diagrams or processes. Confirm logistics and use your instructors' guidance for the exam format and required content.",
+          "km": "សិក្សាជាវគ្គផ្តោតអារម្មណ៍ និងសម្រាកខ្លីៗ ហើយរៀបចំពេលគេង ជំនួសឱ្យការលះបង់ការគេងដើម្បីអានយប់ជ្រៅ។ ជិតដល់ថ្ងៃប្រឡង ត្រឡប់មកមើលបញ្ជីកំហុស និងគំនូសតាង ឬដំណើរការដែលពិបាកបំផុត។ បញ្ជាក់ព័ត៌មានប្រឡង ហើយអនុវត្តតាមការណែនាំរបស់គ្រូអំពីទម្រង់ និងខ្លឹមសារដែលត្រូវរៀន។"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "anki-export",
+    "title": {
+      "en": "How to Use the Anki Export Feature",
+      "km": "របៀបប្រើមុខងារនាំចេញទៅ Anki"
+    },
+    "description": {
+      "en": "Learn how to select saved missed questions, export them from TestforUHS, and review the resulting cards in Anki.",
+      "km": "ស្វែងយល់ពីរបៀបជ្រើសរើសសំណួរដែលបានរក្សាទុក នាំចេញពី TestforUHS និងរំលឹកកាតដែលបានបង្កើតក្នុង Anki។"
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Choose questions that will help future review",
+          "km": "ជ្រើសរើសសំណួរដែលមានប្រយោជន៍សម្រាប់ការរំលឹកពេលក្រោយ"
+        },
+        "text": {
+          "en": "Open My Account and find the saved-question vault. Select the questions you want to keep practising, then choose the Anki export action. Prefer questions that test one clear learning point; very long prompts may be harder to review as cards.",
+          "km": "បើកគណនីរបស់ខ្ញុំ ហើយស្វែងរកឃ្លាំងសំណួរដែលបានរក្សាទុក។ ជ្រើសរើសសំណួរដែលអ្នកចង់បន្តហាត់ រួចជ្រើសសកម្មភាពនាំចេញទៅ Anki។ គួរជ្រើសសំណួរដែលសាកល្បងចំណុចរៀនច្បាស់លាស់មួយ ព្រោះសំណួរវែងពេកអាចពិបាករំលឹកជាកាត។"
+        }
+      },
+      {
+        "title": {
+          "en": "Export and import the text file",
+          "km": "នាំចេញ និងនាំចូលឯកសារអត្ថបទ"
+        },
+        "text": {
+          "en": "Download the export file and keep it in a place you can find. In Anki, use its import option and review the detected field separator and card fields before confirming. Check a few imported cards for line breaks, special characters, and the question-and-answer order.",
+          "km": "ទាញយកឯកសារនាំចេញ ហើយរក្សាទុកនៅទីតាំងដែលអ្នកអាចស្វែងរកបាន។ ក្នុង Anki ប្រើមុខងារនាំចូល ហើយពិនិត្យសញ្ញាបំបែកវាល និងវាលកាតដែលបានរកឃើញមុនបញ្ជាក់។ ពិនិត្យកាតដែលបាននាំចូលមួយចំនួន ដើម្បីមើលការចុះបន្ទាត់ តួអក្សរពិសេស និងលំដាប់សំណួរ-ចម្លើយ។"
+        }
+      },
+      {
+        "title": {
+          "en": "Review consistently and check source material",
+          "km": "រំលឹកជាប្រចាំ និងផ្ទៀងផ្ទាត់ជាមួយឯកសារដើម"
+        },
+        "text": {
+          "en": "Use Anki's review schedule in manageable daily sessions. If a card is ambiguous or appears incorrect, edit or suspend it and verify the underlying point against your official notes or instructor. Exporting is a study aid; it does not replace the source material or guarantee that every question is error-free.",
+          "km": "ប្រើកាលវិភាគរំលឹករបស់ Anki ជាវគ្គប្រចាំថ្ងៃដែលអាចគ្រប់គ្រងបាន។ ប្រសិនបើកាតមិនច្បាស់ ឬហាក់ដូចជាមិនត្រឹមត្រូវ កែសម្រួល ឬផ្អាកកាតនោះ ហើយផ្ទៀងផ្ទាត់ចំណុចមូលដ្ឋានជាមួយកំណត់ត្រាផ្លូវការ ឬគ្រូរបស់អ្នក។ ការនាំចេញគ្រាន់តែជាជំនួយសិក្សា មិនជំនួសឯកសារដើម និងមិនធានាថាសំណួរទាំងអស់គ្មានកំហុសទេ។"
+        }
+      }
+    ]
+  }
+]

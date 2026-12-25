@@ -82,10 +82,41 @@ async function fetchSubjectQuestionCount(major, year, semester, subject, profess
 
 document.addEventListener('DOMContentLoaded', async () => {
   await loadManifestData();
+  updateYearCardVisibility();
   setupNavigation();
   restoreLastView();
   initUpdateSystem();
 });
+
+function getAvailableSubjects(major, year, semester) {
+  const subjects = manifestData[major]?.[year]?.[semester] || {};
+  return Object.entries(subjects)
+    .filter(([, professors]) => Array.isArray(professors) && professors.length > 0)
+    .map(([subject]) => subject);
+}
+
+function getAvailableSemesters(major, year) {
+  const semesters = manifestData[major]?.[year] || {};
+  return Object.keys(semesters)
+    .filter(semester => getAvailableSubjects(major, year, semester).length > 0);
+}
+
+function updateYearCardVisibility() {
+  document.querySelectorAll('#year-screen .year-card').forEach(card => {
+    const year = card.getAttribute('data-year');
+    card.classList.toggle('hidden', getAvailableSemesters('MED', year).length === 0);
+  });
+}
+
+function getSubjectGuideHref(major, year, subject) {
+  const slug = subject
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `/${major.toLowerCase()}/year-${year}/${slug}/`;
+}
 
 function showScreen(screenId, direction = 'forward') {
   const screens = ['landing-screen', 'major-screen', 'year-screen', 'semester-screen', 'subject-screen', 'professor-screen'];
@@ -230,38 +261,38 @@ function restoreLastView() {
 }
 
 function showYears(major, direction = 'forward') {
+  updateYearCardVisibility();
   showScreen('year-screen', direction);
   const title = document.getElementById('selected-major-title');
   if (title) title.textContent = getTranslation('title_select_year', { major });
 }
 
 function showSemesters(major, year, direction = 'forward') {
+  const availableSemesters = getAvailableSemesters(major, year);
+  if (availableSemesters.length === 0) {
+    showYears(major, direction);
+    return;
+  }
+  document.querySelectorAll('#semester-screen .year-card').forEach(card => {
+    card.classList.toggle('hidden', !availableSemesters.includes(card.getAttribute('data-semester')));
+  });
   showScreen('semester-screen', direction);
   const title = document.getElementById('selected-year-title');
   if (title) title.textContent = getTranslation('title_select_semester', { major, year });
 }
 
 function showSubjects(major, year, semester, direction = 'forward') {
+  const subjects = getAvailableSubjects(major, year, semester);
+  if (subjects.length === 0) {
+    showSemesters(major, year, direction);
+    return;
+  }
   showScreen('subject-screen', direction);
   const title = document.getElementById('selected-subject-screen-title');
   if (title) title.textContent = getTranslation('title_subjects', { major, year, semester });
   const subjectList = document.getElementById('subject-list');
   if (!subjectList) return;
   subjectList.innerHTML = '';
-
-  const subjects = manifestData[major]?.[year]?.[semester]
-    ? Object.keys(manifestData[major][year][semester])
-    : [];
-
-  if (subjects.length === 0) {
-    subjectList.innerHTML = `
-      <div class="empty-state-card" style="cursor: default; text-align: center; padding: 2.5rem 1.5rem;">
-        <h3 style="color: var(--text-heading); font-size: 1.4rem; margin-bottom: 0.5rem;">${getTranslation('coming_soon_title')}</h3>
-        <p style="color: var(--text-sub); font-size: 0.95rem; margin-bottom: 0;">${getTranslation('coming_soon_sub')}</p>
-      </div>
-    `;
-    return;
-  }
 
   subjects.forEach(subject => {
     const card = document.createElement('div');
@@ -271,6 +302,7 @@ function showSubjects(major, year, semester, direction = 'forward') {
     card.innerHTML = `
       <h3>${subject}</h3>
       <p style="color:var(--text-sub); font-size:0.85rem; margin-bottom: 0;">${getTranslation('click_select_prof')}</p>
+      <a class="subject-guide-link" href="${getSubjectGuideHref(major, year, subject)}">${getTranslation('subject_guide_link')}</a>
     `;
     const triggerSelect = () => {
       currentSubject = subject;
@@ -279,6 +311,7 @@ function showSubjects(major, year, semester, direction = 'forward') {
       showProfessors(major, year, semester, subject, 'forward');
     };
     card.addEventListener('click', triggerSelect);
+    card.querySelector('.subject-guide-link').addEventListener('click', event => event.stopPropagation());
     subjectList.appendChild(card);
   });
 
@@ -298,12 +331,7 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
   const professors = manifestData[major]?.[year]?.[semester]?.[subject] || [];
 
   if (professors.length === 0) {
-    profList.innerHTML = `
-      <div class="empty-state-card" style="cursor: default; text-align: center; padding: 2.5rem 1.5rem;">
-        <h3 style="color: var(--text-heading); font-size: 1.4rem; margin-bottom: 0.5rem;">${getTranslation('coming_soon_title')}</h3>
-        <p style="color: var(--text-sub); font-size: 0.95rem; margin-bottom: 0;">${getTranslation('coming_soon_sub')}</p>
-      </div>
-    `;
+    showSubjects(major, year, semester, direction);
     return;
   }
 
@@ -609,16 +637,10 @@ let patchNotesEN = "";
 let patchNotesKM = "";
 let currentModalLang = "EN";
 
-async function initUpdateSystem() {
+function initUpdateSystem() {
   const versionBadge = document.getElementById('update-version-badge');
   if (versionBadge) versionBadge.textContent = `v${APP_VERSION}`;
   setupUpdateModalListeners();
-
-  const lastSeenVersion = localStorage.getItem('lastSeenUpdateVersion');
-  if (lastSeenVersion !== APP_VERSION) {
-    await fetchPatchNotes();
-    showUpdateModal();
-  }
 }
 
 async function fetchPatchNotes() {
@@ -671,7 +693,6 @@ function setupUpdateModalListeners() {
 
   if (closeBtn) {
     closeBtn.addEventListener('click', () => {
-      localStorage.setItem('lastSeenUpdateVersion', APP_VERSION);
       if (modal) modal.classList.add('hidden');
     });
   }

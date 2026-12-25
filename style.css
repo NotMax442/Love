@@ -1,5 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap');
 
+@font-face {
+    font-family: 'KhmerOS';
+    src: url('/assets/fonts/KhmerOSsys.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
 /* ==========================================================================
    THEME VARIABLES
    ========================================================================== */
@@ -15,6 +23,7 @@
     --text-main: #f8fafc;
     --text-sub: #94a3b8;
     --text-heading: #38bdf8;
+    --quiz-selected-bg: #0284c7;
 
     /* Borders */
     --border-color: #334155;
@@ -88,6 +97,7 @@
     --text-main: #0f172a;
     --text-sub: #334155;
     --text-heading: #0284c7;
+    --quiz-selected-bg: #0369a1;
 
     --border-color: #cbd5e1;
     --border-sub: #e2e8f0;
@@ -119,7 +129,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Khmer', 'KhmerOS', 'Khmer OS System', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 html {
@@ -676,6 +686,15 @@ p {
     font-size: 1.25rem;
 }
 
+.subject-guide-link {
+    display: inline-block;
+    margin-top: 0.65rem;
+    color: var(--text-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
 .subject-card.prof-card {
     display: flex;
     flex-direction: column;
@@ -830,6 +849,26 @@ p {
     text-align: left;
     cursor: pointer;
     transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.option-btn.is-selected {
+    background-color: var(--quiz-selected-bg);
+    border-color: var(--quiz-selected-bg);
+    color: #ffffff;
+}
+
+.question-explanation {
+    margin: 0.75rem 0 0;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--text-heading);
+    border-radius: var(--radius-sm);
+    background: var(--info-bg);
+    color: var(--text-main);
+    line-height: 1.55;
+}
+
+.question-explanation strong {
+    color: var(--text-heading);
 }
 
 .option-btn:hover {
@@ -1676,6 +1715,10 @@ p {
 
 #center-percent.empty-score {
     color: var(--text-sub);
+}
+
+[data-theme="light"] #center-percent.empty-score {
+    color: #334155;
 }
 
 .center-label {

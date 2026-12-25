@@ -603,6 +603,10 @@ function appendStudyQuestionBatch(targetIndex = studyRenderedCount + STUDY_RENDE
     });
 
     qCard.appendChild(optsDiv);
+    if (hasBeenAnswered) {
+      const explanationEl = createQuestionExplanationElement(q);
+      if (explanationEl) qCard.appendChild(explanationEl);
+    }
     optionsContainer.appendChild(qCard);
   }
 
@@ -641,6 +645,10 @@ function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDiv) {
       allBtns[q.correctIndex].style.color = '#ffffff';
     }
   }
+
+  const questionCard = document.getElementById(`q-card-${qIndex}`);
+  const explanationEl = createQuestionExplanationElement(q);
+  if (questionCard && explanationEl) questionCard.appendChild(explanationEl);
 
   if (typeof recordQuestionResult === 'function') {
     const targetProf = q.professor || sessionConfig.professor;
@@ -746,14 +754,18 @@ function renderQuizQuestion() {
     btn.textContent = optionText;
 
     if (userAnswers[currentQuestionIndex] === index) {
-      btn.style.backgroundColor = '#0284c7';
-      btn.style.borderColor = '#38bdf8';
+      btn.classList.add('is-selected');
       if (nextBtn) nextBtn.classList.remove('hidden');
     }
 
     btn.addEventListener('click', () => handleQuizOptionClick(index, btn));
     optionsContainer.appendChild(btn);
   });
+
+  if (userAnswers[currentQuestionIndex] !== null && userAnswers[currentQuestionIndex] !== undefined) {
+    const explanationEl = createQuestionExplanationElement(q);
+    if (explanationEl) optionsContainer.appendChild(explanationEl);
+  }
 
   preloadNextQuestionImages(currentQuestionIndex, questions);
 }
@@ -766,12 +778,15 @@ function handleQuizOptionClick(selectedIndex, selectedBtn) {
   const allOptionBtns = optionsContainer.querySelectorAll('.option-btn');
 
   allOptionBtns.forEach(btn => {
-    btn.style.backgroundColor = 'var(--bg-subcard)';
-    btn.style.borderColor = 'var(--border-sub)';
+    btn.classList.remove('is-selected');
   });
 
-  selectedBtn.style.backgroundColor = '#0284c7';
-  selectedBtn.style.borderColor = '#38bdf8';
+  selectedBtn.classList.add('is-selected');
+
+  const existingExplanation = optionsContainer.querySelector('.question-explanation');
+  if (existingExplanation) existingExplanation.remove();
+  const explanationEl = createQuestionExplanationElement(questions[currentQuestionIndex]);
+  if (explanationEl) optionsContainer.appendChild(explanationEl);
 
   if (nextBtn) nextBtn.classList.remove('hidden');
 
@@ -786,7 +801,7 @@ function handleQuizOptionClick(selectedIndex, selectedBtn) {
       } else {
         finishSession();
       }
-    }, 400);
+    }, explanationEl ? 1400 : 400);
   }
 }
 

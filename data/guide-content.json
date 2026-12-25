@@ -1,0 +1,82 @@
+{
+  "2|ANATOMIE": {
+    "en": "Anatomy studies the form and relationships of the structures that make up the human body. In this course, connect regional landmarks with the organs, vessels, nerves, muscles, and spaces around them. A strong mental map helps explain how structures are arranged and why their location matters.",
+    "km": "កាយវិភាគសាស្ត្រសិក្សាអំពីរូបរាង និងទំនាក់ទំនងរវាងរចនាសម្ព័ន្ធនានានៃរាងកាយមនុស្ស។ ក្នុងមុខវិជ្ជានេះ គួរភ្ជាប់ទីតាំងសម្គាល់តាមតំបន់ទៅនឹងសរីរាង្គ សរសៃឈាម សរសៃប្រសាទ សាច់ដុំ និងចន្លោះជុំវិញ។ ផែនទីក្នុងចិត្តច្បាស់លាស់ជួយឱ្យយល់ពីការរៀបចំ និងសារៈសំខាន់នៃទីតាំងរបស់រចនាសម្ព័ន្ធនីមួយៗ។"
+  },
+  "2|PHYSIOLOGIE": {
+    "en": "Physiology explains how cells, organs, and body systems work in health. Study each process by tracing inputs, control signals, responses, and feedback, then connect individual systems such as cardiovascular, respiratory, renal, and endocrine function to whole-body homeostasis.",
+    "km": "សរីរវិទ្យាពន្យល់ពីរបៀបដែលកោសិកា សរីរាង្គ និងប្រព័ន្ធរាងកាយដំណើរការក្នុងស្ថានភាពសុខភាព។ សិក្សាដំណើរការនីមួយៗដោយតាមដានធាតុចូល សញ្ញាគ្រប់គ្រង ការឆ្លើយតប និងប្រព័ន្ធមតិត្រឡប់ ហើយភ្ជាប់ប្រព័ន្ធសរសៃឈាមបេះដូង ដង្ហើម តម្រងនោម និងអ័រម៉ូនទៅនឹងតុល្យភាពរបស់រាងកាយទាំងមូល។"
+  },
+  "2|HISTOLOGIE": {
+    "en": "Histology examines tissues under the microscope and relates their appearance to their function. Begin with the basic tissue families, learn the patterns that distinguish them, and then see how those tissues combine to form organs. Compare structure, location, and role rather than memorizing slide names alone.",
+    "km": "ជាលិកាវិទ្យាសិក្សាជាលិកាក្រោមមីក្រូទស្សន៍ និងភ្ជាប់រូបរាងរបស់វាទៅនឹងមុខងារ។ ចាប់ផ្តើមពីក្រុមជាលិកាមូលដ្ឋាន សម្គាល់លក្ខណៈដែលខុសគ្នា រួចសិក្សាពីរបៀបដែលជាលិកាទាំងនោះរួមគ្នាបង្កើតជាសរីរាង្គ។ ប្រៀបធៀបរចនាសម្ព័ន្ធ ទីតាំង និងមុខងារ មិនគួរចងចាំតែឈ្មោះស្លាយទេ។"
+  },
+  "2|TP-ANATOMIE": {
+    "en": "Practical anatomy turns anatomical descriptions into three-dimensional recognition. Practise orienting a specimen or model, identifying landmarks, and following the course of nearby structures. For every structure, name what it is, where it lies, what is next to it, and how to distinguish it from similar structures.",
+    "km": "កាយវិភាគសាស្ត្រអនុវត្តជួយបម្លែងការពិពណ៌នាទៅជាការសម្គាល់រូបរាងបីវិមាត្រ។ ហាត់កំណត់ទិសលើសំណាក ឬគំរូ សម្គាល់ចំណុចសំខាន់ៗ និងតាមដានផ្លូវរបស់រចនាសម្ព័ន្ធជិតខាង។ សម្រាប់រចនាសម្ព័ន្ធនីមួយៗ ត្រូវស្គាល់ឈ្មោះ ទីតាំង អ្វីដែលនៅជាប់ និងវិធីបែងចែកវាពីរចនាសម្ព័ន្ធស្រដៀងគ្នា។"
+  },
+  "2|TP-HISTOLOGIE": {
+    "en": "Practical histology develops the skill of reading tissue slides systematically. Start at low magnification to understand the overall layout, then move to higher magnification to inspect cells and details. Use staining, tissue organization, and location together to identify a specimen and explain the evidence.",
+    "km": "ជាលិកាវិទ្យាអនុវត្តបង្កើតជំនាញអានស្លាយជាលិកាតាមលំដាប់។ ចាប់ផ្តើមពីកម្រិតពង្រីកទាប ដើម្បីមើលទិដ្ឋភាពទាំងមូល រួចបង្កើនកម្រិតពង្រីកដើម្បីពិនិត្យកោសិកា និងព័ត៌មានលម្អិត។ ប្រើពណ៌ស្នាម របៀបរៀបចំជាលិកា និងទីតាំងរួមគ្នា ដើម្បីកំណត់សំណាក និងពន្យល់ភស្តុតាង។"
+  },
+  "2|BIOCHIMIE": {
+    "en": "Biochemistry describes the molecules and chemical reactions that support life. Organize revision around proteins, enzymes, carbohydrates, lipids, nucleic acids, and the pathways that use them. For each pathway, identify its purpose, key steps, regulation, and links to other processes before learning isolated details.",
+    "km": "ជីវគីមីវិទ្យាពិពណ៌នាម៉ូលេគុល និងប្រតិកម្មគីមីដែលទ្រទ្រង់ជីវិត។ រៀបចំការរំលឹកជុំវិញប្រូតេអ៊ីន អង់ស៊ីម កាបូអ៊ីដ្រាត ខ្លាញ់ អាស៊ីតនុយក្លេអ៊ិច និងផ្លូវប្រតិកម្មដែលប្រើសារធាតុទាំងនេះ។ សម្រាប់ផ្លូវនីមួយៗ សិក្សាគោលបំណង ជំហានសំខាន់ ការគ្រប់គ្រង និងទំនាក់ទំនងជាមួយដំណើរការផ្សេងៗ មុនចងចាំព័ត៌មានដាច់ដោយឡែក។"
+  },
+  "2|BIOPHYSIQUE": {
+    "en": "Biophysics applies physical principles to biological systems and medical measurement. Build intuition for topics such as forces, fluids, electricity, optics, and radiation by pairing each equation with its units, assumptions, and a real example. Focus on what a quantity means before practising calculations.",
+    "km": "ជីវរូបវិទ្យាយកគោលការណ៍រូបវិទ្យាមកអនុវត្តលើប្រព័ន្ធជីវសាស្ត្រ និងការវាស់វែងវេជ្ជសាស្ត្រ។ បង្កើតការយល់ដឹងអំពីកម្លាំង សារធាតុរាវ អគ្គិសនី អុបទិក និងវិទ្យុសកម្ម ដោយភ្ជាប់សមីការនីមួយៗទៅនឹងឯកតា ការសន្មត់ និងឧទាហរណ៍ជាក់ស្តែង។ យល់ន័យរបស់បរិមាណនីមួយៗមុនហាត់គណនា។"
+  },
+  "2|SÉMIOLOGIE": {
+    "en": "Semiology is the systematic study of signs and symptoms and the methods used to gather them. Practise organizing a history and physical examination, describing findings precisely, and separating observed evidence from interpretation. A structured approach makes clinical information easier to communicate and review.",
+    "km": "សេមីអូឡូស៊ីសិក្សាជាប្រព័ន្ធអំពីសញ្ញា រោគសញ្ញា និងវិធីប្រមូលព័ត៌មានទាំងនោះ។ ហាត់រៀបចំការសាកសួរប្រវត្តិ និងការពិនិត្យរាងកាយ ពិពណ៌នាលទ្ធផលឱ្យច្បាស់ និងបែងចែកអ្វីដែលបានសង្កេតពីការបកស្រាយ។ វិធីសាស្ត្រមានរចនាសម្ព័ន្ធជួយឱ្យទំនាក់ទំនង និងរំលឹកព័ត៌មានគ្លីនិកបានងាយ។"
+  },
+  "2|SANTÉ-PUBLIQUE": {
+    "en": "Public health focuses on health patterns and actions that affect communities and populations. Review prevention, epidemiology, health promotion, and health services by asking who is affected, what influences risk, and which measures can improve health fairly. Keep population-level reasoning distinct from decisions for one patient.",
+    "km": "សុខភាពសាធារណៈផ្តោតលើលំនាំសុខភាព និងសកម្មភាពដែលប៉ះពាល់ដល់សហគមន៍ និងប្រជាជន។ រំលឹកការបង្ការ រោគរាតត្បាត ការលើកកម្ពស់សុខភាព និងសេវាសុខាភិបាល ដោយសួរថា អ្នកណារងផលប៉ះពាល់ កត្តាអ្វីបង្កហានិភ័យ និងវិធានការណាអាចលើកកម្ពស់សុខភាពដោយសមធម៌។ បែងចែកការគិតកម្រិតប្រជាជនពីការសម្រេចចិត្តសម្រាប់អ្នកជំងឺម្នាក់។"
+  },
+  "3|HISTOLOGIE": {
+    "en": "Year 3 histology connects microscopic tissue patterns with the organization of organ systems. Compare how epithelial, connective, muscle, and nervous tissues are adapted in different organs. When reviewing a slide, identify its overall architecture first, then use cell arrangement and recognizable features to support your identification.",
+    "km": "ជាលិកាវិទ្យាឆ្នាំទី៣ភ្ជាប់លំនាំជាលិកាក្រោមមីក្រូទស្សន៍ទៅនឹងការរៀបចំប្រព័ន្ធសរីរាង្គ។ ប្រៀបធៀបការសម្របខ្លួនរបស់ជាលិកាអេពីតេល្យូម ជាលិកាភ្ជាប់ សាច់ដុំ និងសរសៃប្រសាទនៅក្នុងសរីរាង្គផ្សេងៗ។ ពេលរំលឹកស្លាយ ត្រូវសម្គាល់រចនាសម្ព័ន្ធទាំងមូលជាមុន រួចប្រើការរៀបចំកោសិកា និងលក្ខណៈពិសេសដើម្បីគាំទ្រការកំណត់អត្តសញ្ញាណ។"
+  },
+  "3|TP-HISTOLOGIE": {
+    "en": "Use practical histology sessions to practise consistent slide interpretation rather than relying on one visual clue. Record the tissue type, the organ-level arrangement, and the features that support your conclusion. Revisiting labelled examples alongside unknown slides helps turn recognition into a repeatable method.",
+    "km": "ប្រើម៉ោងអនុវត្តជាលិកាវិទ្យាដើម្បីហាត់បកស្រាយស្លាយឱ្យមានលំដាប់ មិនពឹងផ្អែកលើសញ្ញាមើលឃើញតែមួយទេ។ កត់ត្រាប្រភេទជាលិកា ការរៀបចំកម្រិតសរីរាង្គ និងលក្ខណៈដែលគាំទ្រសេចក្តីសន្និដ្ឋាន។ រំលឹកឧទាហរណ៍ដែលមានស្លាកជាមួយស្លាយមិនស្គាល់ ដើម្បីបង្កើតវិធីសម្គាល់ដែលអាចធ្វើឡើងវិញបាន។"
+  },
+  "3|TP-ANATOMIE": {
+    "en": "Practical anatomy at this stage emphasizes accurate orientation and the relationships between structures. Work from a broad region to a specific landmark, then trace important vessels, nerves, and spaces. Practise explaining how you recognized each structure instead of learning isolated labels.",
+    "km": "កាយវិភាគសាស្ត្រអនុវត្តនៅកម្រិតនេះផ្តោតលើការកំណត់ទិសឱ្យត្រឹមត្រូវ និងទំនាក់ទំនងរវាងរចនាសម្ព័ន្ធ។ ចាប់ផ្តើមពីតំបន់ទូលំទូលាយទៅកាន់ចំណុចសម្គាល់ជាក់លាក់ រួចតាមដានសរសៃឈាម សរសៃប្រសាទ និងចន្លោះសំខាន់ៗ។ ហាត់ពន្យល់ពីរបៀបសម្គាល់រចនាសម្ព័ន្ធនីមួយៗ ជំនួសឱ្យការចងចាំស្លាកដាច់ដោយឡែក។"
+  },
+  "3|PHYSIOLOGIE": {
+    "en": "Revisit physiology as an integrated account of how organ systems maintain function. Explain normal regulation step by step, including the signals and feedback that adjust it. Diagrams and short cause-and-effect summaries can help connect cardiovascular, respiratory, renal, and other processes without losing the underlying mechanism.",
+    "km": "រំលឹកសរីរវិទ្យាជាការពន្យល់រួមអំពីរបៀបដែលប្រព័ន្ធសរីរាង្គរក្សាមុខងារ។ ពន្យល់ការគ្រប់គ្រងធម្មតាជាជំហានៗ រួមទាំងសញ្ញា និងមតិត្រឡប់ដែលកែតម្រូវវា។ គំនូសតាង និងសេចក្តីសង្ខេបមូលហេតុ-លទ្ធផលជួយភ្ជាប់ដំណើរការសរសៃឈាមបេះដូង ដង្ហើម តម្រងនោម និងដំណើរការផ្សេងៗ ដោយមិនបាត់បង់យន្តការមូលដ្ឋាន។"
+  },
+  "3|PHYSIOPATHOLOGIE": {
+    "en": "Pathophysiology studies how normal biological processes change in disease. For each topic, establish the normal function first, then trace the disturbance, the body's response, and the resulting signs or symptoms. This cause-and-effect structure helps connect foundational science with clinical learning.",
+    "km": "រោគសរីរវិទ្យាសិក្សាពីការផ្លាស់ប្តូរដំណើរការជីវសាស្ត្រធម្មតានៅពេលមានជំងឺ។ សម្រាប់ប្រធានបទនីមួយៗ ត្រូវយល់មុខងារធម្មតាជាមុន រួចតាមដានភាពរំខាន ការឆ្លើយតបរបស់រាងកាយ និងសញ្ញា ឬរោគសញ្ញាដែលកើតឡើង។ ការរៀបចំតាមមូលហេតុ-លទ្ធផលជួយភ្ជាប់វិទ្យាសាស្ត្រមូលដ្ឋានទៅនឹងការសិក្សាគ្លីនិក។"
+  },
+  "3|IMMUNOLOGIE": {
+    "en": "Immunology explains how the immune system recognizes threats, coordinates responses, and limits harm to the body. Map the roles of innate and adaptive defenses, immune cells, antibodies, and signaling molecules. Then compare response patterns such as inflammation, allergy, and immune memory using the mechanisms taught in class.",
+    "km": "ភាពស៊ាំវិទ្យាពន្យល់ពីរបៀបដែលប្រព័ន្ធភាពស៊ាំសម្គាល់ការគំរាមកំហែង សម្របសម្រួលការឆ្លើយតប និងកាត់បន្ថយការខូចខាតដល់រាងកាយ។ រៀបចំតួនាទីនៃការការពារពីកំណើត និងការការពារដែលបានសម្របខ្លួន កោសិកាភាពស៊ាំ អង់ទីករ និងម៉ូលេគុលបញ្ជូនសញ្ញា។ បន្ទាប់មកប្រៀបធៀបការរលាក អាលែកហ្ស៊ី និងការចងចាំភាពស៊ាំតាមយន្តការដែលបានរៀន។"
+  },
+  "3|MICROBIOLOGIE": {
+    "en": "Microbiology studies microorganisms and how they interact with people and the environment. Organize each organism by its defining features, transmission, disease mechanisms, and the laboratory methods used to identify it. Pair these foundations with prevention and the course's treatment principles, checking details against current teaching materials.",
+    "km": "មីក្រូជីវវិទ្យាសិក្សាមីក្រូសារពាង្គកាយ និងអន្តរកម្មរបស់វាជាមួយមនុស្ស និងបរិស្ថាន។ រៀបចំមេរៀនតាមលក្ខណៈសម្គាល់ ផ្លូវឆ្លង យន្តការបង្កជំងឺ និងវិធីមន្ទីរពិសោធន៍សម្រាប់កំណត់អត្តសញ្ញាណ។ ភ្ជាប់មូលដ្ឋានទាំងនេះទៅនឹងការបង្ការ និងគោលការណ៍ព្យាបាលក្នុងមេរៀន ហើយផ្ទៀងផ្ទាត់ព័ត៌មានជាមួយឯកសារសិក្សាបច្ចុប្បន្ន។"
+  },
+  "3|SANTÉ-PUBLIQUE": {
+    "en": "Continue building a population perspective by studying how disease frequency, risk factors, prevention, and health services are measured and compared. Practise interpreting the question behind a statistic and explaining its limits. Connect community-level strategies to the needs and circumstances of the population being discussed.",
+    "km": "បន្តអភិវឌ្ឍទស្សនៈកម្រិតប្រជាជន ដោយសិក្សារបៀបវាស់វែង និងប្រៀបធៀបភាពញឹកញាប់នៃជំងឺ កត្តាហានិភ័យ ការបង្ការ និងសេវាសុខាភិបាល។ ហាត់បកស្រាយសំណួរដែលស្ថិតនៅពីក្រោយស្ថិតិ និងពន្យល់ពីដែនកំណត់របស់វា។ ភ្ជាប់យុទ្ធសាស្ត្រសហគមន៍ទៅនឹងតម្រូវការ និងស្ថានភាពរបស់ប្រជាជនដែលកំពុងសិក្សា។"
+  },
+  "3|SÉMIOLOGIE": {
+    "en": "Year 3 semiology develops a disciplined approach to clinical observation and communication. Practise gathering relevant information, using examination steps consistently, and describing findings in clear terms. Review how findings are grouped and interpreted in your course, while keeping the distinction between a sign, a symptom, and a diagnosis clear.",
+    "km": "សេមីអូឡូស៊ីឆ្នាំទី៣អភិវឌ្ឍវិធីសាស្ត្រមានវិន័យសម្រាប់ការសង្កេត និងទំនាក់ទំនងគ្លីនិក។ ហាត់ប្រមូលព័ត៌មានពាក់ព័ន្ធ អនុវត្តជំហានពិនិត្យឱ្យមានលំដាប់ និងពិពណ៌នាលទ្ធផលដោយពាក្យច្បាស់លាស់។ រំលឹករបៀបចាត់ក្រុម និងបកស្រាយលទ្ធផលក្នុងមេរៀន ដោយបែងចែកឱ្យច្បាស់រវាងសញ្ញា រោគសញ្ញា និងរោគវិនិច្ឆ័យ។"
+  },
+  "4|PATHOLOGIE-CHIRURGIE": {
+    "en": "Surgical pathology considers disease processes that may require operative assessment or care. Review how structural changes relate to symptoms, investigations, and the principles of surgical management covered in class. Keep anatomy, pathology, patient assessment, and perioperative care connected, and use official course materials for clinical decisions.",
+    "km": "រោគវិទ្យាវះកាត់ពិនិត្យដំណើរការជំងឺដែលអាចត្រូវការការវាយតម្លៃ ឬការថែទាំដោយវះកាត់។ រំលឹកទំនាក់ទំនងរវាងការផ្លាស់ប្តូររចនាសម្ព័ន្ធ រោគសញ្ញា ការពិនិត្យ និងគោលការណ៍គ្រប់គ្រងវះកាត់ដែលបានរៀន។ ភ្ជាប់កាយវិភាគសាស្ត្រ រោគវិទ្យា ការវាយតម្លៃអ្នកជំងឺ និងការថែទាំមុន-ក្រោយវះកាត់ ហើយប្រើឯកសារផ្លូវការសម្រាប់ការសម្រេចចិត្តគ្លីនិក។"
+  },
+  "4|ANAPATHOLOGIE": {
+    "en": "Anatomic pathology studies disease through changes in cells, tissues, and organs. Learn to relate gross and microscopic findings to patterns such as inflammation, degeneration, and neoplasia as taught in the curriculum. Organize each topic around the specimen, the observed change, and the evidence supporting its interpretation.",
+    "km": "រោគវិទ្យាកាយវិភាគសិក្សាជំងឺតាមរយៈការផ្លាស់ប្តូរកោសិកា ជាលិកា និងសរីរាង្គ។ រៀនភ្ជាប់លទ្ធផលមើលឃើញដោយភ្នែក និងក្រោមមីក្រូទស្សន៍ទៅនឹងលំនាំដូចជា ការរលាក ការខូចខាត និងដុំសាច់ តាមកម្មវិធីសិក្សា។ រៀបចំប្រធានបទនីមួយៗជុំវិញសំណាក ការផ្លាស់ប្តូរដែលសង្កេតឃើញ និងភស្តុតាងដែលគាំទ្រការបកស្រាយ។"
+  }
+}

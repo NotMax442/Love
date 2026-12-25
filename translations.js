@@ -26,12 +26,15 @@ const translations = {
         home_content_note_title: "Use it alongside your classes",
         home_content_note_desc: "TestforUHS is here to support revision and self-checks. It does not replace your lectures, official course materials, or advice from a qualified medical professional.",
         home_content_source: "The question sets are shared for student revision in the UHS learning context. TestforUHS provides the study interface, progress tools, review features, and a way for students to report questions that need attention.",
+        home_study_guides_link: "Browse bilingual subject study guides",
         title_select_major: "Select Major",
         title_select_year: "{major} - Select Academic Year",
         title_select_semester: "{major} Year {year} - Select Semester",
         title_subjects: "{major} Y{year} S{semester} - Subjects",
         title_select_prof: "{subject} - Select Professor",
         click_select_prof: "Click to select professor",
+        subject_guide_link: "Read study guide",
+        question_explanation_label: "Explanation",
 
         // Back Buttons
         btn_back_home: "Back to Home",
@@ -201,9 +204,6 @@ const translations = {
         btn_continue_study_all: "Continue Study All ({answered}/{total})",
         btn_restart_study: "Restart Study All",
 
-        // Coming Soon
-        coming_soon_title: "Coming Soon!",
-        coming_soon_sub: "There is nothing here yet. Sorry.",
     },
     km: {
         // Navigation & Modals
@@ -232,12 +232,15 @@ const translations = {
         home_content_note_title: "ប្រើជាជំនួយសម្រាប់ការរំលឹក",
         home_content_note_desc: "នេះជាឧបករណ៍អប់រំឯករាជ្យសម្រាប់វាយតម្លៃខ្លួនឯង។ វាមិនអាចជំនួសការបង្រៀន សម្ភារផ្លូវការរបស់មុខវិជ្ជា ឬដំបូន្មានវេជ្ជសាស្ត្របានទេ។",
         home_content_source: "សំណួរត្រូវបានផ្តល់សម្រាប់ការរំលឹករបស់និស្សិតក្នុងបរិបទសិក្សា UHS។ TestforUHS បន្ថែមផ្ទាំងសិក្សា ឧបករណ៍តាមដានវឌ្ឍនភាព ប្រព័ន្ធរំលឹក និងការកែតម្រូវដែលអ្នកប្រើប្រាស់បានរាយការណ៍។",
+        home_study_guides_link: "មើលមេរៀនសង្ខេបជាពីរភាសា",
         title_select_major: "ជ្រើសរើសជំនាញសិក្សា",
         title_select_year: "{major} - ជ្រើសរើសឆ្នាំសិក្សា",
         title_select_semester: "{major} ឆ្នាំទី {year} - ជ្រើសរើសឆមាស",
         title_subjects: "មុខវិជ្ជា {major} ឆ្នាំទី {year} ឆមាស {semester}",
         title_select_prof: "{subject} - ជ្រើសរើសសាស្ត្រាចារ្យ",
         click_select_prof: "ចុចទីនេះដើម្បីជ្រើសរើសសាស្ត្រាចារ្យ",
+        subject_guide_link: "អានមេរៀនសង្ខេប",
+        question_explanation_label: "ការពន្យល់",
 
         // Back Buttons
         btn_back_home: "ត្រឡប់ទៅទំព័រដើម",
@@ -407,8 +410,5 @@ const translations = {
         btn_continue_study_all: "បន្តការសិក្សាទាំងអស់ ({answered}/{total})",
         btn_restart_study: "ចាប់ផ្តើមសិក្សាឡើងវិញ",
 
-        // Coming Soon
-        coming_soon_title: "នឹងមកដល់ឆាប់ៗនេះ!",
-        coming_soon_sub: "ទំព័រនេះមិនទាន់មានអ្វីទេ។ សុំទោស",
     }
 };
