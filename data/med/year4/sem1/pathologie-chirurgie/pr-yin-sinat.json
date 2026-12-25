@@ -1,0 +1,283 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "Définition d’une hémorragie (choisis une bonne réponse)",
+      "images": [],
+      "image": "",
+      "options": [
+        ". un saignement,",
+        ". un écoulement du sang en dehors de son circuit naturel constitué par le cœur et les vaisseaux sanguins (sangs artériels).",
+        ". un écoulement du sang en dehors de son circuit naturel constitué par le cœur et les vaisseaux sanguins (sangs veineux).",
+        ". un écoulement du sang en dehors de son circuit naturel constitué par le cœur et les vaisseaux sanguins (veines et artères)"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 2,
+      "question": "Conséquences d’une hémorragie qui pouvant aller jusqu’au collapsus:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Anémie",
+        ". Diminution de l’oxygénation des tissus",
+        ". Baisse de la pression artérielle",
+        ". Perte des globules rouges",
+        ". Délure"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 3,
+      "question": "Différents types d’hémorragie:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". 2 types",
+        ". 3 types",
+        ". 4 types",
+        ". 5 types",
+        ". 6 types"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 4,
+      "question": "Définition des hémorragies externes",
+      "images": [],
+      "image": "",
+      "options": [
+        ". le sang s’écoule par une blessure",
+        ". Saignement sous cutanée",
+        ". le sang s’écoule à l’intérieur du corps, mais sort d’un organe qui visible pendant opération",
+        ". un saignement extracellulaire",
+        ". un saignement intracellulaire"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 5,
+      "question": "Définition des hémorragies extériorisées",
+      "images": [],
+      "image": "",
+      "options": [
+        ". le sang s’écoule par une blessure, une effraction de la peau",
+        ". la « fuite de sang » se trouve à l’intérieur du corps, mais le sang s’écoule par les orifices naturels",
+        ". le sang s’écoule à l’intérieur du corps",
+        ". un saignement extracellulaire",
+        ". un saignement intracellulaire"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 6,
+      "question": "Définition des hémorragies internes",
+      "images": [],
+      "image": "",
+      "options": [
+        ". le sang s’écoule par une blessure, une effraction de la peau",
+        ". la « fuite de sang » se trouve à l’intérieur du corps, mais le sang s’écoule par les orifices naturels",
+        ". le sang s’écoule à l’intérieur du corps",
+        ". un saignement extracellulaire",
+        ". un saignement intracellulaire"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 7,
+      "question": "Indiquez-vous les propositions ci-dessous qui sont des hémorragies extériorisées:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Hématémèse",
+        ". hémopéritoine",
+        ". hémothorax",
+        ". hémopéricarde",
+        ". hémarthrose"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 8,
+      "question": "Indiquez-vous les propositions ci-dessous : laquelle est une hémorragie interne ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". épistaxis",
+        ". otorragie",
+        ". rectorragie",
+        ". Hématémèse",
+        ". Hémothorax"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 9,
+      "question": "Les principales causes de l’hémorragie par traumatisme qui est plus grave :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". blessures avec un objet coupant",
+        ". Traumatisme crânien grave par accident de la voie publique",
+        ". un choc,",
+        ". une chute,",
+        ". Arme à feu"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 10,
+      "question": "En cas d'hémorragie d’origine traumatique (plaie), il ne faut pas oublier le risque :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Nécrose des membres",
+        ". collapsus cardio vasculaire",
+        ". infectieux",
+        ". Etat de choc",
+        ". Traumatisme crânien"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 11,
+      "question": "Définition du choc traumatique:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Un traumatisme physique qui entraîne un ensemble de symptômes",
+        ". Une fracture des membres",
+        ". Un traumatisme thoraco-abdominal",
+        ". Une contusion cérébrale",
+        ". Une contusion du bassin"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 12,
+      "question": "Les valeurs des paramètres ci-dessous indiquent le choc hémorragique, quelle classe ? Perte sanguine (mL) : 750-1500; FC (bpm) : > 100; PA : normale; pression pulsée : diminuée; FR : 20-30; débit urinaire (mL/h) : 20-30; statut mental : anxieux.",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Classe 1",
+        ". Classe 2",
+        ". Classe 3",
+        ". Classe 4",
+        ". Pas classement"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 13,
+      "question": "Les valeurs des paramètres ci-dessous indiquent le choc hémorragique, quelle classe ? Perte sanguine (mL) : < 750; FC (bpm) : < 100; PA : normale; pression pulsée : normale; FR : 14-20; débit urinaire (mL/h) : > 30; statut mental : peu anxieux.",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Classe 1",
+        ". Classe 2",
+        ". Classe 3",
+        ". Classe 4",
+        ". Pas classement"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 14,
+      "question": "Quel est la cause la plus fréquente de la polytraumatisme ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Ecrasement",
+        ". Défenestration",
+        ". AVP",
+        ". Plaie par balles",
+        ". Tentative de suicide"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 15,
+      "question": "Les organes ci-dessous, lequel est le plus touché en cas de polytraumatisme ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Vessie",
+        ". Rein",
+        ". Colon",
+        ". Rate",
+        ". Estomac"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 16,
+      "question": "Les lois physiques s'appliquent au corps en mouvement. La rate a un coefficient multiplié par 10 et la vitesse est de 36 Km/h. Quel est le poids relatif de la rate en kilogrammes ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". 2Kg",
+        ". 2,2Kg",
+        ". 2,5Kg",
+        ". 2,75Kg",
+        ". 3,00Kg"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 17,
+      "question": "La définition des hémorragies traumatiques multisites :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Problème hémorragique d’au moins 2 sites mettant en jeu, en dehors d’un traitement adéquat, le pronostic vital",
+        ". Traumatisme de deux organes au moins, mais un ou une mettant en jeu d’hémorragie.",
+        ". Deux plaies avec hémorragie en cours",
+        ". Deux fractures, une est ouverte",
+        ". Deux hémorragies, une est extériorisée."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 18,
+      "question": "En cas de polytraumatisme, les organes suivants donnent une hémorragie, lequel est le plus abondant ?",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Intestin grêle",
+        ". Bassin",
+        ". Mésentère",
+        ". Tibia",
+        ". humérus"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 19,
+      "question": "En cas d'hémorragies post-traumatiques, s’il y a besoin de transfusion, il faut la donner :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Avant l’apparition de la CIVD",
+        ". Si Hémoglobine < 7g/dl",
+        ". Après évaluation de la perte de sang",
+        ". Si le patient est en état de choc",
+        ". Après réception du résultat de laboratoire"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 20,
+      "question": "Le gold standard de l’hémostase d’urgence est :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Ligature par un fil",
+        ". Clamper les vaisseaux par une pince de l’hémostase",
+        ". Pansement compressif",
+        ". Garrot pneumatique",
+        ". opération"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}

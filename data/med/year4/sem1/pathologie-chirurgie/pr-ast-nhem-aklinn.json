@@ -1,0 +1,158 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "1) ក្នុងចំណោម embole ខាងក្រោម តើ embole ប្រភេទមួយណាដែលជាមូលហេតុបណ្តាលអោយកើត embolies artérielle des membres ញឹកញាប់ជាងគេ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Végétations septiques",
+        "Fragments de plaque athéromateuse",
+        "Caillots rouges",
+        "Fragments de tumeurs cardiaques"
+      ],
+      "correctIndex": 2,
+      "unsure": true
+    },
+    {
+      "id": 2,
+      "question": "2) ក្នុងចំណោមជម្ងឺបេះដូងខាងក្រោម តើជម្ងឺមួយណាដែលជាមូលហេតុបណ្តាលអោយកើត embolies artérielle des membres ញឹកញាប់ជាងគេ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Fibrillation auriculaire",
+        "Infarctus du myocarde",
+        "Endocardite infectieuse",
+        "Myxome"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    },
+    {
+      "id": 3,
+      "question": "3) នៅក្នុងជម្ងឺ embolies artérielle des membres inférieurs តើ artère ណាដែលមាន embolies ញឹកញាប់ជាងគេ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Aorte sous rénale",
+        "Artère Iliaque primitive",
+        "Artère fémorale commune",
+        "Artère Poplitée"
+      ],
+      "correctIndex": 2,
+      "unsure": true
+    },
+    {
+      "id": 4,
+      "question": "4) នៅក្នុងជម្ងឺ ischémie aigue du membre inférieur ក្នុងចំណោមអំណះអំណាងខាងក្រោម តើ អំណះអំណាងណាមួយដែលមិនត្រឹមត្រូវ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "L'anoxie tissulaire est en fonction de la topographie des embolies",
+        "L'anoxie tissulaire est en fonction de la nature des emboles",
+        "L'anoxie tissulaire est en fonction de la qualité de la perfusion systémique",
+        "L'anoxie tissulaire est en fonction de la qualité de la circulation collatérale"
+      ],
+      "correctIndex": 1,
+      "unsure": true
+    },
+    {
+      "id": 5,
+      "question": "5) Edème គឺជា conséquence locale de la recirculation brutale sur un membre ischémique នៅក្នុងជម្ងឺ ischémie aigue du membre inférieur វាបណ្តាលមកពី",
+      "images": [],
+      "image": "",
+      "options": [
+        "Thrombose veineuse profonde",
+        "Altération de la membrane capillaire",
+        "Insuffisance rénale",
+        "Insuffisance cardiaque"
+      ],
+      "correctIndex": 1,
+      "unsure": true
+    },
+    {
+      "id": 6,
+      "question": "6) ក្នុងចំណោមអំណះអំណាងខាងក្រោម តើ អំណះអំណាងណាមួយដែលអ្នកគិតថាវាអាចជា embolies artérielle des membres inférieurs?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Douleur spontanée du mollet accompagnée des signes inflammatoires localisés",
+        "Douleur du mollet de type crampe musculaire apparition progressive au cours de la marche",
+        "Douleur très intenses au pied à type de brûlures apparition quelque heures après le décubitus",
+        "La douleur spontanée du mollet de début brutal, intense à type de broiement"
+      ],
+      "correctIndex": 3,
+      "unsure": true
+    },
+    {
+      "id": 7,
+      "question": "7) នៅក្នុងជម្ងឺ ischémie aigue du membre inférieur, តើរោគសញ្ញាមួយណាដែលតំរូវអោយគ្រូពេទ្យត្រូវធ្វើ revascularisation urgente ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Collapsus des veines superficielles",
+        "Pied froid et livide",
+        "Douleur à la pression du mollet",
+        "Paralysie sensitivomoteur"
+      ],
+      "correctIndex": 3,
+      "unsure": true
+    },
+    {
+      "id": 8,
+      "question": "8) នៅក្នុងជម្ងឺ ischémie aigue du membre inférieur, តើរោគសញ្ញាមួយណាដែលគំរូវអោយគ្រូពេទ្យត្រូវធ្វើ amputation d'emblée?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Collapsus des veines superficielles",
+        "Pied froid et livide",
+        "Rigidité musculaire et de phlyctènes",
+        "Paralysie sensitivo-moteur"
+      ],
+      "correctIndex": 2,
+      "unsure": true
+    },
+    {
+      "id": 9,
+      "question": "9) ក្នុងបណ្តារ Conséquences généralesខាងក្រោម តើconséquence ណាមួយដែលអាចបណ្តាលអោយមាន arrêt cardiaque នៅពេលធ្វើ recirculation brutale sur un membre ischémique?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Acidose métabolique",
+        "Hyperkaliémie brutal",
+        "Myoglobinémie",
+        "Infection"
+      ],
+      "correctIndex": 1,
+      "unsure": true
+    },
+    {
+      "id": 10,
+      "question": "10) ក្នុងបណ្តារ Conséquences généralesខាងក្រោម តើconséquence ណាមួយដែលអាចបណ្តាលអោយមាន insuffisance rénale នៅពេលធ្វើ recirculation du membre ischémique?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Acidose métabolique",
+        "Hyperkaliémie",
+        "Myoglobinémie",
+        "Infection"
+      ],
+      "correctIndex": 2,
+      "unsure": true
+    },
+    {
+      "id": 11,
+      "question": "11) នៅក្នុងជម្ងឺ ischémie aiguë tronculaire à la phase précoce, ដើម្បីការពារការរាលដាលនៃ thrombus តើអ្នកគួរប្រើ anticoagulant ណាមួយក្នុងចំណោម anticoagulants ខាងក្រោម?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Héparine",
+        "Aspirine",
+        "Plavix",
+        "Anti vitamine K"
+      ],
+      "correctIndex": 0,
+      "unsure": true
+    }
+  ]
+}

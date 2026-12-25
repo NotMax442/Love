@@ -1,0 +1,989 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Une plaie cutanée de 7 cm au niveau du foyer de fracture avec un trait de fracture légèrement comminutif, selon la classification de Gustilo :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Fracture ouverte type I",
+        "Fracture ouverte type II",
+        "Fracture ouverte type III.A",
+        "Fracture ouverte type IIIB",
+        "Fracture ouverte type IIIC"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 2,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Une plaie cutanée de 1 cm au niveau du foyer de fracture, le trait de la fracture est simple, selon la classification de Gustilo :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Fracture ouverte type I",
+        "Fracture ouverte type II",
+        "Fracture ouverte type III.A",
+        "Fracture ouverte type IIIB",
+        "Fracture ouverte type IIIC"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 3,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. La fracture se localise au niveau de l’extrémité proximale des 2 os de la jambe, près du col du péroné. Quel nerf peut être atteint ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Atteint le nerf crural",
+        "Atteint le nerf sciatique poplité interne",
+        "Atteint le nerf sciatique poplité externe",
+        "Atteint le nerf interosseux",
+        "Atteint le nerf saphène"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 4,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Un jour après, il présente un œdème tendu de la jambe, une douleur qui ne se soulage pas par les analgésiques habituels, une hyperesthésie cutanée du membre atteint. Quel est le diagnostic le plus probable ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Syndrome de loge",
+        "Écrasement musculaire",
+        "Une rupture nerveuse",
+        "Une rupture artérielle",
+        "Une ischémie de la jambe"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 5,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Au 4e jour, le patient présente de la fièvre et des frissons. Le diagnostic probable est :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Un tétanos déclaré",
+        "Une infection du foyer de fracture",
+        "Une résorption d’un hématome",
+        "Une pseudarthrose infectée",
+        "Une phlébite"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 6,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Si au 4e jour, le patient présente un œdème du mollet, une douleur à la dorsiflexion du pied et un état fébrile de 38,5 degrés, que suspectez-vous ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Une résorption d’un hématome",
+        "Une phlébite",
+        "Infection osseuse",
+        "Une ischémie du membre atteint",
+        "Syndrome de loge"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 7,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Quelle est la complication secondaire la plus grave ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Une phlébite",
+        "Une embolie graisseuse",
+        "Un déplacement secondaire",
+        "Un syndrome algodystrophique",
+        "Une nécrose cutanée"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 8,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Un an après, le patient présente une pseudarthrose. Quel est le signe le plus évocateur ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Marche avec douleur",
+        "Persistance de mobilité du foyer de fracture",
+        "Foyer de fracture reste chaud",
+        "Raccourcissement du membre fracturé",
+        "Hypotonicité du membre fracturé"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 9,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Quelle est la conséquence d’un cal vicieux ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Raccourcissement du membre",
+        "Difficulté de marcher",
+        "Arthrose sus et sous-jacente",
+        "Trouble de croissance",
+        "Arthrite sus et sous-jacente"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 10,
+      "question": "Mr X S 37 ans admis dans notre service ce matin pour une fracture des 2 os de la jambe droite par l’accident de la voie publique. Quelle est la complication générale immédiate de la fracture qui peut retentir sur les autres organes ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Ouverture cutanée",
+        "Phlébite",
+        "Déplacement de la fracture",
+        "État de choc",
+        "Hémorragie"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 11,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. À propos de l’anatomie de l’olécrâne, on peut dire que :",
+      "images": [],
+      "image": "",
+      "options": [
+        "L’olécrâne est la partie proximale du radius",
+        "Formé avec l’apophyse coronoïde, la grande cavité sigmoïde",
+        "2 ailerons en avant",
+        "Est inséré par le tendon du biceps",
+        "Effectue des mouvements de prono-supination"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 12,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. La fracture de l’olécrâne est causée par un mécanisme direct :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Chute sur l’épaule",
+        "Chute sur la main en extension",
+        "Chute sur le coude en flexion",
+        "Choc sur l’avant-bras",
+        "Choc sur le bras"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 13,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. Pour la lésion associée à la fracture de l’olécrâne, quel est le nerf le plus souvent atteint ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Le nerf musculo-cutané",
+        "Le nerf médian",
+        "Le nerf radial",
+        "Le nerf cutané médial de l’avant-bras",
+        "Le nerf ulnaire"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 14,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. À l’examen clinique de la fracture de l’olécrâne, on trouve :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Pas de douleur",
+        "Pas d’impotence fonctionnelle",
+        "Pas de gonflement",
+        "Pas de déformation",
+        "Pas de crépitation à la mobilisation"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 15,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. On peut différencier la fracture de l’olécrâne de la luxation du coude par :",
+      "images": [],
+      "image": "",
+      "options": [
+        "La déformation",
+        "L’intensité de la douleur",
+        "Possibilité de faire des mouvements des doigts",
+        "Ecchymose importante",
+        "Attitude vicieuse"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 16,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. La radiographie montre :",
+      "images": [
+        "y4-pathologie-chir-pr-ast-ich-khuy-q70-image-1.jpg"
+      ],
+      "image": "y4-pathologie-chir-pr-ast-ich-khuy-q70-image-1.jpg",
+      "options": [
+        "Fracture du 1/3 moyen de l’olécrâne",
+        "Fracture avec chevauchement de l’olécrâne",
+        "Fracture à trait transverse de l’olécrâne",
+        "Fracture du bec de l’olécrâne",
+        "Fracture de la base de l’olécrâne"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 17,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. Il présente une complication au cours de la fracture de l’olécrâne. La proposition qui indique la complication est :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Fracture à grand déplacement",
+        "Fracture du 1/3 moyen",
+        "Fragment interne perforant la peau",
+        "Fragment externe déplacé en bas",
+        "Fracture à trait oblique"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 18,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. Quatre mois plus tard, après la fracture de l’olécrâne, elle a un coude en position de flexion à 60 degrés. Elle présente :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Un cal fibreux",
+        "Une arthrose",
+        "Une raideur",
+        "Une compression nerveuse",
+        "Une contraction musculaire"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 19,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. Plus tard, après la fracture de l’olécrâne, si l’os ne consolide pas, le patient perd :",
+      "images": [],
+      "image": "",
+      "options": [
+        "L’extension",
+        "La flexion",
+        "L’adduction",
+        "La rétropulsion",
+        "L’abduction"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 20,
+      "question": "Mme E D 39 ans est admise dans notre service ce matin pour un traumatisme du coude avec gonflement et impossibilité d’extension de l’avant-bras. La radiographie montre une fracture de la partie moyenne de l’olécrâne. Au 2e mois de la fracture de l’olécrâne, si les 4e et 5e doigts présentent des paresthésies, quelle est la cause la plus probable ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "La rupture du tendon extenseur des 4e et 5e doigts",
+        "Le nerf ulnaire est comprimé par le cal",
+        "Le nerf radial est comprimé par le cal",
+        "Les muscles interosseux du 4e espace interphalangien sont atrophiés",
+        "Le nerf médian est englobé par le cal"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 21,
+      "question": "Patient admis ce matin au service de traumatologie pour traumatisme de l’avant-bras gauche par accident de la voie publique. Il a un gonflement au niveau du 1/3 moyen de l’avant-bras avec une déformation et un raccourcissement. La radiographie montre une fracture des 2 os de l’avant-bras au niveau de son tiers moyen. La fracture diaphysaire des 2 os de l’avant-bras est une fracture dont le trait se situe en haut au niveau du plan de la tubérosité bicipitale et en bas sur une horizontale passant par :",
+      "images": [],
+      "image": "",
+      "options": [
+        "4 cm au-dessus de l’articulation radio-ulnaire inférieure",
+        "2 cm au-dessus de l’articulation radio-ulnaire inférieure",
+        "6 cm au-dessus de l’articulation radio-ulnaire inférieure",
+        "8 cm au-dessus de l’articulation radio-ulnaire inférieure",
+        "10 cm au-dessus de l’articulation radio-ulnaire inférieure"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 22,
+      "question": "Patient admis ce matin au service de traumatologie pour traumatisme de l’avant-bras gauche par accident de la voie publique. Il a un gonflement au niveau du 1/3 moyen de l’avant-bras avec une déformation et un raccourcissement. La radiographie montre une fracture des 2 os de l’avant-bras au niveau de son tiers moyen. À propos de l’anatomie des 2 os de l’avant-bras, on peut dire :",
+      "images": [],
+      "image": "",
+      "options": [
+        "L’ulna est située latéralement par rapport au radius",
+        "La tête radiale s’unit avec la tête de l’ulna par le ligament annulaire",
+        "La styloïde radiale et la styloïde de l’ulna sont situées distalement au même niveau",
+        "Le ligament triangulaire fixe les 2 diaphyses radiale et ulnaire",
+        "L’olécrâne est la partie proximale de l’ulna"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 23,
+      "question": "Patient admis ce matin au service de traumatologie pour traumatisme de l’avant-bras gauche par accident de la voie publique. Il a un gonflement au niveau du 1/3 moyen de l’avant-bras avec une déformation et un raccourcissement. La radiographie montre une fracture des 2 os de l’avant-bras au niveau de son tiers moyen. À propos du mouvement de prono-supination de l’avant-bras, on peut dire que :",
+      "images": [],
+      "image": "",
+      "options": [
+        "L’ulna tourne autour du radius",
+        "L’axe de rotation se situe en haut entre les 2 extrémités proximales des 2 os",
+        "La tête radiale fait un mouvement de rotation sur place",
+        "Pour tourner, les deux os doivent avoir la même longueur",
+        "L’extrémité distale du radius se situe en position médiale en supination"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 24,
+      "question": "La radiographie des 2 os de l’avant-bras montre une image de :",
+      "images": [
+        "y4-pathologie-chir-pr-ast-ich-khuy-q70-image-2.jpg"
+      ],
+      "image": "y4-pathologie-chir-pr-ast-ich-khuy-q70-image-2.jpg",
+      "options": [
+        "La fracture du tiers moyen de la diaphyse des 2 os de l’avant-bras",
+        "La fracture des 2 os de l’avant-bras à déplacement minime",
+        "Déplacement de la fracture en angulation",
+        "La fracture des 2 os de l’avant-bras à trait spiroïdal",
+        "La fracture sous-périostée des 2 os de l’avant-bras"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 25,
+      "question": "Pour les traits de la fracture des 2 os de l’avant-bras :",
+      "images": [
+        "y4-pathologie-chir-pr-ast-ich-khuy-q70-image-3.jpg"
+      ],
+      "image": "y4-pathologie-chir-pr-ast-ich-khuy-q70-image-3.jpg",
+      "options": [
+        "Trait oblique",
+        "Trait transverse",
+        "Trait spiroïdal",
+        "Fracture sous-périostée",
+        "Trait comminutif"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 26,
+      "question": "Quel est le signe qui évoque une complication de la fracture des 2 os de l’avant-bras ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Ecchymose",
+        "Raccourcissement",
+        "Angulation",
+        "Absence de pouls",
+        "Impotence fonctionnelle"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 27,
+      "question": "Pour bien confirmer le diagnostic de la fracture des 2 os de l’avant-bras, il faut :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Une palpation",
+        "Une mensuration",
+        "Une radiographie",
+        "Une percussion",
+        "Inspection"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 28,
+      "question": "Avec une bonne contention de la fracture des 2 os de l’avant-bras, la consolidation est au minimum de :",
+      "images": [],
+      "image": "",
+      "options": [
+        "1 mois",
+        "2 mois",
+        "3 mois",
+        "4 mois",
+        "5 mois"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 29,
+      "question": "Pour les fractures des 2 os de l’avant-bras, s’il y a une interposition musculaire entre les 2 fragments, elle peut évoluer vers :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Une atrophie musculaire",
+        "Un cal vicieux",
+        "Une contraction musculaire",
+        "Une raideur articulaire",
+        "Une pseudarthrose"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 30,
+      "question": "Au 4e mois après la contention de la fracture des 2 os de l’avant-bras, le patient revient consulter pour une mobilisation anormale de son avant-bras, avec une légère douleur et de la chaleur au niveau du foyer de fracture. Quelle est votre hypothèse diagnostique ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Déplacement secondaire",
+        "Cal vicieux",
+        "Pseudarthrose",
+        "Retard de consolidation",
+        "Syndrome algodystrophique"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 31,
+      "question": "Pour la fracture des 2 os de l’avant-bras chez l’enfant qui présente, au 2e jour, un œdème tendu, une douleur qui ne répond pas à l’analgésique habituel et une hypoesthésie cutanée, quelle est votre hypothèse diagnostique ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Rupture vasculaire",
+        "Compression nerveuse",
+        "Contusion musculaire",
+        "Syndrome de loge",
+        "Syndrome d’écrasement (crash injury)"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 32,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. L’ostéomyélite est une infection suppurée nécrosante :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Des muscles",
+        "Des vaisseaux",
+        "Des nerfs",
+        "Des squelettes",
+        "Du cerveau"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 33,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. Les germes responsables de l’ostéomyélite aiguë les plus fréquents sont :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Streptocoque",
+        "Pneumocoque",
+        "Staphylocoque",
+        "Gonocoque",
+        "Bacille de Friedländer"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 34,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. Quelle est la porte d’entrée de l’ostéomyélite aiguë la plus probable ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Voie urinaire",
+        "Voie pulmonaire",
+        "Voie génitale",
+        "Panaris",
+        "Tumeur osseuse"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 35,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. Quelle est la localisation préférentielle de l’ostéomyélite ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Aile de l’ iliaque",
+        "Corps de l’omoplate",
+        "Diaphyse de la clavicule",
+        "Diaphyse du fémur",
+        "Scaphoïde"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 36,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. La maladie qui est probablement la cause prédisposante de l’ostéomyélite :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Hyperthyroïdie",
+        "Obèse",
+        "Diabète",
+        "Rhumatisme",
+        "Ulcère gastrique"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 37,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. Dans la physiopathologie de l’ostéomyélite aiguë, l’évolution se fait par :",
+      "images": [],
+      "image": "",
+      "options": [
+        "L’infection est suivie par le stade de destruction osseuse",
+        "L’infection est suivie par le stade de reconstruction osseuse",
+        "La reconstruction osseuse est suivie par le stade de suppuration",
+        "La reconstruction osseuse est suivie par le stade de destruction",
+        "La suppuration est suivie par le stade de l’infection"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 38,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. L’ostéomyélite aiguë évolue vers l’ostéomyélite chronique par des phénomènes de rechutes successives qui sont responsables de :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Germes intramédullaires persistants",
+        "Germes intramusculaires persistants",
+        "Nouveaux germes qui s’infectent",
+        "Infection osseuse persistante",
+        "Séquestres persistants"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 39,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. Dans l’ostéomyélite de la métaphyse distale du fémur gauche, quelle est la douleur classique à rechercher au niveau de l’extrémité distale de la cuisse gauche ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Douleur antérieure",
+        "Douleur postérieure",
+        "Douleur latérale",
+        "Douleur antérieure et postérieure",
+        "Douleur circulaire"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 40,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. À la période d’état de l’ostéomyélite aiguë de l’extrémité distale de la cuisse, le malade présente :",
+      "images": [],
+      "image": "",
+      "options": [
+        "État de somnolence",
+        "Pouls ralenti",
+        "Malade comateux",
+        "Genou en extension",
+        "Genou en flexion"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 41,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. Lors de l’évolution de l’ostéomyélite aiguë vers l’ouverture cutanée, le patient est dans l’état de :",
+      "images": [],
+      "image": "",
+      "options": [
+        "L’infection s’aggrave",
+        "Complication vers un autre foyer osseux",
+        "Soulagement",
+        "Suppuration des viscères",
+        "Lésion cutanée"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 42,
+      "question": "Le jeune P S âgé de 12 ans est admis ce matin pour fièvre depuis 2 jours, accompagnée de douleur distale de la cuisse gauche. Sa mère nous renseigne que son fils a une ostéomyélite distale du fémur gauche diagnostiquée par un médecin de ville. Concernant la fracture proximale de l’humérus engrenée, quel signe clinique permet de la différencier de la fracture déplacée ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Ecchymose",
+        "Gonflement",
+        "Impotence fonctionnelle",
+        "Quelques mouvements du bras sont possibles",
+        "Mouvements des doigts possibles"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 43,
+      "question": "Concernant l’anatomie de la main :",
+      "images": [],
+      "image": "",
+      "options": [
+        "1er et 2e métacarpes sont fixes",
+        "2e et 3e métacarpes sont fixes",
+        "3e et 4e métacarpes sont fixes",
+        "4e et 5e métacarpes sont fixes",
+        "Tous les métacarpes sont fixes"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 44,
+      "question": "Concernant l’anatomopathologie de la fracture du métacarpe, le trait de la fracture de la base peut être :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Fracture articulaire, le trait peut être oblique",
+        "Fracture extra-articulaire, le trait peut être en Y",
+        "Fracture articulaire, le trait peut être spiroïdal",
+        "Fracture articulaire, le trait peut être en T",
+        "Fracture extra-articulaire, le trait peut être en V"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 45,
+      "question": "Pour la fracture de la diaphyse métacarpienne non déplacée, quel est le signe clinique spécifique à rechercher ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Douleur au refoulement et à la torsion du doigt",
+        "Ecchymose à l’inspection",
+        "Raccourcissement à la mesure",
+        "Déformation à l’inspection",
+        "Angulation à la palpation"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 46,
+      "question": "Concernant les fractures des phalanges, on peut dire :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Surtout chez l’enfant",
+        "Mécanisme direct par écrasement",
+        "Mécanisme direct par torsion",
+        "Mécanisme direct par flexion",
+        "Mécanisme indirect par coup de hache"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 47,
+      "question": "Concernant la fracture de la 3e phalange, le trait de la fracture est souvent :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Oblique",
+        "Spiroïdal",
+        "Transverse",
+        "Comminutive",
+        "Engrêné"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 48,
+      "question": "La fracture de Bennett est la fracture :",
+      "images": [],
+      "image": "",
+      "options": [
+        "De la base interne du premier métacarpe",
+        "De la base externe du premier métacarpe",
+        "Du col du premier métacarpe",
+        "De la tête du premier métacarpe",
+        "À 3 fragments de la base du premier métacarpe"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 49,
+      "question": "Le déplacement de la fracture de Bennett :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Luxation antérieure du gros fragment",
+        "Luxation postérieure du gros fragment",
+        "Luxation interne du gros fragment",
+        "Luxation externe du gros fragment",
+        "Luxation postérieure du fragment"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 50,
+      "question": "Après un traumatisme de la main, le patient présente une saillie anormale qui soulève le tendon de la tabatière anatomique. Que suspectez-vous ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Fracture du trapèze",
+        "Fracture du trapézoïde",
+        "Fracture de la base du 1er métacarpien",
+        "Fracture du col du 1er métacarpien",
+        "Fracture de la tête du premier métacarpien"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 51,
+      "question": "L’évolution de la fracture de Bennett est :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Cal vicieux en angulation",
+        "Cal vicieux en raccourcissement",
+        "Laxité du pouce",
+        "Atrophie musculaire du 1er interosseux",
+        "Limitation de l’abduction du pouce"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 52,
+      "question": "Concernant l’anatomie du carpe, les osselets du premier rang (rang proximal) du carpe sont :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Scaphoïde, semilunaire, pyramidal, pisiforme",
+        "Scaphoïde, semilunaire, trapèze, trapézoïde",
+        "Pyramidal, pisiforme, trapèze, trapézoïde",
+        "Pyramidal, trapèze, pisiforme, semilunaire",
+        "Pisiforme, trapèze, semilunaire, trapézoïde"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 53,
+      "question": "Concernant l’anatomie du carpe, les os de la colonne externe sont :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Radius, pyramidal, pisiforme, trapèze, trapézoïde, 1er, 2e et 3e métacarpiens",
+        "Radius, scaphoïde, semilunaire, trapèze, trapézoïde, grand os, 1er, 2e et 3e métacarpiens",
+        "Radius, scaphoïde, semilunaire, pyramidal, pisiforme, 1er, 2e et 3e métacarpiens",
+        "Radius, grand os, os crochu, pyramidal, pisiforme, 1er, 2e et 3e métacarpiens",
+        "Ulna, pyramidal, pisiforme, os crochu, 1er, 4e et 5e métacarpes"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 54,
+      "question": "Concernant le mécanisme direct de la fracture du scaphoïde, parmi les propositions suivantes, une proposition est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Chute sur le coude",
+        "Chute sur la main en extension",
+        "Choc sur la tabatière anatomique",
+        "Chute sur la main en flexion",
+        "Choc sur le talon de la main"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 55,
+      "question": "Dans la luxation subtotale rétrolunaire du carpe :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Le semilunaire se trouve dans le canal carpien, comprime le nerf médian",
+        "Le grand os se trouve dans le canal carpien, comprime le nerf médian",
+        "Le semilunaire se trouve luxé en arrière du carpe",
+        "Les os du carpe se trouvent antélunaires",
+        "Le scaphoïde se trouve antérieur au semilunaire"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 56,
+      "question": "Concernant le signe clinique de la fracture du scaphoïde, parmi les propositions suivantes, une proposition est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Douleur au mouvement du petit doigt",
+        "Mouvement limité au 3e doigt",
+        "Main en inclinaison cubitale",
+        "Main en légère extension",
+        "Douleur vive à la pression dans la tabatière anatomique"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 57,
+      "question": "Concernant l’évolution de la fracture du scaphoïde, parmi les propositions suivantes, une proposition est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Ostéomyélite",
+        "Cal vicieux",
+        "Raideur du pouce",
+        "Pseudarthrose",
+        "Atrophie des muscles de l’éminence hypothénar"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 58,
+      "question": "Concernant la luxation subtotale rétrolunaire du carpe, parmi les propositions suivantes sur les signes cliniques, une proposition est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Impotence fonctionnelle complète du membre supérieur",
+        "Main en légère flexion",
+        "Saillie de l’osselet luxé en avant du 3e métacarpe",
+        "Signe de compression du nerf médian au niveau des doigts",
+        "Ecchymose importante au niveau du poignet"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 59,
+      "question": "Concernant le traitement de la fracture du scaphoïde, parmi les propositions suivantes, une proposition est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Immobilisation pour l’ancienne fracture",
+        "Le plâtre doit immobiliser l’avant-bras jusqu’à la 1re phalange des doigts",
+        "Le plâtre est laissé pendant 8 semaines",
+        "La nécrose du fragment supérieur doit être traitée chirurgicalement",
+        "Au stade arthrosique, tous les traitements ne sont pas nécessaires"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 60,
+      "question": "Concernant le traitement orthopédique de la fracture du scaphoïde, parmi les propositions suivantes, une est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "La fracture non déplacée peut être traitée par immobilisation plâtrée",
+        "La position du pouce doit être en adduction",
+        "Poignet en supination complète",
+        "Main en inclinaison cubitale",
+        "Le plâtre doit être laissé pendant 3 semaines"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 61,
+      "question": "Concernant le traitement de la luxation subtotale rétrolunaire du carpe, parmi les propositions suivantes, une proposition est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Réduction de la luxation par traction forcée de la main en flexion",
+        "La réduction doit être faite sans anesthésie",
+        "L’immobilisation doit être faite pendant une période de 20 jours",
+        "Une luxation ancienne doit être traitée orthopédiquement",
+        "Ablation de l’osselet en cas d’irréductibilité"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 62,
+      "question": "Concernant l’anatomie du coude, la grande cavité sigmoïde est formée par :",
+      "images": [],
+      "image": "",
+      "options": [
+        "L’olécrâne et l’apophyse coronoïde",
+        "L’olécrâne et la tête radiale",
+        "La trochlée et l’espace intercondylien",
+        "Capitulum et la trochlée",
+        "Face latérale de l’olécrâne"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 63,
+      "question": "La luxation du coude veut dire :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Luxation radio-cubitale",
+        "Luxation huméro-cubitale",
+        "Luxation huméro-radiale",
+        "Luxation condylo-olécrânienne",
+        "Luxation condylo-radiale"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 64,
+      "question": "Concernant la luxation postérieure du coude, parmi les propositions suivantes, une proposition est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Lors de la luxation, la tête radiale est sous la trochlée",
+        "Lors de la luxation, le cubitus est en avant de l’humérus",
+        "Lors de la luxation, l’apophyse coronoïde s’engage sous la trochlée",
+        "Lors de la luxation du coude, le cubitus est au côté latéral de l’humérus",
+        "Lors de la luxation du coude, l’olécrâne est sous la trochlée"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 65,
+      "question": "Lors de la luxation du coude, le patient présente une attitude vicieuse du traumatisme du membre supérieur. Cela veut dire :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Le membre atteint en position d’abduction",
+        "Le membre malade est soutenu par la main saine",
+        "Le membre malade est écarté du corps",
+        "Le coude du côté malade est fléchi",
+        "La tête tournée vers le côté sain"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 66,
+      "question": "Concernant la luxation du coude, une proposition sur le signe clinique est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Pas d’œdème",
+        "Pas de gonflement",
+        "Pas de douleur",
+        "Pas d’ecchymose importante",
+        "Pas d’impotence fonctionnelle"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 67,
+      "question": "Concernant l’anatomie du coude, les 3 points de repère du coude sont :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Épitrochlée, épicondyle et olécrâne",
+        "Tête radiale, olécrâne et trochlée",
+        "Épitrochlée, épicondyle et tête radiale",
+        "Trochlée, condyle et olécrâne"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 68,
+      "question": "Concernant la luxation postérieure du coude, une proposition sur les 3 points de repère du coude est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Les 3 points de repère du coude forment un triangle isocèle en flexion du coude",
+        "Les 3 points de repère du coude forment une ligne droite en extension du coude",
+        "L’olécrâne est situé plus haut que l’épitrochlée et l’épicondyle",
+        "L’épicondyle est plus bas que l’épitrochlée et l’olécrâne",
+        "L’épitrochlée est plus bas que l’épicondyle et l’olécrâne"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 69,
+      "question": "Concernant les complications tardives de la luxation postérieure du coude, une proposition est correcte. Laquelle ?",
+      "images": [],
+      "image": "",
+      "options": [
+        "Cal vicieux",
+        "Pseudarthrose",
+        "Laxité du coude",
+        "Ankylose",
+        "Arthrite"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 70,
+      "question": "Le diagnostic différentiel entre la luxation du coude et la fracture de l’extrémité inférieure de l’humérus : dans la luxation du coude, on observe :",
+      "images": [],
+      "image": "",
+      "options": [
+        "Pas de gonflement",
+        "Pas d’impotence fonctionnelle",
+        "Pas d’ecchymose",
+        "Pas de douleur",
+        "Pas d’attitude vicieuse"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "La stabilité secondaire de la cheville est assurée par:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". La mortaise tibio-péronière",
+        ". Le système des ligaments de la cheville",
+        ". La malléole externe qui est plus longue que la malléole interne",
+        ". La syndesmose",
+        ". Les deux malléoles"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 2,
+      "question": "La classification des fractures bi-malléolaires est basée sur:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". le niveau du trait de fracture malléolaire externe par rapport aux tubercules malléolaires",
+        ". le niveau du trait de fracture malléolaire interne par rapport aux tubercules malléolaires",
+        ". le niveau du trait de fracture malléolaire externe par rapport à l’interligne articulaire",
+        ". le niveau du trait de fracture malléolaire externe par rapport à la malléole interne",
+        ". le niveau du trait de fracture malléolaire externe par rapport à la tubérosité tibiale ant."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 3,
+      "question": "Le mécanisme de l’abduction forcée de l’avant-pied entraîne:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une fracture de la malléole interne",
+        ". Une rupture de la syndesmose",
+        ". Une déchirure de la membrane inter-osseuse",
+        ". Une fracture de la malléole externe en sus-tuberculaire",
+        ". Une fracture de la malléole externe en sous-tuberculaire"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 4,
+      "question": "Le mécanisme de l’adduction forcée de l’avant-pied entraîne:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Une entorse du ligament latéral interne",
+        ". Une entorse du ligament latéral externe",
+        ". Une rupture du ligament tibio-péronier antérieur",
+        ". Une rupture du ligament tibio-péronier postérieur",
+        ". Une fracture de la malléole externe en sus-tuberculaire"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 5,
+      "question": "Les facteurs de mauvais pronostic pour la fracture bi-malléolaire sont suivants, sauf:",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Terrain",
+        ". Type anatomique de la fracture",
+        ". Lésions associées",
+        ". Mauvaise réduction",
+        ". Douleurs et impotence fonctionnelle totale du cou de pied"
+      ],
+      "correctIndex": 4
+    },
+    {
+      "id": 6,
+      "question": "Le diagnostic positif d’une fracture bi-malléolaire est confirmé par :",
+      "images": [],
+      "image": "",
+      "options": [
+        ". Mécanisme lésionnel",
+        ". Examen clinique complet",
+        ". Radiographie : Cheville (F-P)",
+        ". Radiographie : Cheville (F-P) et Jambe (F-P) prenant les interlignes genou et cheville",
+        ". Scanner de la cheville"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": 7,
+      "question": "Un jeune homme de 27 ans est amené à l’hôpital pour un traumatisme de la cheville droite, suite à un accident de tennis. Il note après l’accident, la cheville est gonflée et déformée. La cheville est immobilisée temporairement par une attelle et il est transféré pour la radiographie. Identifier le mécanisme de l’accident de cette fracture:",
+      "images": [
+        "y4-pathologie-chir-pr-sok-buntha-q10-image-1.jpg"
+      ],
+      "image": "y4-pathologie-chir-pr-sok-buntha-q10-image-1.jpg",
+      "options": [
+        ". Rotation externe forcée",
+        ". Abduction forcée",
+        ". Adduction forcée",
+        ". Flexion plantaire forcée",
+        ". Flexion dorsale forcée"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": 8,
+      "question": "Un jeune homme de 27 ans est amené à l’hôpital pour un traumatisme de la cheville droite, suite à un accident de tennis. Il note après l’accident, la cheville est gonflée et déformée. La cheville est immobilisée temporairement par une attelle et il est transféré pour la radiographie. La lésion la plus grave observée dans le cliché est :",
+      "images": [
+        "y4-pathologie-chir-pr-sok-buntha-q10-image-2.jpg"
+      ],
+      "image": "y4-pathologie-chir-pr-sok-buntha-q10-image-2.jpg",
+      "options": [
+        ". Fracture de la malléole interne",
+        ". Fracture de la malléole externe",
+        ". Lésion de la syndesmose",
+        ". Rupture de ligament latéral externe",
+        ". Rupture de ligament latéral interne"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": 9,
+      "question": "Un jeune homme de 27 ans est amené à l’hôpital pour un traumatisme de la cheville droite, suite à un accident de tennis. Il note après l’accident, la cheville est gonflée et déformée. La cheville est immobilisée temporairement par une attelle et il est transféré pour la radiographie. Il faut demander l’examen paraclinique supplémentaire pour confirmer le diagnostic, lequel ?",
+      "images": [
+        "y4-pathologie-chir-pr-sok-buntha-q10-image-3.jpg"
+      ],
+      "image": "y4-pathologie-chir-pr-sok-buntha-q10-image-3.jpg",
+      "options": [
+        ". Radiographie de Jambe (F-P) en entier (prenant les interlignes genou et cheville)",
+        ". Radiographie du pied",
+        ". Echographie",
+        ". Scanner de la cheville",
+        ". IRM de cheville"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": 10,
+      "question": "Un jeune homme de 27 ans est amené à l’hôpital pour un traumatisme de la cheville droite, suite à un accident de tennis. Il note après l’accident, la cheville est gonflée et déformée. La cheville est immobilisée temporairement par une attelle et il est transféré pour la radiographie. Le diagnostic positif est la fracture bi-malléolaire sus-tuberculaire. La prise en charge de cette fracture est :",
+      "images": [
+        "y4-pathologie-chir-pr-sok-buntha-q10-image-4.jpg"
+      ],
+      "image": "y4-pathologie-chir-pr-sok-buntha-q10-image-4.jpg",
+      "options": [
+        ". Plâtre cruro-pédieux 45j et botte plâtrée de marche 45j",
+        ". Extension continue",
+        ". Enclouage centromédullaire",
+        ". Plaque vissée pour le péroné et vissage pour la malléole",
+        ". Fixateur externe"
+      ],
+      "correctIndex": 3
+    }
+  ]
+}
