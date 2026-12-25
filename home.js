@@ -108,16 +108,6 @@ function updateYearCardVisibility() {
   });
 }
 
-function getSubjectGuideHref(major, year, subject) {
-  const slug = subject
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  return `/${major.toLowerCase()}/year-${year}/${slug}/`;
-}
-
 function showScreen(screenId, direction = 'forward') {
   const screens = ['landing-screen', 'major-screen', 'year-screen', 'semester-screen', 'subject-screen', 'professor-screen'];
   const currentVisibleId = screens.find(id => {
@@ -302,7 +292,7 @@ function showSubjects(major, year, semester, direction = 'forward') {
     card.innerHTML = `
       <h3>${subject}</h3>
       <p style="color:var(--text-sub); font-size:0.85rem; margin-bottom: 0;">${getTranslation('click_select_prof')}</p>
-      <a class="subject-guide-link" href="${getSubjectGuideHref(major, year, subject)}">${getTranslation('subject_guide_link')}</a>
+      <a class="subject-guide-link" href="about">${getTranslation('subject_guide_link')}</a>
     `;
     const triggerSelect = () => {
       currentSubject = subject;

@@ -8,11 +8,34 @@
   <meta name="description" content="Practical anatomy turns anatomical descriptions into three-dimensional recognition. Practise orienting a specimen or model, identifying landmarks, and following the course of nearby structures. For every structure, name what it is, where it lies, what is next to it, and how to distinguish it from similar structures.">
   <link rel="canonical" href="https://testforuhs.com/med/year-2/tp-anatomie/">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/logo.png">
+  <script src="/design-bootstrap.js"></script>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/new-dashboard.css">
   <link rel="stylesheet" href="/guides.css">
+  <script src="/assets/lucide.js"></script>
 </head>
 <body>
+  <div class="app-container">
+    <nav class="main-navbar">
+      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
+        <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+      </button>
+      <div class="nav-links">
+        <a href="/" class="nav-item" data-i18n="nav_home">HOME</a>
+        <a href="/about" class="nav-item" data-i18n="nav_about">ABOUT</a>
+        <a href="/contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
+        <a href="/account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
+      </div>
+      <div class="nav-controls" style="display: flex; gap: 0.5rem; align-items: center;">
+        <select id="language-select" class="lang-select">
+          <option value="en">English</option>
+          <option value="km">ភាសាខ្មែរ</option>
+        </select>
+        <button id="theme-toggle-btn" class="theme-btn" style="display: flex; align-items: center; gap: 0.35rem;">
+          <i data-lucide="moon" style="width: 16px; height: 16px;"></i> Dark
+        </button>
+      </div>
+    </nav>
   <main class="guide-page">
     <nav class="guide-nav" aria-label="Breadcrumb">
       <a href="/">TestforUHS</a><span aria-hidden="true">/</span><a href="/study-guides/">Study Guides</a>
@@ -48,5 +71,9 @@
     <p class="guide-disclaimer">These guides support revision and do not replace official course materials or instruction.</p>
     <footer><a href="/">Return to TestforUHS</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></footer>
   </main>
+  </div>
+  <script src="/storage.js"></script>
+  <script src="/translations.js"></script>
+  <script src="/shared.js"></script>
 </body>
 </html>
