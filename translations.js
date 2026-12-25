@@ -33,7 +33,7 @@ const translations = {
         title_subjects: "{major} Y{year} S{semester} - Subjects",
         title_select_prof: "{subject} - Select Professor",
         click_select_prof: "Click to select professor",
-        subject_guide_link: "Read study guide",
+        subject_guide_link: "About",
         question_explanation_label: "Explanation",
 
         // Back Buttons
@@ -239,7 +239,7 @@ const translations = {
         title_subjects: "មុខវិជ្ជា {major} ឆ្នាំទី {year} ឆមាស {semester}",
         title_select_prof: "{subject} - ជ្រើសរើសសាស្ត្រាចារ្យ",
         click_select_prof: "ចុចទីនេះដើម្បីជ្រើសរើសសាស្ត្រាចារ្យ",
-        subject_guide_link: "អានមេរៀនសង្ខេប",
+        subject_guide_link: "អំពីពួកយើង",
         question_explanation_label: "ការពន្យល់",
 
         // Back Buttons
