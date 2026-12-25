@@ -25,6 +25,10 @@
         <a href="/about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="/contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
         <a href="/account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
+        <button id="nav-donate-btn" class="nav-item" data-i18n="nav_donate"
+          style="color: #f59e0b; font-weight: 700; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
+        </button>
       </div>
       <div class="nav-controls" style="display: flex; gap: 0.5rem; align-items: center;">
         <select id="language-select" class="lang-select">
@@ -36,30 +40,39 @@
         </button>
       </div>
     </nav>
-  <main class="guide-page">
-    <nav class="guide-nav" aria-label="Breadcrumb">
-      <a href="/">TestforUHS</a><span aria-hidden="true">/</span><a href="/study-guides/">Study Guides</a>
-    </nav>
+    <main class="screen guide-page">
 
-    <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
-      <button type="button" data-guide-language="en" aria-pressed="true">English</button>
-      <button type="button" data-guide-language="km" aria-pressed="false" lang="km">ខ្មែរ</button>
-    </div>
     <section data-guide-copy="en" lang="en">
       <h1>How to Use the Anki Export Feature</h1>
-      <h2>Choose questions that will help future review</h2><p>Open My Account and find the saved-question vault. Select the questions you want to keep practising, then choose the Anki export action. Prefer questions that test one clear learning point; very long prompts may be harder to review as cards.</p><h2>Export and import the text file</h2><p>Download the export file and keep it in a place you can find. In Anki, use its import option and review the detected field separator and card fields before confirming. Check a few imported cards for line breaks, special characters, and the question-and-answer order.</p><h2>Review consistently and check source material</h2><p>Use Anki&#x27;s review schedule in manageable daily sessions. If a card is ambiguous or appears incorrect, edit or suspend it and verify the underlying point against your official notes or instructor. Exporting is a study aid; it does not replace the source material or guarantee that every question is error-free.</p>
+      <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
+        <button type="button" data-guide-language="en" aria-pressed="true">English</button>
+        <button type="button" data-guide-language="km" aria-pressed="false" lang="km">ខ្មែរ</button>
+      </div>
+      <p class="guide-subtitle">Learn how to select saved missed questions, export them from TestforUHS, and review the resulting cards in Anki.</p><section class="info-card guide-content-card"><h3>Choose questions that will help future review</h3><p>Open My Account and find the saved-question vault. Select the questions you want to keep practising, then choose the Anki export action. Prefer questions that test one clear learning point; very long prompts may be harder to review as cards.</p></section><section class="info-card guide-content-card"><h3>Export and import the text file</h3><p>Download the export file and keep it in a place you can find. In Anki, use its import option and review the detected field separator and card fields before confirming. Check a few imported cards for line breaks, special characters, and the question-and-answer order.</p></section><section class="info-card guide-content-card"><h3>Review consistently and check source material</h3><p>Use Anki&#x27;s review schedule in manageable daily sessions. If a card is ambiguous or appears incorrect, edit or suspend it and verify the underlying point against your official notes or instructor. Exporting is a study aid; it does not replace the source material or guarantee that every question is error-free.</p></section>
     </section>
     <section data-guide-copy="km" lang="km" hidden>
       <h1>របៀបប្រើមុខងារនាំចេញទៅ Anki</h1>
-      <h2>ជ្រើសរើសសំណួរដែលមានប្រយោជន៍សម្រាប់ការរំលឹកពេលក្រោយ</h2><p>បើកគណនីរបស់ខ្ញុំ ហើយស្វែងរកឃ្លាំងសំណួរដែលបានរក្សាទុក។ ជ្រើសរើសសំណួរដែលអ្នកចង់បន្តហាត់ រួចជ្រើសសកម្មភាពនាំចេញទៅ Anki។ គួរជ្រើសសំណួរដែលសាកល្បងចំណុចរៀនច្បាស់លាស់មួយ ព្រោះសំណួរវែងពេកអាចពិបាករំលឹកជាកាត។</p><h2>នាំចេញ និងនាំចូលឯកសារអត្ថបទ</h2><p>ទាញយកឯកសារនាំចេញ ហើយរក្សាទុកនៅទីតាំងដែលអ្នកអាចស្វែងរកបាន។ ក្នុង Anki ប្រើមុខងារនាំចូល ហើយពិនិត្យសញ្ញាបំបែកវាល និងវាលកាតដែលបានរកឃើញមុនបញ្ជាក់។ ពិនិត្យកាតដែលបាននាំចូលមួយចំនួន ដើម្បីមើលការចុះបន្ទាត់ តួអក្សរពិសេស និងលំដាប់សំណួរ-ចម្លើយ។</p><h2>រំលឹកជាប្រចាំ និងផ្ទៀងផ្ទាត់ជាមួយឯកសារដើម</h2><p>ប្រើកាលវិភាគរំលឹករបស់ Anki ជាវគ្គប្រចាំថ្ងៃដែលអាចគ្រប់គ្រងបាន។ ប្រសិនបើកាតមិនច្បាស់ ឬហាក់ដូចជាមិនត្រឹមត្រូវ កែសម្រួល ឬផ្អាកកាតនោះ ហើយផ្ទៀងផ្ទាត់ចំណុចមូលដ្ឋានជាមួយកំណត់ត្រាផ្លូវការ ឬគ្រូរបស់អ្នក។ ការនាំចេញគ្រាន់តែជាជំនួយសិក្សា មិនជំនួសឯកសារដើម និងមិនធានាថាសំណួរទាំងអស់គ្មានកំហុសទេ។</p>
+      <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
+        <button type="button" data-guide-language="en" aria-pressed="false">English</button>
+        <button type="button" data-guide-language="km" aria-pressed="true" lang="km">ខ្មែរ</button>
+      </div>
+      <p class="guide-subtitle" lang="km">ស្វែងយល់ពីរបៀបជ្រើសរើសសំណួរដែលបានរក្សាទុក នាំចេញពី TestforUHS និងរំលឹកកាតដែលបានបង្កើតក្នុង Anki។</p><section class="info-card guide-content-card"><h3>ជ្រើសរើសសំណួរដែលមានប្រយោជន៍សម្រាប់ការរំលឹកពេលក្រោយ</h3><p>បើកគណនីរបស់ខ្ញុំ ហើយស្វែងរកឃ្លាំងសំណួរដែលបានរក្សាទុក។ ជ្រើសរើសសំណួរដែលអ្នកចង់បន្តហាត់ រួចជ្រើសសកម្មភាពនាំចេញទៅ Anki។ គួរជ្រើសសំណួរដែលសាកល្បងចំណុចរៀនច្បាស់លាស់មួយ ព្រោះសំណួរវែងពេកអាចពិបាករំលឹកជាកាត។</p></section><section class="info-card guide-content-card"><h3>នាំចេញ និងនាំចូលឯកសារអត្ថបទ</h3><p>ទាញយកឯកសារនាំចេញ ហើយរក្សាទុកនៅទីតាំងដែលអ្នកអាចស្វែងរកបាន។ ក្នុង Anki ប្រើមុខងារនាំចូល ហើយពិនិត្យសញ្ញាបំបែកវាល និងវាលកាតដែលបានរកឃើញមុនបញ្ជាក់។ ពិនិត្យកាតដែលបាននាំចូលមួយចំនួន ដើម្បីមើលការចុះបន្ទាត់ តួអក្សរពិសេស និងលំដាប់សំណួរ-ចម្លើយ។</p></section><section class="info-card guide-content-card"><h3>រំលឹកជាប្រចាំ និងផ្ទៀងផ្ទាត់ជាមួយឯកសារដើម</h3><p>ប្រើកាលវិភាគរំលឹករបស់ Anki ជាវគ្គប្រចាំថ្ងៃដែលអាចគ្រប់គ្រងបាន។ ប្រសិនបើកាតមិនច្បាស់ ឬហាក់ដូចជាមិនត្រឹមត្រូវ កែសម្រួល ឬផ្អាកកាតនោះ ហើយផ្ទៀងផ្ទាត់ចំណុចមូលដ្ឋានជាមួយកំណត់ត្រាផ្លូវការ ឬគ្រូរបស់អ្នក។ ការនាំចេញគ្រាន់តែជាជំនួយសិក្សា មិនជំនួសឯកសារដើម និងមិនធានាថាសំណួរទាំងអស់គ្មានកំហុសទេ។</p></section>
     </section>
     <script>
+      const initialLanguage = localStorage.getItem('app_language') === 'km' ? 'km' : 'en';
+      document.documentElement.lang = initialLanguage;
+      document.querySelectorAll('[data-guide-language]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.guideLanguage === initialLanguage));
+      });
+      document.querySelectorAll('[data-guide-copy]').forEach((section) => {
+        section.hidden = section.dataset.guideCopy !== initialLanguage;
+      });
       document.querySelectorAll('[data-guide-language]').forEach((button) => {
         button.addEventListener('click', () => {
           const language = button.dataset.guideLanguage;
           document.documentElement.lang = language;
           document.querySelectorAll('[data-guide-language]').forEach((item) => {
-            item.setAttribute('aria-pressed', String(item === button));
+            item.setAttribute('aria-pressed', String(item.dataset.guideLanguage === language));
           });
           document.querySelectorAll('[data-guide-copy]').forEach((section) => {
             section.hidden = section.dataset.guideCopy !== language;
@@ -69,8 +82,41 @@
     </script>
 
     <p class="guide-disclaimer">These guides support revision and do not replace official course materials or instruction.</p>
-    <footer><a href="/">Return to TestforUHS</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></footer>
-  </main>
+    </main>
+    <footer class="main-footer guide-site-footer"
+      style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-sub);">
+      <p>© 2026 TestforUHS. All rights reserved.</p>
+      <div class="guide-footer-links" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+        <a href="/about">About Us</a> |
+        <a href="/contact">Contact Us</a> |
+        <a href="/privacy">Privacy Policy</a> |
+        <a href="/terms">Terms of Service</a>
+      </div>
+    </footer>
+  </div>
+  <div id="donate-modal" class="modal-overlay hidden" role="presentation">
+    <div class="modal-card donate-card-wide" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title"
+      aria-describedby="donate-modal-desc">
+      <button id="close-donate-btn" class="modal-close-icon" type="button" aria-label="Close support dialog">&times;</button>
+      <div class="donate-header">
+        <div class="donate-icon" aria-hidden="true"><i data-lucide="heart-handshake"></i></div>
+        <div>
+          <h2 id="donate-modal-title" data-i18n="donate_modal_title">Support testforuhs.com</h2>
+          <p id="donate-modal-desc" data-i18n="donate_modal_desc">Your donations help keep the platform free, maintain servers, and add new study features!</p>
+        </div>
+      </div>
+      <div class="donate-grid">
+        <div class="donate-info">
+          <p class="donate-tagline" data-i18n="donate_tagline">Every little bit is greatly appreciated! Thank you for your support</p>
+          <h3 class="donate-cta" data-i18n="donate_cta">You may donate through our KHQR here.</h3>
+        </div>
+        <div class="donate-qr-wrapper"><img src="/assets/khqr.png" alt="KHQR donation code" class="khqr-card-img"></div>
+      </div>
+      <div class="donate-footer">
+        <button id="bottom-close-donate-btn" class="btn secondary-btn donate-close-btn" type="button"
+          data-i18n="btn_close">Close</button>
+      </div>
+    </div>
   </div>
   <script src="/storage.js"></script>
   <script src="/translations.js"></script>

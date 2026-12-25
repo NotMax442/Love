@@ -58,27 +58,46 @@ def escape(value):
     return html.escape(value, quote=True)
 
 
+def guide_card(title, content):
+    return (
+        '<section class="info-card guide-content-card">'
+        f'<h3>{escape(title)}</h3>{content}</section>'
+    )
+
+
 def language_toggle(en_title, km_title, en_content, km_content):
     return f"""
-    <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
-      <button type="button" data-guide-language="en" aria-pressed="true">English</button>
-      <button type="button" data-guide-language="km" aria-pressed="false" lang="km">ខ្មែរ</button>
-    </div>
     <section data-guide-copy="en" lang="en">
       <h1>{escape(en_title)}</h1>
+      <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
+        <button type="button" data-guide-language="en" aria-pressed="true">English</button>
+        <button type="button" data-guide-language="km" aria-pressed="false" lang="km">ខ្មែរ</button>
+      </div>
       {en_content}
     </section>
     <section data-guide-copy="km" lang="km" hidden>
       <h1>{escape(km_title)}</h1>
+      <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
+        <button type="button" data-guide-language="en" aria-pressed="false">English</button>
+        <button type="button" data-guide-language="km" aria-pressed="true" lang="km">ខ្មែរ</button>
+      </div>
       {km_content}
     </section>
     <script>
+      const initialLanguage = localStorage.getItem('app_language') === 'km' ? 'km' : 'en';
+      document.documentElement.lang = initialLanguage;
+      document.querySelectorAll('[data-guide-language]').forEach((button) => {{
+        button.setAttribute('aria-pressed', String(button.dataset.guideLanguage === initialLanguage));
+      }});
+      document.querySelectorAll('[data-guide-copy]').forEach((section) => {{
+        section.hidden = section.dataset.guideCopy !== initialLanguage;
+      }});
       document.querySelectorAll('[data-guide-language]').forEach((button) => {{
         button.addEventListener('click', () => {{
           const language = button.dataset.guideLanguage;
           document.documentElement.lang = language;
           document.querySelectorAll('[data-guide-language]').forEach((item) => {{
-            item.setAttribute('aria-pressed', String(item === button));
+            item.setAttribute('aria-pressed', String(item.dataset.guideLanguage === language));
           }});
           document.querySelectorAll('[data-guide-copy]').forEach((section) => {{
             section.hidden = section.dataset.guideCopy !== language;
@@ -120,6 +139,10 @@ def page_html(title, description, canonical_path, content):
         <a href="/about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="/contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
         <a href="/account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
+        <button id="nav-donate-btn" class="nav-item" data-i18n="nav_donate"
+          style="color: #f59e0b; font-weight: 700; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
+        </button>
       </div>
       <div class="nav-controls" style="display: flex; gap: 0.5rem; align-items: center;">
         <select id="language-select" class="lang-select">
@@ -131,14 +154,44 @@ def page_html(title, description, canonical_path, content):
         </button>
       </div>
     </nav>
-  <main class="guide-page">
-    <nav class="guide-nav" aria-label="Breadcrumb">
-      <a href="/">TestforUHS</a><span aria-hidden="true">/</span><a href="/study-guides/">Study Guides</a>
-    </nav>
+    <main class="screen guide-page">
     {content}
     <p class="guide-disclaimer">These guides support revision and do not replace official course materials or instruction.</p>
-    <footer><a href="/">Return to TestforUHS</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></footer>
-  </main>
+    </main>
+    <footer class="main-footer guide-site-footer"
+      style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-sub);">
+      <p>© 2026 TestforUHS. All rights reserved.</p>
+      <div class="guide-footer-links" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+        <a href="/about">About Us</a> |
+        <a href="/contact">Contact Us</a> |
+        <a href="/privacy">Privacy Policy</a> |
+        <a href="/terms">Terms of Service</a>
+      </div>
+    </footer>
+  </div>
+  <div id="donate-modal" class="modal-overlay hidden" role="presentation">
+    <div class="modal-card donate-card-wide" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title"
+      aria-describedby="donate-modal-desc">
+      <button id="close-donate-btn" class="modal-close-icon" type="button" aria-label="Close support dialog">&times;</button>
+      <div class="donate-header">
+        <div class="donate-icon" aria-hidden="true"><i data-lucide="heart-handshake"></i></div>
+        <div>
+          <h2 id="donate-modal-title" data-i18n="donate_modal_title">Support testforuhs.com</h2>
+          <p id="donate-modal-desc" data-i18n="donate_modal_desc">Your donations help keep the platform free, maintain servers, and add new study features!</p>
+        </div>
+      </div>
+      <div class="donate-grid">
+        <div class="donate-info">
+          <p class="donate-tagline" data-i18n="donate_tagline">Every little bit is greatly appreciated! Thank you for your support</p>
+          <h3 class="donate-cta" data-i18n="donate_cta">You may donate through our KHQR here.</h3>
+        </div>
+        <div class="donate-qr-wrapper"><img src="/assets/khqr.png" alt="KHQR donation code" class="khqr-card-img"></div>
+      </div>
+      <div class="donate-footer">
+        <button id="bottom-close-donate-btn" class="btn secondary-btn donate-close-btn" type="button"
+          data-i18n="btn_close">Close</button>
+      </div>
+    </div>
   </div>
   <script src="/storage.js"></script>
   <script src="/translations.js"></script>
@@ -170,14 +223,16 @@ def generate_subject_pages(manifest, content):
                 seen_routes.add(route)
                 destination = ROOT / route.lstrip("/") / "index.html"
                 key_topics = content[key]
-                en_body = (
-                    f'<h2>What this subject covers</h2><p>{escape(key_topics["en"])}</p>'
-                    f'<h2>How to study it</h2><p>{escape(COMMON_STUDY_EN)}</p>'
-                )
-                km_body = (
-                    f'<h2>មុខវិជ្ជានេះសិក្សាអំពីអ្វី</h2><p>{escape(key_topics["km"])}</p>'
-                    f'<h2>របៀបសិក្សា</h2><p>{escape(COMMON_STUDY_KM)}</p>'
-                )
+                en_body = "".join((
+                    f'<p class="guide-subtitle">{escape("A concise introduction to support your course revision.")}</p>',
+                    guide_card("What this subject covers", f'<p>{escape(key_topics["en"])}</p>'),
+                    guide_card("How to study it", f'<p>{escape(COMMON_STUDY_EN)}</p>'),
+                ))
+                km_body = "".join((
+                    f'<p class="guide-subtitle" lang="km">{escape("សេចក្តីណែនាំខ្លីៗដើម្បីជួយដល់ការរំលឹកមេរៀនរបស់អ្នក។")}</p>',
+                    guide_card("មុខវិជ្ជានេះសិក្សាអំពីអ្វី", f'<p>{escape(key_topics["km"])}</p>'),
+                    guide_card("របៀបសិក្សា", f'<p>{escape(COMMON_STUDY_KM)}</p>'),
+                ))
                 content_html = language_toggle(
                     f"MED Year {year} {english_title} Study Guide",
                     f"មេរៀនសង្ខេប {khmer_title} MED ឆ្នាំទី {year}",
@@ -212,24 +267,22 @@ def generate_catalog_page(manifest, prep_guides):
                     links.append(f'<li><a href="{route}">{escape(title)}</a></li>')
             if links:
                 year_title = f"MED Year {year}" if language == "en" else f"MED ឆ្នាំទី {year}"
-                subject_groups.append(f'<h2>{escape(year_title)}</h2><ul>{"".join(links)}</ul>')
+                subject_groups.append(guide_card(year_title, f'<ul>{"".join(links)}</ul>'))
         prep_links = "".join(
             f'<li><a href="/study-guides/{slugify(guide["slug"])}/">'
             f'{escape(guide["title"][language])}</a></li>'
             for guide in prep_guides
         )
         prep_title = "Exam preparation" if language == "en" else "ការត្រៀមប្រឡង"
-        return (
-            f'{"".join(subject_groups)}'
-            f'<h2>{escape(prep_title)}</h2><ul>{prep_links}</ul>'
-        )
+        subject_groups.append(guide_card(prep_title, f'<ul>{prep_links}</ul>'))
+        return "".join(subject_groups)
 
     content = language_toggle(
         "Medical Study Guides",
         "មេរៀនសង្ខេបវេជ្ជសាស្ត្រ",
-        '<p>Subject introductions and practical exam-preparation guides for medical students.</p>'
+        '<p class="guide-subtitle">Subject introductions and practical exam-preparation guides for medical students.</p>'
         + localized_links("en"),
-        '<p>សេចក្តីណែនាំអំពីមុខវិជ្ជា និងមគ្គុទ្ទេសក៍ត្រៀមប្រឡងសម្រាប់និស្សិតវេជ្ជសាស្ត្រ។</p>'
+        '<p class="guide-subtitle" lang="km">សេចក្តីណែនាំអំពីមុខវិជ្ជា និងមគ្គុទ្ទេសក៍ត្រៀមប្រឡងសម្រាប់និស្សិតវេជ្ជសាស្ត្រ។</p>'
         + localized_links("km"),
     )
     destination = ROOT / "study-guides/index.html"
@@ -250,13 +303,19 @@ def generate_prep_pages(prep_guides):
     for guide in prep_guides:
         route = f'/study-guides/{slugify(guide["slug"])}/'
         destination = ROOT / route.lstrip("/") / "index.html"
-        en_sections = "".join(
-            f'<h2>{escape(section["title"]["en"])}</h2><p>{escape(section["text"]["en"])}</p>'
-            for section in guide["sections"]
+        en_sections = (
+            f'<p class="guide-subtitle">{escape(guide["description"]["en"])}</p>'
+            + "".join(
+                guide_card(section["title"]["en"], f'<p>{escape(section["text"]["en"])}</p>')
+                for section in guide["sections"]
+            )
         )
-        km_sections = "".join(
-            f'<h2>{escape(section["title"]["km"])}</h2><p>{escape(section["text"]["km"])}</p>'
-            for section in guide["sections"]
+        km_sections = (
+            f'<p class="guide-subtitle" lang="km">{escape(guide["description"]["km"])}</p>'
+            + "".join(
+                guide_card(section["title"]["km"], f'<p>{escape(section["text"]["km"])}</p>')
+                for section in guide["sections"]
+            )
         )
         content_html = language_toggle(
             guide["title"]["en"],

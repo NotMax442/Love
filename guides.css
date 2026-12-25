@@ -1,84 +1,31 @@
-:root {
-  --guide-control-bg: #0284c7;
-}
-
-[data-theme="light"] {
-  --guide-control-bg: #0369a1;
-}
-
 .guide-page {
-  width: min(100% - 2rem, 860px);
-  margin: 2rem auto;
-  padding: clamp(1.25rem, 4vw, 3rem);
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
+  grid-column: 1;
+  grid-row: 2;
+  width: min(100%, 800px);
+  margin: 0 auto;
   color: var(--text-main);
-  line-height: 1.75;
-}
-
-[data-design="new-dashboard"] .guide-page {
-  background: var(--nd-bg-inner);
-  border-color: var(--nd-border);
-  color: var(--nd-text-main);
+  line-height: 1.6;
 }
 
 .guide-page h1 {
-  margin: 1.25rem 0 1rem;
-  color: var(--text-main);
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  line-height: 1.2;
+  margin-bottom: 0.5rem;
 }
 
-[data-design="new-dashboard"] .guide-page h1,
-[data-design="new-dashboard"] .guide-page h2 {
-  color: var(--nd-text-main);
+.guide-page [lang="km"] {
+  font-family: "Noto Sans Khmer", "KhmerOS", "Khmer OS System", system-ui, sans-serif;
+  line-height: 1.9;
 }
 
-.guide-page h2 {
-  margin: 2rem 0 0.5rem;
-  color: var(--text-heading);
-  font-size: 1.25rem;
-}
-
-.guide-page p,
-.guide-page li {
-  color: var(--text-main);
-  font-size: 1rem;
-}
-
-[data-design="new-dashboard"] .guide-page p,
-[data-design="new-dashboard"] .guide-page li {
-  color: var(--nd-text-sub);
-}
-
-.guide-page ul {
-  padding-left: 1.5rem;
-}
-
-.guide-nav,
-.guide-page footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
+.guide-subtitle {
+  margin-bottom: 1.5rem;
   color: var(--text-sub);
-  font-size: 0.9rem;
-}
-
-.guide-page a {
-  color: var(--text-heading);
-  text-underline-offset: 0.2em;
-}
-
-[data-design="new-dashboard"] .guide-page a {
-  color: var(--nd-accent);
 }
 
 .guide-language-toggle {
   display: flex;
+  justify-content: flex-end;
   gap: 0.5rem;
-  margin-top: 2rem;
+  margin-bottom: 1rem;
 }
 
 .guide-language-toggle button {
@@ -93,9 +40,64 @@
 }
 
 .guide-language-toggle button[aria-pressed="true"] {
-  border-color: var(--guide-control-bg);
-  background: var(--guide-control-bg);
+  border-color: var(--text-heading);
+  background: var(--text-heading);
   color: #fff;
+}
+
+.guide-language-toggle button:focus-visible,
+.guide-page a:focus-visible {
+  outline: 3px solid var(--text-heading);
+  outline-offset: 3px;
+}
+
+.guide-content-card {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border-sub);
+  border-radius: 8px;
+  background: var(--bg-subcard);
+}
+
+.guide-content-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  color: var(--text-main);
+}
+
+.guide-content-card p,
+.guide-content-card li {
+  color: var(--text-sub);
+}
+
+.guide-content-card p:last-child {
+  margin-bottom: 0;
+}
+
+.guide-content-card ul {
+  padding-left: 1.5rem;
+}
+
+.guide-content-card a {
+  color: var(--text-heading);
+  text-underline-offset: 0.2em;
+}
+
+.guide-disclaimer {
+  margin: 0 0 1.5rem;
+  color: var(--text-sub);
+  font-size: 0.9rem;
+}
+
+.guide-footer-links a {
+  color: var(--text-sub);
+}
+
+[data-design="new-dashboard"] .guide-content-card a,
+[data-design="new-dashboard"] .guide-footer-links a {
+  color: var(--nd-accent);
 }
 
 [data-design="new-dashboard"] .guide-language-toggle button {
@@ -110,37 +112,22 @@
   color: #fff;
 }
 
-.guide-language-toggle button:focus-visible,
-.guide-page a:focus-visible {
-  outline: 3px solid var(--text-heading);
-  outline-offset: 3px;
-}
+@media (min-width: 900px) {
+  [data-design="new-dashboard"] .guide-page {
+    grid-column: 2;
+    grid-row: 1;
+    width: min(100%, 1120px);
+  }
 
-.guide-page [lang="km"] {
-  font-family: "Noto Sans Khmer", "KhmerOS", "Khmer OS System", system-ui, sans-serif;
-  line-height: 1.9;
-}
-
-.guide-disclaimer {
-  margin-top: 2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-color);
-  color: var(--text-sub) !important;
-  font-size: 0.9rem !important;
-}
-
-[data-design="new-dashboard"] .guide-disclaimer {
-  border-color: var(--nd-border);
-  color: var(--nd-text-sub) !important;
-}
-
-.guide-page footer {
-  margin-top: 1.25rem;
+  [data-design="new-dashboard"] .guide-site-footer {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0 !important;
+  }
 }
 
 @media (max-width: 640px) {
-  .guide-page {
-    width: min(100% - 1rem, 860px);
-    margin: 0.5rem auto;
+  .guide-content-card {
+    padding: 1.25rem;
   }
 }

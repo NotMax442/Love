@@ -25,6 +25,10 @@
         <a href="/about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="/contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
         <a href="/account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
+        <button id="nav-donate-btn" class="nav-item" data-i18n="nav_donate"
+          style="color: #f59e0b; font-weight: 700; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
+        </button>
       </div>
       <div class="nav-controls" style="display: flex; gap: 0.5rem; align-items: center;">
         <select id="language-select" class="lang-select">
@@ -36,30 +40,39 @@
         </button>
       </div>
     </nav>
-  <main class="guide-page">
-    <nav class="guide-nav" aria-label="Breadcrumb">
-      <a href="/">TestforUHS</a><span aria-hidden="true">/</span><a href="/study-guides/">Study Guides</a>
-    </nav>
+    <main class="screen guide-page">
 
-    <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
-      <button type="button" data-guide-language="en" aria-pressed="true">English</button>
-      <button type="button" data-guide-language="km" aria-pressed="false" lang="km">ខ្មែរ</button>
-    </div>
     <section data-guide-copy="en" lang="en">
       <h1>How to Study UHS Year 2 Anatomy</h1>
-      <h2>Build a regional map before memorizing details</h2><p>Start each region with its boundaries and major landmarks. Add the organs, spaces, muscles, vessels, and nerves in layers, then describe how they relate to one another. For abdominal and pelvic topics, draw simple diagrams and label the route or position of each structure using your lecture material as the reference.</p><h2>Use short recall cycles</h2><p>After a small topic, close your notes and redraw or explain the region from memory. Check what you missed, correct the diagram, and turn only the difficult facts into review prompts. Return to those prompts over several days rather than rereading the entire chapter in one sitting.</p><h2>Practise spatial and exam questions</h2><p>Use labelled illustrations, models, and practical-session material to practise identifying structures from different views. Then answer questions without looking at the options first: explain the relationship or landmark being tested, choose an answer, and review the reasoning against your official course notes.</p>
+      <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
+        <button type="button" data-guide-language="en" aria-pressed="true">English</button>
+        <button type="button" data-guide-language="km" aria-pressed="false" lang="km">ខ្មែរ</button>
+      </div>
+      <p class="guide-subtitle">A practical, step-by-step approach to revising UHS Year 2 anatomy with regional maps, active recall, and question practice.</p><section class="info-card guide-content-card"><h3>Build a regional map before memorizing details</h3><p>Start each region with its boundaries and major landmarks. Add the organs, spaces, muscles, vessels, and nerves in layers, then describe how they relate to one another. For abdominal and pelvic topics, draw simple diagrams and label the route or position of each structure using your lecture material as the reference.</p></section><section class="info-card guide-content-card"><h3>Use short recall cycles</h3><p>After a small topic, close your notes and redraw or explain the region from memory. Check what you missed, correct the diagram, and turn only the difficult facts into review prompts. Return to those prompts over several days rather than rereading the entire chapter in one sitting.</p></section><section class="info-card guide-content-card"><h3>Practise spatial and exam questions</h3><p>Use labelled illustrations, models, and practical-session material to practise identifying structures from different views. Then answer questions without looking at the options first: explain the relationship or landmark being tested, choose an answer, and review the reasoning against your official course notes.</p></section>
     </section>
     <section data-guide-copy="km" lang="km" hidden>
       <h1>របៀបសិក្សាកាយវិភាគសាស្ត្រឆ្នាំទី២ UHS</h1>
-      <h2>បង្កើតផែនទីតំបន់មុនចងចាំព័ត៌មានលម្អិត</h2><p>ចាប់ផ្តើមតំបន់នីមួយៗដោយកំណត់ព្រំដែន និងចំណុចសម្គាល់សំខាន់ៗ។ បន្ថែមសរីរាង្គ ចន្លោះ សាច់ដុំ សរសៃឈាម និងសរសៃប្រសាទជាស្រទាប់ៗ រួចពន្យល់ទំនាក់ទំនងរវាងពួកវា។ សម្រាប់មេរៀនពោះ និងអាងត្រគាក គូរគំនូសតាងសាមញ្ញ ហើយដាក់ស្លាកផ្លូវ ឬទីតាំងរចនាសម្ព័ន្ធនីមួយៗ ដោយយោងតាមមេរៀនរបស់អ្នក។</p><h2>ប្រើវគ្គរំលឹកខ្លីៗ</h2><p>បន្ទាប់ពីរៀនប្រធានបទតូចមួយ បិទកំណត់ត្រា ហើយគូរឡើងវិញ ឬពន្យល់តំបន់នោះពីការចងចាំ។ ពិនិត្យអ្វីដែលភ្លេច កែគំនូសតាង ហើយបង្កើតសំណួររំលឹកតែសម្រាប់ចំណុចពិបាក។ ត្រឡប់មកមើលសំណួរទាំងនោះក្នុងរយៈពេលច្រើនថ្ងៃ ជំនួសឱ្យអានជំពូកទាំងមូលម្តងទៀតក្នុងពេលតែមួយ។</p><h2>ហាត់សំណួរលំហ និងសំណួរប្រឡង</h2><p>ប្រើរូបភាពមានស្លាក គំរូ និងសម្ភារម៉ោងអនុវត្ត ដើម្បីហាត់សម្គាល់រចនាសម្ព័ន្ធពីទិសផ្សេងៗ។ បន្ទាប់មកឆ្លើយសំណួរដោយមិនមើលជម្រើសជាមុន៖ ពន្យល់ទំនាក់ទំនង ឬចំណុចសម្គាល់ដែលកំពុងសួរ ជ្រើសរើសចម្លើយ ហើយផ្ទៀងផ្ទាត់ហេតុផលជាមួយកំណត់ត្រាផ្លូវការរបស់អ្នក។</p>
+      <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
+        <button type="button" data-guide-language="en" aria-pressed="false">English</button>
+        <button type="button" data-guide-language="km" aria-pressed="true" lang="km">ខ្មែរ</button>
+      </div>
+      <p class="guide-subtitle" lang="km">វិធីសាស្ត្រជាក់ស្តែងជាជំហានៗសម្រាប់រំលឹកកាយវិភាគសាស្ត្រឆ្នាំទី២ UHS ដោយប្រើផែនទីតំបន់ ការរំលឹកដោយខ្លួនឯង និងការអនុវត្តសំណួរ។</p><section class="info-card guide-content-card"><h3>បង្កើតផែនទីតំបន់មុនចងចាំព័ត៌មានលម្អិត</h3><p>ចាប់ផ្តើមតំបន់នីមួយៗដោយកំណត់ព្រំដែន និងចំណុចសម្គាល់សំខាន់ៗ។ បន្ថែមសរីរាង្គ ចន្លោះ សាច់ដុំ សរសៃឈាម និងសរសៃប្រសាទជាស្រទាប់ៗ រួចពន្យល់ទំនាក់ទំនងរវាងពួកវា។ សម្រាប់មេរៀនពោះ និងអាងត្រគាក គូរគំនូសតាងសាមញ្ញ ហើយដាក់ស្លាកផ្លូវ ឬទីតាំងរចនាសម្ព័ន្ធនីមួយៗ ដោយយោងតាមមេរៀនរបស់អ្នក។</p></section><section class="info-card guide-content-card"><h3>ប្រើវគ្គរំលឹកខ្លីៗ</h3><p>បន្ទាប់ពីរៀនប្រធានបទតូចមួយ បិទកំណត់ត្រា ហើយគូរឡើងវិញ ឬពន្យល់តំបន់នោះពីការចងចាំ។ ពិនិត្យអ្វីដែលភ្លេច កែគំនូសតាង ហើយបង្កើតសំណួររំលឹកតែសម្រាប់ចំណុចពិបាក។ ត្រឡប់មកមើលសំណួរទាំងនោះក្នុងរយៈពេលច្រើនថ្ងៃ ជំនួសឱ្យអានជំពូកទាំងមូលម្តងទៀតក្នុងពេលតែមួយ។</p></section><section class="info-card guide-content-card"><h3>ហាត់សំណួរលំហ និងសំណួរប្រឡង</h3><p>ប្រើរូបភាពមានស្លាក គំរូ និងសម្ភារម៉ោងអនុវត្ត ដើម្បីហាត់សម្គាល់រចនាសម្ព័ន្ធពីទិសផ្សេងៗ។ បន្ទាប់មកឆ្លើយសំណួរដោយមិនមើលជម្រើសជាមុន៖ ពន្យល់ទំនាក់ទំនង ឬចំណុចសម្គាល់ដែលកំពុងសួរ ជ្រើសរើសចម្លើយ ហើយផ្ទៀងផ្ទាត់ហេតុផលជាមួយកំណត់ត្រាផ្លូវការរបស់អ្នក។</p></section>
     </section>
     <script>
+      const initialLanguage = localStorage.getItem('app_language') === 'km' ? 'km' : 'en';
+      document.documentElement.lang = initialLanguage;
+      document.querySelectorAll('[data-guide-language]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.guideLanguage === initialLanguage));
+      });
+      document.querySelectorAll('[data-guide-copy]').forEach((section) => {
+        section.hidden = section.dataset.guideCopy !== initialLanguage;
+      });
       document.querySelectorAll('[data-guide-language]').forEach((button) => {
         button.addEventListener('click', () => {
           const language = button.dataset.guideLanguage;
           document.documentElement.lang = language;
           document.querySelectorAll('[data-guide-language]').forEach((item) => {
-            item.setAttribute('aria-pressed', String(item === button));
+            item.setAttribute('aria-pressed', String(item.dataset.guideLanguage === language));
           });
           document.querySelectorAll('[data-guide-copy]').forEach((section) => {
             section.hidden = section.dataset.guideCopy !== language;
@@ -69,8 +82,41 @@
     </script>
 
     <p class="guide-disclaimer">These guides support revision and do not replace official course materials or instruction.</p>
-    <footer><a href="/">Return to TestforUHS</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></footer>
-  </main>
+    </main>
+    <footer class="main-footer guide-site-footer"
+      style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-sub);">
+      <p>© 2026 TestforUHS. All rights reserved.</p>
+      <div class="guide-footer-links" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+        <a href="/about">About Us</a> |
+        <a href="/contact">Contact Us</a> |
+        <a href="/privacy">Privacy Policy</a> |
+        <a href="/terms">Terms of Service</a>
+      </div>
+    </footer>
+  </div>
+  <div id="donate-modal" class="modal-overlay hidden" role="presentation">
+    <div class="modal-card donate-card-wide" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title"
+      aria-describedby="donate-modal-desc">
+      <button id="close-donate-btn" class="modal-close-icon" type="button" aria-label="Close support dialog">&times;</button>
+      <div class="donate-header">
+        <div class="donate-icon" aria-hidden="true"><i data-lucide="heart-handshake"></i></div>
+        <div>
+          <h2 id="donate-modal-title" data-i18n="donate_modal_title">Support testforuhs.com</h2>
+          <p id="donate-modal-desc" data-i18n="donate_modal_desc">Your donations help keep the platform free, maintain servers, and add new study features!</p>
+        </div>
+      </div>
+      <div class="donate-grid">
+        <div class="donate-info">
+          <p class="donate-tagline" data-i18n="donate_tagline">Every little bit is greatly appreciated! Thank you for your support</p>
+          <h3 class="donate-cta" data-i18n="donate_cta">You may donate through our KHQR here.</h3>
+        </div>
+        <div class="donate-qr-wrapper"><img src="/assets/khqr.png" alt="KHQR donation code" class="khqr-card-img"></div>
+      </div>
+      <div class="donate-footer">
+        <button id="bottom-close-donate-btn" class="btn secondary-btn donate-close-btn" type="button"
+          data-i18n="btn_close">Close</button>
+      </div>
+    </div>
   </div>
   <script src="/storage.js"></script>
   <script src="/translations.js"></script>

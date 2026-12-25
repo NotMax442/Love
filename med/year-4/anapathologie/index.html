@@ -25,6 +25,10 @@
         <a href="/about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="/contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
         <a href="/account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
+        <button id="nav-donate-btn" class="nav-item" data-i18n="nav_donate"
+          style="color: #f59e0b; font-weight: 700; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
+        </button>
       </div>
       <div class="nav-controls" style="display: flex; gap: 0.5rem; align-items: center;">
         <select id="language-select" class="lang-select">
@@ -36,30 +40,39 @@
         </button>
       </div>
     </nav>
-  <main class="guide-page">
-    <nav class="guide-nav" aria-label="Breadcrumb">
-      <a href="/">TestforUHS</a><span aria-hidden="true">/</span><a href="/study-guides/">Study Guides</a>
-    </nav>
+    <main class="screen guide-page">
 
-    <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
-      <button type="button" data-guide-language="en" aria-pressed="true">English</button>
-      <button type="button" data-guide-language="km" aria-pressed="false" lang="km">ខ្មែរ</button>
-    </div>
     <section data-guide-copy="en" lang="en">
       <h1>MED Year 4 Anatomic Pathology Study Guide</h1>
-      <h2>What this subject covers</h2><p>Anatomic pathology studies disease through changes in cells, tissues, and organs. Learn to relate gross and microscopic findings to patterns such as inflammation, degeneration, and neoplasia as taught in the curriculum. Organize each topic around the specimen, the observed change, and the evidence supporting its interpretation.</p><h2>How to study it</h2><p>Review this outline alongside your current course notes. Draw a concept map, explain the main ideas in your own words, and use practice questions to find gaps. Confirm detailed or changing information with your lecturer and official materials.</p>
+      <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
+        <button type="button" data-guide-language="en" aria-pressed="true">English</button>
+        <button type="button" data-guide-language="km" aria-pressed="false" lang="km">ខ្មែរ</button>
+      </div>
+      <p class="guide-subtitle">A concise introduction to support your course revision.</p><section class="info-card guide-content-card"><h3>What this subject covers</h3><p>Anatomic pathology studies disease through changes in cells, tissues, and organs. Learn to relate gross and microscopic findings to patterns such as inflammation, degeneration, and neoplasia as taught in the curriculum. Organize each topic around the specimen, the observed change, and the evidence supporting its interpretation.</p></section><section class="info-card guide-content-card"><h3>How to study it</h3><p>Review this outline alongside your current course notes. Draw a concept map, explain the main ideas in your own words, and use practice questions to find gaps. Confirm detailed or changing information with your lecturer and official materials.</p></section>
     </section>
     <section data-guide-copy="km" lang="km" hidden>
       <h1>មេរៀនសង្ខេប រោគវិទ្យាកាយវិភាគ MED ឆ្នាំទី 4</h1>
-      <h2>មុខវិជ្ជានេះសិក្សាអំពីអ្វី</h2><p>រោគវិទ្យាកាយវិភាគសិក្សាជំងឺតាមរយៈការផ្លាស់ប្តូរកោសិកា ជាលិកា និងសរីរាង្គ។ រៀនភ្ជាប់លទ្ធផលមើលឃើញដោយភ្នែក និងក្រោមមីក្រូទស្សន៍ទៅនឹងលំនាំដូចជា ការរលាក ការខូចខាត និងដុំសាច់ តាមកម្មវិធីសិក្សា។ រៀបចំប្រធានបទនីមួយៗជុំវិញសំណាក ការផ្លាស់ប្តូរដែលសង្កេតឃើញ និងភស្តុតាងដែលគាំទ្រការបកស្រាយ។</p><h2>របៀបសិក្សា</h2><p>រំលឹកសេចក្តីសង្ខេបនេះជាមួយកំណត់ត្រាមេរៀនបច្ចុប្បន្ន។ គូរផែនទីគំនិត ពន្យល់គំនិតសំខាន់ៗដោយពាក្យរបស់អ្នក ហើយប្រើសំណួរអនុវត្តដើម្បីរកចន្លោះចំណេះដឹង។ ផ្ទៀងផ្ទាត់ព័ត៌មានលម្អិត ឬព័ត៌មានដែលអាចផ្លាស់ប្តូរជាមួយគ្រូ និងឯកសារផ្លូវការ។</p>
+      <div class="guide-language-toggle" role="group" aria-label="Choose guide language">
+        <button type="button" data-guide-language="en" aria-pressed="false">English</button>
+        <button type="button" data-guide-language="km" aria-pressed="true" lang="km">ខ្មែរ</button>
+      </div>
+      <p class="guide-subtitle" lang="km">សេចក្តីណែនាំខ្លីៗដើម្បីជួយដល់ការរំលឹកមេរៀនរបស់អ្នក។</p><section class="info-card guide-content-card"><h3>មុខវិជ្ជានេះសិក្សាអំពីអ្វី</h3><p>រោគវិទ្យាកាយវិភាគសិក្សាជំងឺតាមរយៈការផ្លាស់ប្តូរកោសិកា ជាលិកា និងសរីរាង្គ។ រៀនភ្ជាប់លទ្ធផលមើលឃើញដោយភ្នែក និងក្រោមមីក្រូទស្សន៍ទៅនឹងលំនាំដូចជា ការរលាក ការខូចខាត និងដុំសាច់ តាមកម្មវិធីសិក្សា។ រៀបចំប្រធានបទនីមួយៗជុំវិញសំណាក ការផ្លាស់ប្តូរដែលសង្កេតឃើញ និងភស្តុតាងដែលគាំទ្រការបកស្រាយ។</p></section><section class="info-card guide-content-card"><h3>របៀបសិក្សា</h3><p>រំលឹកសេចក្តីសង្ខេបនេះជាមួយកំណត់ត្រាមេរៀនបច្ចុប្បន្ន។ គូរផែនទីគំនិត ពន្យល់គំនិតសំខាន់ៗដោយពាក្យរបស់អ្នក ហើយប្រើសំណួរអនុវត្តដើម្បីរកចន្លោះចំណេះដឹង។ ផ្ទៀងផ្ទាត់ព័ត៌មានលម្អិត ឬព័ត៌មានដែលអាចផ្លាស់ប្តូរជាមួយគ្រូ និងឯកសារផ្លូវការ។</p></section>
     </section>
     <script>
+      const initialLanguage = localStorage.getItem('app_language') === 'km' ? 'km' : 'en';
+      document.documentElement.lang = initialLanguage;
+      document.querySelectorAll('[data-guide-language]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.guideLanguage === initialLanguage));
+      });
+      document.querySelectorAll('[data-guide-copy]').forEach((section) => {
+        section.hidden = section.dataset.guideCopy !== initialLanguage;
+      });
       document.querySelectorAll('[data-guide-language]').forEach((button) => {
         button.addEventListener('click', () => {
           const language = button.dataset.guideLanguage;
           document.documentElement.lang = language;
           document.querySelectorAll('[data-guide-language]').forEach((item) => {
-            item.setAttribute('aria-pressed', String(item === button));
+            item.setAttribute('aria-pressed', String(item.dataset.guideLanguage === language));
           });
           document.querySelectorAll('[data-guide-copy]').forEach((section) => {
             section.hidden = section.dataset.guideCopy !== language;
@@ -69,8 +82,41 @@
     </script>
 
     <p class="guide-disclaimer">These guides support revision and do not replace official course materials or instruction.</p>
-    <footer><a href="/">Return to TestforUHS</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></footer>
-  </main>
+    </main>
+    <footer class="main-footer guide-site-footer"
+      style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-sub);">
+      <p>© 2026 TestforUHS. All rights reserved.</p>
+      <div class="guide-footer-links" style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+        <a href="/about">About Us</a> |
+        <a href="/contact">Contact Us</a> |
+        <a href="/privacy">Privacy Policy</a> |
+        <a href="/terms">Terms of Service</a>
+      </div>
+    </footer>
+  </div>
+  <div id="donate-modal" class="modal-overlay hidden" role="presentation">
+    <div class="modal-card donate-card-wide" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title"
+      aria-describedby="donate-modal-desc">
+      <button id="close-donate-btn" class="modal-close-icon" type="button" aria-label="Close support dialog">&times;</button>
+      <div class="donate-header">
+        <div class="donate-icon" aria-hidden="true"><i data-lucide="heart-handshake"></i></div>
+        <div>
+          <h2 id="donate-modal-title" data-i18n="donate_modal_title">Support testforuhs.com</h2>
+          <p id="donate-modal-desc" data-i18n="donate_modal_desc">Your donations help keep the platform free, maintain servers, and add new study features!</p>
+        </div>
+      </div>
+      <div class="donate-grid">
+        <div class="donate-info">
+          <p class="donate-tagline" data-i18n="donate_tagline">Every little bit is greatly appreciated! Thank you for your support</p>
+          <h3 class="donate-cta" data-i18n="donate_cta">You may donate through our KHQR here.</h3>
+        </div>
+        <div class="donate-qr-wrapper"><img src="/assets/khqr.png" alt="KHQR donation code" class="khqr-card-img"></div>
+      </div>
+      <div class="donate-footer">
+        <button id="bottom-close-donate-btn" class="btn secondary-btn donate-close-btn" type="button"
+          data-i18n="btn_close">Close</button>
+      </div>
+    </div>
   </div>
   <script src="/storage.js"></script>
   <script src="/translations.js"></script>
