@@ -1,0 +1,109 @@
+:root {
+  --guide-control-bg: #0284c7;
+}
+
+[data-theme="light"] {
+  --guide-control-bg: #0369a1;
+}
+
+.guide-page {
+  width: min(100% - 2rem, 860px);
+  margin: 2rem auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  color: var(--text-main);
+  line-height: 1.75;
+}
+
+.guide-page h1 {
+  margin: 1.25rem 0 1rem;
+  color: var(--text-main);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.guide-page h2 {
+  margin: 2rem 0 0.5rem;
+  color: var(--text-heading);
+  font-size: 1.25rem;
+}
+
+.guide-page p,
+.guide-page li {
+  color: var(--text-main);
+  font-size: 1rem;
+}
+
+.guide-page ul {
+  padding-left: 1.5rem;
+}
+
+.guide-nav,
+.guide-page footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--text-sub);
+  font-size: 0.9rem;
+}
+
+.guide-page a {
+  color: var(--text-heading);
+  text-underline-offset: 0.2em;
+}
+
+.guide-language-toggle {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.guide-language-toggle button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border-sub);
+  border-radius: var(--radius-md);
+  background: var(--bg-subcard);
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guide-language-toggle button[aria-pressed="true"] {
+  border-color: var(--guide-control-bg);
+  background: var(--guide-control-bg);
+  color: #fff;
+}
+
+.guide-language-toggle button:focus-visible,
+.guide-page a:focus-visible {
+  outline: 3px solid var(--text-heading);
+  outline-offset: 3px;
+}
+
+.guide-page [lang="km"] {
+  font-family: "Noto Sans Khmer", "KhmerOS", "Khmer OS System", system-ui, sans-serif;
+  line-height: 1.9;
+}
+
+.guide-disclaimer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-sub) !important;
+  font-size: 0.9rem !important;
+}
+
+.guide-page footer {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .guide-page {
+    width: min(100% - 1rem, 860px);
+    margin: 0.5rem auto;
+  }
+}

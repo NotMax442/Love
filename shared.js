@@ -20,6 +20,23 @@ function getTranslation(key, params = {}) {
   return str;
 }
 
+function createQuestionExplanationElement(question) {
+  const explanation = question && question.explanation;
+  const localizedExplanation = explanation && typeof explanation === 'object'
+    ? explanation[currentLang] || explanation.en || explanation.km
+    : explanation;
+  const text = typeof localizedExplanation === 'string' ? localizedExplanation.trim() : '';
+  if (!text) return null;
+
+  const element = document.createElement('p');
+  element.className = 'question-explanation';
+  const label = document.createElement('strong');
+  label.textContent = `${getTranslation('question_explanation_label')}: `;
+  element.appendChild(label);
+  element.appendChild(document.createTextNode(text));
+  return element;
+}
+
 function applyStaticTranslations() {
   document.documentElement.setAttribute('lang', currentLang);
 

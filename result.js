@@ -277,6 +277,9 @@ function renderReviewBreakdown() {
       card.innerHTML = qTitle + imgHTML + optionsHTML;
     }
 
+    const explanationEl = createQuestionExplanationElement(q);
+    if (explanationEl) card.appendChild(explanationEl);
+
     card.querySelectorAll('[data-zoom-src]').forEach(image => {
       image.addEventListener('click', () => openZoomModal(image.dataset.zoomSrc));
     });

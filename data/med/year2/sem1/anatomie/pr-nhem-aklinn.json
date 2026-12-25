@@ -53,7 +53,11 @@
         "Ventricule gauche",
         "Ventricule droite"
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "explanation": {
+        "en": "The right ventricle forms most of the heart's anterior (sternocostal) surface. The left ventricle contributes more to the left border and diaphragmatic surface.",
+        "km": "បន្ទប់បេះដូងខាងស្តាំបង្កើតផ្ទៃខាងមុខ (ផ្ទៃជាប់ឆ្អឹងទ្រូង) ភាគច្រើនរបស់បេះដូង។ បន្ទប់ខាងឆ្វេងរួមចំណែកច្រើនជាងលើគែមខាងឆ្វេង និងផ្ទៃខាងក្រោមបេះដូង។"
+      }
     },
     {
       "id": 6,
@@ -75,7 +79,11 @@
         "Ventricule gauche",
         "Ventricule droite"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "explanation": {
+        "en": "The base of the heart is formed mainly by the left atrium, which receives the pulmonary veins.",
+        "km": "ផ្នែកគល់បេះដូងត្រូវបានបង្កើតឡើងជាចម្បងដោយថតលើខាងឆ្វេង ដែលទទួលសរសៃវ៉ែនពីសួត។"
+      }
     },
     {
       "id": 8,
@@ -119,7 +127,11 @@
         "6",
         "8"
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "explanation": {
+        "en": "The four pulmonary veins and the superior and inferior venae cavae make six major veins entering or associated with the heart's base.",
+        "km": "សរសៃវ៉ែនពីសួតទាំងបួន រួមជាមួយសរសៃវ៉ែនធំខាងលើ និងខាងក្រោម មានចំនួនសរុបប្រាំមួយ ដែលចូល ឬភ្ជាប់ជាមួយគល់បេះដូង។"
+      }
     },
     {
       "id": 12,
@@ -130,7 +142,11 @@
         "Paroi postérieure de l'oreillette droite",
         "Paroi postérieure de l'oreillette gauche"
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "explanation": {
+        "en": "The fossa ovalis is a shallow depression in the interatrial septum, the wall between the right and left atria.",
+        "km": "Fossa ovalis គឺជារណ្តៅរាក់មួយនៅលើជញ្ជាំងបែងចែកថតលើខាងស្តាំ និងខាងឆ្វេង។"
+      }
     },
     {
       "id": 13,
@@ -141,7 +157,11 @@
         "Oreillette droite",
         "Ventricule droit"
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "explanation": {
+        "en": "The coronary sinus collects most venous blood from the heart muscle and empties into the right atrium.",
+        "km": "ស៊ីនុសសរសៃឈាមបេះដូងប្រមូលឈាមវ៉ែនភាគច្រើនពីសាច់ដុំបេះដូង ហើយបញ្ចេញទៅក្នុងថតលើខាងស្តាំ។"
+      }
     },
     {
       "id": 14,
