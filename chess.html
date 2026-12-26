@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Live Chess · Online Multiplayer &amp; AI</title>
 <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js"></script>
@@ -615,6 +615,22 @@
     gap: 8px;
     width: 100%;
   }
+  /* Keep the complete board and both player bars within the visible viewport. */
+  .board-row {
+    justify-content: center;
+    --board-limit: min(100%, 580px, max(180px, calc(100vh - 250px)));
+    --board-limit: min(100%, 580px, max(180px, calc(100dvh - 250px)));
+  }
+  .board-row .board-wrap {
+    flex: 0 0 auto !important;
+    width: var(--board-limit);
+  }
+  @media (max-width: 820px) {
+    .board-row {
+      --board-limit: min(100%, 560px, max(180px, calc(100vh - 220px)));
+      --board-limit: min(100%, 560px, max(180px, calc(100dvh - 220px)));
+    }
+  }
   .eval-side {
     width: 24px;
     flex-shrink: 0;
@@ -1161,10 +1177,98 @@
     display: block;
   }
   .stat-lbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+
+  .bot-field { grid-column: 1 / -1; min-width: 0; }
+  .bot-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:6px; }
+  .bot-choice { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:9px 8px; text-align:left; border:1px solid var(--border); border-radius:8px; background:transparent; cursor:pointer; }
+  .bot-choice strong { font-size:12px; overflow-wrap:anywhere; }
+  .bot-choice span { font-size:10px; color:var(--muted); }
+  .bot-choice[aria-pressed="true"] { border-color:#81b64c; background:rgba(129,182,76,.14); box-shadow:inset 0 0 0 1px #81b64c; }
+  .bot-choice:focus-visible { outline:2px solid #81b64c; outline-offset:2px; }
+  @media(max-width:350px){.bot-choices{grid-template-columns:repeat(2,minmax(0,1fr));}}
   .hidden { display: none !important; }
+
+#vsIntro { position:fixed; inset:0; z-index:99999; display:grid; place-items:center; background:rgba(12,16,22,.94); opacity:0; visibility:hidden; transition:opacity .22s ease,visibility .22s; pointer-events:none; }
+#vsIntro.show {opacity:1;visibility:visible;pointer-events:auto;}
+#vsIntro .vs-line {display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,48px);width:90%;}
+#vsIntro .vs-player {display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;flex:1;opacity:0;transform:translateX(-24px);animation:none;}
+#vsIntro .vs-player:last-child {transform:translateX(24px);}
+#vsIntro.show .vs-player {animation:vsLeft .4s .1s ease forwards;}
+#vsIntro.show .vs-player:last-child {animation-name:vsRight;}
+#vsIntro .vs-piece {font-size:clamp(44px,10vw,84px);line-height:1;font-family:Georgia,serif;}
+#vsIntro .vs-name {font-size:clamp(14px,3vw,23px);font-weight:700;overflow-wrap:anywhere;text-align:center;max-width:100%;}
+#vsIntro .vs-mark {font-size:clamp(24px,6vw,44px);font-weight:800;color:#e6b85c;opacity:0;animation:none;}
+#vsIntro.show .vs-mark {animation:vsMark .35s .4s ease forwards;}
+@keyframes vsLeft {to{opacity:1;transform:translateX(0)}} @keyframes vsRight {to{opacity:1;transform:translateX(0)}} @keyframes vsMark {to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#vsIntro .vs-player,#vsIntro .vs-mark{animation:none;opacity:1;transform:none}#vsIntro{transition:none}}
+
+/* Chess-style board focus: compact players and an icon beside the clock. */
+#boardFocusBtn { display:inline-flex; align-items:center; justify-content:center; flex:0 0 30px; width:30px; height:30px; padding:0; border:0; background:transparent; color:var(--muted); border-radius:5px; }
+#boardFocusBtn:hover, #boardFocusBtn[aria-pressed="true"] { color:var(--text); background:var(--panel-alt); }
+#boardFocusLabel { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+body.board-focus .top-nav-bar { max-width:900px; padding-top:6px; }
+body.board-focus .back-home-btn { background:transparent; border-color:transparent; }
+body.board-focus .app { display:block; max-width:none; padding:6px 12px; }
+body.board-focus .app:not(.lobby-mode) .side-col { display:none; }
+body.board-focus .board-col { width:min(100%, 850px, max(180px, calc(100vh - 150px))); width:min(100%, 850px, max(180px, calc(100dvh - 150px))); margin:0 auto; gap:6px; }
+body.board-focus .board-row { --board-limit:100%; }
+body.board-focus .board-row .board-wrap { width:100%; min-width:0; }
+body.board-focus .board-row:has(.eval-side.visible) .board-wrap { width:calc(100% - 32px); }
+body.board-focus .player-bar { min-height:42px; padding:4px 8px; border:0; border-radius:4px; background:transparent; }
+body.board-focus .avatar { width:30px; height:30px; }
+body.board-focus #resignRow { margin-top:2px; }
+@media (max-width:820px) {
+  body.board-focus .app { padding:4px 10px; }
+  body.board-focus .top-nav-bar { padding:4px 10px 0; }
+  body.board-focus .board-col { width:min(100%, 760px, max(180px, calc(100vh - 145px))); width:min(100%, 760px, max(180px, calc(100dvh - 145px))); }
+}
 </style>
+
+<style>
+.setup-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.setup-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:6px 3px;border:1px solid var(--border);border-radius:9px;background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:11px}
+.setup-choice[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);box-shadow:inset 0 0 0 1px var(--accent)}
+.setup-choice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setup-choice svg,.bot-choice svg{width:18px;height:18px}
+.setup-choice .chess-glyph{font-size:23px;line-height:1}
+.time-choice-group{margin-bottom:8px}.time-choice-group>span{display:block;font-size:11px;font-weight:700;margin-bottom:5px;color:var(--muted)}
+.time-choice-group .setup-choice{min-height:43px}
+/* Setup icon palette: works with both Lucide and embedded SVGs (currentColor). */
+.bot-choice[data-level="1"] svg { color:#8fbe72; }
+.bot-choice[data-level="4"] svg { color:#48b9ad; }
+.bot-choice[data-level="8"] svg { color:#68a9ee; }
+.bot-choice[data-level="12"] svg { color:#ad8bef; }
+.bot-choice[data-level="16"] svg { color:#e4a33e; }
+.bot-choice[data-level="20"] svg { color:#ef7474; }
+/* Compact two-step time selector */
+.time-mode-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.time-mode-row .setup-choice{min-width:0;min-height:44px;padding:4px 1px;font-size:10px;white-space:nowrap}
+.time-mode-row .setup-choice svg{width:16px;height:16px}
+.time-options-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.time-options-row .setup-choice{min-height:34px;padding:4px 2px;white-space:nowrap}
+@media(max-width:350px){.time-mode-row .setup-choice{font-size:9px}.time-mode-row{gap:3px}}
+.setup-choice .chess-glyph { font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",sans-serif; }
+.setup-choice[data-value="w"] .chess-glyph { color:#fffaf0; -webkit-text-stroke:.5px #57524b; text-shadow:0 0 1px #57524b; }
+.setup-choice[data-value="b"] .chess-glyph { color:#292d35; -webkit-text-stroke:.5px #b7b4ab; text-shadow:0 0 1px #b7b4ab; }
+.setup-choice[data-value="random"] .chess-glyph { color:#b794f4; }
+.setup-choice.time-icon-zap svg { color:#f3c84b; }
+.setup-choice.time-icon-flame svg { color:#f18448; }
+.setup-choice.time-icon-timer svg { color:#64c6a0; }
+.setup-choice.time-icon-hourglass svg { color:#83aaf1; }
+.setup-choice.time-icon-coffee svg { color:#c6a47e; }
+.setup-choice.time-icon-clock svg { color:#a6a39a; }
+@media (prefers-contrast: more) {
+  .setup-choice[data-value="b"] .chess-glyph { color:#101114; -webkit-text-stroke:1px #fff; }
+  .setup-choice[data-value="w"] .chess-glyph { -webkit-text-stroke:1px #fff; }
+}
+
+.setup-field{grid-column:span 2}
+.setup-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}
+</style>
+<script async src="/assets/lucide.js"></script>
 </head>
 <body>
+<div id="vsIntro" aria-hidden="true"><div class="vs-line"><div class="vs-player"><span class="vs-piece" style="color:#fff">♔</span><span class="vs-name" id="vsWhite"></span></div><span class="vs-mark">VS</span><div class="vs-player"><span class="vs-piece" style="color:#aeb6c4">♚</span><span class="vs-name" id="vsBlack"></span></div></div></div>
 
 <div class="top-nav-bar lobby-mode" id="topNavBar">
   <a class="back-home-btn" href="https://testforuhs.com/" aria-label="Back to Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Back to Home</span></a>
@@ -1216,7 +1320,10 @@
           <div class="captured-row" id="bottomCaptured"></div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;"><div class="clock-pill hidden" id="bottomClock">5:00</div><div class="turn-dot" id="bottomDot"></div></div>
+      <div style="display:flex;align-items:center;gap:6px;"><button id="boardFocusBtn" type="button" aria-pressed="false" title="Hide controls and enlarge board" aria-label="Expand board">
+    <svg id="boardFocusIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+    <span id="boardFocusLabel">Expand board</span>
+  </button><div class="clock-pill hidden" id="bottomClock">5:00</div><div class="turn-dot" id="bottomDot"></div></div>
     </div>
 
     <div id="resignRow" class="hidden" style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
@@ -1252,9 +1359,9 @@
 
     <!-- AI Settings -->
     <div class="settings-grid" id="aiControls">
-      <div class="field">
-        <label for="levelSelect">Strength</label>
-        <select id="levelSelect">
+      <div class="field bot-field">
+        <label id="botStrengthLabel">Choose a bot</label>
+        <select id="levelSelect" hidden tabindex="-1" aria-hidden="true">
           <option value="1">Beginner (~800 Elo)</option>
           <option value="4">Casual (~1200 Elo)</option>
           <option value="8" selected>Club (~1600 Elo)</option>
@@ -1262,17 +1369,27 @@
           <option value="16">Master (~2400 Elo)</option>
           <option value="20">Grandmaster (~2800+ Elo)</option>
         </select>
+        <div id="botChoices" class="bot-choices" role="group" aria-labelledby="botStrengthLabel">
+          <button type="button" class="bot-choice" data-level="1" aria-pressed="false"><i data-lucide="bot" aria-hidden="true"></i><strong>Beginner</strong><span>~800 Elo</span></button>
+          <button type="button" class="bot-choice" data-level="4" aria-pressed="false"><i data-lucide="bot" aria-hidden="true"></i><strong>Casual</strong><span>~1200 Elo</span></button>
+          <button type="button" class="bot-choice" data-level="8" aria-pressed="true"><i data-lucide="bot" aria-hidden="true"></i><strong>Club</strong><span>~1600 Elo</span></button>
+          <button type="button" class="bot-choice" data-level="12" aria-pressed="false"><i data-lucide="bot" aria-hidden="true"></i><strong>Strong</strong><span>~2000 Elo</span></button>
+          <button type="button" class="bot-choice" data-level="16" aria-pressed="false"><i data-lucide="bot" aria-hidden="true"></i><strong>Master</strong><span>~2400 Elo</span></button>
+          <button type="button" class="bot-choice" data-level="20" aria-pressed="false"><i data-lucide="bot" aria-hidden="true"></i><strong>Grandmaster</strong><span>~2800+ Elo</span></button>
+        </div>
       </div>
-      <div class="field">
+      <div class="field setup-field">
         <label for="sideSelect">Play As</label>
-        <select id="sideSelect">
+        <select id="sideSelect" class="setup-select" tabindex="-1" aria-hidden="true">
           <option value="w" selected>White</option>
           <option value="b">Black</option>
+          <option value="random">Random</option>
         </select>
+        <div id="sideChoices"></div>
       </div>
       <div class="field" style="grid-column:span 2;">
         <label for="aiTimeSelect">Time Control</label>
-        <select id="aiTimeSelect">
+        <select id="aiTimeSelect" class="setup-select" tabindex="-1" aria-hidden="true">
           <option value="none" selected>Untimed</option>
           <optgroup label="Bullet">
             <option value="60+0">1 min</option>
@@ -1295,6 +1412,7 @@
             <option value="3600+0">60 min</option>
           </optgroup>
         </select>
+        <div id="aiTimeSelectChoices"></div>
       </div>
       <div style="grid-column:span 2;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);padding:0 2px;">
         <span id="sfStatus"><span class="conn-dot warn" id="sfDot"></span>Loading Stockfish…</span>
@@ -1317,7 +1435,7 @@
       </div>
       <div class="field" style="grid-column:span 2;">
         <label for="localTimeSelect">Time Control</label>
-        <select id="localTimeSelect">
+        <select id="localTimeSelect" class="setup-select" tabindex="-1" aria-hidden="true">
           <option value="none" selected>Untimed</option>
           <optgroup label="Bullet">
             <option value="60+0">1 min</option>
@@ -1340,6 +1458,7 @@
             <option value="3600+0">60 min</option>
           </optgroup>
         </select>
+        <div id="localTimeSelectChoices"></div>
       </div>
       <label style="grid-column:span 2;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 2px 0;">
         <input type="checkbox" id="localAutoFlip" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;">
@@ -1359,6 +1478,38 @@
 
       <!-- Lobby view -->
       <div id="lobbyView" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="field">
+          <label for="onlineSideSelect">Your Color (host)</label>
+          <select id="onlineSideSelect" class="setup-select" tabindex="-1" aria-hidden="true"><option value="w">White</option><option value="b">Black</option><option value="random" selected>Random</option></select>
+          <div id="onlineSideChoices"></div>
+        </div>
+        <div class="field">
+          <label for="onlineTimeSelect">Time Control (host)</label>
+          <select id="onlineTimeSelect" class="setup-select" tabindex="-1" aria-hidden="true">
+          <option value="none" selected>Untimed</option>
+          <optgroup label="Bullet">
+            <option value="60+0">1 min</option>
+            <option value="60+1">1 | 1</option>
+            <option value="120+1">2 | 1</option>
+          </optgroup>
+          <optgroup label="Blitz">
+            <option value="180+0">3 min</option>
+            <option value="180+2">3 | 2</option>
+            <option value="300+0">5 min</option>
+            <option value="300+5">5 | 5</option>
+          </optgroup>
+          <optgroup label="Rapid">
+            <option value="600+0">10 min</option>
+            <option value="600+5">10 | 5</option>
+            <option value="900+10">15 | 10</option>
+            <option value="1800+0">30 min</option>
+          </optgroup>
+          <optgroup label="Classical">
+            <option value="3600+0">60 min</option>
+          </optgroup>
+        </select>
+          <div id="onlineTimeChoices"></div>
+        </div>
         <button class="blue" id="createRoomBtn" style="width:100%;padding:10px 14px;font-weight:700;">Create Room</button>
         <div id="offlineRoomHint" class="hidden" style="font-size:11px;color:var(--muted);padding:0 2px;">You're offline — connect to the internet to create a room.</div>
         <div class="join-row">
@@ -1410,6 +1561,7 @@
                 <option value="3600+0">60 min</option>
               </optgroup>
             </select>
+            <div id="roomTimeChoices"></div>
           </div>
           <div class="btn-row">
             <button type="button" id="swapRoomColorsBtn">Swap Colors</button>
@@ -1663,6 +1815,21 @@
 
 <script>
 (() => {
+  const boardFocusBtn = document.getElementById('boardFocusBtn');
+  function setBoardFocus(enabled) {
+    document.body.classList.toggle('board-focus', enabled);
+    boardFocusBtn.setAttribute('aria-pressed', String(enabled));
+    boardFocusBtn.setAttribute('aria-label', enabled ? 'Restore controls' : 'Expand board');
+    boardFocusBtn.title = enabled ? 'Restore controls (Esc)' : 'Hide controls and enlarge board';
+    document.getElementById('boardFocusLabel').textContent = enabled ? 'Show controls' : 'Expand board';
+    document.getElementById('boardFocusIcon').innerHTML = enabled
+      ? '<path d="M8 3v5H3m13-5v5h5M3 16h5v5m13-5h-5v5"/>'
+      : '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>';
+  }
+  boardFocusBtn.addEventListener('click', () => setBoardFocus(!document.body.classList.contains('board-focus')));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.body.classList.contains('board-focus')) setBoardFocus(false);
+  });
   // Optional: paste your Firebase config here before hosting online so friends
   // don't need to enter anything themselves.
   const DEFAULT_FIREBASE_CONFIG = {
@@ -2865,6 +3032,20 @@
     return out;
   }
 
+  let vsTimer = null, vsKey = null;
+  function showVsIntro(key, after) {
+    if (key && key === vsKey) { if (after) after(); return; }
+    vsKey = key;
+    if (vsTimer) clearTimeout(vsTimer);
+    const el = document.getElementById('vsIntro');
+    document.getElementById('vsWhite').textContent = getPlayerDisplayName('w');
+    document.getElementById('vsBlack').textContent = getPlayerDisplayName('b');
+    el.classList.remove('show'); void el.offsetWidth;
+    el.classList.add('show'); el.setAttribute('aria-hidden','false');
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 2500 : 2500;
+    vsTimer = setTimeout(() => { el.classList.remove('show'); el.setAttribute('aria-hidden','true'); vsTimer=null; if(after) after(); },delay);
+  }
+  function onlineVsKey() { return 'online:'+onlineTransport+':'+roomCode+':'+onlineEpoch; }
   function getPlayerDisplayName(color) {
     if (mode === 'online' && roomCode) {
       const slot = roomPlayers[color];
@@ -2973,8 +3154,39 @@
     }
   }
 
-  function detachRoom(clearSaved = true) {
-    if (mySpectatorRef) { try { mySpectatorRef.onDisconnect().cancel(); mySpectatorRef.remove(); } catch {} mySpectatorRef = null; }
+  function detachRoom(clearSaved = true, cleanPresence = true) {
+    const departingRef = onlineTransport === 'firebase' ? roomRef : null;
+    const departingSpectator = mySpectatorRef;
+    if (departingRef) { try { departingRef.off(); } catch {} }
+    if (departingSpectator) {
+      try {
+        departingSpectator.onDisconnect().cancel().catch(() => {});
+        if (!cleanPresence) departingSpectator.remove().catch(() => {});
+      } catch {}
+      mySpectatorRef = null;
+    }
+    if (departingRef && cleanPresence) {
+      departingRef.transaction(room => {
+        if (!room) return null;
+        const players = { ...(room.players || {}) };
+        for (const color of ['w', 'b']) {
+          if (players[color] && players[color].id === clientId) delete players[color];
+        }
+        const spectators = { ...(room.spectators || {}) };
+        delete spectators[clientId];
+        const remainingPlayers = Object.values(players);
+        if (!remainingPlayers.length && !Object.keys(spectators).length) return null;
+        const next = { ...room, players, spectators };
+        if (room.hostId === clientId) {
+          next.hostId = remainingPlayers[0] ? remainingPlayers[0].id : null;
+        }
+        return next;
+      }, undefined, false).catch(() => {
+        // Do not claim server-side cleanup if the transaction failed.
+        if (departingSpectator) departingSpectator.remove().catch(() => {});
+        showToast('Room cleanup failed; your server seat may remain');
+      });
+    }
     stopFirebaseMetadata();
     appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
     spectatorCount = 0;
@@ -3019,10 +3231,11 @@
       const data = snap.val();
       if (!data) {
         showToast('Room closed or not found');
-        detachRoom();
+        detachRoom(true, false);
         return;
       }
       const prevStatus = onlineRoomStatus;
+      const prevEpoch = onlineEpoch;
       roomPlayers = {
         w: data.players && data.players.w ? data.players.w : null,
         b: data.players && data.players.b ? data.players.b : null
@@ -3061,6 +3274,7 @@
         if (userColor !== 's') flipped = userColor === 'b';
       }
       previousFirebaseRole = userColor;
+      if (onlineRoomStatus === 'active' && !(Object.keys(data.moves || {}).length) && ((prevStatus === 'waiting') || (prevEpoch && epoch !== prevEpoch))) showVsIntro(onlineVsKey());
       onlineMoveEntries = sortedRoomMoves(data.moves);
       const moveArr = onlineMoveEntries.map(e => e.val);
       const prefixChanged = appliedOnlineKeys.some((key,i) => onlineMoveEntries[i]?.key !== key);
@@ -3277,6 +3491,7 @@
         if (prevSt === 'waiting' && onlineRoomStatus === 'active') {
           playSound('start');
           showToast('Game started!');
+          showVsIntro(onlineVsKey());
         }
         renderAll();
       } else if (msg.type === 'settings') {
@@ -3289,6 +3504,7 @@
       } else if (msg.type === 'start') {
         onlineRoomStatus = 'active';
         if (msg.timeControl) resetClocksFromControl(msg.timeControl);
+        showVsIntro(onlineVsKey());
         playSound('start');
         showToast('Game started!');
         renderAll();
@@ -3331,6 +3547,7 @@
         document.getElementById('gameOverOverlay').classList.remove('open');
         initPosition();
         renderAll();
+        showVsIntro(onlineVsKey());
         showToast(msg.swapped ? 'Rematch started (colors swapped)!' : 'Rematch started!');
       } else if (msg.type === 'tb_req') {
         if (!gameOver && userColor !== 's') {
@@ -3406,7 +3623,7 @@
     }
     const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
     lsSet(LS_NAME_KEY, name);
-    const hostColor = 'w';
+    const hostColor = resolveSetupColor(document.getElementById('onlineSideSelect').value);
     const rawCode = genRoomCode();
     const code = 'P2P-' + rawCode;
     onlineTransport = 'peerjs';
@@ -3418,9 +3635,9 @@
     roomPlayers[hostColor] = { id: clientId, name };
     prevOnlinePlayerIds = new Set([clientId]);
     userColor = hostColor;
-    flipped = false;
+    flipped = hostColor === 'b';
     onlineEpoch = 1;
-    resetClocksFromControl('none');
+    resetClocksFromControl(document.getElementById('onlineTimeSelect').value);
     initPosition();
 
     document.getElementById('activeRoomCode').textContent = code;
@@ -3493,13 +3710,15 @@
     onlineTransport = 'firebase';
     const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
     lsSet(LS_NAME_KEY, name);
-    const hostColor = 'w';
+    const hostColor = resolveSetupColor(document.getElementById('onlineSideSelect').value);
     const code = genRoomCode();
     const ref = fbDb.ref('rooms/' + code);
     const players = { w: null, b: null };
     players[hostColor] = { id: clientId, name };
+    userColor = hostColor;
+    flipped = hostColor === 'b';
     try {
-      const tc = 'none';
+      const tc = document.getElementById('onlineTimeSelect').value;
       resetClocksFromControl(tc);
       onlineRoomStatus = 'waiting';
       roomHostId = clientId;
@@ -3555,19 +3774,21 @@
         // Claim a seat atomically. Concurrent joiners must never overwrite each other.
         let joinResult = 'missing';
         const result = await roomRef.transaction(room => {
-          if (!room) { joinResult = 'missing'; return; }
+          // Firebase may first invoke a transaction with an uncached null value.
+          // Returning undefined aborts before the server can supply the real room.
+          if (!room) { joinResult = 'missing'; return null; }
           const seats = room.players || {};
           if ((seats.w && seats.w.id === clientId) || (seats.b && seats.b.id === clientId)) {
             joinResult = 'player';
-            return;
+            return room;
           }
           const seat = !seats.w ? 'w' : !seats.b ? 'b' : null;
-          if (!seat) { joinResult = 'spectator'; return; }
+          if (!seat) { joinResult = 'spectator'; return room; }
           joinResult = 'player';
           return { ...room, players: { ...seats, [seat]: { id: clientId, name } } };
         }, undefined, false);
         data = result.snapshot.val();
-        if (!data || joinResult === 'missing') {
+        if (!data || !result.committed) {
           lsDel(LS_ROOM_KEY);
           showToast('Room no longer exists');
           return;
@@ -4170,6 +4391,8 @@
   }
 
   function renderAll() {
+    const level = document.getElementById('levelSelect').value;
+    document.querySelectorAll('#botChoices .bot-choice').forEach(card => card.setAttribute('aria-pressed', String(card.dataset.level === level)));
     const modalRematch = document.getElementById('rematchBtn');
     modalRematch.disabled = rematchPending || (!!pendingRematch && pendingRematch.from !== clientId) || (mode === 'online' && userColor === 's');
     modalRematch.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === clientId ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
@@ -4189,6 +4412,7 @@
     const topNavBar = document.getElementById('topNavBar');
     const boardCol = document.getElementById('boardCol');
     const movesBoxEl = document.getElementById('movesBox');
+    if (!inMatch && document.body.classList.contains('board-focus')) setBoardFocus(false);
     if (appRoot) appRoot.classList.toggle('lobby-mode', !inMatch);
     if (topNavBar) topNavBar.classList.toggle('lobby-mode', !inMatch);
     if (boardCol) boardCol.classList.toggle('hidden', !inMatch);
@@ -5026,7 +5250,7 @@
     syncRematchOffer(null); pendingTakeback=null; pendingDraw=null;
     document.getElementById('rematchOfferOverlay').classList.remove('open');
     document.getElementById('gameOverOverlay').classList.remove('open');
-    resetClocksFromControl(activeTimeControl); initPosition(); renderAll();
+    resetClocksFromControl(activeTimeControl); initPosition(); renderAll(); showVsIntro(onlineVsKey());
     showToast('Rematch accepted.');
   }
   async function respondRematch(accept) {
@@ -5102,24 +5326,23 @@
           else lsDel(LS_LOCAL_B_KEY);
         }
       }
-      localGameActive = false;
+      localGameActive = true;
       flipped = false;
+      resetClocksFromControl(document.getElementById('localTimeSelect').value);
       document.getElementById('gameOverOverlay').classList.remove('open');
       document.getElementById('promoOverlay').classList.remove('open');
-      initPosition(); renderAll();
+      initPosition(); renderAll(); showVsIntro(null);
       return;
     }
-    const sideSel = document.getElementById('sideSelect');
-    if (autoSwitchColors && (history.length > 0 || gameOver)) {
-      const nextColor = userColor === 'w' ? 'b' : 'w';
-      sideSel.value = nextColor;
-      userColor = nextColor;
-    } else {
-      userColor = sideSel.value;
-    }
+    // New Game opens bot setup. Only the explicit Play button starts a match.
+    if (vsTimer) { clearTimeout(vsTimer); vsTimer = null; }
+    const intro = document.getElementById('vsIntro');
+    intro.classList.remove('show'); intro.setAttribute('aria-hidden', 'true');
+    botGameActive = false;
+    userColor = document.getElementById('sideSelect').value === 'random' ? 'w' : document.getElementById('sideSelect').value;
     aiLevel = Number(document.getElementById('levelSelect').value);
     flipped = userColor === 'b';
-    botGameActive = false;
+    resetClocksFromControl(document.getElementById('aiTimeSelect').value);
     document.getElementById('gameOverOverlay').classList.remove('open');
     document.getElementById('promoOverlay').classList.remove('open');
     lsDel(LS_BOT_SAVE_KEY);
@@ -5129,7 +5352,7 @@
   function startBotMatch() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     aiThinking = false;
-    userColor = document.getElementById('sideSelect').value;
+    userColor = resolveSetupColor(document.getElementById('sideSelect').value);
     aiLevel = Number(document.getElementById('levelSelect').value);
     flipped = userColor === 'b';
     botGameActive = true;
@@ -5138,7 +5361,7 @@
     document.getElementById('promoOverlay').classList.remove('open');
     lsDel(LS_BOT_SAVE_KEY);
     initPosition(); renderAll();
-    if (turn !== userColor) scheduleAI();
+    showVsIntro(null, () => { if (mode === 'ai' && botGameActive && !gameOver && turn !== userColor && history.length === 0) scheduleAI(); });
   }
 
   function doSwitchMode(next) {
@@ -5159,7 +5382,7 @@
     if (mode === 'ai') {
       detachRoom();
       if (!restoreBotGame()) {
-        userColor = document.getElementById('sideSelect').value;
+        userColor = document.getElementById('sideSelect').value === 'random' ? 'w' : document.getElementById('sideSelect').value;
         flipped = userColor === 'b';
         botGameActive = false;
         initPosition(); renderAll();
@@ -5226,6 +5449,141 @@
     });
   }
 
+
+  function resolveSetupColor(value) {
+    return value === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : value;
+  }
+  function buildTimeModes(selectId, targetId) {
+    const select = document.getElementById(selectId);
+    const target = document.getElementById(targetId);
+    if (!select || !target) return;
+    const modes = [
+      ...Array.from(select.querySelectorAll('optgroup')).map(group => ({label:group.label, icon:({Bullet:'zap',Blitz:'flame',Rapid:'timer',Classical:'hourglass'})[group.label], options:Array.from(group.querySelectorAll('option'))})),
+      {label:'Casual', icon:'coffee', options:Array.from(select.children).filter(el=>el.tagName==='OPTION')}
+    ];
+    target.replaceChildren();
+    const modeRow = document.createElement('div');
+    modeRow.className = 'time-mode-row';
+    modeRow.setAttribute('role','group');
+    modeRow.setAttribute('aria-label','Game mode');
+    const timeRow = document.createElement('div');
+    timeRow.className = 'time-options-row';
+    timeRow.setAttribute('role','group');
+    timeRow.setAttribute('aria-label','Time control');
+    target.append(modeRow,timeRow);
+    let activeMode = null;
+    function sync() {
+      const mode = modes.find(m=>m.options.some(o=>o.value===select.value)) || modes[modes.length-1];
+      if (mode !== activeMode) renderTimes(mode);
+      timeRow.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.value===select.value)));
+    }
+    function renderTimes(mode) {
+      activeMode=mode;
+      modeRow.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode.label)));
+      timeRow.replaceChildren();
+      mode.options.forEach(opt=>{
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='setup-choice';btn.dataset.value=opt.value;
+        btn.textContent=opt.textContent.trim();
+        btn.addEventListener('click',()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));});
+        timeRow.append(btn);
+      });
+    }
+    modes.forEach(mode=>{
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='setup-choice time-icon-'+mode.icon;btn.dataset.mode=mode.label;
+      const icon=document.createElement('i');icon.setAttribute('data-lucide',mode.icon);icon.setAttribute('aria-hidden','true');
+      const label=document.createElement('span');label.textContent=mode.label;
+      btn.append(icon,label);
+      btn.addEventListener('click',()=>{
+        if(activeMode===mode)return;
+        renderTimes(mode);
+        select.value=mode.options[0].value;
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      modeRow.append(btn);
+    });
+    select.addEventListener('change',sync);
+    sync();
+  }
+  function buildSetupChoices(selectId, targetId, kind) {
+    const select = document.getElementById(selectId);
+    const target = document.getElementById(targetId);
+    if (!select || !target) return;
+    const groups = kind === 'color' ? [{label:'', options:[...select.options]}] :
+      [...select.children].map(el => ({label:el.tagName === 'OPTGROUP' ? el.label : 'Casual', options:el.tagName === 'OPTGROUP' ? [...el.children] : [el]}));
+    target.replaceChildren();
+    for (const group of groups) {
+      const section = document.createElement('div');
+      section.className = 'time-choice-group';
+      if (kind !== 'color') {
+        const heading = document.createElement('span');
+        heading.textContent = group.label;
+        section.append(heading);
+      }
+      const grid = document.createElement('div');
+      grid.className = 'setup-choice-grid';
+      for (const opt of group.options) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'setup-choice';
+        button.dataset.value = opt.value;
+        button.setAttribute('aria-pressed', String(opt.selected));
+        if (kind === 'color') {
+          const glyph = document.createElement('span');
+          glyph.className = 'chess-glyph';
+          glyph.textContent = opt.value === 'w' ? '♔' : opt.value === 'b' ? '♚' : '♘';
+          glyph.setAttribute('aria-hidden','true');
+          button.append(glyph);
+        } else {
+          const icon = document.createElement('i');
+          const iconName = ({Bullet:'zap',Blitz:'flame',Rapid:'timer',Classical:'hourglass',Casual:'coffee'})[group.label] || 'clock';
+          button.classList.add('time-icon-' + iconName);
+          icon.setAttribute('data-lucide', iconName);
+          icon.setAttribute('aria-hidden','true');
+          button.append(icon);
+        }
+        const text = document.createElement('span');
+        text.textContent = opt.textContent.trim();
+        button.append(text);
+        button.addEventListener('click', () => {
+          select.value = opt.value;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+        });
+        grid.append(button);
+      }
+      section.append(grid); target.append(section);
+    }
+    const sync = () => target.querySelectorAll('.setup-choice').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.value === select.value)));
+    select.addEventListener('change', sync);
+    sync();
+  }
+  buildSetupChoices('sideSelect','sideChoices','color');
+  buildTimeModes('aiTimeSelect','aiTimeSelectChoices');
+  buildTimeModes('localTimeSelect','localTimeSelectChoices');
+  buildSetupChoices('onlineSideSelect','onlineSideChoices','color');
+  buildTimeModes('onlineTimeSelect','onlineTimeChoices');
+  buildTimeModes('roomTimeSelect','roomTimeChoices');
+  // Offline fallback: only the seven setup icons are embedded, not the full library.
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  } else {
+    const fallbackIcons = {"bot":[["path",{"d":"M12 8V4H8"}],["rect",{"width":"16","height":"12","x":"4","y":"8","rx":"2"}],["path",{"d":"M2 14h2"}],["path",{"d":"M20 14h2"}],["path",{"d":"M15 13v2"}],["path",{"d":"M9 13v2"}]],"zap":[["path",{"d":"M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"}]],"flame":[["path",{"d":"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"}]],"timer":[["line",{"x1":"10","x2":"14","y1":"2","y2":"2"}],["line",{"x1":"12","x2":"15","y1":"14","y2":"11"}],["circle",{"cx":"12","cy":"14","r":"8"}]],"hourglass":[["path",{"d":"M5 22h14"}],["path",{"d":"M5 2h14"}],["path",{"d":"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"}],["path",{"d":"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"}]],"coffee":[["path",{"d":"M10 2v2"}],["path",{"d":"M14 2v2"}],["path",{"d":"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"}],["path",{"d":"M6 2v2"}]],"clock":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 6v6l4 2"}]]};
+    document.querySelectorAll('[data-lucide]').forEach(node => {
+      const definition = fallbackIcons[node.getAttribute('data-lucide')];
+      if (!definition) return;
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      for (const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'})) svg.setAttribute(key,value);
+      for (const [tag,attrs] of definition) {
+        const shape = document.createElementNS(ns,tag);
+        for (const [key,value] of Object.entries(attrs)) shape.setAttribute(key,value);
+        svg.appendChild(shape);
+      }
+      node.replaceWith(svg);
+    });
+  }
+
   document.getElementById('tabAI').addEventListener('click', () => switchMode('ai'));
   document.getElementById('tabLocal').addEventListener('click', () => switchMode('local'));
   document.getElementById('startLocalBtn').addEventListener('click', () => {
@@ -5236,6 +5594,7 @@
     document.getElementById('promoOverlay').classList.remove('open');
     initPosition();
     renderAll();
+    showVsIntro(null);
   });
   document.getElementById('tabOnline').addEventListener('click', () => switchMode('online'));
   document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
@@ -5354,6 +5713,7 @@
       if (onlineTransport === 'peerjs') {
         onlineRoomStatus = 'active';
         if (p2pConn && p2pConn.open) p2pConn.send({ type: 'start', timeControl: tc });
+        showVsIntro(onlineVsKey());
         playSound('start');
         showToast('Game started!');
         renderAll();
@@ -5489,6 +5849,13 @@
     else if (e.key === 'Home') enterReview(-1);
     else if (e.key === 'End') enterReview(reviewData.length - 1);
   });
+  document.querySelectorAll('#botChoices .bot-choice').forEach(card => card.addEventListener('click', () => {
+    const select = document.getElementById('levelSelect');
+    if (select.value === card.dataset.level) return;
+    select.value = card.dataset.level;
+    select.dispatchEvent(new Event('change', {bubbles:true}));
+    renderAll();
+  }));
   document.getElementById('levelSelect').addEventListener('change', e => {
     aiLevel = Number(e.target.value); renderPlayerBars(); updateSFStatusUI();
     showToast(`Strength: ${e.target.options[e.target.selectedIndex].text}`);
@@ -5496,7 +5863,7 @@
   document.getElementById('deepReviewBtn').addEventListener('click', runDeepStockfishReview);
   document.getElementById('startBotBtn').addEventListener('click', startBotMatch);
   document.getElementById('sideSelect').addEventListener('change', e => {
-    const nextColor = e.target.value;
+    const nextColor = e.target.value === 'random' ? 'w' : e.target.value;
     if (mode !== 'ai') return;
     if (!botGameActive || (history.length === 0 && !aiThinking) || gameOver) {
       if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
