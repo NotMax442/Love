@@ -1465,6 +1465,7 @@
         <span id="revNoteText">Use arrows or click any move to review.</span>
       </div>
       <button class="blue" id="deepReviewBtn" style="padding:7px 10px;font-size:12px;">Analyze with Stockfish</button>
+      <button class="primary hidden" id="reviewRematchBtn" type="button">Rematch</button>
     </div>
 
     <div class="moves-box" id="movesBox">
@@ -1524,6 +1525,18 @@
     <div class="btn-row">
       <button class="danger" id="declineDrawBtn">Decline</button>
       <button class="primary" id="acceptDrawBtn">Accept</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rematch invitation -->
+<div class="overlay" id="rematchOfferOverlay">
+  <div class="modal">
+    <h2>Rematch Request</h2>
+    <p id="rematchOfferDesc">Your opponent wants a rematch.</p>
+    <div class="btn-row">
+      <button class="danger" id="declineRematchBtn">Decline</button>
+      <button class="primary" id="acceptRematchBtn">Accept</button>
     </div>
   </div>
 </div>
@@ -1774,6 +1787,7 @@
     if (kind === 'move') playTone(190, 0.065, 'triangle', 0.18, 95);
     else if (kind === 'capture') playCaptureSound();
     else if (kind === 'castle') { playTone(185, 0.05, 'triangle', 0.15, 95); setTimeout(() => playTone(220, 0.06, 'triangle', 0.15, 110), 85); }
+    else if (kind === 'rematch') { playTone(523.25, 0.15, 'sine', 0.18); setTimeout(() => playTone(783.99, 0.22, 'sine', 0.18), 180); }
     else if (kind === 'check') playTone(520, 0.11, 'sine', 0.13, 660);
     else if (kind === 'join') { playTone(523.25, 0.09, 'sine', 0.11); setTimeout(() => playTone(659.25, 0.13, 'sine', 0.11), 85); }
     else if (kind === 'start') { playTone(392, 0.09, 'triangle', 0.12); setTimeout(() => playTone(523.25, 0.1, 'triangle', 0.12), 90); setTimeout(() => playTone(659.25, 0.16, 'triangle', 0.13), 180); }
@@ -1877,6 +1891,90 @@
   let appliedOnlineMoveCount = 0;
   let onlineEpoch = 0;
   let onlineMoveEntries = []; // [{ key, val }]
+  let appliedOnlineKeys = [];
+  let onlineClockState = null;
+  let firebaseServerOffset = 0;
+  let firebaseOffsetReady = false;
+  let firebaseConnectionRef = null;
+  let firebaseOffsetRef = null;
+  let firebaseMovePending = false;
+  let previousFirebaseRole = null;
+  const firebaseNow = () => Date.now() + firebaseServerOffset;
+  function startFirebaseMetadata() {
+    if (!fbDb || firebaseConnectionRef) return;
+    firebaseConnectionRef = fbDb.ref('.info/connected');
+    firebaseOffsetRef = fbDb.ref('.info/serverTimeOffset');
+    firebaseOffsetRef.on('value', snap => { const v = snap.val(); if (typeof v === 'number') { firebaseServerOffset = v; firebaseOffsetReady = true; } });
+    firebaseConnectionRef.on('value', snap => {
+      if (snap.val() === true && mySpectatorRef) mySpectatorRef.onDisconnect().remove().catch(() => {});
+    });
+  }
+  function stopFirebaseMetadata() {
+    if (firebaseConnectionRef) firebaseConnectionRef.off();
+    if (firebaseOffsetRef) firebaseOffsetRef.off();
+    firebaseConnectionRef = firebaseOffsetRef = null;
+    firebaseOffsetReady = false;
+  }
+  function sortedRoomMoves(moves) {
+    return Object.entries(moves || {}).map(([key,val]) => ({key,val}))
+      .sort((a,b) => Number.isInteger(a.val.ply) && Number.isInteger(b.val.ply) ? a.val.ply-b.val.ply || a.key.localeCompare(b.key) : a.key.localeCompare(b.key));
+  }
+  function roomClockAt(clock, now) {
+    if (!clock) return null;
+    const result = { w: clock.w, b: clock.b };
+    if (clock.running && clock.anchor != null) result[clock.running] = Math.max(0, result[clock.running] - Math.max(0, now-clock.anchor));
+    return result;
+  }
+  function syncFirebaseClock(clock) {
+    if (!clock || clock.anchor == null) { onlineClockState = null; return; }
+    onlineClockState = clock;
+    const values = roomClockAt(clock, firebaseNow());
+    clocks.w = values.w; clocks.b = values.b;
+    clockLastTick = Date.now();
+  }
+  function resetFirebaseReplay() {
+    appliedOnlineMoveCount = 0; appliedOnlineKeys = [];
+    queuedPremove = null; pendingPromo = null; lastDropMove = null;
+    pendingSlideQueue = []; onlineClockState = null;
+    initPosition();
+  }
+  function firebaseMutationFailed(message) {
+    showToast(message);
+    if (roomRef) roomRef.once('value').then(snap => {
+      const data = snap.val(); if (!data) return;
+      resetFirebaseReplay(); onlineEpoch = data.epoch || 1;
+      roomRef.off('value'); subscribeRoom(roomCode);
+    }).catch(() => {});
+  }
+  async function transactRoom(mutator) {
+    if (!roomRef) return false;
+    const result = await roomRef.transaction(room => room ? mutator(room) : undefined, undefined, false);
+    return result.committed;
+  }
+  function sendFirebaseMove(m) {
+    if (!roomRef || firebaseMovePending) return;
+    const expectedPly = history.length, epoch = onlineEpoch, color = userColor, now = firebaseNow();
+    const moveRef = roomRef.child('moves').push();
+    firebaseMovePending = true;
+    transactRoom(room => {
+      const moves = sortedRoomMoves(room.moves);
+      if (room.status !== 'active' || room.epoch !== epoch || moves.length !== expectedPly-1 ||
+          !room.players || !room.players[color] || room.players[color].id !== clientId ||
+          color !== (moves.length % 2 ? 'b' : 'w')) return;
+      const move = {from:m.from,to:m.to,promo:m.promo || null,by:clientId,ts:now,ply:expectedPly};
+      room.moves = {...room.moves, [moveRef.key]:move};
+      if (room.clock) {
+        const c = roomClockAt(room.clock,now);
+        if (room.timeControl !== 'none' && c[color] <= 0) return;
+        move.clockBefore = c;
+        if (expectedPly > 2) c[color] += parseTimeControl(room.timeControl).incMs;
+        room.clock = {...c, running: expectedPly >= 2 ? opp(color) : null, anchor: now};
+      }
+      return room;
+    }).then(ok => { if (!ok) firebaseMutationFailed('Move rejected: room state changed. Resynchronizing.'); })
+      .catch(() => firebaseMutationFailed('Move sync failed. Resynchronizing.'))
+      .finally(() => { firebaseMovePending = false; });
+  }
   let pendingTakeback = null; // { from, fromName, ts }
   let pendingDraw = null; // { from, fromName, ts }
   const FIREBASE_GAME_THRESHOLD = 40;
@@ -2251,7 +2349,7 @@
     if (mode === 'ai') saveBotGame();
 
     // Push to Firebase or PeerJS when it's a local move in online mode
-    if (!opts.skipRender && activeTimeControl !== 'none' && clockIncMs > 0 && history.length > 2) {
+    if (!opts.skipRender && !(mode === 'online' && onlineTransport === 'firebase') && activeTimeControl !== 'none' && clockIncMs > 0 && history.length > 2) {
       const mover = opp(turn);
       clocks[mover] += clockIncMs;
       clockLastTick = Date.now();
@@ -2261,9 +2359,7 @@
       if (onlineTransport === 'peerjs' && p2pConn && p2pConn.open) {
         p2pConn.send({ type: 'move', from: m.from, to: m.to, promo: m.promo || null, by: clientId, ts: Date.now() });
       } else if (roomRef) {
-        roomRef.child('moves').push({
-          from: m.from, to: m.to, promo: m.promo || null, by: clientId, ts: Date.now()
-        }).catch(err => showToast('Sync failed: ' + (err.message || 'error')));
+        sendFirebaseMove(m);
       }
     } else if (mode === 'local' && !gameOver && !opts.skipRender) {
       const autoFlipEl = document.getElementById('localAutoFlip');
@@ -2321,6 +2417,10 @@
   let sfBusy = false;
   let sfActiveHandler = null;
   let deepReviewRunning = false;
+  let rematchPending = false;
+  let pendingRematch = null;
+  let rematchTimer = null;
+  const REMATCH_TTL = 60000;
 
   function updateSFStatusUI() {
     const dot = document.getElementById('sfDot');
@@ -2379,7 +2479,7 @@
         sfBusy = true;
         let lastScore = 0; // centipawns from White's perspective
         let lastMate = null;
-        let done = false;
+        let done = false, timedOut = false, gotScore = false;
         const sideToMove = fen.split(' ')[1];
         const depth = opts.depth || 10;
         const skill = opts.skill !== undefined ? opts.skill : 20;
@@ -2389,21 +2489,24 @@
           done = true;
           sfActiveHandler = null;
           sfBusy = false;
-          resolve({ bestUci, score: lastScore, mate: lastMate });
+          if (timedOut || !gotScore) reject(new Error(timedOut ? 'Stockfish analysis timed out' : 'No evaluation returned'));
+          else resolve({ bestUci, score: lastScore, mate: lastMate });
           if (sfQueue.length) sfQueue.shift()();
         };
 
-        const safetyTimer = setTimeout(() => finish(null), opts.timeoutMs || 12000);
+        const safetyTimer = setTimeout(() => { timedOut = true; sfWorker.postMessage('stop'); }, opts.timeoutMs || 30000);
 
         sfActiveHandler = line => {
-          if (line.startsWith('info ') && line.includes(' score ')) {
+          if (line.startsWith('info ') && line.includes(' score ') && !/\b(lowerbound|upperbound)\b/.test(line) && !/\bmultipv (?!1\b)\d+/.test(line)) {
             const mCp = line.match(/score cp (-?\d+)/);
             const mMate = line.match(/score mate (-?\d+)/);
             if (mMate) {
               const mv = parseInt(mMate[1], 10);
-              lastMate = sideToMove === 'w' ? mv : -mv;
+              gotScore = true;
+              lastMate = mv === 0 ? (sideToMove === 'w' ? -0.5 : 0.5) : (sideToMove === 'w' ? mv : -mv);
               lastScore = lastMate > 0 ? (19000 - Math.abs(lastMate) * 100) : (-19000 + Math.abs(lastMate) * 100);
             } else if (mCp) {
+              gotScore = true;
               const cp = parseInt(mCp[1], 10);
               lastMate = null;
               lastScore = sideToMove === 'w' ? cp : -cp;
@@ -2507,6 +2610,88 @@
     'd2d4 d7d5': ['c2c4','g1f3'],
     'e2e4 e7e5 g1f3': ['b8c6','g8f6']
   };
+  // Curated opening continuations for review. Exact move order is intentional.
+  const REVIEW_BOOK = Object.assign({}, BOOK, {
+    'e2e4 e7e5': ['g1f3','b1c3','f1c4','f1b5','d2d4'],
+    'e2e4 e7e5 g1f3': ['b8c6','g8f6','d7d6','f7f5'],
+    'e2e4 e7e5 g1f3 b8c6': ['f1b5','f1c4','d2d4','b1c3'],
+    'e2e4 e7e5 g1f3 b8c6 f1b5': ['a7a6','g8f6','f7f5','f8c5','d7d6'],
+    'e2e4 e7e5 g1f3 b8c6 f1b5 a7a6': ['b5a4','b5c6'],
+    'e2e4 e7e5 g1f3 b8c6 f1c4': ['f8c5','g8f6','f8e7'],
+    'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5': ['c2c3','b1c3','d2d3'],
+    'e2e4 e7e5 g1f3 b8c6 f1c4 g8f6': ['d2d4','d2d3','b1c3'],
+    'e2e4 c7c5': ['g1f3','b1c3','c2c3','f1c4'],
+    'e2e4 c7c5 g1f3': ['d7d6','b8c6','e7e6'],
+    'e2e4 c7c5 g1f3 d7d6': ['d2d4'],
+    'e2e4 e7e6': ['d2d4','g1f3','b1c3'],
+    'e2e4 e7e6 d2d4': ['d7d5'],
+    'e2e4 c7c6': ['d2d4','g1f3','b1c3'],
+    'e2e4 c7c6 d2d4': ['d7d5'],
+    'd2d4': ['d7d5','g8f6','e7e6','f7f5'],
+    'd2d4 d7d5': ['c2c4','g1f3','c1f4'],
+    'd2d4 d7d5 c2c4': ['e7e6','c7c6','d5c4'],
+    'd2d4 g8f6': ['c2c4','g1f3','c1g5'],
+    'd2d4 g8f6 c2c4': ['e7e6','g7g6','c7c5'],
+    'c2c4': ['e7e5','g8f6','c7c5','e7e6'],
+    'g1f3': ['d7d5','g8f6','c7c5','g7g6']
+  });
+  // Additional curated review lines. Add every prefix so both players' moves
+  // are recognized. This does not alter the bot's own opening selection.
+  const EXTRA_REVIEW_LINES = [
+  "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 h2h3",
+  "e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4 e4d6 b5c6 d7c6 d4e5 d6f5",
+  "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6 e1g1 e8g8 f1e1 a7a6",
+  "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d4 e5d4 e1g1 f6e4 f1e1 d7d5 c4d5 d8d5",
+  "e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 b1c3 f8b4 d4c6 b7c6",
+  "e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4 d6d5 f1d3",
+  "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6",
+  "e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 e7e5 d4b5 d7d6",
+  "e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 b8c6 b1c3 d8c7",
+  "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6",
+  "e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7",
+  "e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3",
+  "e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3 d8b6",
+  "e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2 c7c5",
+  "e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5 e4g3 f5g6",
+  "e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 c2c4 g8f6 b1c3 b8c6",
+  "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8",
+  "d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 e7e6",
+  "d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 e7e6 f1c4 c7c5",
+  "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 e8g8 g1f3 d7d5",
+  "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8",
+  "d2d4 g8f6 c2c4 e7e6 g1f3 d7d5 g2g3 f8e7 f1g2 e8g8",
+  "d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6",
+  "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 g1f3 c7c5",
+  "d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 g1f3 c7c5",
+  "c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 f8b4",
+  "c2c4 g8f6 b1c3 e7e6 g1f3 d7d5 d2d4 f8b4",
+  "g1f3 d7d5 d2d4 g8f6 c2c4 e7e6 b1c3 f8e7",
+  "g1f3 g8f6 g2g3 g7g6 f1g2 f8g7 e1g1 e8g8 d2d3 d7d6",
+  "e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 g8f6",
+  "e2e4 g8f6 e4e5 f6d5 d2d4 d7d6 g1f3 g7g6",
+  "e2e4 d7d6 d2d4 g8f6 b1c3 g7g6 c1e3 f8g7",
+  "e2e4 g7g6 d2d4 f8g7 b1c3 d7d6 g1f3 g8f6",
+  "e2e4 f7f5 e4f5 g8f6 g1f3 g7g6 d2d4",
+  "e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 h2h4",
+  "d2d4 f7f5 c2c4 g8f6 g2g3 g7g6 f1g2 f8g7"
+];
+  for (const line of EXTRA_REVIEW_LINES) {
+    const moves = line.split(' ');
+    for (let i = 0; i < moves.length; i++) {
+      const prefix = moves.slice(0, i).join(' ');
+      const choices = REVIEW_BOOK[prefix] || (REVIEW_BOOK[prefix] = []);
+      if (!choices.includes(moves[i])) choices.push(moves[i]);
+    }
+  }
+  function reviewMoveUci(h) {
+    return sqName(h.from) + sqName(h.to) + (h.promo ? String(h.promo).toLowerCase().slice(-1) : '');
+  }
+  function isReviewBookMove(index) {
+    const prefix = history.slice(0, index).map(reviewMoveUci).join(' ');
+    return (REVIEW_BOOK[prefix] || []).includes(reviewMoveUci(history[index]));
+  }
+  const bookClass = () => ({ tag: 'book', label: 'Book', badge: '📖', color: '#8b9fb3' });
+
   function pickAIMove() {
     const legal = genLegalMoves(turn);
     if (legal.length === 0) return null;
@@ -2789,7 +2974,9 @@
   }
 
   function detachRoom(clearSaved = true) {
-    if (mySpectatorRef) { try { mySpectatorRef.remove(); } catch {} mySpectatorRef = null; }
+    if (mySpectatorRef) { try { mySpectatorRef.onDisconnect().cancel(); mySpectatorRef.remove(); } catch {} mySpectatorRef = null; }
+    stopFirebaseMetadata();
+    appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
     spectatorCount = 0;
     if (clearSaved) lsDel(LS_ROOM_KEY);
     if (roomRef) {
@@ -2809,6 +2996,8 @@
     onlineMoveEntries = [];
     pendingTakeback = null;
     pendingDraw = null;
+    syncRematchOffer(null); rematchPending = false;
+    document.getElementById('rematchOfferOverlay').classList.remove('open');
     document.getElementById('takebackOverlay').classList.remove('open');
     document.getElementById('drawOfferOverlay').classList.remove('open');
     document.getElementById('lobbyView').classList.remove('hidden');
@@ -2819,6 +3008,7 @@
     roomCode = code;
     lsSet(LS_ROOM_KEY, code);
     roomRef = fbDb.ref('rooms/' + code);
+    startFirebaseMetadata();
     document.getElementById('activeRoomCode').textContent = code;
     document.getElementById('lobbyView').classList.add('hidden');
     document.getElementById('activeRoomCard').classList.remove('hidden');
@@ -2865,33 +3055,46 @@
       else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
       else userColor = 's';
 
-      if (userColor === 'b') flipped = true;
-      else if (userColor === 'w') flipped = false;
-
-      // Reset board on new epoch (rematch)
-      const epoch = data.epoch || 0;
-      onlineMoveEntries = data.moves
-        ? Object.entries(data.moves).map(([key, val]) => ({ key, val })).sort((a, b) => (a.val.ts || 0) - (b.val.ts || 0))
-        : [];
+      // Preserve a manual board flip until role or game epoch changes.
+      const epoch = data.epoch || 1;
+      if (epoch !== onlineEpoch || (previousFirebaseRole !== userColor)) {
+        if (userColor !== 's') flipped = userColor === 'b';
+      }
+      previousFirebaseRole = userColor;
+      onlineMoveEntries = sortedRoomMoves(data.moves);
       const moveArr = onlineMoveEntries.map(e => e.val);
-
-      if (epoch !== onlineEpoch || moveArr.length < appliedOnlineMoveCount) {
+      const prefixChanged = appliedOnlineKeys.some((key,i) => onlineMoveEntries[i]?.key !== key);
+      if (epoch !== onlineEpoch || moveArr.length < appliedOnlineMoveCount || prefixChanged || appliedOnlineMoveCount < 0) {
         onlineEpoch = epoch;
-        appliedOnlineMoveCount = 0;
-        initPosition();
+        resetFirebaseReplay();
         document.getElementById('gameOverOverlay').classList.remove('open');
       }
+      if (data.timeControl && data.timeControl !== activeTimeControl) resetClocksFromControl(data.timeControl);
+      syncFirebaseClock(data.clock);
 
       // Apply any new remote moves
       let playedNew = false;
       let lastRemoteAnim = null;
       const wasInitialSync = appliedOnlineMoveCount === 0 && moveArr.length > 1;
       while (appliedOnlineMoveCount < moveArr.length) {
-        const rm = moveArr[appliedOnlineMoveCount];
-        appliedOnlineMoveCount++;
-        const isLast = appliedOnlineMoveCount === moveArr.length;
+        const entry = onlineMoveEntries[appliedOnlineMoveCount];
+        const rm = entry.val;
+        const isLast = appliedOnlineMoveCount + 1 === moveArr.length;
+        // The sender already applied this exact optimistic move. Acknowledge it, do not apply twice.
+        const localSnap = history[appliedOnlineMoveCount];
+        if (rm.by === clientId && history.length === appliedOnlineMoveCount + 1 && localSnap &&
+            localSnap.from === rm.from && localSnap.to === rm.to && (localSnap.promo || null) === (rm.promo || null) &&
+            (rm.ply == null || rm.ply === appliedOnlineMoveCount + 1)) {
+          appliedOnlineKeys.push(entry.key); appliedOnlineMoveCount++; playedNew = true; continue;
+        }
         const legal = genLegalMoves(turn);
         const match = legal.find(m => m.from === rm.from && m.to === rm.to && (m.promo || null) === (rm.promo || null));
+        const expectedColor = turn;
+        if (!match || (rm.ply != null && rm.ply !== appliedOnlineMoveCount + 1) ||
+            !roomPlayers[expectedColor] || rm.by !== roomPlayers[expectedColor].id) {
+          showToast('Invalid room move at ply ' + (appliedOnlineMoveCount + 1) + '. Replay paused.');
+          break;
+        }
         if (match) {
           const movingPiece = board[match.from];
           const isRemoteDrop = rm.by === clientId && lastDropMove && lastDropMove.from === match.from && lastDropMove.to === match.to;
@@ -2904,6 +3107,8 @@
             skipRender: true,
             skipModal: wasInitialSync
           });
+          appliedOnlineKeys.push(entry.key);
+          appliedOnlineMoveCount++;
           playedNew = true;
         }
       }
@@ -2962,7 +3167,7 @@
       }
 
       // Sync room time control while waiting or on initial sync / rematch
-      if (data.timeControl && (onlineRoomStatus === 'waiting' || (data.timeControl !== activeTimeControl && (wasInitialSync || history.length === 0)))) {
+      if (!data.clock && data.timeControl && (onlineRoomStatus === 'waiting' || (data.timeControl !== activeTimeControl && (wasInitialSync || history.length === 0)))) {
         if (data.timeControl !== activeTimeControl || history.length === 0) {
           resetClocksFromControl(data.timeControl);
         }
@@ -2973,8 +3178,8 @@
       spectatorCount = Object.keys(specObj).length;
       if (userColor === 's' && roomRef && !mySpectatorRef) {
         mySpectatorRef = roomRef.child('spectators/' + clientId);
-        mySpectatorRef.set({ ts: Date.now() }).catch(() => {});
-        try { mySpectatorRef.onDisconnect().remove(); } catch {}
+        const specRef = mySpectatorRef;
+        specRef.onDisconnect().remove().then(() => specRef.set({ ts: Date.now() })).catch(() => {});
       }
 
       // Remote timeout
@@ -3007,6 +3212,7 @@
           queueSlideAnim(lastRemoteAnim.piece[0] + 'R', rcToSq(rr, 0), rcToSq(rr, 3));
         }
       }
+      syncRematchOffer(data.rematchRequest || null);
       renderAll();
       if (lastRemoteAnim) runQueuedSlideAnims();
       if (playedNew && !wasInitialSync && !gameOver && turn === userColor && queuedPremove) {
@@ -3100,7 +3306,18 @@
           renderAll();
           showGameOverModal(gameResultText);
         }
-      } else if (msg.type === 'rematch') {
+      } else if (msg.type === 'rematch_request') {
+        if (gameOver && msg.request?.epoch === onlineEpoch && msg.request.from !== clientId && Object.values(roomPlayers).some(p=>p?.id===msg.request.from) && !pendingRematch) { syncRematchOffer(msg.request); renderAll(); }
+      } else if (msg.type === 'rematch_cancel') {
+        if (pendingRematch && pendingRematch.from === msg.request?.from && pendingRematch.ts === msg.request?.ts && pendingRematch.epoch === msg.request?.epoch) {
+          syncRematchOffer(null); renderAll(); showToast('Rematch request cancelled.');
+        }
+      } else if (msg.type === 'rematch_response') {
+        const r=pendingRematch;
+        if (r && rematchSeconds(r) > 0 && r.from===clientId && msg.request?.from===r.from && msg.request?.ts===r.ts && msg.request?.epoch===r.epoch) {
+          if(msg.accept) applyPeerRematch(r); else { syncRematchOffer(null); renderAll(); showToast('Rematch declined.'); }
+        }
+      } else if (msg.type === 'rematch' && pendingRematch?.from === clientId) {
         roomPlayers = msg.players || { w: roomPlayers.b, b: roomPlayers.w };
         onlineRoomStatus = 'active';
         if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
@@ -3293,6 +3510,7 @@
         status: 'waiting',
         hostId: clientId,
         timeControl: tc,
+        clock: {w:clocks.w,b:clocks.b,running:null,anchor:Date.now()},
         players
       });
       onlineEpoch = 1;
@@ -3327,15 +3545,35 @@
     const name = typedName || savedLocalName || 'Player 2';
     lsSet(LS_NAME_KEY, name);
     try {
-      const snap = await fbDb.ref('rooms/' + code).once('value');
-      const data = snap.val();
+      const roomRef = fbDb.ref('rooms/' + code);
+      const snap = await roomRef.once('value');
+      let data = snap.val();
       if (!data) { lsDel(LS_ROOM_KEY); showToast('Room not found'); return; }
-      const p = data.players || {};
+      let p = data.players || {};
       const alreadyIn = (p.w && p.w.id === clientId) || (p.b && p.b.id === clientId);
       if (!alreadyIn) {
-        if (!p.w) await fbDb.ref(`rooms/${code}/players/w`).set({ id: clientId, name });
-        else if (!p.b) await fbDb.ref(`rooms/${code}/players/b`).set({ id: clientId, name });
-        else showToast('Room full — joining as spectator');
+        // Claim a seat atomically. Concurrent joiners must never overwrite each other.
+        let joinResult = 'missing';
+        const result = await roomRef.transaction(room => {
+          if (!room) { joinResult = 'missing'; return; }
+          const seats = room.players || {};
+          if ((seats.w && seats.w.id === clientId) || (seats.b && seats.b.id === clientId)) {
+            joinResult = 'player';
+            return;
+          }
+          const seat = !seats.w ? 'w' : !seats.b ? 'b' : null;
+          if (!seat) { joinResult = 'spectator'; return; }
+          joinResult = 'player';
+          return { ...room, players: { ...seats, [seat]: { id: clientId, name } } };
+        }, undefined, false);
+        data = result.snapshot.val();
+        if (!data || joinResult === 'missing') {
+          lsDel(LS_ROOM_KEY);
+          showToast('Room no longer exists');
+          return;
+        }
+        if (joinResult === 'spectator') showToast('Room full — joining as spectator');
+        p = data.players || {};
       } else {
         // Keep seat name up to date if user changed nickname
         const seat = (p.w && p.w.id === clientId) ? 'w' : 'b';
@@ -3483,7 +3721,7 @@
 
     const results = [];
     const losses = { w: [], b: [] };
-    const counts = { best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
+    const counts = { book: 0, best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
 
     const quickEval = () => {
       const mvs = genLegalMoves(turn);
@@ -3514,11 +3752,13 @@
 
       const bestSan = bestMove ? computeSAN(bestMove, legal) : h.san;
       const loss = Math.max(0, isMax ? (bestScore - playedScore) : (playedScore - bestScore));
-      const cls = classifyMove(loss);
-      losses[mover].push(loss);
+      const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss);
+      if (cls.tag !== 'book') losses[mover].push(loss);
       counts[cls.tag]++;
 
-      applyMoveRaw({ from: h.from, to: h.to, ep: h.ep, castle: h.castle, promo: h.promo, epPush: undefined });
+      const replayMove = legal.find(m => m.from === h.from && m.to === h.to && (m.promo || null) === (h.promo || null));
+      if (!replayMove) throw new Error('Illegal move in review history at ply ' + (i + 1));
+      applyMoveRaw(replayMove);
       lastMove = { from: h.from, to: h.to };
 
       results.push({
@@ -3545,9 +3785,9 @@
     const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
     reviewData = results;
     reviewSummary = {
-      wAcc: evalToAcc(avg(losses.w)),
-      bAcc: evalToAcc(avg(losses.b)),
-      counts
+      wAcc: losses.w.length ? evalToAcc(avg(losses.w)) : null,
+      bAcc: losses.b.length ? evalToAcc(avg(losses.b)) : null,
+      approximate: true, counts
     };
     reviewActive = true;
     reviewIndex = results.length - 1;
@@ -3559,6 +3799,7 @@
     reviewActive = true;
     reviewIndex = idx === null ? reviewData.length - 1 : Math.max(-1, Math.min(reviewData.length - 1, idx));
     renderAll();
+    if (sfReady && !reviewSummary?.deep) runDeepStockfishReview();
   }
 
   async function runDeepStockfishReview() {
@@ -3585,8 +3826,10 @@
     for (let i = 0; i < history.length; i++) {
       const h = history[i];
       const legal = genLegalMoves(turn);
-      sanList.push({ mover: h.piece[0], san: h.san, legal });
-      applyMoveRaw({ from: h.from, to: h.to, ep: h.ep, castle: h.castle, promo: h.promo, epPush: undefined });
+      sanList.push({ mover: h.piece[0], san: h.san, bestSans: Object.fromEntries(legal.map(m => [sqName(m.from) + sqName(m.to) + (m.promo ? m.promo.toLowerCase() : ''), computeSAN(m, legal)])) });
+      const replayMove = legal.find(m => m.from === h.from && m.to === h.to && (m.promo || null) === (h.promo || null));
+      if (!replayMove) throw new Error('Illegal move in review history at ply ' + (i + 1));
+      applyMoveRaw(replayMove);
       fens.push(boardToFEN());
     }
 
@@ -3595,24 +3838,26 @@
     epSquare = savedEp; halfMoveClock = savedHalf; fullMoveNumber = savedFull; lastMove = savedLast;
 
     const evals = [];
+    const analyzedHistory = history.map(reviewMoveUci).join(' ');
+    const reviewDepth = 20;
     try {
       for (let i = 0; i < fens.length; i++) {
         if (!gameOver) break;
         btn.textContent = `Analyzing ${i + 1}/${fens.length}…`;
-        const res = await sfQuery(fens[i], { skill: 20, depth: 10, timeoutMs: 8000 });
+        const res = await sfQuery(fens[i], { skill: 20, depth: reviewDepth, timeoutMs: 180000 });
         evals.push(res);
       }
-      if (evals.length === fens.length && gameOver) {
+      if (evals.length === fens.length && gameOver && history.map(reviewMoveUci).join(' ') === analyzedHistory) {
         const losses = { w: [], b: [] };
-        const counts = { best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
+        const counts = { book: 0, best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
         for (let i = 0; i < history.length; i++) {
           const mover = history[i].piece[0];
           const isMax = mover === 'w';
           const before = evals[i];
           const after = evals[i + 1];
-          const loss = Math.max(0, isMax ? (before.score - after.score) : (after.score - before.score));
-          const cls = classifyMove(loss);
-          losses[mover].push(loss);
+          const loss = before.bestUci === reviewMoveUci(history[i]) ? 0 : Math.max(0, isMax ? (before.score - after.score) : (after.score - before.score));
+          const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss);
+          if (cls.tag !== 'book') losses[mover].push(loss);
           counts[cls.tag]++;
           const bmUci = before.bestUci || '';
           reviewData[i].evalAfter = after.score;
@@ -3622,13 +3867,13 @@
           reviewData[i].label = cls.label;
           reviewData[i].badge = cls.badge;
           reviewData[i].color = cls.color;
-          if (bmUci) reviewData[i].bestSan = bmUci;
+          if (bmUci) reviewData[i].bestSan = sanList[i].bestSans[bmUci] || bmUci;
         }
         const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
         reviewSummary = {
-          wAcc: evalToAcc(avg(losses.w)),
-          bAcc: evalToAcc(avg(losses.b)),
-          counts
+          wAcc: losses.w.length ? evalToAcc(avg(losses.w)) : null,
+          bAcc: losses.b.length ? evalToAcc(avg(losses.b)) : null,
+          deep: true, counts
         };
         renderAll();
         showToast('Stockfish Grandmaster review complete!');
@@ -3638,7 +3883,7 @@
     } finally {
       deepReviewRunning = false;
       btn.disabled = !sfReady;
-      btn.textContent = 'Analyze with Stockfish';
+      btn.textContent = 'Analyze with Stockfish (depth 20)';
     }
   }
 
@@ -3830,6 +4075,12 @@
 
     const evalSide = document.getElementById('evalSide');
     const reviewPanel = document.getElementById('reviewPanel');
+    const reviewRematchBtn = document.getElementById('reviewRematchBtn');
+    if (reviewRematchBtn) {
+      reviewRematchBtn.classList.toggle('hidden', !(gameOver && mode === 'online' && roomCode && userColor !== 's'));
+      reviewRematchBtn.disabled = rematchPending || (!!pendingRematch && pendingRematch.from !== clientId);
+      reviewRematchBtn.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === clientId ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
+    }
     if (gameOver && history.length > 0) {
       if (reviewData.length !== history.length) buildGameReview();
       evalSide.classList.add('visible');
@@ -3847,10 +4098,11 @@
       scoreEl.className = 'eval-score-v ' + (rawScore >= 0 ? 'light' : 'dark');
 
       if (reviewSummary) {
-        document.getElementById('revWhiteAcc').textContent = `${reviewSummary.wAcc}%`;
-        document.getElementById('revBlackAcc').textContent = `${reviewSummary.bAcc}%`;
+        document.getElementById('revWhiteAcc').textContent = reviewSummary.wAcc == null ? '—' : `${reviewSummary.wAcc}%`;
+        document.getElementById('revBlackAcc').textContent = reviewSummary.bAcc == null ? '—' : `${reviewSummary.bAcc}%`;
         const c = reviewSummary.counts;
         document.getElementById('revStats').innerHTML =
+          `<span class="stat-pill">${reviewSummary.deep ? 'Stockfish depth 20' : 'Approximate preview'}</span>` + (c.book ? `<span class="stat-pill">📖 ${c.book} Book</span>` : '') +
           `<span class="stat-pill best">★ ${c.best} Best</span>` +
           `<span class="stat-pill good">✓ ${c.good} Good</span>` +
           (c.inacc ? `<span class="stat-pill inacc">?! ${c.inacc} Inacc.</span>` : '') +
@@ -3864,6 +4116,8 @@
         const side = it.color === 'w' ? `${moveNum}.` : `${moveNum}…`;
         if (it.tag === 'inacc' || it.tag === 'mistake' || it.tag === 'blunder') {
           noteEl.innerHTML = `<b>${side} ${it.san}</b> is a ${it.label.toLowerCase()}. Best was <b>${it.bestSan}</b>.`;
+        } else if (it.tag === 'book') {
+          noteEl.innerHTML = `<b>${side} ${it.san}</b> — Book move (curated opening database).`;
         } else {
           noteEl.innerHTML = `<b>${side} ${it.san}</b> — ${it.label} move.`;
         }
@@ -3916,6 +4170,9 @@
   }
 
   function renderAll() {
+    const modalRematch = document.getElementById('rematchBtn');
+    modalRematch.disabled = rematchPending || (!!pendingRematch && pendingRematch.from !== clientId) || (mode === 'online' && userColor === 's');
+    modalRematch.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === clientId ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
     renderBoard();
     renderAnnotations();
     renderPlayerBars();
@@ -3989,6 +4246,7 @@
     if (gameOver || pendingPromo) return false;
     if (mode === 'online') {
       if (!roomCode || userColor === 's') return false;
+      if (onlineTransport === 'firebase' && (firebaseMovePending || history.length !== appliedOnlineMoveCount)) return false;
       if (onlineRoomStatus !== 'active') return false;
       if (!roomPlayers.w || !roomPlayers.b) return false;
       return turn === userColor;
@@ -4003,6 +4261,7 @@
     if (mode === 'ai' && !botGameActive) return false;
     if (mode === 'online') {
       if (!roomCode || onlineRoomStatus !== 'active' || !roomPlayers.w || !roomPlayers.b) return false;
+      if (onlineTransport === 'firebase' && (firebaseMovePending || history.length !== appliedOnlineMoveCount)) return false;
       return turn !== userColor;
     }
     return turn !== userColor || aiThinking;
@@ -4487,7 +4746,7 @@
     if (mode === 'local' || userColor === 's' || history.length < 2) return;
     let acc = accOverride;
     if (acc === null && typeof reviewSummary !== 'undefined' && reviewSummary) {
-      acc = userColor === 'w' ? reviewSummary.wAcc : reviewSummary.bAcc;
+      acc = reviewSummary.deep ? (userColor === 'w' ? reviewSummary.wAcc : reviewSummary.bAcc) : null;
     }
     if (!Number.isFinite(acc)) return;
     const m = (msg || '').toLowerCase();
@@ -4586,6 +4845,16 @@
     if (gameOver) return;
     const winnerColor = opp(loserColor);
     const winnerName = getPlayerDisplayName(winnerColor);
+    if (mode === 'online' && onlineTransport === 'firebase') {
+      if (!roomRef || userColor !== winnerColor) return;
+      transactRoom(room => {
+        if (room.status !== 'active' || room.clock?.running !== loserColor || room.players?.[winnerColor]?.id !== clientId) return;
+        if (roomClockAt(room.clock,firebaseNow())[loserColor] > 0) return;
+        room.status = 'timeout'; room.winner = winnerColor; delete room.takebackRequest; delete room.drawRequest;
+        return room;
+      }).catch(() => {});
+      return;
+    }
     gameOver = true;
     gameWinnerColor = winnerColor;
     gameResultText = `${winnerName} wins on time.`;
@@ -4611,11 +4880,17 @@
       if (mode === 'online' && (!roomCode || onlineRoomStatus !== 'active')) return;
       if (mode === 'ai' && !botGameActive) return;
       if (mode === 'local' && !localGameActive) return;
+      if (mode === 'online' && onlineTransport === 'firebase') {
+        if (!onlineClockState) return;
+        const values = roomClockAt(onlineClockState,firebaseNow());
+        clocks.w = values.w; clocks.b = values.b;
+        renderClocks();
+        if (onlineClockState.running && values[onlineClockState.running] === 0 && userColor === opp(onlineClockState.running)) handleTimeout(onlineClockState.running);
+        return;
+      }
       clocks[turn] = Math.max(0, clocks[turn] - dt);
       renderClocks();
-      if (clocks[turn] === 0) {
-        handleTimeout(turn);
-      }
+      if (clocks[turn] === 0) handleTimeout(turn);
     }, 100);
   }
 
@@ -4686,40 +4961,129 @@
     }
   }
 
+  function rematchNow() { return onlineTransport === 'peerjs' ? Date.now() : firebaseNow(); }
+  function rematchSeconds(request) { return Math.max(0, Math.ceil((request.ts + REMATCH_TTL - rematchNow()) / 1000)); }
+  function updateRematchCountdown() {
+    const request = pendingRematch;
+    if (!request) return;
+    const seconds = rematchSeconds(request);
+    const outgoing = request.from === clientId;
+    const label = outgoing ? `Cancel rematch (${seconds}s)` : `Rematch requested (${seconds}s)`;
+    for (const id of ['rematchBtn', 'reviewRematchBtn']) {
+      const button = document.getElementById(id);
+      if (button && !rematchPending) { button.textContent = label; button.disabled = !outgoing; }
+    }
+    document.getElementById('rematchOfferDesc').textContent = `${request.fromName || 'Your opponent'} wants a rematch${request.swap ? ' (colors will switch)' : ''}. Expires in ${seconds}s.`;
+    if (seconds === 0 && !rematchPending) expireRematch(request);
+  }
+  async function expireRematch(request) {
+    if (pendingRematch?.ts !== request.ts || pendingRematch?.from !== request.from) return;
+    syncRematchOffer(null); renderAll(); showToast('Rematch request expired.');
+    if (onlineTransport !== 'peerjs') {
+      try { await transactRoom(room => {
+        const current = room.rematchRequest;
+        if (!current || current.from !== request.from || current.ts !== request.ts || current.epoch !== request.epoch || rematchSeconds(current) > 0) return;
+        delete room.rematchRequest; return room;
+      }); } catch {}
+    }
+  }
+  function syncRematchOffer(request) {
+    const previous = pendingRematch;
+    pendingRematch = request && request.epoch === onlineEpoch && userColor !== 's' ? request : null;
+    const overlay = document.getElementById('rematchOfferOverlay');
+    if (pendingRematch && pendingRematch.from !== clientId && gameOver && rematchSeconds(pendingRematch) > 0) {
+      overlay.classList.add('open');
+      if (!previous || previous.ts !== pendingRematch.ts) playSound('rematch');
+    } else overlay.classList.remove('open');
+    if (!pendingRematch && rematchTimer !== null) { clearInterval(rematchTimer); rematchTimer = null; }
+    if (pendingRematch && rematchTimer === null) rematchTimer = setInterval(updateRematchCountdown, 250);
+    if (pendingRematch) updateRematchCountdown();
+  }
+  async function cancelRematch() {
+    const request = pendingRematch;
+    if (!request || request.from !== clientId || rematchPending) return;
+    rematchPending = true; renderAll();
+    try {
+      if (onlineTransport === 'peerjs') {
+        if (!p2pConn?.open) throw new Error('Opponent is disconnected.');
+        p2pConn.send({type:'rematch_cancel', request});
+      } else {
+        const ok = await transactRoom(room => {
+          const current = room.rematchRequest;
+          if (!current || current.from !== clientId || current.ts !== request.ts || current.epoch !== request.epoch) return;
+          delete room.rematchRequest; return room;
+        });
+        if (!ok) throw new Error('Rematch request is no longer available.');
+      }
+      syncRematchOffer(null); showToast('Rematch request cancelled.');
+    } catch (e) { showToast(e.message || 'Could not cancel rematch.'); }
+    finally { rematchPending = false; renderAll(); }
+  }
+  function applyPeerRematch(request) {
+    if (request.swap) roomPlayers={w:roomPlayers.b,b:roomPlayers.w};
+    if (roomPlayers.w?.id===clientId) userColor='w'; else if(roomPlayers.b?.id===clientId) userColor='b';
+    flipped=userColor==='b'; onlineEpoch++; onlineRoomStatus='active';
+    syncRematchOffer(null); pendingTakeback=null; pendingDraw=null;
+    document.getElementById('rematchOfferOverlay').classList.remove('open');
+    document.getElementById('gameOverOverlay').classList.remove('open');
+    resetClocksFromControl(activeTimeControl); initPosition(); renderAll();
+    showToast('Rematch accepted.');
+  }
+  async function respondRematch(accept) {
+    const request=pendingRematch;
+    if (!request || request.from===clientId || !gameOver || rematchPending || rematchSeconds(request) === 0) return;
+    rematchPending=true; renderAll();
+    if (onlineTransport==='peerjs') {
+      if (!p2pConn?.open) { rematchPending=false; renderAll(); showToast('Opponent is disconnected.'); return; }
+      p2pConn.send({type:'rematch_response',accept,request});
+      if(accept) applyPeerRematch(request); else { syncRematchOffer(null); showToast('Rematch declined.'); }
+      rematchPending=false; renderAll(); return;
+    }
+    try {
+      const ok=await transactRoom(room => {
+        const current=room.rematchRequest;
+        if ((room.epoch||1)!==request.epoch || !current || rematchSeconds(current) === 0 || current.from!==request.from || current.ts!==request.ts || current.epoch!==request.epoch || current.from===clientId || !Object.values(room.players||{}).some(p=>p?.id===clientId) || room.status==='waiting' || (room.status==='active' && sortedRoomMoves(room.moves).length !== history.length)) return;
+        delete room.rematchRequest;
+        if(accept) {
+          room.epoch=request.epoch+1; room.status='active';
+          if(current.swap) room.players={w:room.players.b,b:room.players.w};
+          delete room.winner; delete room.resignedName; delete room.drawReason; delete room.moves;
+          delete room.takebackRequest; delete room.drawRequest;
+          const base=parseTimeControl(room.timeControl).baseMs;
+          room.clock={w:base,b:base,running:null,anchor:firebaseNow()};
+        }
+        return room;
+      });
+      if(ok) showToast(accept?'Rematch accepted.':'Rematch declined.');
+      else showToast('Rematch request is no longer available.');
+    } catch { showToast('Could not respond to rematch request.'); }
+    finally { rematchPending=false; renderAll(); }
+  }
+
   function startNewGame() {
     if (mode === 'online') {
-      if (userColor === 's') return;
-      const shouldSwap = autoSwitchColors;
-      const nextPlayers = shouldSwap ? { w: roomPlayers.b || null, b: roomPlayers.w || null } : { w: roomPlayers.w || null, b: roomPlayers.b || null };
+      if (userColor === 's' || !gameOver || rematchPending || pendingRematch) return;
+      rematchPending = true;
+      renderAll();
+      const epoch = onlineEpoch;
+      const request = {from:clientId, fromName:myName, epoch, swap:!!autoSwitchColors, ts:rematchNow()};
+      const isPlayer = players => Object.values(players || {}).some(p => p?.id === clientId);
       if (onlineTransport === 'peerjs') {
-        if (!p2pConn || !p2pConn.open) return;
-        onlineEpoch++;
-        onlineRoomStatus = 'active';
-        roomPlayers = nextPlayers;
-        if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
-        else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
-        flipped = userColor === 'b';
-        pendingTakeback = null;
-        pendingDraw = null;
-        resetClocksFromControl(activeTimeControl);
-        document.getElementById('gameOverOverlay').classList.remove('open');
-        initPosition(); renderAll();
-        p2pConn.send({ type: 'rematch', players: nextPlayers, epoch: onlineEpoch, swapped: shouldSwap });
-        showToast(shouldSwap ? 'Rematch started (colors swapped)!' : 'Rematch started!');
+        if (!p2pConn || !p2pConn.open) { rematchPending=false; renderAll(); showToast('Opponent is disconnected.'); return; }
+        p2pConn.send({type:'rematch_request', request});
+        syncRematchOffer(request);
+        rematchPending=false; renderAll();
+        showToast('Rematch request sent.');
         return;
       }
-      if (!roomRef) return;
-      resetClocksFromControl(activeTimeControl);
-      roomRef.update({
-        epoch: (onlineEpoch || 1) + 1,
-        status: 'active',
-        winner: null,
-        resignedName: null,
-        moves: null,
-        takebackRequest: null,
-        drawRequest: null,
-        players: nextPlayers
-      }).then(() => showToast(shouldSwap ? 'Rematch started (colors swapped)!' : 'Rematch started!'));
+      if (!roomRef) { rematchPending=false; renderAll(); return; }
+      transactRoom(room => {
+        if ((room.epoch || 1) !== epoch || room.status === 'waiting' || (room.status === 'active' && sortedRoomMoves(room.moves).length !== history.length) || (room.rematchRequest && rematchSeconds(room.rematchRequest) > 0) || !isPlayer(room.players) || !room.players?.w || !room.players?.b) return;
+        room.rematchRequest = request;
+        return room;
+      }).then(ok => { if (ok) showToast('Rematch request sent.'); else showToast('Rematch request was not sent: room state changed.'); })
+        .catch(() => showToast('Could not send rematch request.'))
+        .finally(() => { rematchPending=false; renderAll(); });
       return;
     }
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
@@ -4994,7 +5358,13 @@
         showToast('Game started!');
         renderAll();
       } else if (roomRef) {
-        roomRef.update({ status: 'active', timeControl: tc }).catch(() => {});
+        transactRoom(room => {
+          if (room.hostId !== clientId || room.status !== 'waiting' || !room.players?.w || !room.players?.b) return;
+          const base = parseTimeControl(tc).baseMs;
+          room.status = 'active'; room.timeControl = tc;
+          room.clock = {w:base,b:base,running:null,anchor:firebaseNow()};
+          return room;
+        }).catch(() => showToast('Could not start game'));
       }
     });
   }
@@ -5094,7 +5464,10 @@
     }
     startNewGame();
   });
-  document.getElementById('rematchBtn').addEventListener('click', startNewGame);
+  document.getElementById('acceptRematchBtn').addEventListener('click', () => respondRematch(true));
+  document.getElementById('declineRematchBtn').addEventListener('click', () => respondRematch(false));
+  document.getElementById('rematchBtn').addEventListener('click', () => pendingRematch?.from === clientId ? cancelRematch() : startNewGame());
+  document.getElementById('reviewRematchBtn').addEventListener('click', () => pendingRematch?.from === clientId ? cancelRematch() : startNewGame());
   const closeGameOver = () => document.getElementById('gameOverOverlay').classList.remove('open');
   document.getElementById('gameOverCloseX').addEventListener('click', closeGameOver);
   document.getElementById('gameOverOverlay').addEventListener('click', e => {
@@ -5200,9 +5573,18 @@
     if (!roomRef || onlineMoveEntries.length === 0) return;
     const lastEntry = onlineMoveEntries[onlineMoveEntries.length - 1];
     try {
-      await roomRef.child('moves/' + lastEntry.key).remove();
-      await roomRef.child('takebackRequest').remove();
-      showToast('Takeback accepted');
+      const request = pendingTakeback;
+      const ok = await transactRoom(room => {
+        if (room.status !== 'active' || !request || room.takebackRequest?.ts !== request.ts || room.takebackRequest.from === clientId ||
+            !Object.values(room.players || {}).some(p => p?.id === clientId)) return;
+        const entries = sortedRoomMoves(room.moves), last = entries[entries.length-1];
+        if (!last || last.key !== lastEntry.key || (request.ply != null && request.ply !== entries.length)) return;
+        delete room.moves[last.key]; delete room.takebackRequest;
+        if (last.val.clockBefore) room.clock = {...last.val.clockBefore,running:entries.length-1 >= 2 ? (entries.length-1)%2 ? 'b':'w' : null,anchor:firebaseNow()};
+        return room;
+      });
+      if (!ok) { showToast('Takeback no longer valid'); return; }
+      pendingTakeback = null; showToast('Takeback accepted');
     } catch {
       showToast('Could not undo move');
     }
@@ -5218,7 +5600,12 @@
     }
     if (!roomRef) return;
     try {
-      await roomRef.child('takebackRequest').remove();
+      const request = pendingTakeback;
+      await transactRoom(room => {
+        if (!request || room.takebackRequest?.ts !== request.ts || request.from === clientId || !Object.values(room.players || {}).some(p => p?.id === clientId)) return;
+        delete room.takebackRequest; return room;
+      });
+      pendingTakeback = null;
     } catch {}
   });
 
@@ -5236,7 +5623,11 @@
       }
       if (!roomRef) return;
       try {
-        await roomRef.child('takebackRequest').set({ from: clientId, fromName: myName, ts: Date.now() });
+        const ok = await transactRoom(room => {
+          if (room.status !== 'active' || room.takebackRequest || !sortedRoomMoves(room.moves).length || !room.players?.[userColor] || room.players[userColor].id !== clientId) return;
+          room.takebackRequest = {from:clientId,fromName:myName,ts:Date.now(),ply:sortedRoomMoves(room.moves).length}; return room;
+        });
+        if (!ok) { showToast('Takeback request no longer valid'); return; }
         showToast('Takeback request sent!');
       } catch {
         showToast('Could not send request');
@@ -5280,7 +5671,12 @@
       return;
     }
     if (!roomRef) return;
-    await roomRef.update({ status: 'draw', drawReason: 'Draw by agreement.', drawRequest: null, takebackRequest: null });
+    const request = pendingDraw;
+    const ok = await transactRoom(room => {
+      if (room.status !== 'active' || !request || room.drawRequest?.ts !== request.ts || request.from === clientId || room.players?.[userColor]?.id !== clientId) return;
+      room.status='draw'; room.drawReason='Draw by agreement.'; delete room.drawRequest; delete room.takebackRequest; return room;
+    });
+    if (!ok) showToast('Draw offer no longer valid');
   });
 
   document.getElementById('declineDrawBtn').addEventListener('click', async () => {
@@ -5293,7 +5689,12 @@
       return;
     }
     if (!roomRef) return;
-    await roomRef.child('drawRequest').remove();
+    const request = pendingDraw;
+    await transactRoom(room => {
+      if (!request || room.drawRequest?.ts !== request.ts || request.from === clientId || room.players?.[userColor]?.id !== clientId) return;
+      delete room.drawRequest; return room;
+    });
+    pendingDraw = null;
     showToast('Draw offer declined');
   });
 
@@ -5312,7 +5713,11 @@
         return;
       }
       if (!roomRef) return;
-      await roomRef.child('drawRequest').set({ from: clientId, fromName: myName, ts: Date.now() });
+      const ok = await transactRoom(room => {
+        if (room.status !== 'active' || room.drawRequest || room.players?.[userColor]?.id !== clientId) return;
+        room.drawRequest={from:clientId,fromName:myName,ts:Date.now()}; return room;
+      });
+      if (!ok) { showToast('Draw offer no longer valid'); return; }
       showToast('Draw offer sent');
       return;
     }
@@ -5354,7 +5759,11 @@
             return;
           }
           if (!roomRef) return;
-          roomRef.update({ status: 'resigned', winner: opp(userColor), resignedName: myName, takebackRequest: null, drawRequest: null });
+          transactRoom(room => {
+            if (room.status !== 'active' || room.players?.[userColor]?.id !== clientId) return;
+            room.status='resigned'; room.winner=opp(userColor); room.resignedName=myName;
+            delete room.takebackRequest; delete room.drawRequest; return room;
+          }).catch(() => showToast('Could not resign'));
           return;
         }
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
