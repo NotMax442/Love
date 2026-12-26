@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.2.0';
+const CACHE_VERSION = 'v1.3.0';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -28,7 +28,12 @@ const APP_SHELL = [
     './assets/logo.png',
     './assets/khqr.png',
     './assets/lucide.js',
-    './data/manifest.json'
+    './data/manifest.json',
+
+    // Chess and Stockfish
+    './chess.html',
+    './stockfish-18-lite-single.js',
+    './stockfish-18-lite-single.wasm'
 ];
 
 const ROUTE_FILES = {
@@ -41,7 +46,8 @@ const ROUTE_FILES = {
     '/about': './about.html',
     '/contact': './contact.html',
     '/privacy': './privacy.html',
-    '/terms': './terms.html'
+    '/terms': './terms.html',
+    '/chess': './chess.html'
 };
 
 const DATA_PATH_PATTERNS = [
@@ -51,8 +57,7 @@ const DATA_PATH_PATTERNS = [
 ];
 
 function isSameOriginRequest(request) {
-    const url = new URL(request.url);
-    return url.origin === self.location.origin;
+    return new URL(request.url).origin === self.location.origin;
 }
 
 function isRouteRequest(url) {
@@ -60,7 +65,7 @@ function isRouteRequest(url) {
 }
 
 function isDataRequest(url) {
-    return DATA_PATH_PATTERNS.some((pattern) => pattern.test(url.pathname));
+    return DATA_PATH_PATTERNS.some(pattern => pattern.test(url.pathname));
 }
 
 function isHtmlRequest(url) {
@@ -68,108 +73,138 @@ function isHtmlRequest(url) {
 }
 
 function isAppAsset(url) {
-    return /\.(js|css|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|map)$/i.test(url.pathname);
+    return /\.(js|wasm|css|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|map)$/i
+        .test(url.pathname);
 }
 
 async function cacheResponse(request, response) {
-    if (!response || response.status !== 200 || response.type === 'opaque') return;
+    if (!response || response.status !== 200 || response.type === 'opaque') {
+        return;
+    }
+
     const cache = await caches.open(CACHE_NAME);
     await cache.put(request, response.clone());
 }
 
 async function getFallbackResponse(url) {
     const fallbackFile = ROUTE_FILES[url.pathname] || './index.html';
-    const fallbackResponse = await caches.match(fallbackFile);
+    const cache = await caches.open(CACHE_NAME);
+
+    const fallbackResponse = await cache.match(fallbackFile);
     if (fallbackResponse) return fallbackResponse;
 
-    const appShellResponse = await caches.match('./index.html');
-    return appShellResponse || Response.error();
+    return (await cache.match('./index.html')) || Response.error();
 }
 
-self.addEventListener('install', (event) => {
+// Install and download all essential offline files
+self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(APP_SHELL))
-            .catch(() => undefined)
+            .then(cache => cache.addAll(APP_SHELL))
             .then(() => self.skipWaiting())
     );
 });
 
-self.addEventListener('activate', (event) => {
+// Remove outdated caches
+self.addEventListener('activate', event => {
     event.waitUntil(
-        caches.keys().then((keys) => Promise.all(
-            keys
-                .filter((key) => key.startsWith(`${CACHE_PREFIX}-`) && key !== CACHE_NAME)
-                .map((key) => caches.delete(key))
-        )).then(() => self.clients.claim())
+        caches.keys()
+            .then(keys => Promise.all(
+                keys
+                    .filter(key =>
+                        (
+                            key.startsWith(CACHE_PREFIX) ||
+                            key.startsWith('chess-stockfish18-offline-')
+                        ) &&
+                        key !== CACHE_NAME
+                    )
+                    .map(key => caches.delete(key))
+            ))
+            .then(() => self.clients.claim())
     );
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', event => {
     if (event.request.method !== 'GET') return;
     if (!isSameOriginRequest(event.request)) return;
 
     const url = new URL(event.request.url);
 
     event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+
+        // HTML pages: network first
         if (event.request.mode === 'navigate' || isHtmlRequest(url)) {
             try {
-                const networkResponse = await fetch(event.request);
-                if (networkResponse && networkResponse.ok) {
-                    await cacheResponse(event.request, networkResponse);
+                const response = await fetch(event.request);
+
+                if (response.ok) {
+                    await cacheResponse(event.request, response);
+                    return response;
                 }
-                return networkResponse;
             } catch (error) {
-                const cachedResponse = await caches.match(event.request);
-                if (cachedResponse) return cachedResponse;
-                return getFallbackResponse(url);
+                // Continue to offline cache
             }
+
+            const cached = await cache.match(event.request);
+            return cached || getFallbackResponse(url);
         }
 
+        // Data files: network first
         if (isDataRequest(url)) {
-            const cachedResponse = await caches.match(event.request);
             try {
-                const networkResponse = await fetch(event.request);
-                if (networkResponse && networkResponse.ok) {
-                    await cacheResponse(event.request, networkResponse);
-                    return networkResponse;
+                const response = await fetch(event.request);
+
+                if (response.ok) {
+                    await cacheResponse(event.request, response);
+                    return response;
                 }
             } catch (error) {
-                // Ignore network error and fall back to cache.
+                // Continue to offline cache
             }
-            return cachedResponse || getFallbackResponse(url);
+
+            return (
+                (await cache.match(event.request)) ||
+                Response.error()
+            );
         }
 
-        if (isAppAsset(url) || url.pathname.includes('/assets/')) {
-            const cachedResponse = await caches.match(event.request);
-            if (cachedResponse) return cachedResponse;
+        // Stockfish, scripts, styles and other assets:
+        // cache first
+        if (
+            isAppAsset(url) ||
+            url.pathname.includes('/assets/')
+        ) {
+            const cached = await cache.match(event.request);
+            if (cached) return cached;
 
             try {
-                const networkResponse = await fetch(event.request);
-                if (networkResponse && networkResponse.ok) {
-                    await cacheResponse(event.request, networkResponse);
-                    return networkResponse;
-                }
-            } catch (error) {
-                // Ignore download issues and return the app fallback.
-            }
+                const response = await fetch(event.request);
 
-            return getFallbackResponse(url);
+                if (response.ok) {
+                    await cacheResponse(event.request, response);
+                }
+
+                return response;
+            } catch (error) {
+                return Response.error();
+            }
         }
 
-        const cachedResponse = await caches.match(event.request);
-        if (cachedResponse) return cachedResponse;
-
+        // Other same-origin requests
         try {
-            const networkResponse = await fetch(event.request);
-            if (networkResponse && networkResponse.ok) {
-                await cacheResponse(event.request, networkResponse);
-                return networkResponse;
-            }
-        } catch (error) {
-            // Fall back to the home page when a non-critical asset is unavailable.
-        }
+            const response = await fetch(event.request);
 
-        return getFallbackResponse(url);
+            if (response.ok) {
+                await cacheResponse(event.request, response);
+            }
+
+            return response;
+        } catch (error) {
+            return (
+                (await cache.match(event.request)) ||
+                Response.error()
+            );
+        }
     })());
 });
