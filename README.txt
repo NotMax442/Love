@@ -1,0 +1,2 @@
+Upload chess.html, chess-offline-sw.js, stockfish-18-lite-single.js and stockfish-18-lite-single.wasm to the same folder. Open chess.html online once over HTTPS, wait for Stockfish to load, then refresh once to activate the offline cache. Offline play uses the same Stockfish 18 engine; online multiplayer still needs internet. Service workers do not work from a file:// URL.
+Stockfish.js: https://github.com/nmrugg/stockfish.js (GPLv3). Engine files are unmodified.
