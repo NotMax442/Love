@@ -953,6 +953,89 @@
     border-color: var(--danger);
     color: #ffb3a8;
   }
+  .room-roster {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .roster-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+  .roster-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .roster-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+  .roster-swatch.w { background: #f0f0f0; }
+  .roster-swatch.b { background: #262522; }
+  .roster-name {
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .roster-name.empty {
+    color: var(--muted);
+    font-weight: 400;
+    font-style: italic;
+  }
+  .roster-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .roster-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .roster-badge.you { background: rgba(129, 182, 76, 0.24); color: #b7e28b; }
+  .roster-badge.host { background: rgba(91, 155, 213, 0.24); color: #9ec9f2; }
+  .room-spec-row {
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: 2px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .room-settings-box {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .guest-wait-note {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 7px;
+    line-height: 1.4;
+  }
   .spec-badge {
     display: inline-flex;
     align-items: center;
@@ -1276,39 +1359,7 @@
 
       <!-- Lobby view -->
       <div id="lobbyView" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="btn-row">
-          <button class="blue" id="createRoomBtn">Create Room</button>
-          <select id="hostColorSelect" title="Your color when creating a room">
-            <option value="w" selected>Host as White</option>
-            <option value="b">Host as Black</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="onlineTimeSelect">Time Control (Host)</label>
-          <select id="onlineTimeSelect">
-            <option value="none" selected>Untimed</option>
-            <optgroup label="Bullet">
-              <option value="60+0">1 min</option>
-              <option value="60+1">1 | 1</option>
-              <option value="120+1">2 | 1</option>
-            </optgroup>
-            <optgroup label="Blitz">
-              <option value="180+0">3 min</option>
-              <option value="180+2">3 | 2</option>
-              <option value="300+0">5 min</option>
-              <option value="300+5">5 | 5</option>
-            </optgroup>
-            <optgroup label="Rapid">
-              <option value="600+0">10 min</option>
-              <option value="600+5">10 | 5</option>
-              <option value="900+10">15 | 10</option>
-              <option value="1800+0">30 min</option>
-            </optgroup>
-            <optgroup label="Classical">
-              <option value="3600+0">60 min</option>
-            </optgroup>
-          </select>
-        </div>
+        <button class="blue" id="createRoomBtn" style="width:100%;padding:10px 14px;font-weight:700;">Create Room</button>
         <div id="offlineRoomHint" class="hidden" style="font-size:11px;color:var(--muted);padding:0 2px;">You're offline — connect to the internet to create a room.</div>
         <div class="join-row">
           <input type="text" id="joinCodeInput" maxlength="8" placeholder="ROOM CODE">
@@ -1322,6 +1373,50 @@
           <span style="display:inline-flex;align-items:center;gap:6px;"><span class="conn-dot ok" id="connDot"></span><span id="connLabel">Connected</span><span class="spec-badge hidden" id="spectatorBadge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span id="spectatorCount">0</span></span></span>
           <span class="room-code" id="activeRoomCode">------</span>
         </div>
+        <div class="room-roster" id="roomRoster">
+          <div class="roster-row">
+            <span class="roster-left"><span class="roster-swatch w"></span><span class="roster-name empty" id="rosterWhiteName">Waiting for player…</span></span>
+            <span class="roster-badges" id="rosterWhiteBadges"></span>
+          </div>
+          <div class="roster-row">
+            <span class="roster-left"><span class="roster-swatch b"></span><span class="roster-name empty" id="rosterBlackName">Waiting for player…</span></span>
+            <span class="roster-badges" id="rosterBlackBadges"></span>
+          </div>
+          <div class="room-spec-row hidden" id="rosterSpecRow">Spectators: <span id="rosterSpecCount">0</span></div>
+        </div>
+        <div class="room-settings-box hidden" id="roomHostControls">
+          <div class="field">
+            <label for="roomTimeSelect">Time Control</label>
+            <select id="roomTimeSelect">
+              <option value="none" selected>Untimed</option>
+              <optgroup label="Bullet">
+                <option value="60+0">1 min</option>
+                <option value="60+1">1 | 1</option>
+                <option value="120+1">2 | 1</option>
+              </optgroup>
+              <optgroup label="Blitz">
+                <option value="180+0">3 min</option>
+                <option value="180+2">3 | 2</option>
+                <option value="300+0">5 min</option>
+                <option value="300+5">5 | 5</option>
+              </optgroup>
+              <optgroup label="Rapid">
+                <option value="600+0">10 min</option>
+                <option value="600+5">10 | 5</option>
+                <option value="900+10">15 | 10</option>
+                <option value="1800+0">30 min</option>
+              </optgroup>
+              <optgroup label="Classical">
+                <option value="3600+0">60 min</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="swapRoomColorsBtn">Swap Colors</button>
+            <button type="button" class="primary" id="startOnlineBtn" disabled>Waiting…</button>
+          </div>
+        </div>
+        <div class="guest-wait-note hidden" id="guestWaitNote">Waiting for host to press Play…</div>
         <div class="btn-row triple">
           <button id="copyCodeBtn">Code</button>
           <button id="copyLinkBtn">Copy Link</button>
@@ -1478,6 +1573,10 @@
         <span>Auto-flip board (2 Players)</span>
         <input type="checkbox" id="settingsAutoFlipToggle" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;">
       </label>
+      <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px;cursor:pointer;">
+        <span>Auto-switch colors on rematch</span>
+        <input type="checkbox" id="settingsAutoSwitchToggle" checked style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;">
+      </label>
     </div>
     <button class="primary" id="closeSettingsBtn" style="width:100%;">Done</button>
   </div>
@@ -1528,6 +1627,21 @@
     <div class="btn-row">
       <button id="confirmCancelBtn">Cancel</button>
       <button class="danger" id="confirmOkBtn">Leave</button>
+    </div>
+  </div>
+</div>
+
+<!-- Name Prompt Modal -->
+<div class="overlay" id="namePromptOverlay">
+  <div class="modal" style="max-width:340px;text-align:left;">
+    <h2 style="margin-bottom:6px;">What's your name?</h2>
+    <p style="margin-bottom:10px;">Enter a nickname so other players know who joined the room. It'll be saved on this device.</p>
+    <div class="field" style="margin-bottom:12px;">
+      <input type="text" id="namePromptInput" maxlength="20" placeholder="Enter your nickname" autocomplete="nickname">
+    </div>
+    <div class="btn-row">
+      <button type="button" id="namePromptCancelBtn">Cancel</button>
+      <button type="button" class="primary" id="namePromptSaveBtn">Join Room</button>
     </div>
   </div>
 </div>
@@ -1661,6 +1775,8 @@
     else if (kind === 'capture') playCaptureSound();
     else if (kind === 'castle') { playTone(185, 0.05, 'triangle', 0.15, 95); setTimeout(() => playTone(220, 0.06, 'triangle', 0.15, 110), 85); }
     else if (kind === 'check') playTone(520, 0.11, 'sine', 0.13, 660);
+    else if (kind === 'join') { playTone(523.25, 0.09, 'sine', 0.11); setTimeout(() => playTone(659.25, 0.13, 'sine', 0.11), 85); }
+    else if (kind === 'start') { playTone(392, 0.09, 'triangle', 0.12); setTimeout(() => playTone(523.25, 0.1, 'triangle', 0.12), 90); setTimeout(() => playTone(659.25, 0.16, 'triangle', 0.13), 180); }
     else if (kind === 'gameover') { playTone(440, 0.14, 'triangle', 0.13); setTimeout(() => playTone(554, 0.14, 'triangle', 0.13), 120); setTimeout(() => playTone(659, 0.25, 'triangle', 0.14), 240); }
   }
 
@@ -1673,6 +1789,7 @@
   const LS_LOCAL_W_KEY = 'live_chess_local_white_v1';
   const LS_LOCAL_B_KEY = 'live_chess_local_black_v1';
   const LS_STATS_KEY = 'live_chess_stats_v1';
+  const LS_AUTO_SWITCH_KEY = 'live_chess_auto_switch_v1';
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -1699,6 +1816,7 @@
   let posCounts = {};
   let gameOver = false;
   let gameResultText = '';
+  let gameWinnerColor = null; // 'w' | 'b' | 'd' | null
   let lastMove = null;
 
   // App Mode State
@@ -1763,6 +1881,11 @@
   let pendingDraw = null; // { from, fromName, ts }
   const FIREBASE_GAME_THRESHOLD = 40;
   let onlineTransport = 'firebase'; // 'firebase' | 'peerjs'
+  let onlineRoomStatus = 'waiting'; // 'waiting' | 'active' | 'timeout' | 'resigned' | 'draw'
+  let roomHostId = null;
+  let prevOnlinePlayerIds = new Set();
+  let autoSwitchColors = lsGet(LS_AUTO_SWITCH_KEY) !== '0';
+  let pendingNamePromptAction = null;
   let p2pPeer = null;
   let p2pConn = null;
   let p2pIsHost = false;
@@ -1797,6 +1920,7 @@
     posCounts = {};
     gameOver = false;
     gameResultText = '';
+    gameWinnerColor = null;
     lastMove = null;
     selectedSq = -1;
     legalTargets = [];
@@ -2080,16 +2204,22 @@
 
     if (oppLegal.length === 0) {
       gameOver = true;
-      gameResultText = oppCheck ? `Checkmate! ${opp(turn) === 'w' ? 'White' : 'Black'} wins.` : 'Stalemate! Draw.';
+      if (oppCheck) {
+        gameWinnerColor = opp(turn);
+        gameResultText = `Checkmate! ${getPlayerDisplayName(gameWinnerColor)} wins.`;
+      } else {
+        gameWinnerColor = 'd';
+        gameResultText = 'Stalemate! Draw.';
+      }
       if (!silent) playSound('gameover');
     } else if (halfMoveClock >= 100) {
-      gameOver = true; gameResultText = 'Draw by 50-move rule.';
+      gameOver = true; gameWinnerColor = 'd'; gameResultText = 'Draw by 50-move rule.';
       if (!silent) playSound('gameover');
     } else if (posCounts[key] >= 3) {
-      gameOver = true; gameResultText = 'Draw by threefold repetition.';
+      gameOver = true; gameWinnerColor = 'd'; gameResultText = 'Draw by threefold repetition.';
       if (!silent) playSound('gameover');
     } else if (isInsufficientMaterial()) {
-      gameOver = true; gameResultText = 'Draw by insufficient material.';
+      gameOver = true; gameWinnerColor = 'd'; gameResultText = 'Draw by insufficient material.';
       if (!silent) playSound('gameover');
     } else if (!silent) {
       if (oppCheck) playSound('check');
@@ -2550,6 +2680,114 @@
     return out;
   }
 
+  function getPlayerDisplayName(color) {
+    if (mode === 'online' && roomCode) {
+      const slot = roomPlayers[color];
+      if (slot && slot.name) return slot.name;
+      return color === 'w' ? 'White' : 'Black';
+    }
+    if (mode === 'local') {
+      const wEl = document.getElementById('localWhiteName');
+      const bEl = document.getElementById('localBlackName');
+      const wNm = wEl && wEl.value.trim() ? wEl.value.trim() : 'Player 1';
+      const bNm = bEl && bEl.value.trim() ? bEl.value.trim() : 'Player 2';
+      return color === 'w' ? wNm : bNm;
+    }
+    const myEl = document.getElementById('playerNameInput');
+    const myName = myEl && myEl.value.trim() ? myEl.value.trim() : 'Player';
+    return color === userColor ? myName : 'Gemini';
+  }
+
+  function formatTimeControlLabel(tc) {
+    const map = {
+      'none': 'Untimed',
+      '60+0': '1 min', '60+1': '1 | 1', '120+1': '2 | 1',
+      '180+0': '3 min', '180+2': '3 | 2', '300+0': '5 min', '300+5': '5 | 5',
+      '600+0': '10 min', '600+5': '10 | 5', '900+10': '15 | 10', '1800+0': '30 min',
+      '3600+0': '60 min'
+    };
+    return map[tc] || tc || 'Untimed';
+  }
+
+  function isRoomHost() {
+    if (mode !== 'online' || !roomCode) return false;
+    if (onlineTransport === 'peerjs') return p2pIsHost;
+    return Boolean(roomHostId && roomHostId === clientId);
+  }
+
+  function openNamePrompt(onSaved, cancelLabel = 'Cancel', okLabel = 'Join Room') {
+    pendingNamePromptAction = onSaved;
+    const overlay = document.getElementById('namePromptOverlay');
+    const input = document.getElementById('namePromptInput');
+    const saveBtn = document.getElementById('namePromptSaveBtn');
+    const cancelBtn = document.getElementById('namePromptCancelBtn');
+    if (saveBtn) saveBtn.textContent = okLabel;
+    if (cancelBtn) cancelBtn.textContent = cancelLabel;
+    if (input) {
+      input.value = (document.getElementById('playerNameInput').value || '').trim();
+    }
+    overlay.classList.add('open');
+    setTimeout(() => { if (input) input.focus(); }, 60);
+  }
+
+  function renderRoomWaitingUI() {
+    const activeCard = document.getElementById('activeRoomCard');
+    if (!activeCard || !roomCode) return;
+    const wSlot = roomPlayers.w;
+    const bSlot = roomPlayers.b;
+    const fillSlot = (color, slot) => {
+      const nameEl = document.getElementById(color === 'w' ? 'rosterWhiteName' : 'rosterBlackName');
+      const badgesEl = document.getElementById(color === 'w' ? 'rosterWhiteBadges' : 'rosterBlackBadges');
+      if (!nameEl || !badgesEl) return;
+      if (slot && slot.name) {
+        nameEl.textContent = slot.name;
+        nameEl.classList.remove('empty');
+      } else {
+        nameEl.textContent = 'Waiting for player…';
+        nameEl.classList.add('empty');
+      }
+      const tags = [];
+      if (slot && slot.id === clientId) tags.push('<span class="roster-badge you">You</span>');
+      if (slot && roomHostId && slot.id === roomHostId) tags.push('<span class="roster-badge host">Host</span>');
+      badgesEl.innerHTML = tags.join('');
+    };
+    fillSlot('w', wSlot);
+    fillSlot('b', bSlot);
+
+    const specRow = document.getElementById('rosterSpecRow');
+    const specCnt = document.getElementById('rosterSpecCount');
+    if (specRow && specCnt) {
+      specRow.classList.toggle('hidden', spectatorCount <= 0);
+      specCnt.textContent = String(spectatorCount);
+    }
+
+    const hostBox = document.getElementById('roomHostControls');
+    const guestNote = document.getElementById('guestWaitNote');
+    const tcSel = document.getElementById('roomTimeSelect');
+    const startBtn = document.getElementById('startOnlineBtn');
+    const host = isRoomHost();
+    const bothReady = Boolean(wSlot && bSlot);
+    const waiting = onlineRoomStatus === 'waiting' && history.length === 0 && !gameOver;
+
+    if (tcSel && document.activeElement !== tcSel) {
+      tcSel.value = activeTimeControl || 'none';
+    }
+    if (hostBox) hostBox.classList.toggle('hidden', !(waiting && host));
+    if (startBtn) {
+      startBtn.disabled = !bothReady;
+      startBtn.textContent = bothReady ? 'Play' : 'Waiting…';
+    }
+    if (guestNote) {
+      const showGuest = waiting && !host;
+      guestNote.classList.toggle('hidden', !showGuest);
+      if (showGuest) {
+        const hostSlot = (wSlot && wSlot.id === roomHostId) ? wSlot : ((bSlot && bSlot.id === roomHostId) ? bSlot : null);
+        const hostName = hostSlot && hostSlot.name ? hostSlot.name : 'host';
+        guestNote.textContent = `Time: ${formatTimeControlLabel(activeTimeControl)} · Waiting for ${hostName} to press Play…`;
+      }
+    }
+  }
+
   function detachRoom(clearSaved = true) {
     if (mySpectatorRef) { try { mySpectatorRef.remove(); } catch {} mySpectatorRef = null; }
     spectatorCount = 0;
@@ -2562,6 +2800,9 @@
     if (p2pPeer) { try { p2pPeer.destroy(); } catch {} p2pPeer = null; }
     p2pIsHost = false;
     onlineTransport = 'firebase';
+    onlineRoomStatus = 'waiting';
+    roomHostId = null;
+    prevOnlinePlayerIds = new Set();
     roomCode = null;
     roomPlayers = { w: null, b: null };
     appliedOnlineMoveCount = 0;
@@ -2591,10 +2832,33 @@
         detachRoom();
         return;
       }
+      const prevStatus = onlineRoomStatus;
       roomPlayers = {
         w: data.players && data.players.w ? data.players.w : null,
         b: data.players && data.players.b ? data.players.b : null
       };
+      roomHostId = data.hostId || (roomPlayers.w ? roomPlayers.w.id : (roomPlayers.b ? roomPlayers.b.id : null));
+      onlineRoomStatus = data.status || 'active';
+
+      // Notify when another player joins the room
+      const curIds = new Set();
+      ['w', 'b'].forEach(c => {
+        const p = roomPlayers[c];
+        if (p && p.id) {
+          curIds.add(p.id);
+          if (prevOnlinePlayerIds.size > 0 && !prevOnlinePlayerIds.has(p.id) && p.id !== clientId) {
+            showToast(`${p.name || 'A player'} joined as ${c === 'w' ? 'White' : 'Black'}!`);
+            playSound('join');
+          }
+        }
+      });
+      prevOnlinePlayerIds = curIds;
+
+      // Play start chime when host transitions waiting -> active
+      if (prevStatus === 'waiting' && onlineRoomStatus === 'active') {
+        playSound('start');
+        showToast('Game started!');
+      }
 
       // Assign role
       if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
@@ -2689,6 +2953,7 @@
       // Remote draw agreement
       if (data.status === 'draw' && !gameOver) {
         gameOver = true;
+        gameWinnerColor = 'd';
         pendingDraw = null;
         drOverlay.classList.remove('open');
         gameResultText = data.drawReason || 'Draw by agreement.';
@@ -2696,9 +2961,11 @@
         showGameOverModal(gameResultText);
       }
 
-      // Sync room time control on initial sync or rematch
-      if (data.timeControl && data.timeControl !== activeTimeControl && wasInitialSync) {
-        resetClocksFromControl(data.timeControl);
+      // Sync room time control while waiting or on initial sync / rematch
+      if (data.timeControl && (onlineRoomStatus === 'waiting' || (data.timeControl !== activeTimeControl && (wasInitialSync || history.length === 0)))) {
+        if (data.timeControl !== activeTimeControl || history.length === 0) {
+          resetClocksFromControl(data.timeControl);
+        }
       }
 
       // Live spectator count
@@ -2713,7 +2980,8 @@
       // Remote timeout
       if (data.status === 'timeout' && !gameOver) {
         gameOver = true;
-        const winner = data.winner === 'w' ? 'White' : 'Black';
+        gameWinnerColor = data.winner || null;
+        const winner = getPlayerDisplayName(data.winner || 'w');
         gameResultText = `${winner} wins on time.`;
         if (!wasInitialSync) playSound('gameover');
         showGameOverModal(gameResultText);
@@ -2722,7 +2990,8 @@
       // Remote resignation
       if (data.status === 'resigned' && !gameOver) {
         gameOver = true;
-        const winner = data.winner === 'w' ? 'White' : 'Black';
+        gameWinnerColor = data.winner || null;
+        const winner = getPlayerDisplayName(data.winner || 'w');
         gameResultText = `${data.resignedName || 'Opponent'} resigned. ${winner} wins.`;
         if (!wasInitialSync) playSound('gameover');
         showGameOverModal(gameResultText);
@@ -2774,7 +3043,7 @@
       document.getElementById('connLabel').textContent = 'P2P Connected';
       conn.send({ type: 'hello', id: clientId, name: myName });
       if (p2pIsHost) {
-        conn.send({ type: 'sync', players: roomPlayers, epoch: onlineEpoch });
+        conn.send({ type: 'sync', players: roomPlayers, epoch: onlineEpoch, status: onlineRoomStatus, timeControl: activeTimeControl, hostId: roomHostId });
       }
       renderAll();
     });
@@ -2784,16 +3053,38 @@
         if (p2pIsHost) {
           const openColor = !roomPlayers.w ? 'w' : (!roomPlayers.b ? 'b' : null);
           if (openColor) roomPlayers[openColor] = { id: msg.id, name: msg.name || 'Friend' };
-          conn.send({ type: 'sync', players: roomPlayers, epoch: onlineEpoch });
+          conn.send({ type: 'sync', players: roomPlayers, epoch: onlineEpoch, status: onlineRoomStatus, timeControl: activeTimeControl, hostId: roomHostId });
+          playSound('join');
           renderAll();
-          showToast(`${msg.name || 'Friend'} joined (P2P)!`);
+          showToast(`${msg.name || 'Friend'} joined!`);
         }
       } else if (msg.type === 'sync') {
+        const prevSt = onlineRoomStatus;
         roomPlayers = msg.players || { w: null, b: null };
+        if (msg.hostId) roomHostId = msg.hostId;
+        if (msg.status) onlineRoomStatus = msg.status;
+        if (msg.timeControl) resetClocksFromControl(msg.timeControl);
         if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
         else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
         else userColor = 's';
         flipped = userColor === 'b';
+        if (prevSt === 'waiting' && onlineRoomStatus === 'active') {
+          playSound('start');
+          showToast('Game started!');
+        }
+        renderAll();
+      } else if (msg.type === 'settings') {
+        if (msg.players) roomPlayers = msg.players;
+        if (msg.timeControl) resetClocksFromControl(msg.timeControl);
+        if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
+        else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
+        flipped = userColor === 'b';
+        renderAll();
+      } else if (msg.type === 'start') {
+        onlineRoomStatus = 'active';
+        if (msg.timeControl) resetClocksFromControl(msg.timeControl);
+        playSound('start');
+        showToast('Game started!');
         renderAll();
       } else if (msg.type === 'move') {
         const legal = genLegalMoves(turn);
@@ -2802,7 +3093,8 @@
       } else if (msg.type === 'resign') {
         if (!gameOver) {
           gameOver = true;
-          const winner = msg.winner === 'w' ? 'White' : 'Black';
+          gameWinnerColor = msg.winner || null;
+          const winner = getPlayerDisplayName(msg.winner || 'w');
           gameResultText = `${msg.name || 'Opponent'} resigned. ${winner} wins.`;
           playSound('gameover');
           renderAll();
@@ -2810,17 +3102,19 @@
         }
       } else if (msg.type === 'rematch') {
         roomPlayers = msg.players || { w: roomPlayers.b, b: roomPlayers.w };
+        onlineRoomStatus = 'active';
         if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
         else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
         flipped = userColor === 'b';
         onlineEpoch = msg.epoch || (onlineEpoch + 1);
         pendingTakeback = null;
         pendingDraw = null;
+        resetClocksFromControl(activeTimeControl);
         document.getElementById('drawOfferOverlay').classList.remove('open');
         document.getElementById('gameOverOverlay').classList.remove('open');
         initPosition();
         renderAll();
-        showToast('Rematch started (colors swapped)!');
+        showToast(msg.swapped ? 'Rematch started (colors swapped)!' : 'Rematch started!');
       } else if (msg.type === 'tb_req') {
         if (!gameOver && userColor !== 's') {
           pendingTakeback = { from: msg.from, fromName: msg.fromName, ts: msg.ts };
@@ -2858,6 +3152,7 @@
         document.getElementById('drawOfferOverlay').classList.remove('open');
         if (!gameOver) {
           gameOver = true;
+          gameWinnerColor = 'd';
           gameResultText = 'Draw by agreement.';
           playSound('gameover');
           renderAll();
@@ -2871,7 +3166,8 @@
       } else if (msg.type === 'timeout') {
         if (!gameOver) {
           gameOver = true;
-          const winner = msg.winner === 'w' ? 'White' : 'Black';
+          gameWinnerColor = msg.winner || null;
+          const winner = getPlayerDisplayName(msg.winner || 'w');
           gameResultText = `${winner} wins on time.`;
           playSound('gameover');
           renderAll();
@@ -2893,17 +3189,21 @@
     }
     const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
     lsSet(LS_NAME_KEY, name);
-    const hostColor = document.getElementById('hostColorSelect').value;
+    const hostColor = 'w';
     const rawCode = genRoomCode();
     const code = 'P2P-' + rawCode;
     onlineTransport = 'peerjs';
+    onlineRoomStatus = 'waiting';
+    roomHostId = clientId;
     p2pIsHost = true;
     roomCode = code;
     roomPlayers = { w: null, b: null };
     roomPlayers[hostColor] = { id: clientId, name };
+    prevOnlinePlayerIds = new Set([clientId]);
     userColor = hostColor;
-    flipped = userColor === 'b';
+    flipped = false;
     onlineEpoch = 1;
+    resetClocksFromControl('none');
     initPosition();
 
     document.getElementById('activeRoomCode').textContent = code;
@@ -2931,11 +3231,15 @@
     const name = (document.getElementById('playerNameInput').value.trim() || 'Player 2');
     lsSet(LS_NAME_KEY, name);
     onlineTransport = 'peerjs';
+    onlineRoomStatus = 'waiting';
+    roomHostId = null;
     p2pIsHost = false;
     roomCode = code;
     roomPlayers = { w: null, b: null };
+    prevOnlinePlayerIds = new Set([clientId]);
     onlineEpoch = 1;
     initPosition();
+    playSound('join');
 
     document.getElementById('activeRoomCode').textContent = code;
     document.getElementById('lobbyView').classList.add('hidden');
@@ -2972,18 +3276,22 @@
     onlineTransport = 'firebase';
     const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
     lsSet(LS_NAME_KEY, name);
-    const hostColor = document.getElementById('hostColorSelect').value;
+    const hostColor = 'w';
     const code = genRoomCode();
     const ref = fbDb.ref('rooms/' + code);
     const players = { w: null, b: null };
     players[hostColor] = { id: clientId, name };
     try {
-      const tc = document.getElementById('onlineTimeSelect').value;
+      const tc = 'none';
       resetClocksFromControl(tc);
+      onlineRoomStatus = 'waiting';
+      roomHostId = clientId;
+      prevOnlinePlayerIds = new Set([clientId]);
       await ref.set({
         createdAt: Date.now(),
         epoch: 1,
-        status: 'active',
+        status: 'waiting',
+        hostId: clientId,
         timeControl: tc,
         players
       });
@@ -2991,15 +3299,21 @@
       appliedOnlineMoveCount = 0;
       initPosition();
       subscribeRoom(code);
-      showToast(`Room ${code} ready — tap Copy Link to invite!`);
+      showToast(`Room ${code} created — share the link to invite!`);
     } catch (e) {
       createP2PRoom('Server busy');
     }
   }
 
-  async function joinOnlineRoom(rawCode) {
+  async function joinOnlineRoom(rawCode, skipNamePrompt = false) {
     const code = (rawCode || document.getElementById('joinCodeInput').value).trim().toUpperCase();
     if (!code || code.length < 4) { showToast('Enter a valid room code'); return; }
+    const savedLocalName = (lsGet(LS_NAME_KEY) || '').trim();
+    const typedName = document.getElementById('playerNameInput').value.trim();
+    if (!skipNamePrompt && !savedLocalName && !typedName) {
+      openNamePrompt(() => joinOnlineRoom(code, true), 'Cancel', 'Join Room');
+      return;
+    }
     if (code.startsWith('P2P-')) {
       joinP2PRoom(code);
       return;
@@ -3010,7 +3324,7 @@
       return;
     }
     onlineTransport = 'firebase';
-    const name = (document.getElementById('playerNameInput').value.trim() || 'Player 2');
+    const name = typedName || savedLocalName || 'Player 2';
     lsSet(LS_NAME_KEY, name);
     try {
       const snap = await fbDb.ref('rooms/' + code).once('value');
@@ -3022,11 +3336,22 @@
         if (!p.w) await fbDb.ref(`rooms/${code}/players/w`).set({ id: clientId, name });
         else if (!p.b) await fbDb.ref(`rooms/${code}/players/b`).set({ id: clientId, name });
         else showToast('Room full — joining as spectator');
+      } else {
+        // Keep seat name up to date if user changed nickname
+        const seat = (p.w && p.w.id === clientId) ? 'w' : 'b';
+        if (p[seat] && p[seat].name !== name) {
+          fbDb.ref(`rooms/${code}/players/${seat}/name`).set(name).catch(() => {});
+        }
       }
       onlineEpoch = data.epoch || 1;
+      onlineRoomStatus = data.status || 'active';
+      roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
+      if (data.timeControl) resetClocksFromControl(data.timeControl);
+      prevOnlinePlayerIds = new Set();
       appliedOnlineMoveCount = 0;
       initPosition();
       subscribeRoom(code);
+      playSound('join');
       showToast(`Joined room ${code}`);
     } catch (e) {
       showToast('Join failed: ' + (e.message || 'Check DB rules'));
@@ -3477,6 +3802,9 @@
     } else if (gameOver) {
       txt.textContent = gameResultText;
       if (gameResultText.includes('wins')) banner.classList.add('win');
+    } else if (mode === 'online' && onlineRoomStatus === 'waiting') {
+      banner.classList.add('online');
+      txt.textContent = (!roomPlayers.w || !roomPlayers.b) ? `Waiting for opponent in ${roomCode}…` : 'Players ready — host presses Play';
     } else if (mode === 'online' && (!roomPlayers.w || !roomPlayers.b)) {
       banner.classList.add('online');
       txt.textContent = `Waiting for opponent in ${roomCode}...`;
@@ -3484,21 +3812,20 @@
       txt.textContent = 'Gemini is thinking...';
     } else if (inCheck(turn)) {
       banner.classList.add('check');
-      txt.textContent = turn === userColor ? 'Check! Your turn' : 'Check!';
+      txt.textContent = turn === userColor ? 'Check! Your turn' : `Check! ${getPlayerDisplayName(turn)} to move`;
     } else {
       const cName = turn === 'w' ? 'White' : 'Black';
-      if (userColor === 's') txt.textContent = `Spectating · ${cName} to move`;
+      const turnName = getPlayerDisplayName(turn);
+      if (userColor === 's') txt.textContent = `Spectating · ${turnName} (${cName}) to move`;
       else if (pendingTakeback && pendingTakeback.from === clientId) txt.textContent = 'Waiting for takeback reply…';
       else if (pendingDraw && pendingDraw.from === clientId) txt.textContent = 'Waiting for draw reply…';
       else if (queuedPremove) txt.textContent = 'Premove queued (right-click to cancel)';
       else if (mode === 'local' && !localGameActive) txt.textContent = 'Enter player names & press Play';
       else if (mode === 'local') {
-        const wNm = document.getElementById('localWhiteName').value.trim() || 'Player 1';
-        const bNm = document.getElementById('localBlackName').value.trim() || 'Player 2';
-        txt.textContent = `${turn === 'w' ? wNm : bNm}'s turn (${cName})`;
+        txt.textContent = `${turnName}'s turn (${cName})`;
       }
       else if (mode === 'ai' && !botGameActive) txt.textContent = 'Pick your bot & color, then press Play';
-      else txt.textContent = turn === userColor ? `Your turn (${cName})` : `Opponent's turn (${cName})`;
+      else txt.textContent = turn === userColor ? `Your turn (${cName})` : `${turnName}'s turn (${cName})`;
     }
 
     const evalSide = document.getElementById('evalSide');
@@ -3597,7 +3924,8 @@
     const isOnline = mode === 'online';
     const matchStarted = history.length > 0;
     const isLocal = mode === 'local';
-    const inMatch = isOnline ? Boolean(roomCode) : (isLocal ? (localGameActive || matchStarted || gameOver) : (botGameActive || matchStarted || gameOver));
+    const inMatch = isOnline ? (Boolean(roomCode) && (onlineRoomStatus !== 'waiting' || matchStarted || gameOver)) : (isLocal ? (localGameActive || matchStarted || gameOver) : (botGameActive || matchStarted || gameOver));
+    if (isOnline && roomCode) renderRoomWaitingUI();
     const isPlayerInMatch = !isOnline || (Boolean(roomCode) && userColor !== 's');
 
     const appRoot = document.getElementById('appRoot');
@@ -3661,6 +3989,7 @@
     if (gameOver || pendingPromo) return false;
     if (mode === 'online') {
       if (!roomCode || userColor === 's') return false;
+      if (onlineRoomStatus !== 'active') return false;
       if (!roomPlayers.w || !roomPlayers.b) return false;
       return turn === userColor;
     }
@@ -3673,7 +4002,7 @@
     if (mode === 'local') return false;
     if (mode === 'ai' && !botGameActive) return false;
     if (mode === 'online') {
-      if (!roomCode || !roomPlayers.w || !roomPlayers.b) return false;
+      if (!roomCode || onlineRoomStatus !== 'active' || !roomPlayers.w || !roomPlayers.b) return false;
       return turn !== userColor;
     }
     return turn !== userColor || aiThinking;
@@ -4163,7 +4492,9 @@
     if (!Number.isFinite(acc)) return;
     const m = (msg || '').toLowerCase();
     let res = 'd';
-    if (m.includes('you resigned')) res = 'l';
+    if (gameWinnerColor === 'w' || gameWinnerColor === 'b') res = userColor === gameWinnerColor ? 'w' : 'l';
+    else if (gameWinnerColor === 'd') res = 'd';
+    else if (m.includes('you resigned')) res = 'l';
     else if (m.includes('white wins') || m.includes('white won')) res = userColor === 'w' ? 'w' : 'l';
     else if (m.includes('black wins') || m.includes('black won')) res = userColor === 'b' ? 'w' : 'l';
     const s = loadStats();
@@ -4185,8 +4516,11 @@
     const s = loadStats();
     const bucket = mode === 'online' ? s.online : s.bot;
     const m = (msg || '').toLowerCase();
-    if (m.includes('draw') || m.includes('stalemate') || m.includes('repetition') || m.includes('insufficient')) {
+    if (gameWinnerColor === 'd' || m.includes('draw') || m.includes('stalemate') || m.includes('repetition') || m.includes('insufficient')) {
       bucket.d = (bucket.d || 0) + 1;
+    } else if (gameWinnerColor === 'w' || gameWinnerColor === 'b') {
+      if (userColor === gameWinnerColor) bucket.w = (bucket.w || 0) + 1;
+      else bucket.l = (bucket.l || 0) + 1;
     } else if (m.includes('you resigned')) {
       bucket.l = (bucket.l || 0) + 1;
     } else if (m.includes('white wins') || m.includes('white won')) {
@@ -4251,15 +4585,17 @@
   function handleTimeout(loserColor) {
     if (gameOver) return;
     const winnerColor = opp(loserColor);
-    const winnerName = winnerColor === 'w' ? 'White' : 'Black';
-    if (mode === 'online' && onlineTransport === 'peerjs') {
-      if (p2pConn && p2pConn.open) p2pConn.send({ type: 'timeout', winner: winnerColor });
-    } else if (mode === 'online' && roomRef && userColor === loserColor) {
-      roomRef.update({ status: 'timeout', winner: winnerColor, takebackRequest: null, drawRequest: null });
-      return;
-    }
+    const winnerName = getPlayerDisplayName(winnerColor);
     gameOver = true;
+    gameWinnerColor = winnerColor;
     gameResultText = `${winnerName} wins on time.`;
+    if (mode === 'online' && userColor !== 's') {
+      if (onlineTransport === 'peerjs') {
+        if (p2pConn && p2pConn.open) p2pConn.send({ type: 'timeout', winner: winnerColor });
+      } else if (roomRef) {
+        roomRef.update({ status: 'timeout', winner: winnerColor, takebackRequest: null, drawRequest: null }).catch(() => {});
+      }
+    }
     playSound('gameover');
     renderAll();
     showGameOverModal(gameResultText);
@@ -4272,15 +4608,13 @@
       const dt = Math.max(0, now - clockLastTick);
       clockLastTick = now;
       if (activeTimeControl === 'none' || gameOver || history.length < 2) return;
-      if (mode === 'online' && !roomCode) return;
+      if (mode === 'online' && (!roomCode || onlineRoomStatus !== 'active')) return;
       if (mode === 'ai' && !botGameActive) return;
       if (mode === 'local' && !localGameActive) return;
       clocks[turn] = Math.max(0, clocks[turn] - dt);
       renderClocks();
       if (clocks[turn] === 0) {
-        if (mode !== 'online' || userColor === turn) {
-          handleTimeout(turn);
-        }
+        handleTimeout(turn);
       }
     }, 100);
   }
@@ -4355,22 +4689,27 @@
   function startNewGame() {
     if (mode === 'online') {
       if (userColor === 's') return;
-      const swapped = { w: roomPlayers.b || null, b: roomPlayers.w || null };
+      const shouldSwap = autoSwitchColors;
+      const nextPlayers = shouldSwap ? { w: roomPlayers.b || null, b: roomPlayers.w || null } : { w: roomPlayers.w || null, b: roomPlayers.b || null };
       if (onlineTransport === 'peerjs') {
         if (!p2pConn || !p2pConn.open) return;
         onlineEpoch++;
-        roomPlayers = swapped;
+        onlineRoomStatus = 'active';
+        roomPlayers = nextPlayers;
         if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
         else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
         flipped = userColor === 'b';
         pendingTakeback = null;
+        pendingDraw = null;
+        resetClocksFromControl(activeTimeControl);
         document.getElementById('gameOverOverlay').classList.remove('open');
         initPosition(); renderAll();
-        p2pConn.send({ type: 'rematch', players: swapped, epoch: onlineEpoch });
-        showToast('Rematch started (colors swapped)!');
+        p2pConn.send({ type: 'rematch', players: nextPlayers, epoch: onlineEpoch, swapped: shouldSwap });
+        showToast(shouldSwap ? 'Rematch started (colors swapped)!' : 'Rematch started!');
         return;
       }
       if (!roomRef) return;
+      resetClocksFromControl(activeTimeControl);
       roomRef.update({
         epoch: (onlineEpoch || 1) + 1,
         status: 'active',
@@ -4379,13 +4718,26 @@
         moves: null,
         takebackRequest: null,
         drawRequest: null,
-        players: swapped
-      }).then(() => showToast('Rematch started (colors swapped)!'));
+        players: nextPlayers
+      }).then(() => showToast(shouldSwap ? 'Rematch started (colors swapped)!' : 'Rematch started!'));
       return;
     }
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     aiThinking = false;
     if (mode === 'local') {
+      if (autoSwitchColors) {
+        const wEl = document.getElementById('localWhiteName');
+        const bEl = document.getElementById('localBlackName');
+        if (wEl && bEl) {
+          const tmp = wEl.value;
+          wEl.value = bEl.value;
+          bEl.value = tmp;
+          if (wEl.value.trim()) lsSet(LS_LOCAL_W_KEY, wEl.value.trim());
+          else lsDel(LS_LOCAL_W_KEY);
+          if (bEl.value.trim()) lsSet(LS_LOCAL_B_KEY, bEl.value.trim());
+          else lsDel(LS_LOCAL_B_KEY);
+        }
+      }
       localGameActive = false;
       flipped = false;
       document.getElementById('gameOverOverlay').classList.remove('open');
@@ -4393,7 +4745,14 @@
       initPosition(); renderAll();
       return;
     }
-    userColor = document.getElementById('sideSelect').value;
+    const sideSel = document.getElementById('sideSelect');
+    if (autoSwitchColors && (history.length > 0 || gameOver)) {
+      const nextColor = userColor === 'w' ? 'b' : 'w';
+      sideSel.value = nextColor;
+      userColor = nextColor;
+    } else {
+      userColor = sideSel.value;
+    }
     aiLevel = Number(document.getElementById('levelSelect').value);
     flipped = userColor === 'b';
     botGameActive = false;
@@ -4554,6 +4913,7 @@
   const settingsOverlay = document.getElementById('settingsOverlay');
   const settingsSoundToggle = document.getElementById('settingsSoundToggle');
   const settingsAutoFlipToggle = document.getElementById('settingsAutoFlipToggle');
+  const settingsAutoSwitchToggle = document.getElementById('settingsAutoSwitchToggle');
   const statsOverlay = document.getElementById('statsOverlay');
   document.getElementById('statsBtn').addEventListener('click', () => {
     renderStatsUI();
@@ -4567,6 +4927,7 @@
     settingsSoundToggle.checked = !muted;
     const af = document.getElementById('localAutoFlip');
     if (af) settingsAutoFlipToggle.checked = af.checked;
+    if (settingsAutoSwitchToggle) settingsAutoSwitchToggle.checked = autoSwitchColors;
     renderThemePreview();
     settingsOverlay.classList.add('open');
   });
@@ -4581,6 +4942,94 @@
     const af = document.getElementById('localAutoFlip');
     if (af) af.checked = e.target.checked;
   });
+  if (settingsAutoSwitchToggle) {
+    settingsAutoSwitchToggle.addEventListener('change', e => {
+      autoSwitchColors = e.target.checked;
+      lsSet(LS_AUTO_SWITCH_KEY, autoSwitchColors ? '1' : '0');
+    });
+  }
+
+  // Waiting room host controls
+  const roomTimeSelectEl = document.getElementById('roomTimeSelect');
+  if (roomTimeSelectEl) {
+    roomTimeSelectEl.addEventListener('change', e => {
+      if (!isRoomHost()) return;
+      const tc = e.target.value;
+      resetClocksFromControl(tc);
+      if (onlineTransport === 'peerjs') {
+        if (p2pConn && p2pConn.open) p2pConn.send({ type: 'settings', timeControl: tc });
+      } else if (roomRef) {
+        roomRef.update({ timeControl: tc }).catch(() => {});
+      }
+      renderRoomWaitingUI();
+    });
+  }
+  const swapRoomColorsBtnEl = document.getElementById('swapRoomColorsBtn');
+  if (swapRoomColorsBtnEl) {
+    swapRoomColorsBtnEl.addEventListener('click', () => {
+      if (!isRoomHost()) return;
+      const swapped = { w: roomPlayers.b || null, b: roomPlayers.w || null };
+      if (onlineTransport === 'peerjs') {
+        roomPlayers = swapped;
+        if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
+        else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
+        flipped = userColor === 'b';
+        if (p2pConn && p2pConn.open) p2pConn.send({ type: 'settings', players: swapped });
+        renderAll();
+      } else if (roomRef) {
+        roomRef.update({ players: swapped }).catch(() => {});
+      }
+    });
+  }
+  const startOnlineBtnEl = document.getElementById('startOnlineBtn');
+  if (startOnlineBtnEl) {
+    startOnlineBtnEl.addEventListener('click', () => {
+      if (!isRoomHost() || !roomPlayers.w || !roomPlayers.b) return;
+      const tc = roomTimeSelectEl ? roomTimeSelectEl.value : activeTimeControl;
+      resetClocksFromControl(tc);
+      if (onlineTransport === 'peerjs') {
+        onlineRoomStatus = 'active';
+        if (p2pConn && p2pConn.open) p2pConn.send({ type: 'start', timeControl: tc });
+        playSound('start');
+        showToast('Game started!');
+        renderAll();
+      } else if (roomRef) {
+        roomRef.update({ status: 'active', timeControl: tc }).catch(() => {});
+      }
+    });
+  }
+
+  // Name prompt modal handlers
+  const namePromptOverlayEl = document.getElementById('namePromptOverlay');
+  const namePromptInputEl = document.getElementById('namePromptInput');
+  const namePromptSaveBtnEl = document.getElementById('namePromptSaveBtn');
+  const namePromptCancelBtnEl = document.getElementById('namePromptCancelBtn');
+  const submitNamePrompt = () => {
+    const val = (namePromptInputEl.value || '').trim();
+    if (!val) {
+      showToast('Please enter a nickname');
+      namePromptInputEl.focus();
+      return;
+    }
+    lsSet(LS_NAME_KEY, val);
+    document.getElementById('playerNameInput').value = val;
+    namePromptOverlayEl.classList.remove('open');
+    const cb = pendingNamePromptAction;
+    pendingNamePromptAction = null;
+    if (cb) cb(val);
+  };
+  if (namePromptSaveBtnEl) namePromptSaveBtnEl.addEventListener('click', submitNamePrompt);
+  if (namePromptInputEl) {
+    namePromptInputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); submitNamePrompt(); }
+    });
+  }
+  if (namePromptCancelBtnEl) {
+    namePromptCancelBtnEl.addEventListener('click', () => {
+      namePromptOverlayEl.classList.remove('open');
+      pendingNamePromptAction = null;
+    });
+  }
   document.querySelectorAll('#accRangeTabs .acc-range-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       accChartRange = Number(btn.dataset.range) || 12;
@@ -4899,7 +5348,8 @@
           if (onlineTransport === 'peerjs') {
             if (p2pConn && p2pConn.open) p2pConn.send({ type: 'resign', winner: opp(userColor), name: myName });
             gameOver = true;
-            gameResultText = `You resigned. ${userColor === 'w' ? 'Black' : 'White'} wins.`;
+            gameWinnerColor = opp(userColor);
+            gameResultText = `You resigned. ${getPlayerDisplayName(gameWinnerColor)} wins.`;
             playSound('gameover'); renderAll(); showGameOverModal(gameResultText);
             return;
           }
@@ -4910,13 +5360,11 @@
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
         aiThinking = false; gameOver = true;
         if (mode === 'local') {
-          const wNm = document.getElementById('localWhiteName').value.trim() || 'Player 1';
-          const bNm = document.getElementById('localBlackName').value.trim() || 'Player 2';
-          const loser = turn === 'w' ? wNm : bNm;
-          const winner = turn === 'w' ? bNm : wNm;
-          gameResultText = `${loser} resigned. ${winner} wins.`;
+          gameWinnerColor = opp(turn);
+          gameResultText = `${getPlayerDisplayName(turn)} resigned. ${getPlayerDisplayName(gameWinnerColor)} wins.`;
         } else {
-          gameResultText = `You resigned. ${userColor === 'w' ? 'Black' : 'White'} wins.`;
+          gameWinnerColor = opp(userColor);
+          gameResultText = `You resigned. ${getPlayerDisplayName(gameWinnerColor)} wins.`;
         }
         playSound('gameover'); renderAll(); showGameOverModal(gameResultText);
       }
