@@ -10045,7 +10045,7 @@
         try{
           const target=(await fbDb.ref('chessFriendCodes/'+code).once('value')).val();
           if(!target){friendStatus('Friend code not found.');return;}
-          if(target.uid===friendUser.uid || friendEntries[target.uid]){friendStatus('Already on your list or your own code.');return;}
+          if(target.uid===friendUser.uid){friendStatus('You cannot add yourself.');return;}
           const ref=fbDb.ref('chessFriendRequests/'+target.uid+'/'+friendUser.uid);
           const result=await ref.transaction(v=>v || {name:(friendUser.displayName||'Player').slice(0,40),status:'pending',createdAt:Date.now()},undefined,false);
           if(result.committed) friendStatus('Request sent to '+target.name+'.');
