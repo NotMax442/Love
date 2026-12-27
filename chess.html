@@ -2989,6 +2989,11 @@
           </select>
           <button id="cancelReviewBtn" type="button" hidden>Pause analysis</button>
         </div>
+        <div class="review-guide" aria-label="Key move navigation">
+          <button id="reviewPrevKey" type="button">← Previous key move</button>
+          <span id="reviewKeyProgress" aria-live="polite"></span>
+          <button id="reviewNextKey" type="button">Next key move →</button>
+        </div>
         <div id="reviewMoments" style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;"></div>
         <div class="review-stats" id="revStats"></div>
         <div class="review-note" id="revNote">
@@ -4017,6 +4022,10 @@
       margin: 10px 0;
     }
     #reviewBestBtn { width: 100%; min-height: 36px; margin: 8px 0 0; }
+    .review-guide { display:grid; grid-template-columns:1fr auto 1fr; gap:6px; align-items:center; margin:8px 0; }
+    .review-guide button { min-height:34px; padding:6px 8px; font-size:11px; }
+    .review-guide span { color:var(--muted); font-size:11px; white-space:nowrap; }
+    #reviewNextKey { text-align:right; }
     #analysisControls button {
       flex: 1 1 auto;
       min-height: 34px;
@@ -5291,13 +5300,39 @@
       const REVIEW_QUALITIES = { fast: [8, 8, 10], standard: [10, 10, 14], deep: [12, 14, 18] };
       let reviewRunEpoch = 0;
       let reviewAutoAttempted = false;
+      function reviewKeyMoves() {
+        return reviewData.map((r, i) => ({r, i})).filter(({r, i}) =>
+          reviewMoveVisible(i) && ['blunder', 'mistake', 'inacc'].includes(r.tag));
+      }
+      function reviewKeyStep(direction) {
+        if (!reviewActive || analysisMode) return;
+        const keys = reviewKeyMoves();
+        const target = direction > 0 ? keys.find(k => k.i > reviewIndex)
+          : keys.slice().reverse().find(k => k.i < reviewIndex);
+        if (target) enterReview(target.i);
+      }
+      document.getElementById('reviewPrevKey').onclick = () => reviewKeyStep(-1);
+      document.getElementById('reviewNextKey').onclick = () => reviewKeyStep(1);
       function renderReviewInsights() {
         const moments = document.getElementById('reviewMoments');
         if (!moments || !reviewActive) return;
         moments.replaceChildren();
-        const important = reviewData.map((r, i) => ({ r, i })).filter(({ r, i }) => reviewMoveVisible(i) && ['blunder', 'mistake', 'inacc'].includes(r.tag)).sort((a, b) => (b.r.loss || 0) - (a.r.loss || 0)).slice(0, 8);
-        for (const { r, i } of important) { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${r.san} ${r.badge}`; b.title = `${r.label}: ${Math.round(r.loss || 0)} centipawns lost`; b.onclick = () => enterReview(i); moments.appendChild(b); }
-        if (!important.length) moments.textContent = 'No classified key moments yet.';
+        const keys = reviewKeyMoves();
+        const current = keys.findIndex(k => k.i === reviewIndex);
+        document.getElementById('reviewKeyProgress').textContent = keys.length
+          ? (current >= 0 ? (current + 1) + ' / ' + keys.length : keys.length + ' key moves')
+          : '0 key moves';
+        document.getElementById('reviewPrevKey').disabled = analysisMode || !keys.some(k => k.i < reviewIndex);
+        document.getElementById('reviewNextKey').disabled = analysisMode || !keys.some(k => k.i > reviewIndex);
+        const important = keys.slice().sort((a, b) => (b.r.loss || 0) - (a.r.loss || 0)).slice(0, 8);
+        for (const { r, i } of important) {
+          const b = document.createElement('button'); b.type = 'button';
+          b.textContent = `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${r.san} ${r.badge}`;
+          b.title = `${r.label}: ${Math.round(r.loss || 0)} centipawns lost`;
+          b.setAttribute('aria-current', i === reviewIndex ? 'true' : 'false');
+          b.onclick = () => enterReview(i); moments.appendChild(b);
+        }
+        if (!important.length) moments.textContent = reviewSummary?.deep ? 'No classified key moments.' : 'Key moments appear as analysis progresses.';
       }
       function reviewQuery(fen, depth, priority = 0, searchMove = null) {
         const positionKey = reviewPositionKey(fen) + (searchMove ? "|forced:" + searchMove : "");
