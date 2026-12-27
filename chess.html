@@ -2330,7 +2330,25 @@
         width: min(100%, 760px, max(180px, calc(100dvh - 145px)));
       }
     }
-  </style>
+  
+    #gameOverOverlay .modal { max-width: 460px; max-height: 90vh; overflow-y: auto; padding: 26px 22px 20px; }
+    #gameOverOverlay .end-summary { text-align: left; margin: 16px 0; }
+    #gameOverOverlay .end-players { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; }
+    #gameOverOverlay .end-player { min-width:0; padding:12px; border:1px solid var(--border); border-radius:10px; background:rgba(128,128,128,.07); }
+    #gameOverOverlay .end-player.winner { border-color:#81b64c; background:rgba(129,182,76,.10); }
+    #gameOverOverlay .end-player .end-name { display:block; font-weight:700; overflow-wrap:anywhere; }
+    #gameOverOverlay .end-player .end-side { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+    #gameOverOverlay .end-vs { color:var(--muted); font-size:12px; }
+    #gameOverOverlay .end-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+    #gameOverOverlay .end-metric { padding:10px 8px; border:1px solid var(--border); border-radius:9px; text-align:center; }
+    #gameOverOverlay .end-metric strong { display:block; font-size:17px; }
+    #gameOverOverlay .end-metric span { display:block; color:var(--muted); font-size:11px; margin-top:3px; }
+    #gameOverOverlay .end-accuracy { margin-top:12px; }
+    #gameOverOverlay .end-accuracy-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    #gameOverOverlay .end-accuracy-row div { padding:8px; border-radius:8px; background:rgba(128,128,128,.08); font-size:13px; }
+    #gameOverOverlay .end-accuracy-note { color:var(--muted); font-size:11px; margin-top:5px; }
+    @media (max-width:420px) { #gameOverOverlay .modal { padding:24px 14px 16px; } #gameOverOverlay .btn-row { grid-template-columns:1fr !important; } }
+</style>
 
   <style>
     .setup-choice-grid {
@@ -2779,6 +2797,17 @@
 
       <!-- Online (Firebase) Controls -->
       <div class="online-panel" id="onlineControls">
+        <section id="friendsPanel" style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Friends</strong><span id="friendCount" style="font-size:11px;color:var(--muted)"></span></div>
+          <div id="friendsSignedOut" style="font-size:12px;color:var(--muted);margin-top:6px;">Sign in with Google to add friends across devices.</div>
+          <div id="friendsSignedIn" class="hidden" style="margin-top:8px;">
+            <div style="font-size:11px;color:var(--muted)">Your friend code</div>
+            <div style="display:flex;gap:6px;margin:4px 0 10px;"><input id="myFriendCode" readonly aria-label="Your friend code" style="min-width:0;flex:1;"><button id="copyFriendCode" type="button">Copy</button></div>
+            <div style="display:flex;gap:6px;"><input id="addFriendCode" maxlength="12" placeholder="Friend code" aria-label="Friend code" style="min-width:0;flex:1;"><button id="sendFriendRequest" type="button">Add</button></div>
+            <div id="friendMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:5px;"></div>
+            <div id="friendRequestsList" style="margin-top:8px;"></div><div id="friendsList" style="max-height:180px;overflow:auto;"></div>
+          </div>
+        </section>
         <div class="field">
           <label for="playerNameInput">Your Name</label>
           <input type="text" id="playerNameInput" maxlength="20" value="" placeholder="Enter your nickname">
@@ -3051,6 +3080,11 @@
         </svg></button>
       <h2 id="gameOverTitle">Game Over</h2>
       <p id="gameOverDesc"></p>
+      <div id="endSummary" class="end-summary" aria-label="Game summary">
+        <div class="end-players" id="endPlayers"></div>
+        <div class="end-metrics" id="endMetrics"></div>
+        <div class="end-accuracy" id="endAccuracy" hidden></div>
+      </div>
       <div class="btn-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
         <button id="closeModalBtn">Review</button>
         <button id="modalNewGameBtn" type="button">New Game</button>
@@ -3097,7 +3131,7 @@
 
   <!-- Settings & Stats Modal -->
   <div class="overlay" id="settingsOverlay">
-    <div class="modal" style="position:relative;text-align:left;max-width:360px;">
+    <div class="modal stats-modal" style="position:relative;text-align:left;max-width:360px;">
       <button class="modal-close-x" id="settingsCloseX" type="button" aria-label="Close"><svg width="16" height="16"
           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
           stroke-linejoin="round">
@@ -3253,10 +3287,38 @@
     </div>
   </div>
   <style>
+    .stats-modal {
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
     .history-section {
+      display: flex;
+      flex-direction: column;
+      flex: 0 1 auto;
+      min-height: 0;
       margin: 14px 0 8px;
       border-top: 1px solid var(--border, #555);
-      padding-top: 8px
+      padding-top: 8px;
+    }
+
+    #archiveList {
+      flex: 0 1 auto;
+      min-height: 0;
+      max-height: 240px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+
+    .stats-modal > #closeStatsBtn,
+    #archiveClear {
+      flex-shrink: 0;
     }
 
     .history-section h3 {
@@ -8311,6 +8373,36 @@
         }, 100);
       }
 
+      function renderEndSummary() {
+        const players = document.getElementById('endPlayers');
+        const metrics = document.getElementById('endMetrics');
+        const accuracy = document.getElementById('endAccuracy');
+        players.replaceChildren(); metrics.replaceChildren(); accuracy.replaceChildren();
+        for (const color of ['w','b']) {
+          if (color === 'b') { const vs = document.createElement('span'); vs.className='end-vs'; vs.textContent='vs'; players.append(vs); }
+          const card = document.createElement('div'); card.className='end-player' + (gameWinnerColor === color ? ' winner' : '');
+          const side = document.createElement('span'); side.className='end-side'; side.textContent=(color === 'w' ? 'White' : 'Black') + (gameWinnerColor === color ? ' · Winner' : '');
+          const name = document.createElement('span'); name.className='end-name'; name.textContent=getPlayerDisplayName(color);
+          card.append(side,name); players.append(card);
+        }
+        const captures = history.filter(h => h.captured).length;
+        for (const [value,label] of [[Math.ceil(history.length/2),'Moves'],[formatTimeControlLabel(activeTimeControl),'Time control'],[captures,'Captures']]) {
+          const card=document.createElement('div'); card.className='end-metric';
+          const strong=document.createElement('strong'); strong.textContent=String(value);
+          const caption=document.createElement('span'); caption.textContent=label;
+          card.append(strong,caption); metrics.append(card);
+        }
+        const hasAcc = reviewSummary && (Number.isFinite(reviewSummary.wAcc) || Number.isFinite(reviewSummary.bAcc));
+        accuracy.hidden = !hasAcc;
+        if (hasAcc) {
+          const row=document.createElement('div'); row.className='end-accuracy-row';
+          for (const [label,val] of [['White accuracy',reviewSummary.wAcc],['Black accuracy',reviewSummary.bAcc]]) {
+            const cell=document.createElement('div'); cell.textContent=label+': '+(Number.isFinite(val) ? val.toFixed(1)+'%' : '—'); row.append(cell);
+          }
+          const note=document.createElement('div'); note.className='end-accuracy-note'; note.textContent=reviewSummary.deep ? 'Stockfish analysis' : 'Estimated accuracy · deeper analysis available in Review';
+          accuracy.append(row,note);
+        }
+      }
       function showGameOverModal(msg) {
         if (mode === 'local' || mode === 'online') clearHumanResume();
         recordGameResult(msg);
@@ -8322,8 +8414,9 @@
             recordGameAccuracy(msg);
           } catch { }
         }
-        document.getElementById('gameOverTitle').textContent = msg.includes('wins') ? (msg.startsWith('Checkmate') ? 'Checkmate!' : 'Game Over') : 'Draw';
+        document.getElementById('gameOverTitle').textContent = gameWinnerColor === 'd' ? 'Draw' : (msg.startsWith('Checkmate') ? 'Checkmate!' : 'Game Over');
         document.getElementById('gameOverDesc').textContent = msg;
+        renderEndSummary();
         document.getElementById('gameOverOverlay').classList.add('open');
       }
 
@@ -9654,6 +9747,88 @@
         }
       }
 
+      // Google-authenticated friends: private lists and recipient-owned request inboxes.
+      let friendSession = 0, friendInboxRef = null, friendListRef = null, friendCodeRef = null;
+      let friendUser = null, friendCode = '', friendRequests = {}, friendEntries = {}, friendPending = new Set();
+      const friendEl = id => document.getElementById(id);
+      function friendStatus(message) { friendEl('friendMessage').textContent = message || ''; }
+      function friendStop() {
+        friendSession++; [friendInboxRef,friendListRef,friendCodeRef].forEach(r=>r?.off());
+        friendInboxRef=friendListRef=friendCodeRef=null; friendUser=null; friendCode=''; friendRequests={}; friendEntries={}; friendPending.clear();
+        friendEl('myFriendCode').value=''; friendStatus('');
+      }
+      function friendRow(name, actions=[]) {
+        const row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;';
+        const label=document.createElement('span'); label.textContent=name; label.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere;'; row.append(label);
+        actions.forEach(([title,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='font-size:11px;padding:4px 7px;';b.onclick=fn;row.append(b);}); return row;
+      }
+      function renderFriends() {
+        const req=friendEl('friendRequestsList'), list=friendEl('friendsList'); req.replaceChildren(); list.replaceChildren();
+        const entries=Object.entries(friendEntries).sort((a,b)=>a[1].localeCompare(b[1]));
+        friendEl('friendCount').textContent=entries.length+' friends';
+        Object.entries(friendRequests).forEach(([uid,r])=>{
+          if (!r || !['pending','accepted','declined'].includes(r.status)) return;
+          if(r.status==='pending') req.append(friendRow('Request from '+r.name,[['Accept',()=>respondFriend(uid,r,true)],['Decline',()=>respondFriend(uid,r,false)]]));
+          else if(r.status==='accepted' && !friendEntries[uid]) req.append(friendRow('Accepted by '+r.name,[['Sync',()=>completeFriend(uid,r)]]));
+        });
+        if(!entries.length) list.append(friendRow('No friends yet.'));
+        entries.forEach(([uid,name])=>list.append(friendRow(name,[['Remove',async()=>{if(!confirm('Remove '+name+' from your friends?'))return;const me=friendUser.uid;try{await fbDb.ref().update({['chessFriends/'+me+'/'+uid]:null,['chessFriends/'+uid+'/'+me]:null});friendStatus('Friend removed.');}catch(e){friendStatus('Could not remove friend: '+e.message);}}]])));
+      }
+      async function friendProfile(user, token) {
+        const uid=user.uid, ref=fbDb.ref('chessFriendProfiles/'+uid);
+        for(let attempt=0;attempt<5;attempt++){
+          if(token!==friendSession)return;
+          const snap=await ref.once('value'); const existing=snap.val();
+          if(existing?.code){friendCode=existing.code;break;}
+          const bytes=new Uint8Array(9); crypto.getRandomValues(bytes);
+          const code=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+          const result=await ref.transaction(v=>v || {code,name:(user.displayName||'Player').slice(0,40)},undefined,false);
+          if(result.snapshot.val()?.code){friendCode=result.snapshot.val().code;break;}
+        }
+        if(token!==friendSession || !friendCode)return;
+        friendEl('myFriendCode').value=friendCode;
+        await fbDb.ref('chessFriendCodes/'+friendCode).set({uid,name:(user.displayName||'Player').slice(0,40)});
+      }
+      function startFriends(user) {
+        friendStop(); friendEl('friendsSignedOut').classList.toggle('hidden',!!user); friendEl('friendsSignedIn').classList.toggle('hidden',!user);
+        friendEl('friendCount').textContent=''; friendEl('friendRequestsList').replaceChildren(); friendEl('friendsList').replaceChildren();
+        if(!user || !fbDb)return;
+        friendUser=user; const token=friendSession;
+        friendInboxRef=fbDb.ref('chessFriendRequests/'+user.uid);
+        friendListRef=fbDb.ref('chessFriends/'+user.uid);
+        friendInboxRef.on('value',snap=>{if(token!==friendSession)return;friendRequests=snap.val()||{};renderFriends();const cutoff=Date.now()-30*86400000;Object.entries(friendRequests).forEach(([uid,r])=>{if(r?.createdAt && r.createdAt<cutoff && r.status==='pending')friendInboxRef.child(uid).remove().catch(()=>{});});},()=>friendStatus('Friend requests unavailable. Check Firebase rules.'));
+        friendListRef.on('value',snap=>{if(token!==friendSession)return;friendEntries=snap.val()||{};renderFriends();},()=>friendStatus('Friend list unavailable. Check Firebase rules.'));
+        friendProfile(user,token).catch(e=>{if(token===friendSession)friendStatus('Friend code unavailable: '+e.message);});
+      }
+      async function sendFriend() {
+        if(!friendUser || !friendCode)return;
+        const code=friendEl('addFriendCode').value.trim().toUpperCase();
+        if(!/^[A-F0-9]{18}$/.test(code)){friendStatus('Enter a valid friend code.');return;}
+        if(code===friendCode){friendStatus('You cannot add yourself.');return;}
+        try{
+          const target=(await fbDb.ref('chessFriendCodes/'+code).once('value')).val();
+          if(!target){friendStatus('Friend code not found.');return;}
+          if(target.uid===friendUser.uid || friendEntries[target.uid]){friendStatus('Already on your list or your own code.');return;}
+          const ref=fbDb.ref('chessFriendRequests/'+target.uid+'/'+friendUser.uid);
+          const result=await ref.transaction(v=>v || {name:(friendUser.displayName||'Player').slice(0,40),status:'pending',createdAt:Date.now()},undefined,false);
+          friendStatus(result.committed?'Request sent to '+target.name+'.':'Request already sent.');
+        }catch(e){friendStatus('Could not send request: '+e.message);}
+      }
+      async function respondFriend(uid,r,accept) {
+        if(!friendUser || friendPending.has(uid))return; friendPending.add(uid);
+        try{
+          const ref=friendInboxRef.child(uid); const result=await ref.transaction(v=>v?.status==='pending'?{...v,status:accept?'accepted':'declined'}:undefined,undefined,false);
+          if(accept && result.committed)await fbDb.ref('chessFriends/'+friendUser.uid+'/'+uid).set(r.name);
+          if(!accept && result.committed)await ref.remove();
+        }catch(e){friendStatus('Could not respond: '+e.message);}finally{friendPending.delete(uid);}
+      }
+      async function completeFriend(uid,r){
+        try{await fbDb.ref('chessFriends/'+friendUser.uid+'/'+uid).set(r.name);await friendInboxRef.child(uid).remove();}catch(e){friendStatus('Could not sync friend: '+e.message);}
+      }
+      friendEl('sendFriendRequest').addEventListener('click',sendFriend);
+      friendEl('addFriendCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendFriend();}});
+      friendEl('copyFriendCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(friendCode);friendStatus('Friend code copied.');}catch{friendEl('myFriendCode').select();friendStatus('Copy the selected code.');}});
+
       function initFirebaseAuth() {
         if (authInitialized || typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return;
         if (!initFirebase()) return;
@@ -9662,6 +9837,7 @@
           authInitialized = true;
           fbAuth.onAuthStateChanged(user => {
             currentAuthUser = user || null;
+            startFriends(currentAuthUser);
             renderAccountUI(currentAuthUser);
             syncGameArchive(currentAuthUser);
             renderStatsUI();
