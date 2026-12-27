@@ -4316,11 +4316,12 @@
           const record = { from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
           if (state.clock) record.clockBefore = roomClockAt(state.clock, now);
           return moveRef.set(record).then(() => { firebaseMoveRecords[moveRef.key] = record; return transactRoom(room => {
-          const moves = roomMovesForState(room);
-          if (room.status !== 'active' || room.epoch !== epoch || moves.length !== expectedPly - 1 ||
+          // State carries the authoritative sequence pointer. Do not depend on the root
+          // listener's local move cache being warm during a transaction retry.
+          if (room.status !== 'active' || room.epoch !== epoch || (room.ply || 0) !== expectedPly - 1 ||
+            (room.head || null) !== (state.head || null) ||
             !room.players || !room.players[color] || room.players[color].id !== getOnlinePlayerId() ||
-            color !== (moves.length % 2 ? 'b' : 'w')) return;
-          if (!firebaseMoveRecords[moveRef.key]) return;
+            color !== ((room.ply || 0) % 2 ? 'b' : 'w')) return;
           room.head = moveRef.key; room.ply = expectedPly;
           if (room.clock) {
             const c = roomClockAt(room.clock, now);
