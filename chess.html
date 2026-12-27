@@ -4286,11 +4286,15 @@
         initPosition();
       }
       function firebaseMutationFailed(message) {
+        const ref = roomRef, code = roomCode;
+        if (!ref || !code) return;
         showToast(message);
-        if (roomRef) roomRef.once('value').then(snap => {
+        ref.once('value').then(snap => {
+          // A rejected write can finish after the player has left or joined another room.
+          if (roomRef !== ref || roomCode !== code) return;
           const data = snap.val(); if (!data) return;
           resetFirebaseReplay(); onlineEpoch = data.epoch || 1;
-          roomRef.off('value'); subscribeRoom(roomCode);
+          ref.off('value'); subscribeRoom(code);
         }).catch(() => { });
       }
       async function transactRoom(mutator) {
