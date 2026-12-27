@@ -2608,6 +2608,19 @@
       </div>
 
 
+      <section id="roomChat" class="room-chat hidden" aria-label="Room chat">
+        <button id="roomChatToggle" class="room-chat-toggle" type="button" aria-expanded="false" aria-controls="roomChatBody">
+          <span>💬 Chat <span id="roomChatUnread" class="room-chat-badge hidden"></span></span><span id="roomChatChevron">▾</span>
+        </button>
+        <div id="roomChatBody" class="room-chat-body hidden">
+          <div id="roomChatMessages" class="room-chat-messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
+          <form id="roomChatForm" class="room-chat-form">
+            <input id="roomChatInput" type="text" maxlength="200" placeholder="Message your friend…" aria-label="Chat message" autocomplete="off">
+            <button id="roomChatSend" type="submit">Send</button>
+          </form>
+        </div>
+      </section>
+
     </div>
 
     <!-- Side Panel -->
@@ -2648,18 +2661,7 @@
       </div>
 
 
-      <section id="roomChat" class="room-chat hidden" aria-label="Room chat">
-        <button id="roomChatToggle" class="room-chat-toggle" type="button" aria-expanded="false" aria-controls="roomChatBody">
-          <span>💬 Chat <span id="roomChatUnread" class="room-chat-badge hidden"></span></span><span id="roomChatChevron">▾</span>
-        </button>
-        <div id="roomChatBody" class="room-chat-body hidden">
-          <div id="roomChatMessages" class="room-chat-messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
-          <form id="roomChatForm" class="room-chat-form">
-            <input id="roomChatInput" type="text" maxlength="200" placeholder="Message your friend…" aria-label="Chat message" autocomplete="off">
-            <button id="roomChatSend" type="submit">Send</button>
-          </form>
-        </div>
-      </section>
+
 
       <!-- AI Settings -->
       <div class="settings-grid" id="aiControls">
@@ -2702,6 +2704,7 @@
           <span id="sfStatus"><span class="conn-dot warn" id="sfDot"></span>Loading Stockfish…</span>
           <span id="sfMeta">Approx. Elo</span>
         </div>
+        <div id="continueBotRow" class="hidden" style="grid-column:span 2;margin-top:2px;"><button class="primary" id="continueBotBtn" style="width:100%;padding:10px 14px;font-size:14px;font-weight:700;">Continue Saved Bot Game</button></div>
         <div id="startBotRow" style="grid-column:span 2;margin-top:2px;">
           <button class="primary" id="startBotBtn"
             style="width:100%;padding:10px 14px;font-size:14px;font-weight:700;">Play</button>
@@ -3981,6 +3984,19 @@
       let lastMove = null;
 
       // App Mode State
+      // Only unfinished human games survive a new page load, including a reopened tab.
+      const HUMAN_RESUME_KEY = 'uhs_chess_human_resume_v1';
+      let humanResume = null;
+      try { humanResume = JSON.parse(localStorage.getItem(HUMAN_RESUME_KEY) || 'null'); } catch {}
+      function clearHumanResume() { lsDel(HUMAN_RESUME_KEY); }
+      function saveHumanResume() {
+        if (gameOver) { clearHumanResume(); return; }
+        if (mode === 'online' && roomCode && onlineTransport === 'firebase' && onlineRoomStatus === 'active' && userColor !== 's') {
+          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'online', room: roomCode, player: clientId }));
+        } else if (mode === 'local' && localGameActive) {
+          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'local', moves: history.map(h => ({from:h.from,to:h.to,promo:h.promo||null})), clocks, timeControl:activeTimeControl, flipped }));
+        }
+      }
       let mode = 'ai'; // 'ai' | 'online'
       let userColor = 'w'; // 'w' | 'b' | 's' (spectator in online mode)
       let botGameActive = false;
@@ -4060,7 +4076,7 @@
         renderRoomChat();
       }
       function renderRoomChat() {
-        const available = mode === 'online' && Boolean(roomCode);
+        const available = mode === 'online' && Boolean(roomCode) && onlineRoomStatus !== 'waiting' && userColor !== 's';
         chatEl('roomChat').classList.toggle('hidden', !available);
         chatEl('roomChatBody').classList.toggle('hidden', !chatOpen);
         chatEl('roomChatToggle').setAttribute('aria-expanded', String(chatOpen));
@@ -4607,6 +4623,7 @@
         }
 
         if (mode === 'ai') saveBotGame();
+        if (mode === 'local') saveHumanResume();
 
         // Push to Firebase or PeerJS when it's a local move in online mode
         if (!opts.skipRender && !(mode === 'online' && onlineTransport === 'firebase') && activeTimeControl !== 'none' && clockIncMs > 0 && history.length > 2) {
@@ -5830,22 +5847,22 @@
             const spectators = { ...(room.spectators || {}) };
             delete spectators[clientId];
             const remainingPlayers = Object.values(players);
-            if (!remainingPlayers.length && !Object.keys(spectators).length) return null;
+            if (!remainingPlayers.length && !Object.keys(spectators).length) return { ...room, players: null, spectators: null, hostId: null, status: 'closed', closedAt: Date.now() };
             const next = { ...room, players, spectators };
             if (room.hostId === clientId) {
               next.hostId = remainingPlayers[0] ? remainingPlayers[0].id : null;
             }
             return next;
-          }, undefined, false).catch(() => {
+          }, undefined, false).catch(error => {
             // Do not claim server-side cleanup if the transaction failed.
             if (departingSpectator) departingSpectator.remove().catch(() => { });
-            showToast('Room cleanup failed; your server seat may remain');
+            showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
           });
         }
         stopFirebaseMetadata();
         appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
         spectatorCount = 0;
-        if (clearSaved) lsDel(LS_ROOM_KEY);
+        if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); }
         if (roomRef) {
           try { roomRef.off(); } catch { }
           roomRef = null;
@@ -5874,7 +5891,6 @@
       function subscribeRoom(code) {
         resetRoomChat();
         roomCode = code;
-        lsSet(LS_ROOM_KEY, code);
         roomRef = fbDb.ref('rooms/' + code);
         startFirebaseMetadata();
         document.getElementById('activeRoomCode').textContent = code;
@@ -5885,7 +5901,7 @@
 
         roomRef.on('value', snap => {
           const data = snap.val();
-          if (!data) {
+          if (!data || data.status === 'closed') {
             showToast('Room closed or not found');
             detachRoom(true, false);
             return;
@@ -5925,6 +5941,9 @@
           if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
           else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
           else userColor = 's';
+
+          if (onlineRoomStatus === 'active' && userColor !== 's') saveHumanResume();
+          else clearHumanResume();
 
           // Preserve a manual board flip until role or game epoch changes.
           const epoch = data.epoch || 1;
@@ -6444,7 +6463,7 @@
           const roomRef = fbDb.ref('rooms/' + code);
           const snap = await roomRef.once('value');
           let data = snap.val();
-          if (!data) { lsDel(LS_ROOM_KEY); showToast('Room not found'); return; }
+          if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
           let p = data.players || {};
           const alreadyIn = (p.w && p.w.id === clientId) || (p.b && p.b.id === clientId);
           if (!alreadyIn) {
@@ -6455,6 +6474,7 @@
               // Returning undefined aborts before the server can supply the real room.
               if (!room) { joinResult = 'missing'; return null; }
               const seats = room.players || {};
+              if (room.status === 'closed' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
               if ((seats.w && seats.w.id === clientId) || (seats.b && seats.b.id === clientId)) {
                 joinResult = 'player';
                 return room;
@@ -6470,6 +6490,7 @@
               showToast('Room no longer exists');
               return;
             }
+            if (joinResult === 'missing') { showToast('Room closed or not found'); return; }
             if (joinResult === 'spectator') showToast('Room full — joining as spectator');
             p = data.players || {};
           } else {
@@ -7190,7 +7211,7 @@
 
       function renderAll() {
         renderRoomChat();
-        if (mode === 'ai' && gameOver) lsDel(LS_BOT_SAVE_KEY);
+        if (mode === 'ai' && gameOver && !restoringBot) lsDel(LS_BOT_SAVE_KEY);
         renderMatchPresentation();
         syncBackgroundReview();
         if (gameOver && gameResultText) saveCompletedArchive();
@@ -7229,6 +7250,7 @@
           backNav.querySelector('span').textContent = label;
         }
         if (boardCol) boardCol.classList.toggle('hidden', !inMatch);
+        renderRoomChat();
         if (movesBoxEl) movesBoxEl.classList.toggle('hidden', !inMatch);
 
         const undoBtnEl = document.getElementById('undoBtn');
@@ -7276,6 +7298,8 @@
 
         const startBotRow = document.getElementById('startBotRow');
         if (startBotRow) startBotRow.classList.toggle('hidden', mode !== 'ai' || botGameActive);
+        const continueRow = document.getElementById('continueBotRow');
+        if (continueRow) continueRow.classList.toggle('hidden', mode !== 'ai' || botGameActive || !hasSavedBotGame());
 
         const startLocalRow = document.getElementById('startLocalRow');
         if (startLocalRow) startLocalRow.classList.toggle('hidden', mode !== 'local' || localGameActive);
@@ -8123,6 +8147,7 @@
       }
 
       function showGameOverModal(msg) {
+        if (mode === 'local' || mode === 'online') clearHumanResume();
         recordGameResult(msg);
         if (history.length >= 2 && mode !== 'local' && userColor !== 's') {
           try {
@@ -8146,9 +8171,13 @@
         document.getElementById('confirmOverlay').classList.add('open');
       }
 
+      let restoringBot = false;
+      function hasSavedBotGame() {
+        try { const d = JSON.parse(lsGet(LS_BOT_SAVE_KEY) || 'null'); return !!d && Array.isArray(d.moves); } catch { return false; }
+      }
       function saveBotGame() {
-        if (mode !== 'ai') return;
-        if (history.length === 0 || gameOver) {
+        if (mode !== 'ai' || restoringBot) return;
+        if (!botGameActive || gameOver) {
           lsDel(LS_BOT_SAVE_KEY);
           return;
         }
@@ -8167,7 +8196,8 @@
         if (!raw) return false;
         try {
           const data = JSON.parse(raw);
-          if (!data || !Array.isArray(data.moves) || data.moves.length === 0) return false;
+          if (!data || !Array.isArray(data.moves)) return false;
+          restoringBot = true;
           userColor = data.userColor === 'b' ? 'b' : 'w';
           botColorPreference = ['w', 'b', 'random'].includes(data.colorPreference) ? data.colorPreference : userColor;
           aiLevel = Number(data.aiLevel) || 8;
@@ -8178,17 +8208,27 @@
           for (const rm of data.moves) {
             const legal = genLegalMoves(turn);
             const match = legal.find(m => m.from === rm.from && m.to === rm.to && (m.promo || null) === (rm.promo || null));
-            if (!match) break;
+            if (!match) throw new Error('Invalid saved move');
             commitMove(match, { fromRemote: true, silent: true, skipRender: true, skipModal: true });
           }
-          botGameActive = data.moves.length > 0 || gameOver;
+          botGameActive = !gameOver;
+          restoringBot = false;
           renderAll();
           updateSFStatusUI();
           return true;
         } catch {
+          restoringBot = false; botGameActive = false;
           lsDel(LS_BOT_SAVE_KEY);
+          initPosition(); renderAll();
           return false;
         }
+      }
+
+      function continueBotGame() {
+        if (mode !== 'ai' || !restoreBotGame()) return false;
+        showToast('Resumed saved bot game');
+        if (!gameOver && turn !== userColor) scheduleAI();
+        return true;
       }
 
       function canRequestRematch() {
@@ -8358,6 +8398,7 @@
         aiThinking = false;
         gamePreparing = false; preparationToken++;
         if (mode === 'online') detachRoom();
+        if (mode === 'local') clearHumanResume();
         syncRematchOffer(null); rematchPending = false;
         botGameActive = false; localGameActive = false;
         if (vsTimer) { clearTimeout(vsTimer); vsTimer = null; }
@@ -8387,16 +8428,17 @@
         document.getElementById('gameOverOverlay').classList.remove('open');
         document.getElementById('promoOverlay').classList.remove('open');
         lsDel(LS_BOT_SAVE_KEY);
-        initPosition(); renderAll();
+        initPosition(); renderAll(); saveBotGame();
         showVsIntro(null, () => { if (mode === 'ai' && botGameActive && !gameOver && turn !== userColor && history.length === 0) scheduleAI(); });
       }
 
       function doSwitchMode(next) {
         if (document.body.classList.contains('match-in-progress')) return;
-        if (mode === 'ai' && history.length > 0 && !gameOver) {
+        if (mode === 'ai' && botGameActive && !gameOver) {
           saveBotGame();
           showToast('Bot game saved — switch back anytime');
         }
+        if (mode === 'local' && next !== 'local') clearHumanResume();
         mode = next;
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
         aiThinking = false;
@@ -8409,14 +8451,11 @@
         document.getElementById('gameOverOverlay').classList.remove('open');
         if (mode === 'ai') {
           detachRoom();
-          if (!restoreBotGame()) {
+          {
             userColor = document.getElementById('sideSelect').value === 'random' ? 'w' : document.getElementById('sideSelect').value;
             flipped = userColor === 'b';
             botGameActive = false;
             initPosition(); renderAll();
-          } else {
-            showToast('Resumed saved bot game');
-            if (!gameOver && turn !== userColor) scheduleAI();
           }
         } else if (mode === 'local') {
           detachRoom();
@@ -8462,11 +8501,12 @@
           if (backHomeBtn.getAttribute('href') !== '#') return;
           e.preventDefault();
           const active = !gameOver && (botGameActive || localGameActive || Boolean(roomCode));
+          if (mode === 'ai' && active) saveBotGame();
           if (!active) { startNewGame(); return; }
           const msg = mode === 'online'
             ? 'Leave this room and return to the Play a Friend setup? You will need to rejoin the room.'
-            : 'Leave this game and return to the setup screen? Your current game will be reset.';
-          showConfirm('Back to Game Setup?', msg, 'Leave Game', startNewGame);
+            : mode === 'ai' ? 'Return to bot setup? Your unfinished game will be saved and can be continued later.' : 'Leave this game and return to the setup screen? Your current game will be reset.';
+          showConfirm('Back to Game Setup?', msg, 'Leave Game', () => { if (mode === 'ai') { saveBotGame(); botGameActive = false; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; aiThinking = false; initPosition(); renderAll(); } else startNewGame(); });
         });
       }
 
@@ -8616,6 +8656,7 @@
         initPosition();
         renderAll();
         showVsIntro(null);
+        saveHumanResume();
       });
       document.getElementById('tabOnline').addEventListener('click', () => switchMode('online'));
       document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
@@ -8947,6 +8988,7 @@
       try { const q = localStorage.getItem('uhs-review-quality'); if (q in REVIEW_QUALITIES) qualitySelect.value = q; } catch { }
       qualitySelect.addEventListener('change', () => { try { localStorage.setItem('uhs-review-quality', qualitySelect.value); } catch { } });
       document.getElementById('startBotBtn').addEventListener('click', startBotMatch);
+      document.getElementById('continueBotBtn').addEventListener('click', continueBotGame);
       document.getElementById('sideSelect').addEventListener('change', e => {
         const nextColor = e.target.value === 'random' ? 'w' : e.target.value;
         if (mode !== 'ai') return;
@@ -9306,10 +9348,9 @@
         });
       }
       loadStoredFirebaseConfig();
-      if (!restoreBotGame()) {
-        initPosition();
-        renderAll();
-      }
+      initPosition();
+      renderAll();
+      window.addEventListener('pagehide', () => { saveHumanResume(); saveBotGame(); });
       function syncOnlineAvailability() {
         const isOnline = navigator.onLine !== false;
         const createBtn = document.getElementById('createRoomBtn');
@@ -9449,7 +9490,7 @@
       startClockLoop();
       initStockfish();
 
-      // Auto-open room if ?room=XXXXXX is in URL, otherwise resume last saved Firebase room
+      // Explicit invitation wins; otherwise only an unfinished human match is resumed.
       try {
         const params = new URLSearchParams(window.location.search);
         const urlRoom = params.get('room');
@@ -9457,13 +9498,25 @@
           switchMode('online');
           document.getElementById('joinCodeInput').value = urlRoom.toUpperCase();
           if (urlRoom.toUpperCase().startsWith('P2P-') || fbConfig) joinOnlineRoom(urlRoom);
-        } else {
-          const savedRoom = lsGet(LS_ROOM_KEY);
-          if (savedRoom && !savedRoom.toUpperCase().startsWith('P2P-') && fbConfig) {
-            switchMode('online');
-            document.getElementById('joinCodeInput').value = savedRoom.toUpperCase();
-            joinOnlineRoom(savedRoom);
+        } else if (humanResume?.mode === 'online' && humanResume.player === clientId && humanResume.room && !humanResume.room.startsWith('P2P-')) {
+          switchMode('online');
+          document.getElementById('joinCodeInput').value = humanResume.room;
+          if (fbConfig) joinOnlineRoom(humanResume.room, true);
+        } else if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
+          mode = 'local'; doSwitchMode('local');
+          localGameActive = true;
+          for (const rm of humanResume.moves) {
+            const m = genLegalMoves(turn).find(x => x.from === rm.from && x.to === rm.to && (x.promo || null) === (rm.promo || null));
+            if (!m) { clearHumanResume(); break; }
+            commitMove(m, {fromRemote:true,silent:true,skipRender:true,skipModal:true});
           }
+          if (!gameOver && humanResume.clocks) {
+            activeTimeControl = humanResume.timeControl || 'none';
+            clocks = humanResume.clocks; flipped = !!humanResume.flipped;
+            clockLastTick = Date.now(); renderAll();
+          } else clearHumanResume();
+        } else if (mode === 'ai' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && hasSavedBotGame()) {
+          continueBotGame();
         }
       } catch { }
     })();
