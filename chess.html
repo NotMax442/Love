@@ -10048,8 +10048,23 @@
           if(target.uid===friendUser.uid || friendEntries[target.uid]){friendStatus('Already on your list or your own code.');return;}
           const ref=fbDb.ref('chessFriendRequests/'+target.uid+'/'+friendUser.uid);
           const result=await ref.transaction(v=>v || {name:(friendUser.displayName||'Player').slice(0,40),status:'pending',createdAt:Date.now()},undefined,false);
-          friendStatus(result.committed?'Request sent to '+target.name+'.':'Request already sent.');
+          if(result.committed) friendStatus('Request sent to '+target.name+'.');
+          else if(result.snapshot.val()?.status==='accepted') await retrySentFriend(target.uid,target.name);
+          else friendStatus('Request already sent.');
         }catch(e){friendStatus('Could not send request: '+e.message);}
+      }
+      async function retrySentFriend(uid,name) {
+        const me=friendUser?.uid;
+        if(!me)return;
+        try {
+          const profile=(await fbDb.ref('chessFriendProfiles/'+me).once('value')).val();
+          if(!profile?.name)throw new Error('Friend profile unavailable');
+          await fbDb.ref().update({
+            ['chessFriends/'+me+'/'+uid]:name,
+            ['chessFriends/'+uid+'/'+me]:profile.name
+          });
+          friendStatus('Friendship restored.');
+        } catch(e){friendStatus('Could not sync friend: '+e.message);}
       }
       async function respondFriend(uid,r,accept) {
         if(!friendUser || friendPending.has(uid))return; friendPending.add(uid);
