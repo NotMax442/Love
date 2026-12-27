@@ -10055,12 +10055,23 @@
         if(!friendUser || friendPending.has(uid))return; friendPending.add(uid);
         try{
           const ref=friendInboxRef.child(uid); const result=await ref.transaction(v=>v?.status==='pending'?{...v,status:accept?'accepted':'declined'}:undefined,undefined,false);
-          if(accept && result.committed)await fbDb.ref('chessFriends/'+friendUser.uid+'/'+uid).set(r.name);
+          if(accept && result.committed)await completeFriend(uid,{...r,status:'accepted'});
           if(!accept && result.committed)await ref.remove();
         }catch(e){friendStatus('Could not respond: '+e.message);}finally{friendPending.delete(uid);}
       }
       async function completeFriend(uid,r){
-        try{await fbDb.ref('chessFriends/'+friendUser.uid+'/'+uid).set(r.name);await friendInboxRef.child(uid).remove();}catch(e){friendStatus('Could not sync friend: '+e.message);}
+        if(!friendUser || r?.status!=='accepted')return;
+        const me=friendUser.uid;
+        try{
+          const profile=(await fbDb.ref('chessFriendProfiles/'+me).once('value')).val();
+          if(!profile?.name)throw new Error('Friend profile unavailable');
+          await fbDb.ref().update({
+            ['chessFriends/'+me+'/'+uid]:r.name,
+            ['chessFriends/'+uid+'/'+me]:profile.name,
+            ['chessFriendRequests/'+me+'/'+uid]:null
+          });
+          friendStatus('Friend added.');
+        }catch(e){friendStatus('Could not sync friend: '+e.message);}
       }
       friendEl('sendFriendRequest').addEventListener('click',sendFriend);
       friendEl('addFriendCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendFriend();}});
