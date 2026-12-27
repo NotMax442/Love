@@ -5266,8 +5266,8 @@
             const old = req.result;
             if (!old || old.depth < depth) {
               store.put({
-                key, depth, score: result.score, mate: result.mate ?? null,
-                bestUci: result.bestUci ?? null, lastUsed: Date.now()
+                key, depth: result.completedDepth, score: result.score, mate: result.mate ?? null,
+                bestUci: result.bestUci ?? null, source: result.source || 'stockfish', lastUsed: Date.now()
               });
             }
           };
@@ -5334,6 +5334,38 @@
         }
         if (!important.length) moments.textContent = reviewSummary?.deep ? 'No classified key moments.' : 'Key moments appear as analysis progresses.';
       }
+      // Lichess stores existing evaluations only; misses and network failures fall back locally.
+      const cloudMisses = new Set();
+      let cloudChain = Promise.resolve(), cloudNext = 0, cloudBlockedUntil = 0;
+      function lichessReview(fen, minDepth) {
+        const key = reviewPositionKey(fen);
+        if (cloudMisses.has(key)) return Promise.resolve(null);
+        const task = cloudChain.then(async () => {
+          if (Date.now() < cloudBlockedUntil || cloudMisses.has(key)) return null;
+          const delay = Math.max(0, cloudNext - Date.now());
+          if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+          cloudNext = Date.now() + 1500;
+          try {
+            const url = 'https://lichess.org/api/cloud-eval?multiPv=1&fen=' + encodeURIComponent(fen);
+            const response = await fetch(url, { signal: AbortSignal.timeout(5000), credentials: 'omit' });
+            if (response.status === 429) { cloudBlockedUntil = Date.now() + 60000; return null; }
+            if (response.status === 404) {
+              cloudMisses.add(key);
+              if (cloudMisses.size > 1000) cloudMisses.delete(cloudMisses.values().next().value);
+              return null;
+            }
+            if (!response.ok) return null;
+            const data = await response.json(), pv = data.pvs?.[0];
+            if (!Number.isInteger(data.depth) || data.depth < minDepth || !pv || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(pv.moves?.split(' ')[0] || '')) return null;
+            if (!Number.isFinite(pv.cp) && !Number.isInteger(pv.mate)) return null;
+            const mate = Number.isInteger(pv.mate) ? (pv.mate === 0 ? (fen.split(' ')[1] === 'w' ? -0.5 : 0.5) : pv.mate) : null;
+            return { score: mate === null ? pv.cp : (mate > 0 ? 19000 - Math.abs(mate) * 100 : -19000 + Math.abs(mate) * 100), mate, bestUci: pv.moves.split(' ')[0], completedDepth: data.depth, source: 'lichess' };
+          } catch (_) { return null; }
+        });
+        cloudChain = task.catch(() => null);
+        return task;
+      }
+
       function reviewQuery(fen, depth, priority = 0, searchMove = null) {
         const positionKey = reviewPositionKey(fen) + (searchMove ? "|forced:" + searchMove : "");
         const key = depth + '|' + positionKey;
@@ -5354,8 +5386,13 @@
         }
         const promise = (async () => {
           const saved = await readSavedReview(positionKey, depth);
-          if (saved) {  return { score: saved.score, mate: saved.mate, bestUci: saved.bestUci, completedDepth: saved.depth }; }
+          if (saved) {  return { score: saved.score, mate: saved.mate, bestUci: saved.bestUci, completedDepth: saved.depth, source: saved.source || 'stockfish' }; }
           
+          // Never send live-game positions, background prefetches, or forced lines to Lichess.
+          if (gameOver && priority >= 1 && !searchMove) {
+            const cloud = await lichessReview(fen, depth);
+            if (cloud) { saveReview(positionKey, cloud.completedDepth, cloud); return cloud; }
+          }
           let result;
           if (reviewPoolBroken) result = await sfQuery(fen, { skill: 20, depth, searchMove, timeoutMs: 180000 });
           else {
