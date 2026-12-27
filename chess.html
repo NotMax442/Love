@@ -4295,8 +4295,11 @@
       }
       async function transactRoom(mutator) {
         if (!roomRef) return false;
-        const result = await roomRef.transaction(room => room ? mutator(room) : undefined, undefined, false);
-        return result.committed;
+        const ref = roomRef;
+        // A cold Firebase transaction can first receive null. Return null rather
+        // than aborting so the SDK can retry against the actual server room.
+        const result = await ref.transaction(room => room ? mutator(room) : null, undefined, false);
+        return result.committed && result.snapshot.exists();
       }
       function sendFirebaseMove(m) {
         if (!roomRef || firebaseMovePending) return;
