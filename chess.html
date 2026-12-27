@@ -4104,7 +4104,7 @@
       let gameAccId = 0;
       let accChartRange = 12;
       let currentAuthUser = null;
-      let chessAuthReady = null, chessGuestSignIn = null, chessRoomOpening = false;
+      let chessAuthReady = null, chessGuestSignIn = null, chessRoomOpening = false, chessAccountChanging = false;
       let fbAuth = null;
       let authInitialized = false;
       let mySpectatorRef = null;
@@ -6652,7 +6652,7 @@
       }
 
       async function createOnlineRoom() {
-        if (roomRef || chessRoomOpening) { showToast('Leave your current room first'); return; }
+        if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         if (navigator.onLine === false) {
           showToast('You are offline — connect to create a room');
           return;
@@ -6718,7 +6718,7 @@
       }
 
       async function joinOnlineRoom(rawCode, skipNamePrompt = false) {
-        if (roomRef || chessRoomOpening) { showToast('Leave your current room first'); return; }
+        if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         const code = (rawCode || document.getElementById('joinCodeInput').value).trim().toUpperCase();
         if (!code || code.length < 4) { showToast('Enter a valid room code'); return; }
         const savedLocalName = (lsGet(LS_NAME_KEY) || '').trim();
@@ -10107,7 +10107,8 @@
           showToast('Firebase Auth unavailable right now');
           return;
         }
-        if (roomRef || chessGuestSignIn || chessRoomOpening) { showToast('Leave your room before changing accounts'); return; }
+        if (roomCode || roomRef || chessGuestSignIn || chessRoomOpening || chessAccountChanging) { showToast('Leave your room before changing accounts'); return; }
+        chessAccountChanging = true;
         try {
           const provider = new firebase.auth.GoogleAuthProvider();
           await fbAuth.signInWithPopup(provider);
@@ -10121,17 +10122,18 @@
           } else {
             showToast('Sign-in failed: ' + ((e && e.message) || 'try again'));
           }
-        }
+        } finally { chessAccountChanging = false; }
       });
 
       document.getElementById('signOutBtn').addEventListener('click', async () => {
         if (!fbAuth) return;
-        if (roomRef || chessGuestSignIn) { showToast('Leave your room before changing accounts'); return; }
+        if (roomCode || roomRef || chessGuestSignIn || chessRoomOpening || chessAccountChanging) { showToast('Leave your room before changing accounts'); return; }
+        chessAccountChanging = true;
         try {
           await fbAuth.signOut();
           firebasePlayerId = null;
           showToast('Signed out (guest stats kept locally)');
-        } catch { }
+        } catch { } finally { chessAccountChanging = false; }
       });
 
       initFirebaseAuth();
