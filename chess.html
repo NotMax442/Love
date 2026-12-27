@@ -2921,18 +2921,15 @@
           it might be inaccurate.</div>
         <div class="master-book-controls"><span id="masterBookStatus">Optional · built-in book active</span></div>
 
-        <div class="btn-row" id="reviewSideSwitch" role="group" aria-label="Review player"
-          style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
-          <button type="button" id="reviewWhiteBtn">White</button>
-          <button type="button" id="reviewBlackBtn">Black</button>
-        </div>
         <div class="review-acc-grid">
           <div class="acc-card white">
             <div class="acc-label" id="revWhiteLabel">White Accuracy</div>
+            <div class="review-player-name" id="revWhiteName">White</div><div class="review-player-rating" id="revWhiteRating">Unrated</div>
             <div class="acc-val" id="revWhiteAcc">--%</div>
           </div>
           <div class="acc-card black">
             <div class="acc-label" id="revBlackLabel">Black Accuracy</div>
+            <div class="review-player-name" id="revBlackName">Black</div><div class="review-player-rating" id="revBlackRating">Unrated</div>
             <div class="acc-val" id="revBlackAcc">--%</div>
           </div>
         </div>
@@ -2945,12 +2942,6 @@
           </select>
           <button id="cancelReviewBtn" type="button" hidden>Pause analysis</button>
         </div>
-        <div id="reviewProgressWrap" hidden style="margin:8px 0;">
-          <progress id="reviewProgress" max="100" value="0" style="width:100%"></progress>
-          <div id="reviewProgressText" role="status" style="font-size:12px"></div>
-        </div>
-        <div id="reviewCacheStatus" role="status" style="font-size:12px;opacity:.8;margin:6px 0"></div>
-        <div id="reviewGraph" aria-label="Evaluation graph"></div>
         <div id="reviewMoments" style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;"></div>
         <div class="review-stats" id="revStats"></div>
         <div class="review-note" id="revNote">
@@ -2997,6 +2988,8 @@
       </div>
       <div class="btn-row hidden" id="persistentReviewRow" style="grid-template-columns:1fr;">
         <button class="blue" id="persistentReviewBtn" type="button">Review Game</button>
+        <button class="primary hidden" id="persistentRematchBtn" type="button">Rematch</button>
+        <button id="persistentNewGameBtn" type="button">New Game</button>
       </div>
 
       <div class="btn-row triple" id="utilityBtnRow">
@@ -3665,8 +3658,8 @@
 
     .app.review-layout .side-col>.moves-box {
       order: 1;
-      flex: 0 1 180px;
-      min-height: 90px;
+      flex: 1 0 260px;
+      min-height: 260px;
       margin: 0 !important;
       border-top: 1px solid #3b3935
     }
@@ -3693,25 +3686,11 @@
       color: #aaa69b
     }
 
-    .app.review-layout #reviewSideSwitch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      margin: 0 !important;
-      gap: 6px
-    }
 
-    .app.review-layout #reviewSideSwitch button {
-      min-height: 40px;
-      background: #33312e;
-      border: 0;
-      border-radius: 7px;
-      font-weight: 650
-    }
 
-    .app.review-layout #reviewSideSwitch button.blue {
-      background: #81b64c;
-      color: #18200f
-    }
+
+
+
 
     .app.review-layout .review-acc-grid .acc-card {
       background: #211f1c;
@@ -3730,11 +3709,6 @@
       font-size: 34px;
       color: #f2efe8;
       margin-top: 4px
-    }
-
-    .app.review-layout #reviewGraph {
-      width: 100%;
-      min-height: 72px
     }
 
     .app.review-layout .review-stats {
@@ -3791,9 +3765,27 @@
       }
 
       .app.review-layout .side-col>.moves-box {
-        min-height: 120px
+        min-height: 260px
       }
     }
+
+    .review-player-name { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+    .review-player-rating { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .app.review-layout .review-stats, .review-stats.review-comparison {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(48px, .65fr) minmax(48px, .65fr);
+      gap: 0; align-items: stretch; text-align: center;
+    }
+    .review-comparison .comparison-label, .review-comparison .comparison-count { padding: 7px 3px; border-bottom: 1px solid var(--border); }
+    .review-comparison .comparison-label { text-align: left; font-size: 12px; overflow-wrap: anywhere; }
+    .review-comparison .comparison-count { font-weight: 650; font-variant-numeric: tabular-nums; }
+    .review-comparison .comparison-white { border-right: 1px solid var(--border); }
+    .review-comparison .comparison-heading { font-weight: 700; font-size: 12px; }
+    .review-comparison .comparison-label.best { color: #81b64c; }
+    .review-comparison .comparison-label.good { color: #81b64c; }
+    .review-comparison .comparison-label.inacc { color: #e6c343; }
+    .review-comparison .comparison-label.mistake { color: #e58f43; }
+    .review-comparison .comparison-label.blunder { color: #e55b5b; }
+    .review-comparison .comparison-label.book { color: #a78bfa; }
   </style>
   <script>
     (() => {
@@ -4042,9 +4034,7 @@
       let reviewActive = false;
       let reviewIndex = -1; // -1 = start pos, 0..history.length-1 = after that ply
       let reviewData = []; // [{ san, color, evalAfter, loss, tag, badge, bestSan, boardSnap, lastMove }]
-      let selectedReviewSide = null;
-      const reviewClassificationSide = () => selectedReviewSide || (mode === 'ai' && userColor !== 's' ? userColor : mode === 'online' && userColor !== 's' ? userColor : 'w');
-      const reviewMoveVisible = i => reviewClassificationSide() === null || history[i]?.piece[0] === reviewClassificationSide();
+      const reviewMoveVisible = () => true;
       let reviewSummary = null; // { wAcc, bAcc, counts }
 
       // Firebase Online State
@@ -4103,7 +4093,7 @@
       function receiveRoomChat(key, m, initial = false) {
         if (!key || chatSeen.has(key) || !m || typeof m.text !== 'string' || !m.text.trim() || m.text.length > 200 || typeof m.name !== 'string' || typeof m.sender !== 'string') return;
         chatSeen.add(key); chatMessages.push({ sender:m.sender, name:m.name.slice(0,50), text:m.text });
-        if (chatMessages.length > 50) { chatMessages.shift(); chatSeen.delete(chatSeen.values().next().value); }
+        if (chatMessages.length > 50) chatMessages.shift();
         if (!initial && !chatOpen && m.sender !== clientId) chatUnread++;
         displayRoomChat(); renderRoomChat();
       }
@@ -4116,7 +4106,7 @@
         if (data.hostId === clientId && entries.length > 50 && !chatPruning && roomRef) {
           const ref = roomRef, updates = Object.fromEntries(entries.slice(0,-50).map(([key]) => [key,null]));
           chatPruning = true;
-          ref.child('chat').update(updates).catch(() => {}).finally(() => { if (roomRef === ref) chatPruning = false; });
+          ref.child('chat').update(updates).catch(error => console.warn('Chat pruning failed', error)).finally(() => { if (roomRef === ref) chatPruning = false; });
         }
       }
       chatEl('roomChatToggle').addEventListener('click', () => {
@@ -4151,7 +4141,7 @@
         firebaseOffsetRef = fbDb.ref('.info/serverTimeOffset');
         firebaseOffsetRef.on('value', snap => { const v = snap.val(); if (typeof v === 'number') { firebaseServerOffset = v; firebaseOffsetReady = true; } });
         firebaseConnectionRef.on('value', snap => {
-          if (snap.val() === true && mySpectatorRef) mySpectatorRef.onDisconnect().remove().catch(() => { });
+          if (snap.val() === true && roomRef && !roomHeartbeat) startRoomHeartbeat(roomRef);
         });
       }
       function stopFirebaseMetadata() {
@@ -4244,9 +4234,6 @@
       function initPosition() {
         reviewRunEpoch++;
         reviewAutoAttempted = false;
-        document.getElementById('reviewProgressWrap').hidden = true;
-        reviewRunMetrics = null;
-        renderReviewCacheStatus();
         statsRecordedForGame = false;
         gameAccId = Date.now();
         if (typeof clockLastTick !== 'undefined') clockLastTick = Date.now();
@@ -4926,21 +4913,6 @@
       const REVIEW_DB_LIMIT = 50000;
       let reviewDBPromise;
       let reviewWrites = 0;
-      const reviewCacheMetrics = { memory: 0, disk: 0, fresh: 0, joined: 0, saved: 0 };
-      let reviewRunMetrics = null;
-      function countReviewCache(kind) {
-        reviewCacheMetrics[kind]++;
-        if (reviewRunMetrics) reviewRunMetrics[kind]++;
-        renderReviewCacheStatus();
-      }
-      function renderReviewCacheStatus() {
-        const el = document.getElementById('reviewCacheStatus');
-        if (!el) return;
-        const m = reviewRunMetrics || reviewCacheMetrics;
-        el.textContent = `Analysis reuse: ${m.memory + m.disk + m.joined} cached/shared · ${m.fresh} new searches`;
-        el.title = 'Memory hits: ' + m.memory + '; persistent hits: ' + m.disk + '; shared in-flight requests: ' + m.joined + '; newly stored: ' + m.saved + '. Cache is local to this browser.';
-      }
-
       function reviewPositionKey(fen) {
         const fields = fen.trim().split(/\s+/);
         return [sfEngineVersion, ...fields.slice(0, 5)].join('|');
@@ -5009,7 +4981,7 @@
             }
           };
           tx.oncomplete = () => {
-            if (++reviewWrites % 100 === 0) pruneReviewDB(db); countReviewCache('saved');
+            if (++reviewWrites % 100 === 0) pruneReviewDB(db); 
           };
         } catch (_) { /* Storage is optional; engine results still work. */ }
       }
@@ -5037,21 +5009,9 @@
       const REVIEW_QUALITIES = { fast: [8, 8, 10], standard: [10, 10, 14], deep: [12, 14, 18] };
       let reviewRunEpoch = 0;
       let reviewAutoAttempted = false;
-      let reviewStartedAt = 0;
-      function reviewProgress(done, total, phase) {
-        const bar = document.getElementById('reviewProgress'), label = document.getElementById('reviewProgressText');
-        if (!bar || !label) return;
-        bar.value = total ? Math.round(done / total * 100) : 0;
-        const elapsed = (Date.now() - reviewStartedAt) / 1000;
-        const remaining = done > 0 ? Math.max(0, Math.round(elapsed * (total - done) / done)) : null;
-        label.textContent = phase + ' · ' + done + '/' + total + (remaining !== null ? ' · ~' + remaining + 's remaining' : '');
-      }
       function renderReviewInsights() {
-        const graph = document.getElementById('reviewGraph'), moments = document.getElementById('reviewMoments');
-        if (!graph || !moments || !reviewActive) return;
-        const scores = [reviewSummary?.initialEval?.score || 0, ...reviewData.map(x => x.evalAfter || 0)];
-        const pts = scores.map((v, i) => `${(i / Math.max(1, scores.length - 1)) * 100},${25 - Math.max(-2000, Math.min(2000, v)) / 2000 * 23}`).join(' ');
-        graph.innerHTML = `<svg viewBox="0 0 100 50" width="100%" height="65" preserveAspectRatio="none" role="img" aria-label="White advantage above center, Black advantage below center"><line x1="0" y1="25" x2="100" y2="25" stroke="currentColor" opacity=".4"/><polyline points="${pts}" fill="none" stroke="#81b64c" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`;
+        const moments = document.getElementById('reviewMoments');
+        if (!moments || !reviewActive) return;
         moments.replaceChildren();
         const important = reviewData.map((r, i) => ({ r, i })).filter(({ r, i }) => reviewMoveVisible(i) && ['blunder', 'mistake', 'inacc'].includes(r.tag)).sort((a, b) => (b.r.loss || 0) - (a.r.loss || 0)).slice(0, 8);
         for (const { r, i } of important) { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${r.san} ${r.badge}`; b.title = `${r.label}: ${Math.round(r.loss || 0)} centipawns lost`; b.onclick = () => enterReview(i); moments.appendChild(b); }
@@ -5063,7 +5023,7 @@
         if (reviewCache.has(key)) {
           const entry = reviewCache.get(key);
           if (entry.job && !entry.job.started && priority > entry.job.priority) { entry.job.priority = priority; reviewJobs.sort((a, b) => b.priority - a.priority || a.seq - b.seq); }
-          countReviewCache(entry.pending ? 'joined' : 'memory');
+          
           return entry.promise;
         }
         // A deeper in-memory result also satisfies a shallower request.
@@ -5071,14 +5031,14 @@
           const separator = cachedKey.indexOf('|');
           if (cachedKey.slice(separator + 1) === positionKey && Number(cachedKey.slice(0, separator)) >= depth) {
             if (cachedPromise.job && !cachedPromise.job.started && priority > cachedPromise.job.priority) { cachedPromise.job.priority = priority; reviewJobs.sort((a, b) => b.priority - a.priority || a.seq - b.seq); }
-            countReviewCache(cachedPromise.pending ? 'joined' : 'memory');
+            
             return cachedPromise.promise;
           }
         }
         const promise = (async () => {
           const saved = await readSavedReview(positionKey, depth);
-          if (saved) { countReviewCache('disk'); return { score: saved.score, mate: saved.mate, bestUci: saved.bestUci, completedDepth: saved.depth }; }
-          countReviewCache('fresh');
+          if (saved) {  return { score: saved.score, mate: saved.mate, bestUci: saved.bestUci, completedDepth: saved.depth }; }
+          
           let result;
           if (reviewPoolBroken) result = await sfQuery(fen, { skill: 20, depth, searchMove, timeoutMs: 180000 });
           else {
@@ -5825,13 +5785,71 @@
         }
       }
 
+      // Presence leases: retain player seats for reconnect, but expire abandoned rooms.
+      const ROOM_GRACE = 10 * 60 * 1000;
+      let roomHeartbeat = null, roomCleanupBusy = false;
+      const leaseTime = entry => entry && (entry.lastSeen || entry.ts || 0);
+      const leaseAlive = (entry, now) => !!entry && now - leaseTime(entry) < ROOM_GRACE;
+      function stopRoomHeartbeat() {
+        if (roomHeartbeat) clearInterval(roomHeartbeat);
+        roomHeartbeat = null;
+      }
+      function startRoomHeartbeat(ref) {
+        stopRoomHeartbeat();
+        const beat = async () => {
+          if (roomRef !== ref || !firebaseOffsetReady) return;
+          const now = firebaseNow();
+          try {
+            if (userColor === 'w' || userColor === 'b') {
+              await ref.child('players/' + userColor).transaction(seat => {
+                if (!seat || seat.id !== clientId) return;
+                return { ...seat, lastSeen: now };
+              }, undefined, false);
+            } else if (userColor === 's') {
+              await ref.child('spectators/' + clientId).set({ ts: now });
+            }
+          } catch (error) { console.warn('Room heartbeat/cleanup failed', error); }
+        };
+        roomHeartbeat = setInterval(beat, 30000);
+        beat();
+      }
+      async function expireRoom(ref) {
+        const initial = await ref.once('value');
+        if (!initial.exists()) return { committed: false, snapshot: initial };
+        const now = firebaseNow();
+        const result = await ref.transaction(current => {
+          // A cold transaction cache can initially report null; return null so
+          // Firebase can retry with the server value instead of aborting early.
+          if (!current) return null;
+          const players = current.players || {}, spectators = current.spectators || {};
+          // Legacy rooms without player timestamps get a grace period from creation.
+          const isLive = p => !!p && now - (leaseTime(p) || current.createdAt || now) < ROOM_GRACE;
+          const nextSpectators = Object.fromEntries(Object.entries(spectators).filter(([,p]) => isLive(p)));
+          const nextPlayers = Object.fromEntries(Object.entries(players).filter(([,p]) => isLive(p)));
+          const oldPlayers = Object.values(players).filter(Boolean);
+          const remaining = Object.values(nextPlayers);
+          const stalePlayer = remaining.length !== oldPlayers.length;
+          if (!remaining.length && !Object.keys(nextSpectators).length) return null;
+          // Never replace a timed-out player midgame: the original move authors
+          // must remain stable. Close the abandoned match instead of stranding
+          // the connected opponent or assigning a stranger their seat.
+          const abandoned = current.status === 'abandoned' ||
+            (!remaining.length && stalePlayer) ||
+            (current.status === 'active' && (stalePlayer || !players.w || !players.b));
+          const nextHost = remaining.some(p => p.id === current.hostId) ? current.hostId : (remaining[0]?.id || null);
+          if (!abandoned && !stalePlayer && Object.keys(nextSpectators).length === Object.keys(spectators).length && nextHost === current.hostId) return;
+          if (current.status === 'abandoned' && !stalePlayer && Object.keys(nextSpectators).length === Object.keys(spectators).length && nextHost === current.hostId) return;
+          return { ...current, players: nextPlayers, spectators: nextSpectators, hostId: nextHost,
+            ...(abandoned ? { status: 'abandoned' } : {}) };
+        }, undefined, false);
+        return result;
+      }
+
       // Seat-level cleanup works even when Firebase rules reject writes at the room root.
       async function removeFirebasePresence(ref, role, wasHost) {
         if (role === 's') {
           await ref.child('spectators/' + clientId).remove();
-          return { deleted: false };
-        }
-        if (role !== 'w' && role !== 'b') return { deleted: false };
+        } else if (role === 'w' || role === 'b') {
         const seatRef = ref.child('players/' + role);
         // Prime the transaction cache. A transaction callback can initially receive
         // null even when the remote seat exists; aborting on that null left players stuck.
@@ -5845,20 +5863,25 @@
             throw new Error('Could not release your player seat');
           }
         }
+        }
 
         const snapshot = await ref.once('value');
         const room = snapshot.val();
         if (!room) return { deleted: true };
         const remaining = Object.values(room.players || {}).filter(Boolean);
         if (wasHost) {
-          const hostRef = ref.child('hostId');
-          await hostRef.once('value');
-          await hostRef.transaction(hostId => {
-            if (hostId === null || hostId === clientId) return remaining.length ? remaining[0].id : null;
-            return;
+          // Host transfer must be based on current seats, not the earlier snapshot.
+          await ref.transaction(current => {
+            if (!current || (current.hostId && current.hostId !== clientId)) return;
+            const live = Object.values(current.players || {}).filter(Boolean);
+            if (!live.length) return;
+            return { ...current, hostId: live[0].id };
           }, undefined, false);
         }
-        if (remaining.length || Object.keys(room.spectators || {}).length) return { deleted: false };
+        if (remaining.length || Object.keys(room.spectators || {}).length) {
+          const expired = await expireRoom(ref);
+          return { deleted: !expired.snapshot.exists() };
+        }
 
         // Recheck atomically: never delete a room that acquired a new player.
         try {
@@ -5878,6 +5901,7 @@
 
       function detachRoom(clearSaved = true, cleanPresence = true) {
         resetRoomChat();
+        stopRoomHeartbeat();
         const departingRef = onlineTransport === 'firebase' ? roomRef : null;
         const departingRole = userColor;
         const departingWasHost = roomHostId === clientId;
@@ -5885,9 +5909,6 @@
         if (departingRef) { try { departingRef.off(); } catch { } }
         let cleanup = Promise.resolve({ deleted: false });
         if (departingSpectator) {
-          // Cancel first so an old onDisconnect cannot remove a later spectator session.
-          const spec = departingSpectator;
-          cleanup = spec.onDisconnect().cancel().then(() => cleanPresence ? spec.remove() : undefined);
           mySpectatorRef = null;
         }
         if (departingRef && cleanPresence) {
@@ -5928,6 +5949,7 @@
         roomCode = code;
         roomRef = fbDb.ref('rooms/' + code);
         startFirebaseMetadata();
+        startRoomHeartbeat(roomRef);
         document.getElementById('activeRoomCode').textContent = code;
         document.getElementById('lobbyView').classList.add('hidden');
         document.getElementById('activeRoomCard').classList.remove('hidden');
@@ -5936,10 +5958,21 @@
 
         roomRef.on('value', snap => {
           const data = snap.val();
-          if (!data || data.status === 'closed') {
-            showToast('Room closed or not found');
-            detachRoom(true, false).catch(() => {});
+          if (!data || data.status === 'closed' || data.status === 'abandoned') {
+            const abandoned = data?.status === 'abandoned';
+            detachRoom(true, !!data).catch(error => console.warn('Room cleanup failed', error));
+            showToast(abandoned ? 'Match ended: a player did not reconnect within 10 minutes.' : 'Room closed or not found');
+            renderAll();
             return;
+          }
+          // Only attempt room-wide cleanup when a stale lease is actually visible.
+          const now = firebaseNow();
+          const stale = (data.status === 'active' && (!data.players?.w || !data.players?.b)) ||
+            [...Object.values(data.players || {}), ...Object.values(data.spectators || {})]
+              .some(p => p && (leaseTime(p) || data.createdAt) && now - (leaseTime(p) || data.createdAt) >= ROOM_GRACE);
+          if (stale && !roomCleanupBusy) {
+            roomCleanupBusy = true;
+            expireRoom(roomRef).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
           }
           syncRoomChat(data);
           const prevStatus = onlineRoomStatus;
@@ -6101,12 +6134,7 @@
 
           // Live spectator count
           const specObj = data.spectators || {};
-          spectatorCount = Object.keys(specObj).length;
-          if (userColor === 's' && roomRef && !mySpectatorRef) {
-            mySpectatorRef = roomRef.child('spectators/' + clientId);
-            const specRef = mySpectatorRef;
-            specRef.onDisconnect().remove().then(() => specRef.set({ ts: Date.now() })).catch(() => { });
-          }
+          spectatorCount = Object.values(specObj).filter(p => leaseAlive(p, firebaseNow())).length;
 
           // Remote timeout
           if (data.status === 'timeout' && !gameOver) {
@@ -6152,17 +6180,10 @@
           if (!fbDb) { resolve(999); return; }
           const cutoff = Date.now() - 2 * 3600 * 1000;
           const timer = setTimeout(() => resolve(0), 2500);
-          fbDb.ref('rooms').orderByChild('createdAt').startAt(cutoff).once('value')
+          fbDb.ref('rooms').orderByChild('status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
             .then(snap => {
               clearTimeout(timer);
-              let count = 0;
-              const val = snap.val();
-              if (val) {
-                for (const r of Object.values(val)) {
-                  if (r && r.status === 'active') count++;
-                }
-              }
-              resolve(count);
+              resolve(snap.numChildren());
             })
             .catch(() => { clearTimeout(timer); resolve(999); });
         });
@@ -6441,10 +6462,8 @@
         lsSet(LS_NAME_KEY, name);
         const hostPreference = document.getElementById('onlineSideSelect').value;
         const hostColor = resolveSetupColor(hostPreference);
-        const code = genRoomCode();
-        const ref = fbDb.ref('rooms/' + code);
         const players = { w: null, b: null };
-        players[hostColor] = { id: clientId, name, colorPreference: hostPreference, ready: false };
+        players[hostColor] = { id: clientId, name, colorPreference: hostPreference, ready: false, lastSeen: firebaseNow() };
         userColor = hostColor;
         flipped = hostColor === 'b';
         try {
@@ -6453,16 +6472,26 @@
           onlineRoomStatus = 'waiting';
           roomHostId = clientId;
           prevOnlinePlayerIds = new Set([clientId]);
-          await ref.set({
-            createdAt: Date.now(),
+          let code, ref, created = false;
+          const roomData = {
+            createdAt: firebaseNow(),
             epoch: 1,
             status: 'waiting',
             hostId: clientId,
             settingsRevision: 0,
             timeControl: tc,
-            clock: { w: clocks.w, b: clocks.b, running: null, anchor: Date.now() },
+            clock: { w: clocks.w, b: clocks.b, running: null, anchor: firebaseNow() },
             players
-          });
+          };
+          for (let attempt = 0; attempt < 8; attempt++) {
+            code = genRoomCode(); ref = fbDb.ref('rooms/' + code);
+            // Prime the cache so an existing room cannot be mistaken for an empty one.
+            const existing = await ref.once('value');
+            if (existing.exists()) continue;
+            const claim = await ref.transaction(current => current === null ? roomData : undefined, undefined, false);
+            if (claim.committed) { created = true; break; }
+          }
+          if (!created) throw new Error('Could not reserve a unique room code');
           onlineEpoch = 1;
           appliedOnlineMoveCount = 0;
           initPosition();
@@ -6496,9 +6525,10 @@
         lsSet(LS_NAME_KEY, name);
         try {
           const roomRef = fbDb.ref('rooms/' + code);
+          await expireRoom(roomRef);
           const snap = await roomRef.once('value');
           let data = snap.val();
-          if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
+          if (!data || data.status === 'closed' || data.status === 'abandoned' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
           let p = data.players || {};
           const alreadyIn = (p.w && p.w.id === clientId) || (p.b && p.b.id === clientId);
           if (!alreadyIn) {
@@ -6509,15 +6539,20 @@
               // Returning undefined aborts before the server can supply the real room.
               if (!room) { joinResult = 'missing'; return null; }
               const seats = room.players || {};
-              if (room.status === 'closed' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
+              if (room.status === 'closed' || room.status === 'abandoned' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
               if ((seats.w && seats.w.id === clientId) || (seats.b && seats.b.id === clientId)) {
                 joinResult = 'player';
                 return room;
               }
-              const seat = !seats.w ? 'w' : !seats.b ? 'b' : null;
-              if (!seat) { joinResult = 'spectator'; return room; }
+              // Only waiting rooms accept replacement players. Register a spectator
+              // in the same transaction so cleanup cannot delete their room first.
+              const seat = room.status === 'waiting' ? (!seats.w ? 'w' : !seats.b ? 'b' : null) : null;
+              if (!seat) {
+                joinResult = 'spectator';
+                return { ...room, spectators: { ...(room.spectators || {}), [clientId]: { ts: firebaseNow() } } };
+              }
               joinResult = 'player';
-              return { ...room, players: { ...seats, [seat]: { id: clientId, name, colorPreference: 'random', ready: false } } };
+              return { ...room, players: { ...seats, [seat]: { id: clientId, name, colorPreference: 'random', ready: false, lastSeen: firebaseNow() } } };
             }, undefined, false);
             data = result.snapshot.val();
             if (!data || !result.committed) {
@@ -6526,15 +6561,20 @@
               return;
             }
             if (joinResult === 'missing') { showToast('Room closed or not found'); return; }
-            if (joinResult === 'spectator') showToast('Room full — joining as spectator');
+            if (joinResult === 'spectator') { userColor = 's'; showToast('Room full or game in progress — joining as spectator'); }
             p = data.players || {};
           } else {
-            // Keep seat name up to date if user changed nickname
+            // Renew the existing seat immediately, before subscribing.
             const seat = (p.w && p.w.id === clientId) ? 'w' : 'b';
-            if (p[seat] && p[seat].name !== name) {
-              fbDb.ref(`rooms/${code}/players/${seat}/name`).set(name).catch(() => { });
-            }
+            userColor = seat;
+            await roomRef.child('players/' + seat).transaction(current => {
+              if (!current || current.id !== clientId) return;
+              return { ...current, name, lastSeen: firebaseNow() };
+            }, undefined, false);
           }
+          if (p.w?.id === clientId) userColor = 'w';
+          else if (p.b?.id === clientId) userColor = 'b';
+          else userColor = 's';
           onlineEpoch = data.epoch || 1;
           onlineRoomStatus = data.status || 'active';
           roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
@@ -6752,14 +6792,6 @@
         // The player explicitly opens review from the game-over dialog.
       }
 
-      function selectReviewSide(side) {
-        if (side !== 'w' && side !== 'b') return;
-        selectedReviewSide = side;
-        renderAll();
-      }
-      document.getElementById('reviewWhiteBtn').addEventListener('click', () => selectReviewSide('w'));
-      document.getElementById('reviewBlackBtn').addEventListener('click', () => selectReviewSide('b'));
-
       function enterReview(idx = null) {
         if (!gameOver || history.length === 0) return;
         if (reviewData.length !== history.length) buildGameReview();
@@ -6779,10 +6811,6 @@
         const epoch = ++reviewRunEpoch;
         const checkRun = () => { if (epoch !== reviewRunEpoch) throw new Error('Review paused'); };
         deepReviewRunning = true;
-        reviewStartedAt = Date.now();
-        reviewRunMetrics = { memory: 0, disk: 0, fresh: 0, joined: 0, saved: 0 };
-        renderReviewCacheStatus();
-        document.getElementById('reviewProgressWrap').hidden = false;
         document.getElementById('cancelReviewBtn').hidden = false;
         document.getElementById('reviewQuality').disabled = true;
         btn.disabled = true;
@@ -6844,7 +6872,7 @@
           const needed = new Set(fens.map((_, i) => i));
           const baselineResults = await Promise.all(fens.map((fen, i) =>
             (!needed.has(i) ? Promise.resolve(null) : terminalEvals[i] ? Promise.resolve(terminalEvals[i]) : reviewQuery(fen, baselineDepth, 1))
-              .then(res => { checkRun(); completed++; btn.textContent = `Quick scan ${completed}/${fens.length}…`; reviewProgress(completed, fens.length, 'Position scan'); return res; })
+              .then(res => { checkRun(); completed++; btn.textContent = `Quick scan ${completed}/${fens.length}…`; return res; })
           ));
           evals.push(...baselineResults);
           // Compare the engine's best move and the played move from the SAME root.
@@ -6855,9 +6883,9 @@
             checkRun();
             if (analysisSide !== null && h.piece[0] !== analysisSide) return null;
             const played = reviewMoveUci(h), root = evals[i];
-            if (root.bestUci === played) { compared++; reviewProgress(compared, history.length, 'Move comparison'); return [root, root]; }
+            if (root.bestUci === played) { compared++; return [root, root]; }
             // Opening-book moves do not contribute to accuracy or move-loss statistics.
-            if (isReviewBookMove(i)) { compared++; reviewProgress(compared, history.length, 'Move comparison'); return [root, evals[i + 1]]; }
+            if (isReviewBookMove(i)) { compared++; return [root, evals[i + 1]]; }
             let best = root;
             let forced = evals[i + 1];
             const mover = h.piece[0];
@@ -6870,7 +6898,7 @@
             checkRun();
             refinedMoves++;
             compared++;
-            btn.textContent = `Comparing moves ${compared}/${history.length}…`; reviewProgress(compared, history.length, 'Move comparison');
+            btn.textContent = `Comparing moves ${compared}/${history.length}…`;
             return [best, forced];
           }));
           pairs.forEach((pair, i) => { if (pair) refinedPairs.set(i, pair); });
@@ -6906,7 +6934,6 @@
               deep: true, quality, side: analysisSide, counts, initialEval: evals[0], baselineDepth, refinementDepth, criticalDepth, refinedMoves
             };
             renderAll();
-            reviewProgress(history.length, history.length, 'Complete');
             showToast(`Stockfish review complete: ${refinedMoves} deeper checks.`);
           }
         } catch (error) {
@@ -6917,8 +6944,7 @@
           document.getElementById('reviewQuality').disabled = false;
           document.getElementById('cancelReviewBtn').hidden = true;
           btn.textContent = reviewSummary?.deep ? 'Reanalyze with Stockfish' : 'Resume analysis';
-          renderReviewCacheStatus();
-
+  
         }
       }
 
@@ -7120,6 +7146,12 @@
           reviewRematchBtn.disabled = !canRequestRematch() || rematchPending || (!!pendingRematch && pendingRematch.from !== clientId);
           reviewRematchBtn.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === clientId ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
         }
+        const persistentRematch = document.getElementById('persistentRematchBtn');
+        if (persistentRematch && reviewRematchBtn) {
+          persistentRematch.classList.toggle('hidden', reviewRematchBtn.classList.contains('hidden'));
+          persistentRematch.disabled = reviewRematchBtn.disabled;
+          persistentRematch.textContent = reviewRematchBtn.textContent;
+        }
         document.querySelector('.app')?.classList.toggle('review-layout', gameOver && reviewActive && history.length > 0);
         if (gameOver && reviewActive && history.length > 0) {
           if (reviewData.length !== history.length) buildGameReview();
@@ -7142,35 +7174,42 @@
             if (accuracyWarning) accuracyWarning.textContent = reviewSummary.deep
               ? 'This Stockfish review compares played moves against the best move from the same position. Accuracy is an approximation, not Chess.com CAPS2.'
               : 'This is a lightweight review, so it might be inaccurate.';
-            const side = reviewClassificationSide();
-            document.getElementById('reviewWhiteBtn').setAttribute('aria-pressed', String(side === 'w'));
-            document.getElementById('reviewBlackBtn').setAttribute('aria-pressed', String(side === 'b'));
-            document.getElementById('reviewWhiteBtn').classList.toggle('blue', side === 'w');
-            document.getElementById('reviewBlackBtn').classList.toggle('blue', side === 'b');
-            const cards = document.querySelectorAll('.review-acc-grid .acc-card');
-            cards.forEach(card => card.style.display = 'none');
-            const activeCard = side === 'w' ? document.getElementById('revWhiteAcc') : document.getElementById('revBlackAcc');
-            activeCard.parentElement.style.display = '';
-            document.querySelector('.review-acc-grid').style.gridTemplateColumns = '1fr';
-            const acc = side === 'w' ? reviewSummary.wAcc : reviewSummary.bAcc;
-            activeCard.textContent = acc == null ? '—' : `${acc}%`;
-            const c = reviewData.filter((r, i) => reviewMoveVisible(i)).reduce((a, r) => (a[r.tag] = (a[r.tag] || 0) + 1, a), { book: 0, best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 });
-            document.getElementById('revStats').innerHTML =
-              `<span class="stat-pill">${reviewSummary.deep ? `Stockfish same-position · ${reviewSummary.refinedMoves} checks` : 'Approximate preview'}</span>` + (c.book ? `<span class="stat-pill">📖 ${c.book} Book</span>` : '') +
-              `<span class="stat-pill best">★ ${c.best} Best</span>` +
-              `<span class="stat-pill good">✓ ${c.good} Good</span>` +
-              (c.inacc ? `<span class="stat-pill inacc">?! ${c.inacc} Inacc.</span>` : '') +
-              (c.mistake ? `<span class="stat-pill mistake">? ${c.mistake} Mistake</span>` : '') +
-              (c.blunder ? `<span class="stat-pill blunder">?? ${c.blunder} Blunder</span>` : '');
+            const botRatings = { 1: '~800 Elo', 4: '~1200 Elo', 8: '~1600 Elo', 12: '~2000 Elo', 16: '~2400 Elo', 20: '~2800+ Elo' };
+            const myName = document.getElementById('playerNameInput').value.trim() || 'Player';
+            const playerInfo = color => {
+              if (mode === 'ai') return color === userColor
+                ? { name: myName, rating: 'Unrated' }
+                : { name: 'Gemini', rating: (botRatings[aiLevel] || 'Unknown') + ' (approx.)' };
+              if (mode === 'local') return {
+                name: document.getElementById(color === 'w' ? 'localWhiteName' : 'localBlackName').value.trim() || (color === 'w' ? 'Player 1' : 'Player 2'),
+                rating: 'Unrated'
+              };
+              const slot = roomPlayers[color];
+              return { name: slot?.name || (color === userColor ? myName : (color === 'w' ? 'White' : 'Black')), rating: 'Unrated' };
+            };
+            for (const [color, acc] of [['w', reviewSummary.wAcc], ['b', reviewSummary.bAcc]]) {
+              const prefix = color === 'w' ? 'White' : 'Black';
+              const info = playerInfo(color);
+              document.getElementById('rev' + prefix + 'Name').textContent = info.name;
+              document.getElementById('rev' + prefix + 'Rating').textContent = info.rating;
+              document.getElementById('rev' + prefix + 'Acc').textContent = acc == null ? '—' : `${acc}%`;
+            }
+            const counts = { w: {}, b: {} };
+            reviewData.forEach((r, i) => {
+              const mover = r.mover || history[i]?.piece?.[0] || (i % 2 === 0 ? 'w' : 'b');
+              if (counts[mover]) counts[mover][r.tag] = (counts[mover][r.tag] || 0) + 1;
+            });
+            const categories = [['book', '📖 Book'], ['best', '★ Best'], ['good', '✓ Good'], ['inacc', '?! Inaccuracy'], ['mistake', '? Mistake'], ['blunder', '?? Blunder']];
+            const stats = document.getElementById('revStats');
+            stats.classList.add('review-comparison');
+            stats.innerHTML = '<div class="comparison-label comparison-heading">Move quality</div><div class="comparison-count comparison-white comparison-heading">White</div><div class="comparison-count comparison-heading">Black</div>' + categories.map(([tag, label]) => `<div class="comparison-label ${tag}">${label}</div><div class="comparison-count comparison-white">${counts.w[tag] || 0}</div><div class="comparison-count">${counts.b[tag] || 0}</div>`).join('');
           }
           const noteEl = document.getElementById('revNoteText');
           if (reviewIndex >= 0 && reviewData[reviewIndex]) {
             const it = reviewData[reviewIndex];
             const moveNum = Math.floor(reviewIndex / 2) + 1;
             const side = (it.mover || (reviewIndex % 2 === 0 ? 'w' : 'b')) === 'w' ? `${moveNum}.` : `${moveNum}…`;
-            if (!reviewMoveVisible(reviewIndex)) {
-              noteEl.textContent = `${side} ${it.san} — switch sides to see this move’s classification.`;
-            } else if (it.tag === 'inacc' || it.tag === 'mistake' || it.tag === 'blunder') {
+            if (it.tag === 'inacc' || it.tag === 'mistake' || it.tag === 'blunder') {
               noteEl.textContent = `${side} ${it.san} — ${it.label}. Best was ${it.bestSan}. The played move lost about ${(it.loss / 100).toFixed(2)} pawns of engine evaluation.`;
             } else if (it.tag === 'book') {
               noteEl.innerHTML = `<b>${side} ${it.san}</b> — Book move (curated opening database).`;
@@ -7297,7 +7336,7 @@
         pgnBtnEl.classList.toggle('hidden', !showPgn);
 
         const persistentReviewRow = document.getElementById('persistentReviewRow');
-        if (persistentReviewRow) persistentReviewRow.classList.toggle('hidden', !(gameOver && history.length > 0 && !reviewActive));
+        if (persistentReviewRow) { persistentReviewRow.classList.toggle('hidden', !(gameOver && history.length > 0 && !reviewActive)); persistentReviewRow.style.gridTemplateColumns = canRequestRematch() ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'; }
 
         const utilityRow = document.getElementById('utilityBtnRow');
         if (utilityRow) {
@@ -7343,7 +7382,7 @@
         const newGameRow = document.getElementById('newGameRow');
         const newGameBtn = document.getElementById('newGameBtn');
         const showNewGame = gameOver || (!isOnline && (isLocal ? (localGameActive || matchStarted) : (botGameActive || matchStarted)));
-        if (newGameRow) { newGameRow.classList.toggle('hidden', !showNewGame); newGameRow.style.gridTemplateColumns = document.getElementById('reviewRematchBtn')?.classList.contains('hidden') ? '1fr' : 'repeat(2,minmax(0,1fr))'; }
+        if (newGameRow) { newGameRow.classList.toggle('hidden', !showNewGame || (gameOver && !reviewActive)); newGameRow.style.gridTemplateColumns = document.getElementById('reviewRematchBtn')?.classList.contains('hidden') ? '1fr' : 'repeat(2,minmax(0,1fr))'; }
         const modalNew = document.getElementById('modalNewGameBtn');
         if (modalNew) modalNew.classList.toggle('hidden', !gameOver);
         newGameBtn.textContent = 'New Game';
@@ -8280,7 +8319,7 @@
         const seconds = rematchSeconds(request);
         const outgoing = request.from === clientId;
         const label = outgoing ? `Cancel rematch (${seconds}s)` : `Rematch requested (${seconds}s)`;
-        for (const id of ['rematchBtn', 'reviewRematchBtn']) {
+        for (const id of ['rematchBtn', 'reviewRematchBtn', 'persistentRematchBtn']) {
           const button = document.getElementById(id);
           if (button && !rematchPending) { button.textContent = label; button.disabled = !outgoing || !canRequestRematch(); }
         }
@@ -8429,7 +8468,6 @@
       }
 
       function startNewGame() {
-        selectedReviewSide = null;
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
         aiThinking = false;
         gamePreparing = false; preparationToken++;
@@ -8974,7 +9012,7 @@
         if (fn) fn();
       });
 
-      document.getElementById('newGameBtn').addEventListener('click', () => {
+      const handleNewGame = () => {
         if (mode === 'ai' && history.length > 0 && !gameOver) {
           showConfirm(
             'Start a new game?',
@@ -8985,12 +9023,15 @@
           return;
         }
         startNewGame();
-      });
+      };
+      document.getElementById('newGameBtn').addEventListener('click', handleNewGame);
+      document.getElementById('persistentNewGameBtn').addEventListener('click', handleNewGame);
       document.getElementById('acceptRematchBtn').addEventListener('click', () => respondRematch(true));
       document.getElementById('declineRematchBtn').addEventListener('click', () => respondRematch(false));
       document.getElementById('modalNewGameBtn').addEventListener('click', startNewGame);
       document.getElementById('rematchBtn').addEventListener('click', () => pendingRematch?.from === clientId ? cancelRematch() : startRematch());
       document.getElementById('reviewRematchBtn').addEventListener('click', () => pendingRematch?.from === clientId ? cancelRematch() : startRematch());
+      document.getElementById('persistentRematchBtn').addEventListener('click', () => pendingRematch?.from === clientId ? cancelRematch() : startRematch());
       const closeGameOver = () => document.getElementById('gameOverOverlay').classList.remove('open');
       document.getElementById('gameOverCloseX').addEventListener('click', closeGameOver);
       document.getElementById('gameOverOverlay').addEventListener('click', e => {
@@ -9557,8 +9598,8 @@
             commitMove(m, {fromRemote:true,silent:true,skipRender:true,skipModal:true});
           }
           if (!gameOver && humanResume.clocks) {
-            activeTimeControl = humanResume.timeControl || 'none';
-            clocks = humanResume.clocks; flipped = !!humanResume.flipped;
+            resetClocksFromControl(humanResume.timeControl || 'none');
+            clocks = { ...humanResume.clocks }; flipped = !!humanResume.flipped;
             clockLastTick = Date.now(); renderAll();
           } else clearHumanResume();
         } else if (mode === 'ai' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && hasSavedBotGame()) {
@@ -9570,7 +9611,9 @@
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline cache unavailable', err));
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+          reg.update().catch(err => console.warn('Offline cache update failed', err));
+        }).catch(err => console.warn('Offline cache unavailable', err));
       });
     }
   </script>
