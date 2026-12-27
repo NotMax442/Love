@@ -8523,6 +8523,7 @@
           renderAll();
           const epoch = onlineEpoch;
           const finishedPly = history.length;
+          const myName = document.getElementById('playerNameInput').value.trim() || 'Player';
           const hostPlayer = Object.values(roomPlayers).find(p => p?.id === roomHostId);
           const swap = hostPlayer?.colorPreference ? hostPlayer.colorPreference === 'random' : !!autoSwitchColors;
           const request = { from: clientId, fromName: myName, epoch, swap, ts: rematchNow() };
