@@ -139,6 +139,20 @@
       z-index: 6;
     }
 
+
+    /* Room-only chat */
+    .room-chat { margin:8px 12px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--panel); }
+    .room-chat-toggle { display:flex; width:100%; align-items:center; justify-content:space-between; padding:10px 12px; border:0; background:transparent; color:inherit; cursor:pointer; }
+    .room-chat-badge { display:inline-block; margin-left:6px; padding:2px 7px; border-radius:12px; background:var(--accent); color:#fff; font-size:11px; }
+    .room-chat-body { border-top:1px solid var(--border); padding:10px; }
+    .room-chat-messages { height:160px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:4px; }
+    .room-chat-message { max-width:85%; padding:7px 10px; border-radius:10px; background:#ffffff12; overflow-wrap:anywhere; font-size:13px; }
+    .room-chat-message.mine { align-self:flex-end; background:#4a90e244; }
+    .room-chat-name { font-size:11px; opacity:.75; margin-bottom:3px; }
+    .room-chat-form { display:flex; gap:6px; margin-top:8px; }
+    .room-chat-form input { flex:1; min-width:0; }
+    .room-chat-form button { padding:8px 12px; }
+
     /* Board Column */
     .board-col {
       display: flex;
@@ -2633,6 +2647,20 @@
         <span id="statusText">Your turn (White)</span>
       </div>
 
+
+      <section id="roomChat" class="room-chat hidden" aria-label="Room chat">
+        <button id="roomChatToggle" class="room-chat-toggle" type="button" aria-expanded="false" aria-controls="roomChatBody">
+          <span>💬 Chat <span id="roomChatUnread" class="room-chat-badge hidden"></span></span><span id="roomChatChevron">▾</span>
+        </button>
+        <div id="roomChatBody" class="room-chat-body hidden">
+          <div id="roomChatMessages" class="room-chat-messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
+          <form id="roomChatForm" class="room-chat-form">
+            <input id="roomChatInput" type="text" maxlength="200" placeholder="Message your friend…" aria-label="Chat message" autocomplete="off">
+            <button id="roomChatSend" type="submit">Send</button>
+          </form>
+        </div>
+      </section>
+
       <!-- AI Settings -->
       <div class="settings-grid" id="aiControls">
         <div class="field bot-field">
@@ -4021,6 +4049,85 @@
       let firebaseOffsetRef = null;
       let firebaseMovePending = false;
       let previousFirebaseRole = null;
+
+      // Chat is scoped to the current online room, never to local or bot games.
+      let chatMessages = [], chatSeen = new Set(), chatUnread = 0, chatOpen = false, chatSending = false, chatPruning = false, chatFirebaseInitialized = false;
+      const chatEl = id => document.getElementById(id);
+      function resetRoomChat() {
+        chatMessages = []; chatSeen = new Set(); chatUnread = 0; chatOpen = false; chatSending = false; chatPruning = false; chatFirebaseInitialized = false;
+        chatEl('roomChatInput').value = '';
+        chatEl('roomChatMessages').replaceChildren();
+        renderRoomChat();
+      }
+      function renderRoomChat() {
+        const available = mode === 'online' && Boolean(roomCode);
+        chatEl('roomChat').classList.toggle('hidden', !available);
+        chatEl('roomChatBody').classList.toggle('hidden', !chatOpen);
+        chatEl('roomChatToggle').setAttribute('aria-expanded', String(chatOpen));
+        chatEl('roomChatChevron').textContent = chatOpen ? '▴' : '▾';
+        chatEl('roomChatUnread').textContent = chatUnread > 99 ? '99+' : String(chatUnread);
+        chatEl('roomChatUnread').classList.toggle('hidden', !chatUnread);
+        const canSend = userColor !== 's' && Boolean(roomPlayers[userColor] && roomPlayers[userColor].id === clientId && roomPlayers.w && roomPlayers.b) && (onlineTransport !== 'peerjs' || Boolean(p2pConn && p2pConn.open));
+        chatEl('roomChatInput').disabled = !canSend || chatSending;
+        chatEl('roomChatSend').disabled = !canSend || chatSending;
+        chatEl('roomChatInput').placeholder = canSend ? 'Message your friend…' : 'Waiting for another player…';
+      }
+      function displayRoomChat() {
+        const box = chatEl('roomChatMessages');
+        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+        box.replaceChildren();
+        for (const m of chatMessages) {
+          const row = document.createElement('div'); row.className = 'room-chat-message' + (m.sender === clientId ? ' mine' : '');
+          const name = document.createElement('div'); name.className = 'room-chat-name'; name.textContent = m.sender === clientId ? 'You' : m.name;
+          const body = document.createElement('div'); body.textContent = m.text;
+          row.append(name, body); box.append(row);
+        }
+        if (nearBottom || chatOpen) box.scrollTop = box.scrollHeight;
+      }
+      function receiveRoomChat(key, m, initial = false) {
+        if (!key || chatSeen.has(key) || !m || typeof m.text !== 'string' || !m.text.trim() || m.text.length > 200 || typeof m.name !== 'string' || typeof m.sender !== 'string') return;
+        chatSeen.add(key); chatMessages.push({ sender:m.sender, name:m.name.slice(0,50), text:m.text });
+        if (chatMessages.length > 50) { chatMessages.shift(); chatSeen.delete(chatSeen.values().next().value); }
+        if (!initial && !chatOpen && m.sender !== clientId) chatUnread++;
+        displayRoomChat(); renderRoomChat();
+      }
+      function syncRoomChat(data) {
+        const entries = Object.entries(data.chat || {}).sort((a,b) => a[0].localeCompare(b[0]));
+        const initial = !chatFirebaseInitialized;
+        for (const [key, m] of entries.slice(-50)) receiveRoomChat(key, m, initial);
+        chatFirebaseInitialized = true;
+        // The room host bounds Firebase history. Updates are atomic at individual message paths.
+        if (data.hostId === clientId && entries.length > 50 && !chatPruning && roomRef) {
+          const ref = roomRef, updates = Object.fromEntries(entries.slice(0,-50).map(([key]) => [key,null]));
+          chatPruning = true;
+          ref.child('chat').update(updates).catch(() => {}).finally(() => { if (roomRef === ref) chatPruning = false; });
+        }
+      }
+      chatEl('roomChatToggle').addEventListener('click', () => {
+        chatOpen = !chatOpen; if (chatOpen) { chatUnread = 0; chatEl('roomChatMessages').scrollTop = chatEl('roomChatMessages').scrollHeight; }
+        renderRoomChat();
+      });
+      chatEl('roomChatForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const input = chatEl('roomChatInput'), text = input.value.trim();
+        const slot = roomPlayers[userColor];
+        if (!text || text.length > 200 || chatSending || !roomCode || !slot || slot.id !== clientId || !roomPlayers.w || !roomPlayers.b) return;
+        const message = { sender:clientId, name:slot.name || 'Player', text };
+        const sendingRoom = roomCode; chatSending = true; renderRoomChat();
+        try {
+          if (onlineTransport === 'peerjs') {
+            if (!p2pConn || !p2pConn.open) throw new Error('Disconnected');
+            const key = clientId + ':' + Date.now() + ':' + Math.random();
+            p2pConn.send({ type:'chat', key, message }); receiveRoomChat(key, message);
+          } else {
+            if (!roomRef) throw new Error('Disconnected');
+            await roomRef.child('chat').push(message);
+          }
+          if (roomCode === sendingRoom && input.value.trim() === text) input.value = '';
+        } catch { if (roomCode === sendingRoom) showToast('Message not sent. Please try again.'); }
+        finally { if (roomCode === sendingRoom) { chatSending = false; renderRoomChat(); } }
+      });
+
       const firebaseNow = () => Date.now() + firebaseServerOffset;
       function startFirebaseMetadata() {
         if (!fbDb || firebaseConnectionRef) return;
@@ -5702,6 +5809,7 @@
       }
 
       function detachRoom(clearSaved = true, cleanPresence = true) {
+        resetRoomChat();
         const departingRef = onlineTransport === 'firebase' ? roomRef : null;
         const departingSpectator = mySpectatorRef;
         if (departingRef) { try { departingRef.off(); } catch { } }
@@ -5764,6 +5872,7 @@
       }
 
       function subscribeRoom(code) {
+        resetRoomChat();
         roomCode = code;
         lsSet(LS_ROOM_KEY, code);
         roomRef = fbDb.ref('rooms/' + code);
@@ -5781,6 +5890,7 @@
             detachRoom(true, false);
             return;
           }
+          syncRoomChat(data);
           const prevStatus = onlineRoomStatus;
           const prevEpoch = onlineEpoch;
           roomPlayers = {
@@ -6017,7 +6127,10 @@
         });
         conn.on('data', msg => {
           if (!msg || typeof msg !== 'object') return;
-          if (msg.type === 'hello') {
+          if (msg.type === 'chat') {
+            const opponent = Object.values(roomPlayers).find(p => p && p.id !== clientId);
+            if (opponent && msg.message && msg.message.sender === opponent.id && typeof msg.key === 'string') receiveRoomChat(msg.key, { ...msg.message, name: opponent.name || 'Friend' });
+          } else if (msg.type === 'hello') {
             if (p2pIsHost) {
               const openColor = !roomPlayers.w ? 'w' : (!roomPlayers.b ? 'b' : null);
               if (openColor) roomPlayers[openColor] = { id: msg.id, name: msg.name || 'Friend', colorPreference: 'random', ready: false };
@@ -6184,6 +6297,7 @@
         const hostColor = resolveSetupColor(hostPreference);
         const rawCode = genRoomCode();
         const code = 'P2P-' + rawCode;
+        resetRoomChat();
         onlineTransport = 'peerjs';
         waitingSettingsRevision = 0;
         onlineRoomStatus = 'waiting';
@@ -6223,6 +6337,7 @@
         }
         const name = (document.getElementById('playerNameInput').value.trim() || 'Player 2');
         lsSet(LS_NAME_KEY, name);
+        resetRoomChat();
         onlineTransport = 'peerjs';
         waitingSettingsRevision = 0;
         onlineRoomStatus = 'waiting';
@@ -7074,6 +7189,7 @@
       }
 
       function renderAll() {
+        renderRoomChat();
         if (mode === 'ai' && gameOver) lsDel(LS_BOT_SAVE_KEY);
         renderMatchPresentation();
         syncBackgroundReview();
@@ -7144,7 +7260,10 @@
         const resignRow = document.getElementById('resignRow');
         if (resignRow) resignRow.classList.toggle('hidden', !showResign);
         document.getElementById('resignBtn').disabled = !showResign;
-        document.getElementById('hintBtn').disabled = !showResign || !sfReady || (mode === 'ai' && turn !== userColor);
+        const hintBtn = document.getElementById('hintBtn');
+        const showHint = mode === 'ai' && showResign;
+        hintBtn.classList.toggle('hidden', !showHint);
+        hintBtn.disabled = !showHint || !sfReady || turn !== userColor;
         const claimBtn = document.getElementById('claimDrawBtn');
         if (claimBtn) claimBtn.classList.toggle('hidden', !((mode === 'local' || (mode === 'ai' && turn === userColor)) && claimableDrawReason()));
         const drawBtnEl = document.getElementById('drawBtn');
@@ -8944,16 +9063,16 @@
 
       document.getElementById('hintBtn').addEventListener('click', async () => {
         const btn = document.getElementById('hintBtn');
-        if (btn.disabled || reviewActive || gameOver) return;
+        if (mode !== 'ai' || btn.disabled || reviewActive || gameOver || turn !== userColor) return;
         const fen = boardToFEN(); btn.disabled = true;
         try {
           const result = await reviewQuery(fen, 10, 10);
-          if (boardToFEN() !== fen || gameOver || reviewActive) return;
+          if (mode !== 'ai' || turn !== userColor || boardToFEN() !== fen || gameOver || reviewActive) return;
           const move = uciToMove(result.bestUci);
           if (!move) { showToast('No hint available'); return; }
           drawArrows = [{ from: move.from, to: move.to, color: 'green' }]; renderAnnotations();
         } catch (_) { showToast('Hint unavailable'); }
-        finally { btn.disabled = false; }
+        finally { btn.disabled = mode !== 'ai' || !sfReady || gameOver || reviewActive || turn !== userColor; }
       });
       document.getElementById('undoBtn').addEventListener('click', async () => {
         if (mode === 'online') {
