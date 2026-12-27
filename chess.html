@@ -5825,39 +5825,73 @@
         }
       }
 
+      // Seat-level cleanup works even when Firebase rules reject writes at the room root.
+      async function removeFirebasePresence(ref, role, wasHost) {
+        if (role === 's') {
+          await ref.child('spectators/' + clientId).remove();
+          return { deleted: false };
+        }
+        if (role !== 'w' && role !== 'b') return { deleted: false };
+        const seatRef = ref.child('players/' + role);
+        // Prime the transaction cache. A transaction callback can initially receive
+        // null even when the remote seat exists; aborting on that null left players stuck.
+        const seatBefore = await seatRef.once('value');
+        if (seatBefore.exists() && seatBefore.val().id === clientId) {
+          const result = await seatRef.transaction(seat => {
+            if (seat === null || (seat && seat.id === clientId)) return null;
+            return; // Never delete a seat claimed by another player.
+          }, undefined, false);
+          if (!result.committed && result.snapshot.val()?.id === clientId) {
+            throw new Error('Could not release your player seat');
+          }
+        }
+
+        const snapshot = await ref.once('value');
+        const room = snapshot.val();
+        if (!room) return { deleted: true };
+        const remaining = Object.values(room.players || {}).filter(Boolean);
+        if (wasHost) {
+          const hostRef = ref.child('hostId');
+          await hostRef.once('value');
+          await hostRef.transaction(hostId => {
+            if (hostId === null || hostId === clientId) return remaining.length ? remaining[0].id : null;
+            return;
+          }, undefined, false);
+        }
+        if (remaining.length || Object.keys(room.spectators || {}).length) return { deleted: false };
+
+        // Recheck atomically: never delete a room that acquired a new player.
+        try {
+          const result = await ref.transaction(current => {
+            if (!current) return;
+            if (Object.values(current.players || {}).some(Boolean) || Object.keys(current.spectators || {}).length) return;
+            return null;
+          }, undefined, false);
+          return { deleted: result.committed || !result.snapshot.exists() };
+        } catch (error) {
+          // The room remains in Firebase and consumes storage. Surface the exact
+          // permission error rather than reporting a successful cleanup.
+          console.warn('Empty room deletion failed', ref.key, error);
+          throw error;
+        }
+      }
+
       function detachRoom(clearSaved = true, cleanPresence = true) {
         resetRoomChat();
         const departingRef = onlineTransport === 'firebase' ? roomRef : null;
+        const departingRole = userColor;
+        const departingWasHost = roomHostId === clientId;
         const departingSpectator = mySpectatorRef;
         if (departingRef) { try { departingRef.off(); } catch { } }
+        let cleanup = Promise.resolve({ deleted: false });
         if (departingSpectator) {
-          try {
-            departingSpectator.onDisconnect().cancel().catch(() => { });
-            if (!cleanPresence) departingSpectator.remove().catch(() => { });
-          } catch { }
+          // Cancel first so an old onDisconnect cannot remove a later spectator session.
+          const spec = departingSpectator;
+          cleanup = spec.onDisconnect().cancel().then(() => cleanPresence ? spec.remove() : undefined);
           mySpectatorRef = null;
         }
         if (departingRef && cleanPresence) {
-          departingRef.transaction(room => {
-            if (!room) return null;
-            const players = { ...(room.players || {}) };
-            for (const color of ['w', 'b']) {
-              if (players[color] && players[color].id === clientId) delete players[color];
-            }
-            const spectators = { ...(room.spectators || {}) };
-            delete spectators[clientId];
-            const remainingPlayers = Object.values(players);
-            if (!remainingPlayers.length && !Object.keys(spectators).length) return { ...room, players: null, spectators: null, hostId: null, status: 'closed', closedAt: Date.now() };
-            const next = { ...room, players, spectators };
-            if (room.hostId === clientId) {
-              next.hostId = remainingPlayers[0] ? remainingPlayers[0].id : null;
-            }
-            return next;
-          }, undefined, false).catch(error => {
-            // Do not claim server-side cleanup if the transaction failed.
-            if (departingSpectator) departingSpectator.remove().catch(() => { });
-            showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
-          });
+          cleanup = cleanup.then(() => removeFirebasePresence(departingRef, departingRole, departingWasHost));
         }
         stopFirebaseMetadata();
         appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
@@ -5886,6 +5920,7 @@
         document.getElementById('drawOfferOverlay').classList.remove('open');
         document.getElementById('lobbyView').classList.remove('hidden');
         document.getElementById('activeRoomCard').classList.add('hidden');
+        return cleanup;
       }
 
       function subscribeRoom(code) {
@@ -5903,7 +5938,7 @@
           const data = snap.val();
           if (!data || data.status === 'closed') {
             showToast('Room closed or not found');
-            detachRoom(true, false);
+            detachRoom(true, false).catch(() => {});
             return;
           }
           syncRoomChat(data);
@@ -6382,7 +6417,7 @@
         });
         p2pPeer.on('error', err => {
           showToast('Could not join P2P room: ' + (err.type || 'not found'));
-          detachRoom();
+          detachRoom().catch(error => showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules')));
           renderAll();
         });
       }
@@ -7244,7 +7279,8 @@
         if (backNav) {
           const inSetup = !inMatch && !roomCode;
           const label = inSetup ? 'Back to TestforUHS' : 'Back to Game Setup';
-          backNav.setAttribute('href', inSetup ? 'https://testforuhs.com/' : '#');
+          backNav.dataset.internalSetup = String(!inSetup);
+          backNav.setAttribute('href', inSetup ? 'https://testforuhs.com/' : 'https://testforuhs.com/chess');
           backNav.setAttribute('aria-label', label);
           backNav.setAttribute('title', label);
           backNav.querySelector('span').textContent = label;
@@ -8397,7 +8433,7 @@
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
         aiThinking = false;
         gamePreparing = false; preparationToken++;
-        if (mode === 'online') detachRoom();
+        if (mode === 'online') detachRoom().catch(error => showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules')));
         if (mode === 'local') clearHumanResume();
         syncRematchOffer(null); rematchPending = false;
         botGameActive = false; localGameActive = false;
@@ -8450,7 +8486,7 @@
         document.getElementById('onlineControls').classList.toggle('active', mode === 'online');
         document.getElementById('gameOverOverlay').classList.remove('open');
         if (mode === 'ai') {
-          detachRoom();
+          detachRoom().catch(error => showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules')));
           {
             userColor = document.getElementById('sideSelect').value === 'random' ? 'w' : document.getElementById('sideSelect').value;
             flipped = userColor === 'b';
@@ -8458,7 +8494,7 @@
             initPosition(); renderAll();
           }
         } else if (mode === 'local') {
-          detachRoom();
+          detachRoom().catch(error => showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules')));
           localGameActive = false;
           flipped = false;
           initPosition(); renderAll();
@@ -8498,7 +8534,7 @@
       const backHomeBtn = document.querySelector('.back-home-btn');
       if (backHomeBtn) {
         backHomeBtn.addEventListener('click', e => {
-          if (backHomeBtn.getAttribute('href') !== '#') return;
+          if (backHomeBtn.dataset.internalSetup !== 'true') return;
           e.preventDefault();
           const active = !gameOver && (botGameActive || localGameActive || Boolean(roomCode));
           if (mode === 'ai' && active) saveBotGame();
@@ -8661,8 +8697,18 @@
       document.getElementById('tabOnline').addEventListener('click', () => switchMode('online'));
       document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
       document.getElementById('joinRoomBtn').addEventListener('click', () => joinOnlineRoom());
-      document.getElementById('leaveRoomBtn').addEventListener('click', () => {
-        detachRoom(); initPosition(); renderAll(); showToast('Left room');
+      document.getElementById('leaveRoomBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('leaveRoomBtn');
+        btn.disabled = true;
+        try {
+          await detachRoom();
+          showToast('Left room');
+        } catch (error) {
+          showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
+        } finally {
+          btn.disabled = false;
+          initPosition(); renderAll();
+        }
       });
       document.getElementById('copyCodeBtn').addEventListener('click', () => {
         if (roomCode) copyText(roomCode, 'Room code copied!');
