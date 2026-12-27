@@ -6034,57 +6034,25 @@
         return result;
       }
 
-      // Seat-level cleanup works even when Firebase rules reject writes at the room root.
+      // Release the waiting seat and transfer host ownership in one transaction.
       async function removeFirebasePresence(ref, role, wasHost, departingId = getOnlinePlayerId()) {
-        if (role === 's') return { deleted: false };
-        else if (role === 'w' || role === 'b') {
-        const seatRef = ref.child('players/' + role);
-        // Prime the transaction cache. A transaction callback can initially receive
-        // null even when the remote seat exists; aborting on that null left players stuck.
-        const seatBefore = await seatRef.once('value');
-        if (seatBefore.exists() && seatBefore.val().id === departingId) {
-          const result = await seatRef.transaction(seat => {
-            if (seat === null || (seat && seat.id === departingId)) return null;
-            return; // Never delete a seat claimed by another player.
-          }, undefined, false);
-          if (!result.committed && result.snapshot.val()?.id === departingId) {
-            throw new Error('Could not release your player seat');
-          }
+        if (role !== 'w' && role !== 'b') return { deleted: false };
+        await ref.once('value');
+        const result = await ref.transaction(current => {
+          if (!current) return null;
+          if (current.status !== 'waiting' || current.players?.[role]?.id !== departingId) return;
+          const players = { ...current.players };
+          delete players[role];
+          const remaining = Object.values(players).filter(Boolean);
+          if (!remaining.length) return null;
+          const hostStillPresent = remaining.some(p => p.id === current.hostId);
+          return { ...current, players, hostId: hostStillPresent ? current.hostId : remaining[0].id };
+        }, undefined, false);
+        if (!result.committed && result.snapshot.val()?.status === 'waiting' &&
+            result.snapshot.val()?.players?.[role]?.id === departingId) {
+          throw new Error('Could not release your player seat');
         }
-        }
-
-        const snapshot = await ref.once('value');
-        const room = snapshot.val();
-        if (!room) return { deleted: true };
-        const remaining = Object.values(room.players || {}).filter(Boolean);
-        if (wasHost) {
-          // Host transfer must be based on current seats, not the earlier snapshot.
-          await ref.transaction(current => {
-            if (!current || (current.hostId && current.hostId !== departingId)) return;
-            const live = Object.values(current.players || {}).filter(Boolean);
-            if (!live.length) return;
-            return { ...current, hostId: live[0].id };
-          }, undefined, false);
-        }
-        if (remaining.length || Object.keys(room.spectators || {}).length) {
-          const expired = await expireRoom(ref);
-          return { deleted: !expired.snapshot.exists() };
-        }
-
-        // Recheck atomically: never delete a room that acquired a new player.
-        try {
-          const result = await ref.transaction(current => {
-            if (!current) return;
-            if (Object.values(current.players || {}).some(Boolean) || Object.keys(current.spectators || {}).length) return;
-            return null;
-          }, undefined, false);
-          return { deleted: result.committed || !result.snapshot.exists() };
-        } catch (error) {
-          // The room remains in Firebase and consumes storage. Surface the exact
-          // permission error rather than reporting a successful cleanup.
-          console.warn('Empty room deletion failed', ref.key, error);
-          throw error;
-        }
+        return { deleted: !result.snapshot.exists() };
       }
 
       function detachRoom(clearSaved = true, cleanPresence = true) {
