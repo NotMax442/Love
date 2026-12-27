@@ -5994,16 +5994,17 @@
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
           // Firebase can retry with the server value instead of aborting early.
-          if (!current) return; // Never create/delete from an uninitialized local transaction snapshot.
+          // Returning null lets Firebase retry a cold transaction against the server state.
+          if (!current) return null;
           const players = current.players || {};
           const present = c => players[c] && now - (leaseTime(players[c]) || current.createdAt || now) < ROOM_GRACE;
           const live = ['w', 'b'].filter(present);
           const stale = ['w', 'b'].filter(c => players[c] && !present(c));
           const terminal = ['abandoned', 'timeout', 'resigned', 'draw', 'finished', 'closed'].includes(current.status);
           // Finished rooms are removed once either player's lease expires.
-          // Preserve final results for reconnecting players and spectators. Cleanup must not
-          // remove a result before every connected client has observed it.
-          if (terminal) return undefined;
+          // Keep the result available while either player can still reconnect. Once both
+          // leases have expired and the result has been visible for 30 seconds, clean up.
+          if (terminal) return stale.length === 2 && current.endedAt && now - current.endedAt >= 30000 ? null : undefined;
           if (current.status === 'active') {
             // A clock expiration takes priority over the disconnect deadline.
             if (current.clock?.running && roomClockAt(current.clock, now)[current.clock.running] <= 0) {
@@ -6662,57 +6663,57 @@
         }
         chessRoomOpening = true;
         try {
-        try { await ensureChessRoomAuth(); }
-        catch (e) { chessRoomOpening = false; showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
-        const activeCount = await countActiveFirebaseRooms();
-        if (activeCount >= FIREBASE_GAME_THRESHOLD) {
-          chessRoomOpening = false;
-          createP2PRoom(`High traffic (${activeCount}+ games)`);
-          return;
-        }
-        onlineTransport = 'firebase';
-        const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
-        lsSet(LS_NAME_KEY, name);
-        const hostPreference = document.getElementById('onlineSideSelect').value;
-        const hostColor = resolveSetupColor(hostPreference);
-        const players = { w: null, b: null };
-        players[hostColor] = { id: getOnlinePlayerId(), name, colorPreference: hostPreference, ready: false, lastSeen: firebaseNow() };
-        userColor = hostColor;
-        flipped = hostColor === 'b';
-        try {
-          const tc = document.getElementById('onlineTimeSelect').value;
-          resetClocksFromControl(tc);
-          onlineRoomStatus = 'waiting';
-          roomHostId = getOnlinePlayerId();
-          prevOnlinePlayerIds = new Set([getOnlinePlayerId()]);
-          let code, ref, created = false;
-          const roomData = {
-            createdAt: firebaseNow(),
-            epoch: 1,
-            status: 'waiting',
-            hostId: getOnlinePlayerId(),
-            settingsRevision: 0,
-            timeControl: tc,
-            clock: { w: clocks.w, b: clocks.b, running: null, anchor: firebaseNow() },
-            players
-          };
-          for (let attempt = 0; attempt < 8; attempt++) {
-            code = genRoomCode(); ref = fbDb.ref('rooms/' + code);
-            // Prime the cache so an existing room cannot be mistaken for an empty one.
-            const existing = await ref.once('value');
-            if (existing.exists()) continue;
-            const claim = await ref.transaction(current => current === null ? roomData : undefined, undefined, false);
-            if (claim.committed) { created = true; break; }
+          try { await ensureChessRoomAuth(); }
+          catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
+          const activeCount = await countActiveFirebaseRooms();
+          if (activeCount >= FIREBASE_GAME_THRESHOLD) {
+            createP2PRoom(`High traffic (${activeCount}+ games)`);
+            return;
           }
-          if (!created) throw new Error('Could not reserve a unique room code');
-          onlineEpoch = 1;
-          appliedOnlineMoveCount = 0;
-          initPosition();
-          subscribeRoom(code);
-          showToast(`Room ${code} created — share the link to invite!`);
-        } catch (e) {
-          createP2PRoom('Server busy');
-        }
+          onlineTransport = 'firebase';
+          const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
+          lsSet(LS_NAME_KEY, name);
+          const hostPreference = document.getElementById('onlineSideSelect').value;
+          const hostColor = resolveSetupColor(hostPreference);
+          const players = { w: null, b: null };
+          players[hostColor] = { id: getOnlinePlayerId(), name, colorPreference: hostPreference, ready: false, lastSeen: firebaseNow() };
+          userColor = hostColor;
+          flipped = hostColor === 'b';
+          try {
+            const tc = document.getElementById('onlineTimeSelect').value;
+            resetClocksFromControl(tc);
+            onlineRoomStatus = 'waiting';
+            roomHostId = getOnlinePlayerId();
+            prevOnlinePlayerIds = new Set([getOnlinePlayerId()]);
+            let code, ref, created = false;
+            const roomData = {
+              createdAt: firebaseNow(),
+              epoch: 1,
+              status: 'waiting',
+              hostId: getOnlinePlayerId(),
+              settingsRevision: 0,
+              timeControl: tc,
+              clock: { w: clocks.w, b: clocks.b, running: null, anchor: firebaseNow() },
+              players
+            };
+            for (let attempt = 0; attempt < 8; attempt++) {
+              code = genRoomCode(); ref = fbDb.ref('rooms/' + code);
+              // Prime the cache so an existing room cannot be mistaken for an empty one.
+              const existing = await ref.once('value');
+              if (existing.exists()) continue;
+              const claim = await ref.transaction(current => current === null ? roomData : undefined, undefined, false);
+              if (claim.committed) { created = true; break; }
+            }
+            if (!created) throw new Error('Could not reserve a unique room code');
+            onlineEpoch = 1;
+            appliedOnlineMoveCount = 0;
+            initPosition();
+            subscribeRoom(code);
+            showToast(`Room ${code} created — share the link to invite!`);
+          } catch (e) {
+            createP2PRoom('Server busy');
+          }
+  
         } finally { chessRoomOpening = false; }
       }
 
@@ -6737,80 +6738,81 @@
         }
         chessRoomOpening = true;
         try {
-        try { await ensureChessRoomAuth(); }
-        catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
-        if (skipNamePrompt && humanResume?.mode === 'online' && humanResume.room === code && humanResume.player !== firebasePlayerId) {
-          clearHumanResume(); showToast('Saved room belongs to a different Firebase session'); return;
-        }
-        onlineTransport = 'firebase';
-        const name = typedName || savedLocalName || 'Player 2';
-        lsSet(LS_NAME_KEY, name);
-        try {
-          const roomRef = fbDb.ref('rooms/' + code);
-          await expireRoom(roomRef);
-          const snap = await roomRef.once('value');
-          let data = snap.val();
-          if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
-          let p = data.players || {};
-          const alreadyIn = (p.w && p.w.id === getOnlinePlayerId()) || (p.b && p.b.id === getOnlinePlayerId());
-          if (!alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
-            // Claim a seat atomically. Concurrent joiners must never overwrite each other.
-            let joinResult = 'missing';
-            const result = await roomRef.transaction(room => {
-              // Firebase may first invoke a transaction with an uncached null value.
-              // Returning undefined aborts before the server can supply the real room.
-              if (!room) { joinResult = 'missing'; return null; }
-              const seats = room.players || {};
-              if (room.status === 'closed' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
-              if ((seats.w && seats.w.id === getOnlinePlayerId()) || (seats.b && seats.b.id === getOnlinePlayerId())) {
-                joinResult = 'player';
-                return room;
-              }
-              // Only waiting rooms accept replacement players. Register a spectator
-              // in the same transaction so cleanup cannot delete their room first.
-              const seat = room.status === 'waiting' ? (!seats.w ? 'w' : !seats.b ? 'b' : null) : null;
-              if (!seat) {
-                joinResult = 'spectator';
-                return; // Spectators do not write to the room.
-              }
-              joinResult = 'player';
-              return { ...room, players: { ...seats, [seat]: { id: getOnlinePlayerId(), name, colorPreference: 'random', ready: false, lastSeen: firebaseNow() } } };
-            }, undefined, false);
-            data = result.snapshot.val();
-            if (!data || (!result.committed && joinResult !== 'spectator')) {
-              lsDel(LS_ROOM_KEY);
-              showToast('Room no longer exists');
-              return;
-            }
-            if (joinResult === 'missing') { showToast('Room closed or not found'); return; }
-            if (joinResult === 'spectator') { userColor = 's'; showToast('Room full or game in progress — joining as spectator'); }
-            p = data.players || {};
-          } else if (alreadyIn) {
-            // Renew the existing seat immediately, before subscribing.
-            const seat = (p.w && p.w.id === getOnlinePlayerId()) ? 'w' : 'b';
-            userColor = seat;
-            await roomRef.child('players/' + seat).transaction(current => {
-              if (!current || current.id !== getOnlinePlayerId()) return;
-              return { ...current, name, lastSeen: firebaseNow() };
-            }, undefined, false);
+          try { await ensureChessRoomAuth(); }
+          catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
+          if (skipNamePrompt && humanResume?.mode === 'online' && humanResume.room === code && humanResume.player !== firebasePlayerId) {
+            clearHumanResume(); showToast('Saved room belongs to a different Firebase session'); return;
           }
-          if (!alreadyIn && !(p.w?.id === getOnlinePlayerId() || p.b?.id === getOnlinePlayerId())) showToast('Joining as a read-only spectator');
-          if (p.w?.id === getOnlinePlayerId()) userColor = 'w';
-          else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
-          else userColor = 's';
-          onlineEpoch = data.epoch || 1;
-          onlineRoomStatus = data.status || 'active';
-          roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
-          if (data.timeControl) resetClocksFromControl(data.timeControl);
-          prevOnlinePlayerIds = new Set();
-          appliedOnlineMoveCount = 0;
-          initPosition();
-          subscribeRoom(code);
-          playSound('join');
-          showToast(`Joined room ${code}`);
-        } catch (e) {
-          showToast('Join failed: ' + (e.message || 'Check DB rules'));
-        }
+          onlineTransport = 'firebase';
+          const name = typedName || savedLocalName || 'Player 2';
+          lsSet(LS_NAME_KEY, name);
+          try {
+            const roomRef = fbDb.ref('rooms/' + code);
+            await expireRoom(roomRef);
+            const snap = await roomRef.once('value');
+            let data = snap.val();
+            if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
+            let p = data.players || {};
+            const alreadyIn = (p.w && p.w.id === getOnlinePlayerId()) || (p.b && p.b.id === getOnlinePlayerId());
+            if (!alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
+              // Claim a seat atomically. Concurrent joiners must never overwrite each other.
+              let joinResult = 'missing';
+              const result = await roomRef.transaction(room => {
+                // Firebase may first invoke a transaction with an uncached null value.
+                // Returning undefined aborts before the server can supply the real room.
+                if (!room) { joinResult = 'missing'; return null; }
+                const seats = room.players || {};
+                if (room.status === 'closed' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
+                if ((seats.w && seats.w.id === getOnlinePlayerId()) || (seats.b && seats.b.id === getOnlinePlayerId())) {
+                  joinResult = 'player';
+                  return room;
+                }
+                // Only waiting rooms accept replacement players. Register a spectator
+                // in the same transaction so cleanup cannot delete their room first.
+                const seat = room.status === 'waiting' ? (!seats.w ? 'w' : !seats.b ? 'b' : null) : null;
+                if (!seat) {
+                  joinResult = 'spectator';
+                  return; // Spectators do not write to the room.
+                }
+                joinResult = 'player';
+                return { ...room, players: { ...seats, [seat]: { id: getOnlinePlayerId(), name, colorPreference: 'random', ready: false, lastSeen: firebaseNow() } } };
+              }, undefined, false);
+              data = result.snapshot.val();
+              if (!data || (!result.committed && joinResult !== 'spectator')) {
+                lsDel(LS_ROOM_KEY);
+                showToast('Room no longer exists');
+                return;
+              }
+              if (joinResult === 'missing') { showToast('Room closed or not found'); return; }
+              if (joinResult === 'spectator') { userColor = 's'; showToast('Room full or game in progress — joining as spectator'); }
+              p = data.players || {};
+            } else if (alreadyIn) {
+              // Renew the existing seat immediately, before subscribing.
+              const seat = (p.w && p.w.id === getOnlinePlayerId()) ? 'w' : 'b';
+              userColor = seat;
+              await roomRef.child('players/' + seat).transaction(current => {
+                if (!current || current.id !== getOnlinePlayerId()) return;
+                return { ...current, name, lastSeen: firebaseNow() };
+              }, undefined, false);
+            }
+            if (!alreadyIn && !(p.w?.id === getOnlinePlayerId() || p.b?.id === getOnlinePlayerId())) showToast('Joining as a read-only spectator');
+            if (p.w?.id === getOnlinePlayerId()) userColor = 'w';
+            else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
+            else userColor = 's';
+            onlineEpoch = data.epoch || 1;
+            onlineRoomStatus = data.status || 'active';
+            roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
+            if (data.timeControl) resetClocksFromControl(data.timeControl);
+            prevOnlinePlayerIds = new Set();
+            appliedOnlineMoveCount = 0;
+            initPosition();
+            subscribeRoom(code);
+            playSound('join');
+            showToast(`Joined room ${code}`);
+          } catch (e) {
+            showToast('Join failed: ' + (e.message || 'Check DB rules'));
+          }
+  
         } finally { chessRoomOpening = false; }
       }
 
