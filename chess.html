@@ -7115,7 +7115,7 @@
       }
 
       function classifyMove(lossCp) {
-        if (lossCp <= 12) return { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
+        if (lossCp <= 12) return { tag: 'best', label: 'Excellent', badge: '★', color: '#81b64c' };
         if (lossCp <= 55) return { tag: 'good', label: 'Good', badge: '✓', color: '#a7d17b' };
         if (lossCp <= 140) return { tag: 'inacc', label: 'Inaccuracy', badge: '?!', color: '#f6d365' };
         if (lossCp <= 290) return { tag: 'mistake', label: 'Mistake', badge: '?', color: '#f59e0b' };
@@ -7387,18 +7387,22 @@
             checkRun();
             if (analysisSide !== null && h.piece[0] !== analysisSide) return null;
             const played = reviewMoveUci(h), root = evals[i];
-            if (root.bestUci === played) { compared++; return [root, root]; }
-            // Opening-book moves do not contribute to accuracy or move-loss statistics.
-            if (isReviewBookMove(i)) { compared++; return [root, evals[i + 1]]; }
-            let best = root;
-            let forced = evals[i + 1];
-            const mover = h.piece[0];
-            const sign = mover === 'w' ? 1 : -1;
-            const loss = Math.max(0, sign * (best.score - forced.score));
-            const depth = loss >= 100 || best.mate !== null || forced.mate !== null ? criticalDepth : refinementDepth;
-            [best, forced] = await Promise.all([
-              reviewQuery(fens[i], depth, 2), reviewQuery(fens[i], depth, 2, played)
-            ]);
+            const mover = h.piece[0], sign = mover === 'w' ? 1 : -1;
+            // Book moves are excluded from accuracy, but still need a reliable best-move hint.
+            if (isReviewBookMove(i)) {
+              const bookRoot = await reviewQuery(fens[i], refinementDepth, 2);
+              checkRun(); compared++; return [bookRoot, evals[i + 1]];
+            }
+            const preliminaryLoss = Math.max(0, sign * (root.score - evals[i + 1].score));
+            const depth = preliminaryLoss >= 100 || root.mate !== null || evals[i + 1].mate !== null ? criticalDepth : refinementDepth;
+            let best = await reviewQuery(fens[i], depth, 2);
+            let forced = best.bestUci === played ? best : await reviewQuery(fens[i], depth, 2, played);
+            // A shallow scan can miss a serious error. Recheck newly discovered large losses.
+            const confirmedLoss = Math.max(0, sign * (best.score - forced.score));
+            if (depth < criticalDepth && (confirmedLoss >= 100 || best.mate !== null || forced.mate !== null)) {
+              best = await reviewQuery(fens[i], criticalDepth, 2);
+              forced = best.bestUci === played ? best : await reviewQuery(fens[i], criticalDepth, 2, played);
+            }
             checkRun();
             refinedMoves++;
             compared++;
@@ -7442,7 +7446,7 @@
             };
             recordGameAccuracy(gameResultText);
             renderAll();
-            showToast(`Stockfish review complete: ${refinedMoves} deeper checks.`);
+            showToast(`Game review complete: ${refinedMoves} deeper checks.`);
           }
         } catch (error) {
           showToast(epoch !== reviewRunEpoch ? 'Analysis paused. Completed positions are cached.' : 'Stockfish review interrupted');
