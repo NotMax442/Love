@@ -2804,7 +2804,7 @@
           <div id="friendsSignedIn" class="hidden" style="margin-top:8px;">
             <div style="font-size:11px;color:var(--muted)">Your friend code</div>
             <div style="display:flex;gap:6px;margin:4px 0 10px;"><input id="myFriendCode" readonly aria-label="Your friend code" style="min-width:0;flex:1;"><button id="copyFriendCode" type="button">Copy</button></div>
-            <div style="display:flex;gap:6px;"><input id="addFriendCode" maxlength="12" placeholder="Friend code" aria-label="Friend code" style="min-width:0;flex:1;"><button id="sendFriendRequest" type="button">Add</button></div>
+            <div style="display:flex;gap:6px;"><input id="addFriendCode" maxlength="18" placeholder="Friend code" aria-label="Friend code" style="min-width:0;flex:1;"><button id="sendFriendRequest" type="button">Add</button></div>
             <div id="friendMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:5px;"></div>
             <div id="friendRequestsList" style="margin-top:8px;"></div><div id="friendsList" style="max-height:180px;overflow:auto;"></div>
           </div>
@@ -10006,7 +10006,7 @@
         Object.entries(friendRequests).forEach(([uid,r])=>{
           if (!r || !['pending','accepted','declined'].includes(r.status)) return;
           if(r.status==='pending') req.append(friendRow('Request from '+r.name,[['Accept',()=>respondFriend(uid,r,true)],['Decline',()=>respondFriend(uid,r,false)]]));
-          else if(r.status==='accepted' && !friendEntries[uid]) req.append(friendRow('Accepted by '+r.name,[['Sync',()=>completeFriend(uid,r)]]));
+          else if(r.status==='accepted') req.append(friendRow('Accepted by '+r.name,[['Sync',()=>completeFriend(uid,r)]]));
         });
         if(!entries.length) list.append(friendRow('No friends yet.'));
         entries.forEach(([uid,name])=>list.append(friendRow(name,[['Remove',async()=>{if(!confirm('Remove '+name+' from your friends?'))return;const me=friendUser.uid;try{await fbDb.ref().update({['chessFriends/'+me+'/'+uid]:null,['chessFriends/'+uid+'/'+me]:null});friendStatus('Friend removed.');}catch(e){friendStatus('Could not remove friend: '+e.message);}}]])));
@@ -10045,22 +10045,55 @@
         try{
           const target=(await fbDb.ref('chessFriendCodes/'+code).once('value')).val();
           if(!target){friendStatus('Friend code not found.');return;}
-          if(target.uid===friendUser.uid || friendEntries[target.uid]){friendStatus('Already on your list or your own code.');return;}
+          if(target.uid===friendUser.uid){friendStatus('You cannot add yourself.');return;}
           const ref=fbDb.ref('chessFriendRequests/'+target.uid+'/'+friendUser.uid);
+          const prior=(await ref.once('value')).val();
+          if(prior?.status==='accepted'){
+            const profile=(await fbDb.ref('chessFriendProfiles/'+friendUser.uid).once('value')).val();
+            if(!profile?.name)throw new Error('Friend profile unavailable');
+            await fbDb.ref().update({['chessFriends/'+friendUser.uid+'/'+target.uid]:target.name,['chessFriends/'+target.uid+'/'+friendUser.uid]:profile.name});
+            friendStatus('Friend synchronized.');return;
+          }
           const result=await ref.transaction(v=>v || {name:(friendUser.displayName||'Player').slice(0,40),status:'pending',createdAt:Date.now()},undefined,false);
-          friendStatus(result.committed?'Request sent to '+target.name+'.':'Request already sent.');
+          if(result.committed) friendStatus('Request sent to '+target.name+'.');
+          else if(result.snapshot.val()?.status==='accepted') await retrySentFriend(target.uid,target.name);
+          else friendStatus('Request already sent.');
         }catch(e){friendStatus('Could not send request: '+e.message);}
+      }
+      async function retrySentFriend(uid,name) {
+        const me=friendUser?.uid;
+        if(!me)return;
+        try {
+          const profile=(await fbDb.ref('chessFriendProfiles/'+me).once('value')).val();
+          if(!profile?.name)throw new Error('Friend profile unavailable');
+          await fbDb.ref().update({
+            ['chessFriends/'+me+'/'+uid]:name,
+            ['chessFriends/'+uid+'/'+me]:profile.name
+          });
+          friendStatus('Friendship restored.');
+        } catch(e){friendStatus('Could not sync friend: '+e.message);}
       }
       async function respondFriend(uid,r,accept) {
         if(!friendUser || friendPending.has(uid))return; friendPending.add(uid);
         try{
           const ref=friendInboxRef.child(uid); const result=await ref.transaction(v=>v?.status==='pending'?{...v,status:accept?'accepted':'declined'}:undefined,undefined,false);
-          if(accept && result.committed)await fbDb.ref('chessFriends/'+friendUser.uid+'/'+uid).set(r.name);
+          if(accept && (result.committed || result.snapshot.val()?.status==='accepted'))await completeFriend(uid,{...result.snapshot.val(),status:'accepted'});
           if(!accept && result.committed)await ref.remove();
         }catch(e){friendStatus('Could not respond: '+e.message);}finally{friendPending.delete(uid);}
       }
       async function completeFriend(uid,r){
-        try{await fbDb.ref('chessFriends/'+friendUser.uid+'/'+uid).set(r.name);await friendInboxRef.child(uid).remove();}catch(e){friendStatus('Could not sync friend: '+e.message);}
+        if(!friendUser || r?.status!=='accepted')return;
+        const me=friendUser.uid;
+        try{
+          const profile=(await fbDb.ref('chessFriendProfiles/'+me).once('value')).val();
+          if(!profile?.name)throw new Error('Friend profile unavailable');
+          await fbDb.ref().update({
+            ['chessFriends/'+me+'/'+uid]:r.name,
+            ['chessFriends/'+uid+'/'+me]:profile.name,
+            ['chessFriendRequests/'+me+'/'+uid]:null
+          });
+          friendStatus('Friend added.');
+        }catch(e){friendStatus('Could not sync friend: '+e.message);}
       }
       friendEl('sendFriendRequest').addEventListener('click',sendFriend);
       friendEl('addFriendCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendFriend();}});
