@@ -4323,9 +4323,9 @@
             !room.players || !room.players[color] || room.players[color].id !== getOnlinePlayerId() ||
             color !== ((room.ply || 0) % 2 ? 'b' : 'w')) return;
           room.head = moveRef.key; room.ply = expectedPly;
-          if (room.clock) {
+          if (room.clock && room.timeControl && room.timeControl !== 'none') {
             const c = roomClockAt(room.clock, now);
-            if (room.timeControl !== 'none' && c[color] <= 0) return;
+            if (c[color] <= 0) return;
             if (expectedPly > 2) c[color] += parseTimeControl(room.timeControl).incMs;
             room.clock = { ...c, running: expectedPly >= 2 ? opp(color) : null, anchor: now };
           }
@@ -6010,6 +6010,9 @@
         const state = initial.val(), ps = state?.players || {};
         const terminalState = ['abandoned','timeout','resigned','draw','finished','closed'].includes(state?.status);
         const staleState = ['w','b'].filter(c => ps[c] && now - (leaseTime(ps[c]) || state.createdAt || now) >= ROOM_GRACE);
+        const expiredClock = state?.timeControl && state.timeControl !== 'none' && state.clock?.running && roomClockAt(state.clock, now)[state.clock.running] <= 0;
+        // Do not issue a write transaction for a healthy active room every five seconds.
+        if (state?.status === 'active' && !staleState.length && !expiredClock) return { committed: false, snapshot: initial };
         if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return ref.parent.remove().then(() => ({committed:true,snapshot:initial}));
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
@@ -6027,8 +6030,11 @@
           if (terminal) return undefined;
           if (current.status === 'active') {
             // A clock expiration takes priority over the disconnect deadline.
-            if (current.clock?.running && roomClockAt(current.clock, now)[current.clock.running] <= 0) {
-              return { ...current, status: 'timeout', winner: opp(current.clock.running), endedAt: now };
+            if (current.timeControl && current.timeControl !== 'none' && current.clock?.running && roomClockAt(current.clock, now)[current.clock.running] <= 0) {
+              const winner = opp(current.clock.running);
+              // Only the seated winner may claim a timeout under the rules.
+              if (current.players?.[winner]?.id !== getOnlinePlayerId()) return;
+              return { ...current, status: 'timeout', winner, endedAt: now };
             }
             if (!live.length) return undefined;
             if (stale.length) {
@@ -8539,9 +8545,9 @@
         const winnerColor = opp(loserColor);
         const winnerName = getPlayerDisplayName(winnerColor);
         if (mode === 'online' && onlineTransport === 'firebase') {
-          if (!roomRef || userColor !== winnerColor) return;
+          if (!roomRef || userColor !== winnerColor || activeTimeControl === 'none') return;
           transactRoom(room => {
-            if (room.status !== 'active' || room.clock?.running !== loserColor || room.players?.[winnerColor]?.id !== getOnlinePlayerId()) return;
+            if (room.status !== 'active' || !room.timeControl || room.timeControl === 'none' || room.clock?.running !== loserColor || room.players?.[winnerColor]?.id !== getOnlinePlayerId()) return;
             if (roomClockAt(room.clock, firebaseNow())[loserColor] > 0) return;
             room.status = 'timeout'; room.winner = winnerColor; room.endedAt = firebaseNow(); delete room.takebackRequest; delete room.drawRequest;
             return room;
@@ -9156,7 +9162,7 @@
             const result = await roomRef.transaction(room => {
               if (!room || room.status !== 'active' || room.players?.[role]?.id !== getOnlinePlayerId()) return;
               const now = firebaseNow();
-              if (room.clock?.running && roomClockAt(room.clock, now)[room.clock.running] <= 0) {
+              if (room.timeControl && room.timeControl !== 'none' && room.clock?.running && roomClockAt(room.clock, now)[room.clock.running] <= 0) {
                 return { ...room, status: 'timeout', winner: opp(room.clock.running), endedAt: now };
               }
               return { ...room, status: 'abandoned', winner: opp(role), abandonedColor: role, abandonedAt: now, endedAt: now };
@@ -9604,7 +9610,7 @@
             const entries = roomMovesForState(room), last = entries[entries.length - 1];
             if (!last || last.key !== lastEntry.key || (request.ply != null && request.ply !== entries.length)) return;
             room.head = last.val.parent || null; room.ply = entries.length - 1; delete room.takebackRequest;
-            if (last.val.clockBefore) room.clock = { ...last.val.clockBefore, running: entries.length - 1 >= 2 ? (entries.length - 1) % 2 ? 'b' : 'w' : null, anchor: firebaseNow() };
+            if (last.val.clockBefore && room.timeControl && room.timeControl !== 'none') room.clock = { ...last.val.clockBefore, running: entries.length - 1 >= 2 ? (entries.length - 1) % 2 ? 'b' : 'w' : null, anchor: firebaseNow() };
             return room;
           });
           if (!ok) { showToast('Takeback no longer valid'); return; }
