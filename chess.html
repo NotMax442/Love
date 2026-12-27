@@ -4044,7 +4044,7 @@
       const LS_LOCAL_W_KEY = 'live_chess_local_white_v1';
       const LS_LOCAL_B_KEY = 'live_chess_local_black_v1';
       const LS_STATS_KEY = 'live_chess_stats_v1';
-      const statsKey = () => currentAuthUser ? LS_STATS_KEY + '_' + currentAuthUser.uid : LS_STATS_KEY;
+      const statsKey = () => currentAuthUser && !currentAuthUser.isAnonymous ? LS_STATS_KEY + '_' + currentAuthUser.uid : LS_STATS_KEY;
       const LS_AUTO_SWITCH_KEY = 'live_chess_auto_switch_v1';
 
       function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -4060,6 +4060,8 @@
         return id;
       }
       const clientId = getClientId();
+      let firebasePlayerId = null;
+      const getOnlinePlayerId = () => onlineTransport === 'peerjs' ? clientId : (firebasePlayerId || clientId);
 
       // ---- Core Chess Engine ----
       let board = [];
@@ -4084,7 +4086,7 @@
       function saveHumanResume() {
         if (gameOver) { clearHumanResume(); return; }
         if (mode === 'online' && roomCode && onlineTransport === 'firebase' && onlineRoomStatus === 'active' && userColor !== 's') {
-          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'online', room: roomCode, player: clientId }));
+          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'online', room: roomCode, player: getOnlinePlayerId() }));
         } else if (mode === 'local' && localGameActive) {
           lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'local', moves: history.map(h => ({from:h.from,to:h.to,promo:h.promo||null})), clocks, timeControl:activeTimeControl, flipped }));
         }
@@ -4102,6 +4104,7 @@
       let gameAccId = 0;
       let accChartRange = 12;
       let currentAuthUser = null;
+      let chessAuthReady = null, chessGuestSignIn = null, chessRoomOpening = false, chessAccountChanging = false;
       let fbAuth = null;
       let authInitialized = false;
       let mySpectatorRef = null;
@@ -4143,7 +4146,8 @@
       let fbDb = null;
       let fbConfig = null;
       let roomCode = null;
-      let roomRef = null;
+      let roomRef = null, roomRootRef = null, firebaseMoveRecords = {};
+      const roomRoot = ref => ref.parent;
       let roomPlayers = { w: null, b: null };
       let appliedOnlineMoveCount = 0;
       let onlineEpoch = 0;
@@ -4158,12 +4162,12 @@
       let previousFirebaseRole = null;
 
       // Chat is scoped to the current online room, never to local or bot games.
-      let chatMessages = [], chatSeen = new Set(), chatUnread = 0, chatOpen = false, chatSending = false, chatPruning = false, chatFirebaseInitialized = false;
+      let chatMessages = [], chatSeen = new Set(), chatUnread = 0, chatOpen = false, chatSending = false, chatFirebaseInitialized = false;
       const chatEl = id => document.getElementById(id);
       const CHAT_COOLDOWN_MS = 1000;
       let chatCooldownUntil = 0, chatCooldownTimer = null;
       function resetRoomChat() {
-        chatMessages = []; chatSeen = new Set(); chatUnread = 0; chatOpen = false; chatSending = false; chatPruning = false; chatFirebaseInitialized = false;
+        chatMessages = []; chatSeen = new Set(); chatUnread = 0; chatOpen = false; chatSending = false; chatFirebaseInitialized = false;
         chatEl('roomChatInput').value = '';
         chatEl('roomChatMessages').replaceChildren();
         renderRoomChat();
@@ -4176,7 +4180,7 @@
         chatEl('roomChatChevron').textContent = chatOpen ? '▴' : '▾';
         chatEl('roomChatUnread').textContent = chatUnread > 99 ? '99+' : String(chatUnread);
         chatEl('roomChatUnread').classList.toggle('hidden', !chatUnread);
-        const canSend = userColor !== 's' && Boolean(roomPlayers[userColor] && roomPlayers[userColor].id === clientId && roomPlayers.w && roomPlayers.b) && (onlineTransport !== 'peerjs' || Boolean(p2pConn && p2pConn.open));
+        const canSend = userColor !== 's' && Boolean(roomPlayers[userColor] && roomPlayers[userColor].id === getOnlinePlayerId() && roomPlayers.w && roomPlayers.b) && (onlineTransport !== 'peerjs' || Boolean(p2pConn && p2pConn.open));
         chatEl('roomChatInput').disabled = !canSend || chatSending;
         const cooldownRemaining = Math.max(0, chatCooldownUntil - Date.now());
         chatEl('roomChatSend').disabled = !canSend || chatSending || cooldownRemaining > 0;
@@ -4188,8 +4192,8 @@
         const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
         box.replaceChildren();
         for (const m of chatMessages) {
-          const row = document.createElement('div'); row.className = 'room-chat-message' + (m.sender === clientId ? ' mine' : '');
-          const name = document.createElement('div'); name.className = 'room-chat-name'; name.textContent = m.sender === clientId ? 'You' : m.name;
+          const row = document.createElement('div'); row.className = 'room-chat-message' + (m.sender === getOnlinePlayerId() ? ' mine' : '');
+          const name = document.createElement('div'); name.className = 'room-chat-name'; name.textContent = m.sender === getOnlinePlayerId() ? 'You' : m.name;
           const body = document.createElement('div'); body.textContent = m.text;
           row.append(name, body); box.append(row);
         }
@@ -4199,7 +4203,7 @@
         if (!key || chatSeen.has(key) || !m || typeof m.text !== 'string' || !m.text.trim() || m.text.length > 200 || typeof m.name !== 'string' || typeof m.sender !== 'string') return;
         chatSeen.add(key); chatMessages.push({ sender:m.sender, name:m.name.slice(0,50), text:m.text });
         if (chatMessages.length > 50) chatMessages.shift();
-        if (!initial && !chatOpen && m.sender !== clientId) chatUnread++;
+        if (!initial && !chatOpen && m.sender !== getOnlinePlayerId()) chatUnread++;
         displayRoomChat(); renderRoomChat();
       }
       function syncRoomChat(data) {
@@ -4207,12 +4211,7 @@
         const initial = !chatFirebaseInitialized;
         for (const [key, m] of entries.slice(-50)) receiveRoomChat(key, m, initial);
         chatFirebaseInitialized = true;
-        // The room host bounds Firebase history. Updates are atomic at individual message paths.
-        if (data.hostId === clientId && entries.length > 50 && !chatPruning && roomRef) {
-          const ref = roomRef, updates = Object.fromEntries(entries.slice(0,-50).map(([key]) => [key,null]));
-          chatPruning = true;
-          ref.child('chat').update(updates).catch(error => console.warn('Chat pruning failed', error)).finally(() => { if (roomRef === ref) chatPruning = false; });
-        }
+        // Chat records are immutable; retention is handled only by trusted cleanup.
       }
       chatEl('roomChatToggle').addEventListener('click', () => {
         chatOpen = !chatOpen; if (chatOpen) { chatUnread = 0; chatEl('roomChatMessages').scrollTop = chatEl('roomChatMessages').scrollHeight; }
@@ -4222,8 +4221,8 @@
         e.preventDefault();
         const input = chatEl('roomChatInput'), text = input.value.trim();
         const slot = roomPlayers[userColor];
-        if (!text || text.length > 200 || chatSending || Date.now() < chatCooldownUntil || !roomCode || !slot || slot.id !== clientId || !roomPlayers.w || !roomPlayers.b) return;
-        const message = { sender:clientId, name:slot.name || 'Player', text };
+        if (!text || text.length > 200 || chatSending || Date.now() < chatCooldownUntil || !roomCode || !slot || slot.id !== getOnlinePlayerId() || !roomPlayers.w || !roomPlayers.b) return;
+        const message = { sender:getOnlinePlayerId(), name:slot.name || 'Player', text };
         const sendingRoom = roomCode;
         chatCooldownUntil = Date.now() + CHAT_COOLDOWN_MS;
         clearTimeout(chatCooldownTimer);
@@ -4232,11 +4231,11 @@
         try {
           if (onlineTransport === 'peerjs') {
             if (!p2pConn || !p2pConn.open) throw new Error('Disconnected');
-            const key = clientId + ':' + Date.now() + ':' + Math.random();
+            const key = getOnlinePlayerId() + ':' + Date.now() + ':' + Math.random();
             p2pConn.send({ type:'chat', key, message }); receiveRoomChat(key, message);
           } else {
             if (!roomRef) throw new Error('Disconnected');
-            await roomRef.child('chat').push(message);
+            await roomRoot(roomRef).child('chat').push(message);
           }
           if (roomCode === sendingRoom && input.value.trim() === text) input.value = '';
         } catch { if (roomCode === sendingRoom) showToast('Message not sent. Please try again.'); }
@@ -4250,7 +4249,7 @@
         firebaseOffsetRef = fbDb.ref('.info/serverTimeOffset');
         firebaseOffsetRef.on('value', snap => { const v = snap.val(); if (typeof v === 'number') { firebaseServerOffset = v; firebaseOffsetReady = true; } });
         firebaseConnectionRef.on('value', snap => {
-          if (snap.val() === true && roomRef && !roomHeartbeat) startRoomHeartbeat(roomRef);
+          if (snap.val() === true && roomRef && userColor !== 's' && !roomHeartbeat) startRoomHeartbeat(roomRef);
         });
       }
       function stopFirebaseMetadata() {
@@ -4283,39 +4282,56 @@
         initPosition();
       }
       function firebaseMutationFailed(message) {
+        const ref = roomRef, code = roomCode;
+        if (!ref || !code) return;
         showToast(message);
-        if (roomRef) roomRef.once('value').then(snap => {
+        ref.once('value').then(snap => {
+          // A rejected write can finish after the player has left or joined another room.
+          if (roomRef !== ref || roomCode !== code) return;
           const data = snap.val(); if (!data) return;
           resetFirebaseReplay(); onlineEpoch = data.epoch || 1;
-          roomRef.off('value'); subscribeRoom(roomCode);
+          roomRoot(ref).off('value'); subscribeRoom(code);
         }).catch(() => { });
       }
       async function transactRoom(mutator) {
         if (!roomRef) return false;
-        const result = await roomRef.transaction(room => room ? mutator(room) : undefined, undefined, false);
-        return result.committed;
+        const ref = roomRef;
+        // A cold Firebase transaction can first receive null. Return null rather
+        // than aborting so the SDK can retry against the actual server room.
+        const result = await ref.transaction(room => room ? mutator(room) : null, undefined, false);
+        return result.committed && result.snapshot.exists();
       }
       function sendFirebaseMove(m) {
         if (!roomRef || firebaseMovePending) return;
-        const expectedPly = history.length, epoch = onlineEpoch, color = userColor, now = firebaseNow();
-        const moveRef = roomRef.child('moves').push();
+        const expectedPly = history.length, epoch = onlineEpoch, color = userColor;
+        const finalResult = gameOver ? { winner: gameWinnerColor, reason: gameResultText } : null;
+        const moveRef = roomRoot(roomRef).child('moves').push();
         firebaseMovePending = true;
-        transactRoom(room => {
-          const moves = sortedRoomMoves(room.moves);
-          if (room.status !== 'active' || room.epoch !== epoch || moves.length !== expectedPly - 1 ||
-            !room.players || !room.players[color] || room.players[color].id !== clientId ||
-            color !== (moves.length % 2 ? 'b' : 'w')) return;
-          const move = { from: m.from, to: m.to, promo: m.promo || null, by: clientId, ts: now, ply: expectedPly };
-          room.moves = { ...room.moves, [moveRef.key]: move };
-          if (room.clock) {
+        roomRef.once('value').then(stateSnap => {
+          const state = stateSnap.val();
+          if (!state || state.status !== 'active' || state.epoch !== epoch || (state.ply || 0) !== expectedPly - 1) throw new Error('Stale move');
+          // Capture the clock after the state read, not before a potentially slow network request.
+          // Firebase resolves the move timestamp on the server for the rules and other clients.
+          const now = firebaseNow();
+          const record = { from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
+          if (state.clock) record.clockBefore = roomClockAt(state.clock, now);
+          return moveRef.set(record).then(() => { firebaseMoveRecords[moveRef.key] = record; return transactRoom(room => {
+          // State carries the authoritative sequence pointer. Do not depend on the root
+          // listener's local move cache being warm during a transaction retry.
+          if (room.status !== 'active' || room.epoch !== epoch || (room.ply || 0) !== expectedPly - 1 ||
+            (room.head || null) !== (state.head || null) ||
+            !room.players || !room.players[color] || room.players[color].id !== getOnlinePlayerId() ||
+            color !== ((room.ply || 0) % 2 ? 'b' : 'w')) return;
+          room.head = moveRef.key; room.ply = expectedPly;
+          if (room.clock && room.timeControl && room.timeControl !== 'none') {
             const c = roomClockAt(room.clock, now);
-            if (room.timeControl !== 'none' && c[color] <= 0) return;
-            move.clockBefore = c;
+            if (c[color] <= 0) return;
             if (expectedPly > 2) c[color] += parseTimeControl(room.timeControl).incMs;
             room.clock = { ...c, running: expectedPly >= 2 ? opp(color) : null, anchor: now };
           }
+          if (finalResult) { room.status = 'finished'; room.winner = finalResult.winner; room.resultReason = finalResult.reason; room.endedAt = now; }
           return room;
-        }).then(ok => { if (!ok) firebaseMutationFailed('Move rejected: room state changed. Resynchronizing.'); })
+        }); }); }).then(ok => { if (!ok) firebaseMutationFailed('Move rejected: room state changed. Resynchronizing.'); })
           .catch(() => firebaseMutationFailed('Move sync failed. Resynchronizing.'))
           .finally(() => { firebaseMovePending = false; });
       }
@@ -4731,7 +4747,7 @@
         }
         if (mode === 'online' && !opts.fromRemote) {
           if (onlineTransport === 'peerjs' && p2pConn && p2pConn.open) {
-            p2pConn.send({ type: 'move', from: m.from, to: m.to, promo: m.promo || null, by: clientId, ts: Date.now() });
+            p2pConn.send({ type: 'move', from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: Date.now() });
           } else if (roomRef) {
             sendFirebaseMove(m);
           }
@@ -5770,7 +5786,7 @@
       function onlineVsKey() { return 'online:' + onlineTransport + ':' + roomCode + ':' + onlineEpoch; }
       function updateOnlineDisplayName(rawName) {
         if (mode !== 'online' || !roomCode) return;
-        const color = ['w','b'].find(c => roomPlayers[c]?.id === clientId);
+        const color = ['w','b'].find(c => roomPlayers[c]?.id === getOnlinePlayerId());
         if (!color) return;
         const name = (rawName.trim() || 'Player').slice(0, 20);
         if (roomPlayers[color].name === name) return;
@@ -5779,12 +5795,12 @@
         if (onlineTransport === 'peerjs') {
           if (p2pConn?.open) {
             if (p2pIsHost) p2pConn.send({ type:'settings', players:roomPlayers, settingsRevision:waitingSettingsRevision });
-            else p2pConn.send({ type:'playerName', id:clientId, name });
+            else p2pConn.send({ type:'playerName', id:getOnlinePlayerId(), name });
           }
         } else if (roomRef) {
           const ref = roomRef;
           ref.child('players/' + color).transaction(seat => {
-            if (!seat || seat.id !== clientId || seat.name === name) return;
+            if (!seat || seat.id !== getOnlinePlayerId() || seat.name === name) return;
             return { ...seat, name };
           }, undefined, false).catch(error => console.warn('Name sync failed', error));
         }
@@ -5821,7 +5837,7 @@
       function isRoomHost() {
         if (mode !== 'online' || !roomCode) return false;
         if (onlineTransport === 'peerjs') return p2pIsHost;
-        return Boolean(roomHostId && roomHostId === clientId);
+        return Boolean(roomHostId && roomHostId === getOnlinePlayerId());
       }
 
       function openNamePrompt(onSaved, cancelLabel = 'Cancel', okLabel = 'Join Room') {
@@ -5879,7 +5895,7 @@
             nameEl.classList.add('empty');
           }
           const tags = [];
-          if (slot && slot.id === clientId) tags.push('<span class="roster-badge you">You</span>');
+          if (slot && slot.id === getOnlinePlayerId()) tags.push('<span class="roster-badge you">You</span>');
           if (slot && roomHostId && slot.id === roomHostId) tags.push('<span class="roster-badge host">Host</span>');
           badgesEl.innerHTML = tags.join('');
         };
@@ -5902,7 +5918,7 @@
         const hostSlot = [wSlot, bSlot].find(p => p && p.id === roomHostId);
         const guestSlot = [wSlot, bSlot].find(p => p && p.id !== roomHostId);
         const guestReady = Boolean(guestSlot && guestSlot.ready);
-        const mySlot = [wSlot, bSlot].find(p => p && p.id === clientId);
+        const mySlot = [wSlot, bSlot].find(p => p && p.id === getOnlinePlayerId());
         const roomColorSel = document.getElementById('roomColorSelect');
         if (roomColorSel && hostSlot) {
           const pref = hostSlot.colorPreference || 'random';
@@ -5948,13 +5964,22 @@
       }
 
       // Presence leases: retain player seats for reconnect, but expire abandoned rooms.
-      const ROOM_GRACE = 10 * 60 * 1000;
-      let roomHeartbeat = null, roomCleanupBusy = false;
+      const ROOM_GRACE = 3 * 60 * 1000;
+      const ROOM_HEARTBEAT = 15000;
+      const ROOM_CHECK = 5000;
+      let roomHeartbeat = null, roomExpiryTimer = null, roomCleanupBusy = false;
       const leaseTime = entry => entry && (entry.lastSeen || entry.ts || 0);
+      function roomMovesForState(state, records = firebaseMoveRecords) {
+        const out = [], seen = new Set(); let key = state?.head || null;
+        while (key) { if (seen.has(key)) return []; seen.add(key); const val = records[key]; if (!val || val.epoch !== state.epoch) return []; out.push({ key, val }); key = val.parent || null; }
+        out.reverse(); return out.length === (state?.ply || 0) ? out : [];
+      }
       const leaseAlive = (entry, now) => !!entry && now - leaseTime(entry) < ROOM_GRACE;
       function stopRoomHeartbeat() {
         if (roomHeartbeat) clearInterval(roomHeartbeat);
         roomHeartbeat = null;
+        if (roomExpiryTimer) clearInterval(roomExpiryTimer);
+        roomExpiryTimer = null;
       }
       function startRoomHeartbeat(ref) {
         stopRoomHeartbeat();
@@ -5964,101 +5989,91 @@
           try {
             if (userColor === 'w' || userColor === 'b') {
               await ref.child('players/' + userColor).transaction(seat => {
-                if (!seat || seat.id !== clientId) return;
+                if (!seat || seat.id !== getOnlinePlayerId()) return;
                 return { ...seat, lastSeen: now };
               }, undefined, false);
-            } else if (userColor === 's') {
-              await ref.child('spectators/' + clientId).set({ ts: now });
             }
           } catch (error) { console.warn('Room heartbeat/cleanup failed', error); }
         };
-        roomHeartbeat = setInterval(beat, 30000);
+        roomHeartbeat = setInterval(beat, ROOM_HEARTBEAT);
+        roomExpiryTimer = setInterval(() => {
+          if (roomRef !== ref || !firebaseOffsetReady || userColor === 's' || roomCleanupBusy) return;
+          roomCleanupBusy = true;
+          expireRoom(ref).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
+        }, ROOM_CHECK);
         beat();
       }
       async function expireRoom(ref) {
         const initial = await ref.once('value');
         if (!initial.exists()) return { committed: false, snapshot: initial };
         const now = firebaseNow();
+        const state = initial.val(), ps = state?.players || {};
+        const terminalState = ['abandoned','timeout','resigned','draw','finished','closed'].includes(state?.status);
+        const staleState = ['w','b'].filter(c => ps[c] && now - (leaseTime(ps[c]) || state.createdAt || now) >= ROOM_GRACE);
+        const expiredClock = state?.timeControl && state.timeControl !== 'none' && state.clock?.running && roomClockAt(state.clock, now)[state.clock.running] <= 0;
+        // Do not issue a write transaction for a healthy active room every five seconds.
+        if (state?.status === 'active' && !staleState.length && !expiredClock) return { committed: false, snapshot: initial };
+        if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return ref.parent.remove().then(() => ({committed:true,snapshot:initial}));
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
           // Firebase can retry with the server value instead of aborting early.
+          // Returning null lets Firebase retry a cold transaction against the server state.
           if (!current) return null;
-          const players = current.players || {}, spectators = current.spectators || {};
-          // Legacy rooms without player timestamps get a grace period from creation.
-          const isLive = p => !!p && now - (leaseTime(p) || current.createdAt || now) < ROOM_GRACE;
-          const nextSpectators = Object.fromEntries(Object.entries(spectators).filter(([,p]) => isLive(p)));
-          const nextPlayers = Object.fromEntries(Object.entries(players).filter(([,p]) => isLive(p)));
-          const oldPlayers = Object.values(players).filter(Boolean);
-          const remaining = Object.values(nextPlayers);
-          const stalePlayer = remaining.length !== oldPlayers.length;
-          if (!remaining.length && !Object.keys(nextSpectators).length) return null;
-          // Never replace a timed-out player midgame: the original move authors
-          // must remain stable. Close the abandoned match instead of stranding
-          // the connected opponent or assigning a stranger their seat.
-          const abandoned = current.status === 'abandoned' ||
-            (!remaining.length && stalePlayer) ||
-            (current.status === 'active' && (stalePlayer || !players.w || !players.b));
-          const nextHost = remaining.some(p => p.id === current.hostId) ? current.hostId : (remaining[0]?.id || null);
-          if (!abandoned && !stalePlayer && Object.keys(nextSpectators).length === Object.keys(spectators).length && nextHost === current.hostId) return;
-          if (current.status === 'abandoned' && !stalePlayer && Object.keys(nextSpectators).length === Object.keys(spectators).length && nextHost === current.hostId) return;
-          return { ...current, players: nextPlayers, spectators: nextSpectators, hostId: nextHost,
-            ...(abandoned ? { status: 'abandoned' } : {}) };
+          const players = current.players || {};
+          const present = c => players[c] && now - (leaseTime(players[c]) || current.createdAt || now) < ROOM_GRACE;
+          const live = ['w', 'b'].filter(present);
+          const stale = ['w', 'b'].filter(c => players[c] && !present(c));
+          const terminal = ['abandoned', 'timeout', 'resigned', 'draw', 'finished', 'closed'].includes(current.status);
+          // Finished rooms are removed once either player's lease expires.
+          // Keep the result available while either player can still reconnect. Once both
+          // leases have expired and the result has been visible for 30 seconds, clean up.
+          if (terminal) return undefined;
+          if (current.status === 'active') {
+            // A clock expiration takes priority over the disconnect deadline.
+            if (current.timeControl && current.timeControl !== 'none' && current.clock?.running && roomClockAt(current.clock, now)[current.clock.running] <= 0) {
+              const winner = opp(current.clock.running);
+              // Only the seated winner may claim a timeout under the rules.
+              if (current.players?.[winner]?.id !== getOnlinePlayerId()) return;
+              return { ...current, status: 'timeout', winner, endedAt: now };
+            }
+            if (!live.length) return undefined;
+            if (stale.length) {
+              return { ...current, status: 'abandoned', winner: live[0],
+                abandonedColor: stale[0], abandonedAt: now, endedAt: now };
+            }
+            return undefined;
+          }
+          // Waiting rooms have no result; remove expired seats and transfer host.
+          if (!live.length) return undefined;
+          if (!stale.length) return undefined;
+          const nextPlayers = { ...players };
+          stale.forEach(c => { delete nextPlayers[c]; });
+          return { ...current, players: nextPlayers, hostId: nextPlayers[live[0]].id };
         }, undefined, false);
         return result;
       }
 
-      // Seat-level cleanup works even when Firebase rules reject writes at the room root.
-      async function removeFirebasePresence(ref, role, wasHost) {
-        if (role === 's') {
-          await ref.child('spectators/' + clientId).remove();
-        } else if (role === 'w' || role === 'b') {
-        const seatRef = ref.child('players/' + role);
-        // Prime the transaction cache. A transaction callback can initially receive
-        // null even when the remote seat exists; aborting on that null left players stuck.
-        const seatBefore = await seatRef.once('value');
-        if (seatBefore.exists() && seatBefore.val().id === clientId) {
-          const result = await seatRef.transaction(seat => {
-            if (seat === null || (seat && seat.id === clientId)) return null;
-            return; // Never delete a seat claimed by another player.
-          }, undefined, false);
-          if (!result.committed && result.snapshot.val()?.id === clientId) {
-            throw new Error('Could not release your player seat');
-          }
+      // Release the waiting seat and transfer host ownership in one transaction.
+      async function removeFirebasePresence(ref, role, wasHost, departingId = getOnlinePlayerId()) {
+        if (role !== 'w' && role !== 'b') return { deleted: false };
+        const stateSnap = await ref.once('value');
+        const state = stateSnap.val();
+        if (state?.status === 'waiting' && state.players?.[role]?.id === departingId && Object.values(state.players || {}).filter(Boolean).length === 1) { await ref.parent.remove(); return {deleted:true}; }
+        const result = await ref.transaction(current => {
+          if (!current) return null;
+          if (current.status !== 'waiting' || current.players?.[role]?.id !== departingId) return;
+          const players = { ...current.players };
+          delete players[role];
+          const remaining = Object.values(players).filter(Boolean);
+          if (!remaining.length) return null;
+          const hostStillPresent = remaining.some(p => p.id === current.hostId);
+          return { ...current, players, hostId: hostStillPresent ? current.hostId : remaining[0].id };
+        }, undefined, false);
+        if (!result.committed && result.snapshot.val()?.status === 'waiting' &&
+            result.snapshot.val()?.players?.[role]?.id === departingId) {
+          throw new Error('Could not release your player seat');
         }
-        }
-
-        const snapshot = await ref.once('value');
-        const room = snapshot.val();
-        if (!room) return { deleted: true };
-        const remaining = Object.values(room.players || {}).filter(Boolean);
-        if (wasHost) {
-          // Host transfer must be based on current seats, not the earlier snapshot.
-          await ref.transaction(current => {
-            if (!current || (current.hostId && current.hostId !== clientId)) return;
-            const live = Object.values(current.players || {}).filter(Boolean);
-            if (!live.length) return;
-            return { ...current, hostId: live[0].id };
-          }, undefined, false);
-        }
-        if (remaining.length || Object.keys(room.spectators || {}).length) {
-          const expired = await expireRoom(ref);
-          return { deleted: !expired.snapshot.exists() };
-        }
-
-        // Recheck atomically: never delete a room that acquired a new player.
-        try {
-          const result = await ref.transaction(current => {
-            if (!current) return;
-            if (Object.values(current.players || {}).some(Boolean) || Object.keys(current.spectators || {}).length) return;
-            return null;
-          }, undefined, false);
-          return { deleted: result.committed || !result.snapshot.exists() };
-        } catch (error) {
-          // The room remains in Firebase and consumes storage. Surface the exact
-          // permission error rather than reporting a successful cleanup.
-          console.warn('Empty room deletion failed', ref.key, error);
-          throw error;
-        }
+        return { deleted: !result.snapshot.exists() };
       }
 
       function detachRoom(clearSaved = true, cleanPresence = true) {
@@ -6066,23 +6081,24 @@
         stopRoomHeartbeat();
         const departingRef = onlineTransport === 'firebase' ? roomRef : null;
         const departingRole = userColor;
-        const departingWasHost = roomHostId === clientId;
+        const departingWasHost = roomHostId === getOnlinePlayerId();
         const departingSpectator = mySpectatorRef;
-        if (departingRef) { try { departingRef.off(); } catch { } }
+        if (departingRef) { try { roomRoot(departingRef).off(); } catch { } }
         let cleanup = Promise.resolve({ deleted: false });
         if (departingSpectator) {
           mySpectatorRef = null;
         }
         if (departingRef && cleanPresence) {
-          cleanup = cleanup.then(() => removeFirebasePresence(departingRef, departingRole, departingWasHost));
+          const departingId = getOnlinePlayerId();
+          cleanup = cleanup.then(() => removeFirebasePresence(departingRef, departingRole, departingWasHost, departingId));
         }
         stopFirebaseMetadata();
         appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
         spectatorCount = 0;
         if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); }
         if (roomRef) {
-          try { roomRef.off(); } catch { }
-          roomRef = null;
+          try { roomRoot(roomRef).off(); } catch { }
+          roomRef = null; roomRootRef = null; firebaseMoveRecords = {};
         }
         if (p2pConn) { try { p2pConn.close(); } catch { } p2pConn = null; }
         if (p2pPeer) { try { p2pPeer.destroy(); } catch { } p2pPeer = null; }
@@ -6109,21 +6125,25 @@
       function subscribeRoom(code) {
         resetRoomChat();
         roomCode = code;
-        roomRef = fbDb.ref('rooms/' + code);
+        roomRootRef = fbDb.ref('roomsV2/' + code);
+        roomRef = roomRootRef.child('state');
         startFirebaseMetadata();
-        startRoomHeartbeat(roomRef);
+        if (userColor === 'w' || userColor === 'b') startRoomHeartbeat(roomRef);
         document.getElementById('activeRoomCode').textContent = code;
         document.getElementById('lobbyView').classList.add('hidden');
         document.getElementById('activeRoomCard').classList.remove('hidden');
         document.getElementById('connDot').className = 'conn-dot ok';
         document.getElementById('connLabel').textContent = 'Live Room';
 
-        roomRef.on('value', snap => {
-          const data = snap.val();
-          if (!data || data.status === 'closed' || data.status === 'abandoned') {
-            const abandoned = data?.status === 'abandoned';
+        roomRootRef.on('value', snap => {
+          const raw = snap.val();
+          const data = raw ? { ...raw.state, chat: raw.chat || {} } : null;
+          if (raw) firebaseMoveRecords = raw.moves || {};
+          if (data) data.moves = Object.fromEntries(roomMovesForState(data).map(e => [e.key,e.val]));
+          if (!data || data.status === 'closed') {
+            const abandoned = false;
             detachRoom(true, !!data).catch(error => console.warn('Room cleanup failed', error));
-            showToast(abandoned ? 'Match ended: a player did not reconnect within 10 minutes.' : 'Room closed or not found');
+            showToast('Room closed or not found');
             renderAll();
             return;
           }
@@ -6132,7 +6152,7 @@
           const stale = (data.status === 'active' && (!data.players?.w || !data.players?.b)) ||
             [...Object.values(data.players || {}), ...Object.values(data.spectators || {})]
               .some(p => p && (leaseTime(p) || data.createdAt) && now - (leaseTime(p) || data.createdAt) >= ROOM_GRACE);
-          if (stale && !roomCleanupBusy) {
+          if (stale && userColor !== 's' && !roomCleanupBusy) {
             roomCleanupBusy = true;
             expireRoom(roomRef).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
           }
@@ -6153,7 +6173,7 @@
             const p = roomPlayers[c];
             if (p && p.id) {
               curIds.add(p.id);
-              if (prevOnlinePlayerIds.size > 0 && !prevOnlinePlayerIds.has(p.id) && p.id !== clientId) {
+              if (prevOnlinePlayerIds.size > 0 && !prevOnlinePlayerIds.has(p.id) && p.id !== getOnlinePlayerId()) {
                 showToast(`${p.name || 'A player'} joined as ${c === 'w' ? 'White' : 'Black'}!`);
                 playSound('join');
               }
@@ -6168,12 +6188,12 @@
           }
 
           // Assign role
-          if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
-          else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
+          if (roomPlayers.w && roomPlayers.w.id === getOnlinePlayerId()) userColor = 'w';
+          else if (roomPlayers.b && roomPlayers.b.id === getOnlinePlayerId()) userColor = 'b';
           else userColor = 's';
 
           if (onlineRoomStatus === 'active' && userColor !== 's') saveHumanResume();
-          else clearHumanResume();
+          else if (!gameOver && onlineRoomStatus !== 'abandoned') clearHumanResume();
 
           // Preserve a manual board flip until role or game epoch changes.
           const epoch = data.epoch || 1;
@@ -6182,7 +6202,7 @@
           }
           previousFirebaseRole = userColor;
           if (onlineRoomStatus === 'active' && !(Object.keys(data.moves || {}).length) && ((prevStatus === 'waiting') || (prevEpoch && epoch !== prevEpoch))) showVsIntro(onlineVsKey());
-          onlineMoveEntries = sortedRoomMoves(data.moves);
+          onlineMoveEntries = roomMovesForState(data);
           const moveArr = onlineMoveEntries.map(e => e.val);
           const prefixChanged = appliedOnlineKeys.some((key, i) => onlineMoveEntries[i]?.key !== key);
           if (epoch !== onlineEpoch || moveArr.length < appliedOnlineMoveCount || prefixChanged || appliedOnlineMoveCount < 0) {
@@ -6206,7 +6226,7 @@
             const isLast = appliedOnlineMoveCount + 1 === moveArr.length;
             // The sender already applied this exact optimistic move. Acknowledge it, do not apply twice.
             const localSnap = history[appliedOnlineMoveCount];
-            if (rm.by === clientId && history.length === appliedOnlineMoveCount + 1 && localSnap &&
+            if (rm.by === getOnlinePlayerId() && history.length === appliedOnlineMoveCount + 1 && localSnap &&
               localSnap.from === rm.from && localSnap.to === rm.to && (localSnap.promo || null) === (rm.promo || null) &&
               (rm.ply == null || rm.ply === appliedOnlineMoveCount + 1)) {
               appliedOnlineKeys.push(entry.key); appliedOnlineMoveCount++; playedNew = true; continue;
@@ -6221,7 +6241,7 @@
             }
             if (match) {
               const movingPiece = board[match.from];
-              const isRemoteDrop = rm.by === clientId && lastDropMove && lastDropMove.from === match.from && lastDropMove.to === match.to;
+              const isRemoteDrop = rm.by === getOnlinePlayerId() && lastDropMove && lastDropMove.from === match.from && lastDropMove.to === match.to;
               if (!wasInitialSync && isLast && !isRemoteDrop) {
                 lastRemoteAnim = { piece: movingPiece, from: match.from, to: match.to, castle: match.castle || null, captured: board[match.ep ? rcToSq(sqToR(match.from), sqToC(match.to)) : match.to], capturedSq: match.ep ? rcToSq(sqToR(match.from), sqToC(match.to)) : match.to };
               }
@@ -6243,7 +6263,7 @@
           if (tb && tb.from && !gameOver && userColor !== 's') {
             const isNew = !pendingTakeback || pendingTakeback.ts !== tb.ts;
             pendingTakeback = tb;
-            if (tb.from !== clientId) {
+            if (tb.from !== getOnlinePlayerId()) {
               document.getElementById('takebackDesc').textContent = `${tb.fromName || 'Your opponent'} wants to take back the last move.`;
               tbOverlay.classList.add('open');
               if (isNew) playSound('check');
@@ -6251,7 +6271,7 @@
               tbOverlay.classList.remove('open');
             }
           } else {
-            if (pendingTakeback && !tb && moveArr.length >= appliedOnlineMoveCount && pendingTakeback.from === clientId && !gameOver) {
+            if (pendingTakeback && !tb && moveArr.length >= appliedOnlineMoveCount && pendingTakeback.from === getOnlinePlayerId() && !gameOver) {
               showToast('Takeback declined');
             }
             pendingTakeback = null;
@@ -6264,7 +6284,7 @@
           if (dr && dr.from && !gameOver && userColor !== 's') {
             const isNewDr = !pendingDraw || pendingDraw.ts !== dr.ts;
             pendingDraw = dr;
-            if (dr.from !== clientId) {
+            if (dr.from !== getOnlinePlayerId()) {
               document.getElementById('drawOfferDesc').textContent = `${dr.fromName || 'Your opponent'} offered a draw.`;
               drOverlay.classList.add('open');
               if (isNewDr) playSound('check');
@@ -6272,11 +6292,18 @@
               drOverlay.classList.remove('open');
             }
           } else {
-            if (pendingDraw && !dr && data.status !== 'draw' && pendingDraw.from === clientId && !gameOver) {
+            if (pendingDraw && !dr && data.status !== 'draw' && pendingDraw.from === getOnlinePlayerId() && !gameOver) {
               showToast('Draw offer declined');
             }
             pendingDraw = null;
             drOverlay.classList.remove('open');
+          }
+
+          // Board-derived result persisted with the final move, including for spectators and reconnects.
+          if (data.status === 'finished' && !gameOver) {
+            gameOver = true; gameWinnerColor = data.winner || null;
+            gameResultText = data.resultReason || 'Game finished.';
+            showGameOverModal(gameResultText);
           }
 
           // Remote draw agreement
@@ -6299,9 +6326,18 @@
 
           // Live spectator count
           const specObj = data.spectators || {};
-          spectatorCount = Object.values(specObj).filter(p => leaseAlive(p, firebaseNow())).length;
+          spectatorCount = 0; // Read-only spectators do not publish presence.
 
           // Remote timeout
+          if (data.status === 'abandoned' && !gameOver) {
+            gameOver = true;
+            gameWinnerColor = data.winner || null;
+            const winner = getPlayerDisplayName(data.winner || 'w');
+            gameResultText = `${winner} wins by abandonment.`;
+            if (!wasInitialSync) playSound('gameover');
+            showGameOverModal(gameResultText);
+          }
+
           if (data.status === 'timeout' && !gameOver) {
             gameOver = true;
             gameWinnerColor = data.winner || null;
@@ -6345,7 +6381,7 @@
           if (!fbDb) { resolve(999); return; }
           const cutoff = Date.now() - 2 * 3600 * 1000;
           const timer = setTimeout(() => resolve(0), 2500);
-          fbDb.ref('rooms').orderByChild('status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
+          fbDb.ref('roomsV2').orderByChild('state/status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
             .then(snap => {
               clearTimeout(timer);
               resolve(snap.numChildren());
@@ -6359,7 +6395,7 @@
         conn.on('open', () => {
           document.getElementById('connDot').className = 'conn-dot ok';
           document.getElementById('connLabel').textContent = 'P2P Connected';
-          conn.send({ type: 'hello', id: clientId, name: myName });
+          conn.send({ type: 'hello', id: getOnlinePlayerId(), name: myName });
           if (p2pIsHost) {
             conn.send({ type: 'sync', players: roomPlayers, epoch: onlineEpoch, status: onlineRoomStatus, timeControl: activeTimeControl, hostId: roomHostId, settingsRevision: waitingSettingsRevision });
           }
@@ -6368,7 +6404,7 @@
         conn.on('data', msg => {
           if (!msg || typeof msg !== 'object') return;
           if (msg.type === 'chat') {
-            const opponent = Object.values(roomPlayers).find(p => p && p.id !== clientId);
+            const opponent = Object.values(roomPlayers).find(p => p && p.id !== getOnlinePlayerId());
             if (opponent && msg.message && msg.message.sender === opponent.id && typeof msg.key === 'string') receiveRoomChat(msg.key, { ...msg.message, name: opponent.name || 'Friend' });
           } else if (msg.type === 'hello') {
             if (p2pIsHost) {
@@ -6386,8 +6422,8 @@
             waitingSettingsRevision = msg.settingsRevision || 0;
             if (msg.status) onlineRoomStatus = msg.status;
             if (msg.timeControl) resetClocksFromControl(msg.timeControl);
-            if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
-            else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
+            if (roomPlayers.w && roomPlayers.w.id === getOnlinePlayerId()) userColor = 'w';
+            else if (roomPlayers.b && roomPlayers.b.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
             flipped = userColor === 'b';
             if (prevSt === 'waiting' && onlineRoomStatus === 'active') {
@@ -6400,12 +6436,12 @@
             waitingSettingsRevision = msg.settingsRevision || 0;
             if (msg.players) roomPlayers = msg.players;
             if (msg.timeControl && msg.timeControl !== activeTimeControl) resetClocksFromControl(msg.timeControl);
-            if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
-            else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
+            if (roomPlayers.w && roomPlayers.w.id === getOnlinePlayerId()) userColor = 'w';
+            else if (roomPlayers.b && roomPlayers.b.id === getOnlinePlayerId()) userColor = 'b';
             flipped = userColor === 'b';
             renderAll();
           } else if (msg.type === 'playerName' && p2pIsHost) {
-            const guest = [roomPlayers.w, roomPlayers.b].find(p => p && p.id === msg.id && p.id !== clientId);
+            const guest = [roomPlayers.w, roomPlayers.b].find(p => p && p.id === msg.id && p.id !== getOnlinePlayerId());
             if (guest && typeof msg.name === 'string' && msg.name.trim()) {
               guest.name = msg.name.trim().slice(0, 20);
               if (p2pConn?.open) p2pConn.send({ type:'settings', players:roomPlayers, settingsRevision:waitingSettingsRevision });
@@ -6440,21 +6476,21 @@
               showGameOverModal(gameResultText);
             }
           } else if (msg.type === 'rematch_request') {
-            if (gameOver && msg.request?.epoch === onlineEpoch && msg.request.from !== clientId && Object.values(roomPlayers).some(p => p?.id === msg.request.from) && !pendingRematch) { syncRematchOffer(msg.request); renderAll(); }
+            if (gameOver && msg.request?.epoch === onlineEpoch && msg.request.from !== getOnlinePlayerId() && Object.values(roomPlayers).some(p => p?.id === msg.request.from) && !pendingRematch) { syncRematchOffer(msg.request); renderAll(); }
           } else if (msg.type === 'rematch_cancel') {
             if (pendingRematch && pendingRematch.from === msg.request?.from && pendingRematch.ts === msg.request?.ts && pendingRematch.epoch === msg.request?.epoch) {
               syncRematchOffer(null); renderAll(); showToast('Rematch request cancelled.');
             }
           } else if (msg.type === 'rematch_response') {
             const r = pendingRematch;
-            if (r && rematchSeconds(r) > 0 && r.from === clientId && msg.request?.from === r.from && msg.request?.ts === r.ts && msg.request?.epoch === r.epoch) {
+            if (r && rematchSeconds(r) > 0 && r.from === getOnlinePlayerId() && msg.request?.from === r.from && msg.request?.ts === r.ts && msg.request?.epoch === r.epoch) {
               if (msg.accept) applyPeerRematch(r); else { syncRematchOffer(null); renderAll(); showToast('Rematch declined.'); }
             }
-          } else if (msg.type === 'rematch' && pendingRematch?.from === clientId) {
+          } else if (msg.type === 'rematch' && pendingRematch?.from === getOnlinePlayerId()) {
             roomPlayers = msg.players || { w: roomPlayers.b, b: roomPlayers.w };
             onlineRoomStatus = 'active';
-            if (roomPlayers.w && roomPlayers.w.id === clientId) userColor = 'w';
-            else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
+            if (roomPlayers.w && roomPlayers.w.id === getOnlinePlayerId()) userColor = 'w';
+            else if (roomPlayers.b && roomPlayers.b.id === getOnlinePlayerId()) userColor = 'b';
             flipped = userColor === 'b';
             onlineEpoch = msg.epoch || (onlineEpoch + 1);
             pendingTakeback = null;
@@ -6548,12 +6584,12 @@
         onlineTransport = 'peerjs';
         waitingSettingsRevision = 0;
         onlineRoomStatus = 'waiting';
-        roomHostId = clientId;
+        roomHostId = getOnlinePlayerId();
         p2pIsHost = true;
         roomCode = code;
         roomPlayers = { w: null, b: null };
-        roomPlayers[hostColor] = { id: clientId, name, colorPreference: hostPreference, ready: false };
-        prevOnlinePlayerIds = new Set([clientId]);
+        roomPlayers[hostColor] = { id: getOnlinePlayerId(), name, colorPreference: hostPreference, ready: false };
+        prevOnlinePlayerIds = new Set([getOnlinePlayerId()]);
         userColor = hostColor;
         flipped = hostColor === 'b';
         onlineEpoch = 1;
@@ -6592,7 +6628,7 @@
         p2pIsHost = false;
         roomCode = code;
         roomPlayers = { w: null, b: null };
-        prevOnlinePlayerIds = new Set([clientId]);
+        prevOnlinePlayerIds = new Set([getOnlinePlayerId()]);
         onlineEpoch = 1;
         initPosition();
         playSound('join');
@@ -6616,6 +6652,7 @@
       }
 
       async function createOnlineRoom() {
+        if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         if (navigator.onLine === false) {
           showToast('You are offline — connect to create a room');
           return;
@@ -6624,57 +6661,64 @@
           createP2PRoom('Firebase offline');
           return;
         }
-        const activeCount = await countActiveFirebaseRooms();
-        if (activeCount >= FIREBASE_GAME_THRESHOLD) {
-          createP2PRoom(`High traffic (${activeCount}+ games)`);
-          return;
-        }
-        onlineTransport = 'firebase';
-        const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
-        lsSet(LS_NAME_KEY, name);
-        const hostPreference = document.getElementById('onlineSideSelect').value;
-        const hostColor = resolveSetupColor(hostPreference);
-        const players = { w: null, b: null };
-        players[hostColor] = { id: clientId, name, colorPreference: hostPreference, ready: false, lastSeen: firebaseNow() };
-        userColor = hostColor;
-        flipped = hostColor === 'b';
+        chessRoomOpening = true;
         try {
-          const tc = document.getElementById('onlineTimeSelect').value;
-          resetClocksFromControl(tc);
-          onlineRoomStatus = 'waiting';
-          roomHostId = clientId;
-          prevOnlinePlayerIds = new Set([clientId]);
-          let code, ref, created = false;
-          const roomData = {
-            createdAt: firebaseNow(),
-            epoch: 1,
-            status: 'waiting',
-            hostId: clientId,
-            settingsRevision: 0,
-            timeControl: tc,
-            clock: { w: clocks.w, b: clocks.b, running: null, anchor: firebaseNow() },
-            players
-          };
-          for (let attempt = 0; attempt < 8; attempt++) {
-            code = genRoomCode(); ref = fbDb.ref('rooms/' + code);
-            // Prime the cache so an existing room cannot be mistaken for an empty one.
-            const existing = await ref.once('value');
-            if (existing.exists()) continue;
-            const claim = await ref.transaction(current => current === null ? roomData : undefined, undefined, false);
-            if (claim.committed) { created = true; break; }
+          try { await ensureChessRoomAuth(); }
+          catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
+          const activeCount = await countActiveFirebaseRooms();
+          if (activeCount >= FIREBASE_GAME_THRESHOLD) {
+            createP2PRoom(`High traffic (${activeCount}+ games)`);
+            return;
           }
-          if (!created) throw new Error('Could not reserve a unique room code');
-          onlineEpoch = 1;
-          appliedOnlineMoveCount = 0;
-          initPosition();
-          subscribeRoom(code);
-          showToast(`Room ${code} created — share the link to invite!`);
-        } catch (e) {
-          createP2PRoom('Server busy');
-        }
+          onlineTransport = 'firebase';
+          const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
+          lsSet(LS_NAME_KEY, name);
+          const hostPreference = document.getElementById('onlineSideSelect').value;
+          const hostColor = resolveSetupColor(hostPreference);
+          const players = { w: null, b: null };
+          players[hostColor] = { id: getOnlinePlayerId(), name, colorPreference: hostPreference, ready: false, lastSeen: firebaseNow() };
+          userColor = hostColor;
+          flipped = hostColor === 'b';
+          try {
+            const tc = document.getElementById('onlineTimeSelect').value;
+            resetClocksFromControl(tc);
+            onlineRoomStatus = 'waiting';
+            roomHostId = getOnlinePlayerId();
+            prevOnlinePlayerIds = new Set([getOnlinePlayerId()]);
+            let code, ref, created = false;
+            const roomData = {
+              createdAt: firebaseNow(),
+              epoch: 1,
+              status: 'waiting',
+              hostId: getOnlinePlayerId(),
+              settingsRevision: 0,
+              timeControl: tc,
+              clock: { w: clocks.w, b: clocks.b, running: null, anchor: firebaseNow() },
+              players
+            };
+            for (let attempt = 0; attempt < 8; attempt++) {
+              code = genRoomCode(); ref = fbDb.ref('roomsV2/' + code);
+              // Prime the cache so an existing room cannot be mistaken for an empty one.
+              const existing = await ref.once('value');
+              if (existing.exists()) continue;
+              const claim = await ref.transaction(current => current === null ? {state:{...roomData,ply:0}} : undefined, undefined, false);
+              if (claim.committed) { created = true; break; }
+            }
+            if (!created) throw new Error('Could not reserve a unique room code');
+            onlineEpoch = 1;
+            appliedOnlineMoveCount = 0;
+            initPosition();
+            subscribeRoom(code);
+            showToast(`Room ${code} created — share the link to invite!`);
+          } catch (e) {
+            createP2PRoom('Server busy');
+          }
+  
+        } finally { chessRoomOpening = false; }
       }
 
       async function joinOnlineRoom(rawCode, skipNamePrompt = false) {
+        if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         const code = (rawCode || document.getElementById('joinCodeInput').value).trim().toUpperCase();
         if (!code || code.length < 4) { showToast('Enter a valid room code'); return; }
         const savedLocalName = (lsGet(LS_NAME_KEY) || '').trim();
@@ -6692,74 +6736,85 @@
           showToast('Firebase unavailable — use a P2P- room code');
           return;
         }
-        onlineTransport = 'firebase';
-        const name = typedName || savedLocalName || 'Player 2';
-        lsSet(LS_NAME_KEY, name);
+        chessRoomOpening = true;
         try {
-          const roomRef = fbDb.ref('rooms/' + code);
-          await expireRoom(roomRef);
-          const snap = await roomRef.once('value');
-          let data = snap.val();
-          if (!data || data.status === 'closed' || data.status === 'abandoned' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
-          let p = data.players || {};
-          const alreadyIn = (p.w && p.w.id === clientId) || (p.b && p.b.id === clientId);
-          if (!alreadyIn) {
-            // Claim a seat atomically. Concurrent joiners must never overwrite each other.
-            let joinResult = 'missing';
-            const result = await roomRef.transaction(room => {
-              // Firebase may first invoke a transaction with an uncached null value.
-              // Returning undefined aborts before the server can supply the real room.
-              if (!room) { joinResult = 'missing'; return null; }
-              const seats = room.players || {};
-              if (room.status === 'closed' || room.status === 'abandoned' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
-              if ((seats.w && seats.w.id === clientId) || (seats.b && seats.b.id === clientId)) {
-                joinResult = 'player';
-                return room;
-              }
-              // Only waiting rooms accept replacement players. Register a spectator
-              // in the same transaction so cleanup cannot delete their room first.
-              const seat = room.status === 'waiting' ? (!seats.w ? 'w' : !seats.b ? 'b' : null) : null;
-              if (!seat) {
-                joinResult = 'spectator';
-                return { ...room, spectators: { ...(room.spectators || {}), [clientId]: { ts: firebaseNow() } } };
-              }
-              joinResult = 'player';
-              return { ...room, players: { ...seats, [seat]: { id: clientId, name, colorPreference: 'random', ready: false, lastSeen: firebaseNow() } } };
-            }, undefined, false);
-            data = result.snapshot.val();
-            if (!data || !result.committed) {
-              lsDel(LS_ROOM_KEY);
-              showToast('Room no longer exists');
-              return;
-            }
-            if (joinResult === 'missing') { showToast('Room closed or not found'); return; }
-            if (joinResult === 'spectator') { userColor = 's'; showToast('Room full or game in progress — joining as spectator'); }
-            p = data.players || {};
-          } else {
-            // Renew the existing seat immediately, before subscribing.
-            const seat = (p.w && p.w.id === clientId) ? 'w' : 'b';
-            userColor = seat;
-            await roomRef.child('players/' + seat).transaction(current => {
-              if (!current || current.id !== clientId) return;
-              return { ...current, name, lastSeen: firebaseNow() };
-            }, undefined, false);
+          try { await ensureChessRoomAuth(); }
+          catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
+          if (skipNamePrompt && humanResume?.mode === 'online' && humanResume.room === code && humanResume.player !== firebasePlayerId) {
+            clearHumanResume(); showToast('Saved room belongs to a different Firebase session'); return;
           }
-          if (p.w?.id === clientId) userColor = 'w';
-          else if (p.b?.id === clientId) userColor = 'b';
-          else userColor = 's';
-          onlineEpoch = data.epoch || 1;
-          onlineRoomStatus = data.status || 'active';
-          roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
-          if (data.timeControl) resetClocksFromControl(data.timeControl);
-          prevOnlinePlayerIds = new Set();
-          appliedOnlineMoveCount = 0;
-          initPosition();
-          subscribeRoom(code);
-          playSound('join');
-          showToast(`Joined room ${code}`);
-        } catch (e) {
-          showToast('Join failed: ' + (e.message || 'Check DB rules'));
-        }
+          onlineTransport = 'firebase';
+          const name = typedName || savedLocalName || 'Player 2';
+          lsSet(LS_NAME_KEY, name);
+          try {
+            const roomRootRef = fbDb.ref('roomsV2/' + code);
+            const roomRef = roomRootRef.child('state');
+            await expireRoom(roomRef);
+            const snap = await roomRef.once('value');
+            let data = snap.val();
+            if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
+            let p = data.players || {};
+            const alreadyIn = (p.w && p.w.id === getOnlinePlayerId()) || (p.b && p.b.id === getOnlinePlayerId());
+            if (!alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
+              // Claim a seat atomically. Concurrent joiners must never overwrite each other.
+              let joinResult = 'missing';
+              const result = await roomRef.transaction(room => {
+                // Firebase may first invoke a transaction with an uncached null value.
+                // Returning undefined aborts before the server can supply the real room.
+                if (!room) { joinResult = 'missing'; return null; }
+                const seats = room.players || {};
+                if (room.status === 'closed' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
+                if ((seats.w && seats.w.id === getOnlinePlayerId()) || (seats.b && seats.b.id === getOnlinePlayerId())) {
+                  joinResult = 'player';
+                  return room;
+                }
+                // Only waiting rooms accept replacement players. Register a spectator
+                // in the same transaction so cleanup cannot delete their room first.
+                const seat = room.status === 'waiting' ? (!seats.w ? 'w' : !seats.b ? 'b' : null) : null;
+                if (!seat) {
+                  joinResult = 'spectator';
+                  return; // Spectators do not write to the room.
+                }
+                joinResult = 'player';
+                return { ...room, players: { ...seats, [seat]: { id: getOnlinePlayerId(), name, colorPreference: 'random', ready: false, lastSeen: firebaseNow() } } };
+              }, undefined, false);
+              data = result.snapshot.val();
+              if (!data || (!result.committed && joinResult !== 'spectator')) {
+                lsDel(LS_ROOM_KEY);
+                showToast('Room no longer exists');
+                return;
+              }
+              if (joinResult === 'missing') { showToast('Room closed or not found'); return; }
+              if (joinResult === 'spectator') { userColor = 's'; showToast('Room full or game in progress — joining as spectator'); }
+              p = data.players || {};
+            } else if (alreadyIn) {
+              // Renew the existing seat immediately, before subscribing.
+              const seat = (p.w && p.w.id === getOnlinePlayerId()) ? 'w' : 'b';
+              userColor = seat;
+              await roomRef.child('players/' + seat).transaction(current => {
+                if (!current || current.id !== getOnlinePlayerId()) return;
+                return { ...current, name, lastSeen: firebaseNow() };
+              }, undefined, false);
+            }
+            if (!alreadyIn && !(p.w?.id === getOnlinePlayerId() || p.b?.id === getOnlinePlayerId())) showToast('Joining as a read-only spectator');
+            if (p.w?.id === getOnlinePlayerId()) userColor = 'w';
+            else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
+            else userColor = 's';
+            onlineEpoch = data.epoch || 1;
+            onlineRoomStatus = data.status || 'active';
+            roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
+            if (data.timeControl) resetClocksFromControl(data.timeControl);
+            prevOnlinePlayerIds = new Set();
+            appliedOnlineMoveCount = 0;
+            initPosition();
+            subscribeRoom(code);
+            playSound('join');
+            showToast(`Joined room ${code}`);
+          } catch (e) {
+            showToast('Join failed: ' + (e.message || 'Check DB rules'));
+          }
+  
+        } finally { chessRoomOpening = false; }
       }
 
       // ---- UI Rendering ----
@@ -7298,7 +7353,7 @@
 
           if (mode === 'online' && roomCode) {
             const slot = roomPlayers[color];
-            const isMe = slot && slot.id === clientId;
+            const isMe = slot && slot.id === getOnlinePlayerId();
             const pName = slot ? slot.name : 'Waiting...';
             nm.textContent = pName;
             av.textContent = slot ? pName.charAt(0).toUpperCase() : '?';
@@ -7363,8 +7418,8 @@
           const cName = turn === 'w' ? 'White' : 'Black';
           const turnName = getPlayerDisplayName(turn);
           if (userColor === 's') txt.textContent = `Spectating · ${turnName} (${cName}) to move`;
-          else if (pendingTakeback && pendingTakeback.from === clientId) txt.textContent = 'Waiting for takeback reply…';
-          else if (pendingDraw && pendingDraw.from === clientId) txt.textContent = 'Waiting for draw reply…';
+          else if (pendingTakeback && pendingTakeback.from === getOnlinePlayerId()) txt.textContent = 'Waiting for takeback reply…';
+          else if (pendingDraw && pendingDraw.from === getOnlinePlayerId()) txt.textContent = 'Waiting for draw reply…';
           else if (queuedPremove.length) txt.textContent = `${queuedPremove.length} premove${queuedPremove.length === 1 ? '' : 's'} queued (right-click to cancel)`;
           else if (mode === 'local' && !localGameActive) txt.textContent = 'Enter player names & press Play';
           else if (mode === 'local') {
@@ -7385,7 +7440,7 @@
         if (reviewRematchBtn) {
           reviewRematchBtn.classList.toggle('hidden', !(gameOver && (mode !== 'online' || (roomCode && userColor !== 's'))));
           reviewRematchBtn.disabled = !canRequestRematch() || rematchPending;
-          reviewRematchBtn.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === clientId ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
+          reviewRematchBtn.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === getOnlinePlayerId() ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
         }
         const persistentRematch = document.getElementById('persistentRematchBtn');
         if (persistentRematch && reviewRematchBtn) {
@@ -7537,7 +7592,7 @@
         document.querySelectorAll('#botChoices .bot-choice').forEach(card => card.setAttribute('aria-pressed', String(card.dataset.level === level)));
         const modalRematch = document.getElementById('rematchBtn');
         modalRematch.disabled = !canRequestRematch() || rematchPending;
-        modalRematch.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === clientId ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
+        modalRematch.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === getOnlinePlayerId() ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
         renderBoard();
         renderAnnotations();
         renderPlayerBars();
@@ -7599,7 +7654,7 @@
         undoBtnEl.disabled = isOnline ? !canTakeback : (!matchStarted || aiThinking);
         const undoLabel = undoBtnEl.querySelector('.action-label');
         if (undoLabel && undoLabel.nodeType === 3) {
-          undoLabel.textContent = isOnline ? (pendingTakeback && pendingTakeback.from === clientId ? 'Requested…' : 'Takeback') : 'Undo';
+          undoLabel.textContent = isOnline ? (pendingTakeback && pendingTakeback.from === getOnlinePlayerId() ? 'Requested…' : 'Takeback') : 'Undo';
           undoBtnEl.title = undoBtnEl.getAttribute('aria-label') = undoLabel.textContent;
         }
 
@@ -7616,7 +7671,7 @@
         const drawBtnEl = document.getElementById('drawBtn');
         if (drawBtnEl) {
           drawBtnEl.classList.toggle('hidden', !showResign);
-          const drawWaiting = isOnline && pendingDraw && pendingDraw.from === clientId;
+          const drawWaiting = isOnline && pendingDraw && pendingDraw.from === getOnlinePlayerId();
           drawBtnEl.disabled = !showResign || (isOnline && Boolean(pendingDraw));
           drawBtnEl.textContent = drawWaiting ? 'Offered…' : 'Draw';
         }
@@ -8108,7 +8163,7 @@
         return { bot: { w: 0, l: 0, d: 0 }, online: { w: 0, l: 0, d: 0 }, accHistory: [] };
       }
       function pushStatsToCloud(s) {
-        if (!currentAuthUser || !fbDb) return;
+        if (!currentAuthUser || currentAuthUser.isAnonymous || !fbDb) return;
         const payload = {
           name: (document.getElementById('playerNameInput').value.trim() || currentAuthUser.displayName || 'Player'),
           stats: {
@@ -8126,7 +8181,7 @@
       const ARCHIVE_GUEST = 'chess_game_history_v1_guest';
       let archiveCloudRef = null, archiveCloudHandler = null, archiveViewing = null, archivePly = -1;
       let archiveSavedId = null, archiveSavedLength = -1, archiveSavedDeep = false;
-      const archiveKey = () => currentAuthUser ? 'chess_game_history_v1_' + currentAuthUser.uid : ARCHIVE_GUEST;
+      const archiveKey = () => currentAuthUser && !currentAuthUser.isAnonymous ? 'chess_game_history_v1_' + currentAuthUser.uid : ARCHIVE_GUEST;
       function readArchive() {
         try { const a = JSON.parse(lsGet(archiveKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
       }
@@ -8490,11 +8545,11 @@
         const winnerColor = opp(loserColor);
         const winnerName = getPlayerDisplayName(winnerColor);
         if (mode === 'online' && onlineTransport === 'firebase') {
-          if (!roomRef || userColor !== winnerColor) return;
+          if (!roomRef || userColor !== winnerColor || activeTimeControl === 'none') return;
           transactRoom(room => {
-            if (room.status !== 'active' || room.clock?.running !== loserColor || room.players?.[winnerColor]?.id !== clientId) return;
+            if (room.status !== 'active' || !room.timeControl || room.timeControl === 'none' || room.clock?.running !== loserColor || room.players?.[winnerColor]?.id !== getOnlinePlayerId()) return;
             if (roomClockAt(room.clock, firebaseNow())[loserColor] > 0) return;
-            room.status = 'timeout'; room.winner = winnerColor; delete room.takebackRequest; delete room.drawRequest;
+            room.status = 'timeout'; room.winner = winnerColor; room.endedAt = firebaseNow(); delete room.takebackRequest; delete room.drawRequest;
             return room;
           }).catch(() => { });
           return;
@@ -8506,7 +8561,7 @@
           if (onlineTransport === 'peerjs') {
             if (p2pConn && p2pConn.open) p2pConn.send({ type: 'timeout', winner: winnerColor });
           } else if (roomRef) {
-            roomRef.update({ status: 'timeout', winner: winnerColor, takebackRequest: null, drawRequest: null }).catch(() => { });
+            roomRef.update({ status: 'timeout', winner: winnerColor, endedAt: firebaseNow(), takebackRequest: null, drawRequest: null }).catch(() => { });
           }
         }
         playSound('gameover');
@@ -8678,7 +8733,7 @@
         const request = pendingRematch;
         if (!request) return;
         const seconds = rematchSeconds(request);
-        const outgoing = request.from === clientId;
+        const outgoing = request.from === getOnlinePlayerId();
         const label = outgoing ? `Cancel rematch (${seconds}s)` : `Rematch requested (${seconds}s)`;
         for (const id of ['rematchBtn', 'reviewRematchBtn', 'persistentRematchBtn']) {
           const button = document.getElementById(id);
@@ -8704,7 +8759,7 @@
         const previous = pendingRematch;
         pendingRematch = request && request.epoch === onlineEpoch && userColor !== 's' ? request : null;
         const overlay = document.getElementById('rematchOfferOverlay');
-        if (pendingRematch && pendingRematch.from !== clientId && gameOver && rematchSeconds(pendingRematch) > 0) {
+        if (pendingRematch && pendingRematch.from !== getOnlinePlayerId() && gameOver && rematchSeconds(pendingRematch) > 0) {
           overlay.classList.add('open');
           if (!previous || previous.ts !== pendingRematch.ts) playSound('rematch');
         } else overlay.classList.remove('open');
@@ -8714,7 +8769,7 @@
       }
       async function cancelRematch() {
         const request = pendingRematch;
-        if (!request || request.from !== clientId || rematchPending) return;
+        if (!request || request.from !== getOnlinePlayerId() || rematchPending) return;
         rematchPending = true; renderAll();
         try {
           if (onlineTransport === 'peerjs') {
@@ -8723,7 +8778,7 @@
           } else {
             const ok = await transactRematchRoom(room => {
               const current = room.rematchRequest;
-              if (!current || current.from !== clientId || current.ts !== request.ts || current.epoch !== request.epoch) return;
+              if (!current || current.from !== getOnlinePlayerId() || current.ts !== request.ts || current.epoch !== request.epoch) return;
               delete room.rematchRequest; return room;
             });
             if (!ok) throw new Error('Rematch request is no longer available.');
@@ -8734,7 +8789,7 @@
       }
       function applyPeerRematch(request) {
         if (request.swap) roomPlayers = { w: roomPlayers.b, b: roomPlayers.w };
-        if (roomPlayers.w?.id === clientId) userColor = 'w'; else if (roomPlayers.b?.id === clientId) userColor = 'b';
+        if (roomPlayers.w?.id === getOnlinePlayerId()) userColor = 'w'; else if (roomPlayers.b?.id === getOnlinePlayerId()) userColor = 'b';
         flipped = userColor === 'b'; onlineEpoch++; onlineRoomStatus = 'active';
         syncRematchOffer(null); pendingTakeback = null; pendingDraw = null;
         document.getElementById('rematchOfferOverlay').classList.remove('open');
@@ -8744,7 +8799,7 @@
       }
       async function respondRematch(accept) {
         const request = pendingRematch;
-        if (!request || request.from === clientId || !gameOver || rematchPending || rematchSeconds(request) === 0) return;
+        if (!request || request.from === getOnlinePlayerId() || !gameOver || rematchPending || rematchSeconds(request) === 0) return;
         rematchPending = true; renderAll();
         if (onlineTransport === 'peerjs') {
           if (!p2pConn?.open) { rematchPending = false; renderAll(); showToast('Opponent is disconnected.'); return; }
@@ -8755,12 +8810,12 @@
         try {
           const ok = await transactRematchRoom(room => {
             const current = room.rematchRequest;
-            if ((room.epoch || 1) !== request.epoch || !current || rematchSeconds(current) === 0 || current.from !== request.from || current.ts !== request.ts || current.epoch !== request.epoch || current.from === clientId || !Object.values(room.players || {}).some(p => p?.id === clientId) || room.status === 'waiting' || (room.status === 'active' && sortedRoomMoves(room.moves).length !== history.length)) return;
+            if ((room.epoch || 1) !== request.epoch || !current || rematchSeconds(current) === 0 || current.from !== request.from || current.ts !== request.ts || current.epoch !== request.epoch || current.from === getOnlinePlayerId() || !Object.values(room.players || {}).some(p => p?.id === getOnlinePlayerId()) || room.status === 'waiting' || (room.status === 'active' && (room.ply || 0) !== history.length)) return;
             delete room.rematchRequest;
             if (accept) {
               room.epoch = request.epoch + 1; room.status = 'active';
               if (current.swap) room.players = { w: room.players.b, b: room.players.w };
-              delete room.winner; delete room.resignedName; delete room.drawReason; delete room.moves;
+              delete room.winner; delete room.resignedName; delete room.drawReason; room.head = null; room.ply = 0;
               delete room.takebackRequest; delete room.drawRequest;
               const base = parseTimeControl(room.timeControl).baseMs;
               room.clock = { w: base, b: base, running: null, anchor: firebaseNow() };
@@ -8784,8 +8839,8 @@
           const myName = document.getElementById('playerNameInput').value.trim() || 'Player';
           const hostPlayer = Object.values(roomPlayers).find(p => p?.id === roomHostId);
           const swap = hostPlayer?.colorPreference ? hostPlayer.colorPreference === 'random' : !!autoSwitchColors;
-          const request = { from: clientId, fromName: myName, epoch, swap, ts: rematchNow() };
-          const isPlayer = players => Object.values(players || {}).some(p => p?.id === clientId);
+          const request = { from: getOnlinePlayerId(), fromName: myName, epoch, swap, ts: rematchNow() };
+          const isPlayer = players => Object.values(players || {}).some(p => p?.id === getOnlinePlayerId());
           if (onlineTransport === 'peerjs') {
             if (!p2pConn || !p2pConn.open) { rematchPending = false; renderAll(); showToast('Opponent is disconnected.'); return; }
             p2pConn.send({ type: 'rematch_request', request });
@@ -8796,7 +8851,7 @@
           }
           if (!roomRef) { rematchPending = false; renderAll(); showToast('Room is not connected.'); return; }
           transactRematchRoom(room => {
-            if ((room.epoch || 1) !== epoch || room.status === 'waiting' || (room.status === 'active' && sortedRoomMoves(room.moves).length !== finishedPly) || (room.rematchRequest && rematchSeconds(room.rematchRequest) > 0) || !isPlayer(room.players) || !room.players?.w || !room.players?.b) return;
+            if ((room.epoch || 1) !== epoch || room.status === 'waiting' || (room.status === 'active' && (room.ply || 0) !== finishedPly) || (room.rematchRequest && rematchSeconds(room.rematchRequest) > 0) || !isPlayer(room.players) || !room.players?.w || !room.players?.b) return;
             room.rematchRequest = request;
             return room;
           }).then(ok => { if (ok) showToast('Rematch request sent.'); else showToast('Rematch request was not sent: room state changed.'); })
@@ -8920,7 +8975,7 @@
         if (isActiveOnlineGame()) {
           const msg = onlineTransport === 'peerjs'
             ? `You're in a PeerJS match (${roomCode}). Leaving drops the direct connection and ends this game.`
-            : `You're currently in room ${roomCode}. Leaving now won't delete the room, so you can rejoin with the code.`;
+            : `You're currently in room ${roomCode}. Leaving an active Firebase match will count as abandonment.`;
           showConfirm(
             'Leave live match?',
             msg,
@@ -9102,13 +9157,29 @@
         const btn = document.getElementById('leaveRoomBtn');
         btn.disabled = true;
         try {
-          await detachRoom();
+          if (onlineTransport === 'firebase' && roomRef && (userColor === 'w' || userColor === 'b') && !gameOver) {
+            const role = userColor;
+            const result = await roomRef.transaction(room => {
+              if (!room || room.status !== 'active' || room.players?.[role]?.id !== getOnlinePlayerId()) return;
+              const now = firebaseNow();
+              if (room.timeControl && room.timeControl !== 'none' && room.clock?.running && roomClockAt(room.clock, now)[room.clock.running] <= 0) {
+                return { ...room, status: 'timeout', winner: opp(room.clock.running), endedAt: now };
+              }
+              return { ...room, status: 'abandoned', winner: opp(role), abandonedColor: role, abandonedAt: now, endedAt: now };
+            }, undefined, false);
+            if (result.committed && result.snapshot.val()?.status === 'abandoned') {
+              gameOver = true; gameWinnerColor = result.snapshot.val().winner;
+              showGameOverModal(`${getPlayerDisplayName(gameWinnerColor)} wins by abandonment.`);
+            }
+          }
+          await detachRoom(true, onlineRoomStatus === 'waiting');
           showToast('Left room');
         } catch (error) {
           showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
         } finally {
           btn.disabled = false;
-          initPosition(); renderAll();
+          if (!roomRef) initPosition();
+          renderAll();
         }
       });
       document.getElementById('copyCodeBtn').addEventListener('click', () => {
@@ -9195,12 +9266,12 @@
           renderAll();
         } else if (roomRef) {
           transactRoom(room => {
-            if (room.hostId !== clientId || room.status !== 'waiting') return;
+            if (room.hostId !== getOnlinePlayerId() || room.status !== 'waiting') return;
             room.players = clearGuestReady(room.players || {});
             room.settingsRevision = (room.settingsRevision || 0) + 1;
             // Apply the host's color assignment without dropping a concurrently joined guest.
             if (players) {
-              const pref = [players.w, players.b].find(p => p?.id === clientId)?.colorPreference;
+              const pref = [players.w, players.b].find(p => p?.id === getOnlinePlayerId())?.colorPreference;
               if (pref) room.players = assignHostRoomColor(room.players, pref, room.hostId);
             }
             room.timeControl = tc;
@@ -9231,11 +9302,11 @@
       if (roomColorSelectEl) {
         roomColorSelectEl.addEventListener('change', e => {
           if (!isRoomHost() || onlineRoomStatus !== 'waiting') return;
-          const host = [roomPlayers.w, roomPlayers.b].find(p => p?.id === clientId);
+          const host = [roomPlayers.w, roomPlayers.b].find(p => p?.id === getOnlinePlayerId());
           if (!host || host.colorPreference === e.target.value) return;
-          const updated = assignHostRoomColor(clearGuestReady(roomPlayers), e.target.value, clientId);
+          const updated = assignHostRoomColor(clearGuestReady(roomPlayers), e.target.value, getOnlinePlayerId());
           if (onlineTransport === 'peerjs') {
-            userColor = updated.w?.id === clientId ? 'w' : 'b';
+            userColor = updated.w?.id === getOnlinePlayerId() ? 'w' : 'b';
             flipped = userColor === 'b';
           }
           broadcastWaitingSettings(updated, activeTimeControl);
@@ -9244,7 +9315,7 @@
       const guestReadyBtnEl = document.getElementById('guestReadyBtn');
       if (guestReadyBtnEl) guestReadyBtnEl.addEventListener('click', async () => {
         if (isRoomHost() || onlineRoomStatus !== 'waiting') return;
-        const guest = [roomPlayers.w, roomPlayers.b].find(p => p?.id === clientId);
+        const guest = [roomPlayers.w, roomPlayers.b].find(p => p?.id === getOnlinePlayerId());
         if (!guest) return;
         updateReadyCooldownRoom();
         if (Date.now() < readyCooldownUntil) return;
@@ -9256,13 +9327,13 @@
         if (onlineTransport === 'peerjs') {
           if (!p2pConn?.open) return;
           guest.ready = ready;
-          p2pConn.send({ type: 'ready', id: clientId, ready, settingsRevision: confirmedRevision });
+          p2pConn.send({ type: 'ready', id: getOnlinePlayerId(), ready, settingsRevision: confirmedRevision });
           renderRoomWaitingUI();
         } else if (roomRef) {
           try {
             await transactRoom(room => {
               if (room.status !== 'waiting' || (room.settingsRevision || 0) !== confirmedRevision) return;
-              const p = [room.players?.w, room.players?.b].find(p => p?.id === clientId && p.id !== room.hostId);
+              const p = [room.players?.w, room.players?.b].find(p => p?.id === getOnlinePlayerId() && p.id !== room.hostId);
               if (!p) return;
               p.ready = ready;
               return room;
@@ -9287,7 +9358,7 @@
             renderAll();
           } else if (roomRef) {
             transactRoom(room => {
-              if (room.hostId !== clientId || room.status !== 'waiting' || !room.players?.w || !room.players?.b || ![room.players.w, room.players.b].find(p => p.id !== room.hostId)?.ready) return;
+              if (room.hostId !== getOnlinePlayerId() || room.status !== 'waiting' || !room.players?.w || !room.players?.b || ![room.players.w, room.players.b].find(p => p.id !== room.hostId)?.ready) return;
               const base = parseTimeControl(tc).baseMs;
               room.status = 'active'; room.timeControl = tc;
               room.clock = { w: base, b: base, running: null, anchor: firebaseNow() };
@@ -9399,7 +9470,7 @@
       document.getElementById('modalNewGameBtn').addEventListener('click', startNewGame);
       function handleRematchClick() {
         if (rematchPending) return;
-        if (pendingRematch?.from === clientId) { cancelRematch(); return; }
+        if (pendingRematch?.from === getOnlinePlayerId()) { cancelRematch(); return; }
         if (pendingRematch) {
           if (rematchSeconds(pendingRematch) > 0) document.getElementById('rematchOfferOverlay').classList.add('open');
           else expireRematch(pendingRematch);
@@ -9534,12 +9605,12 @@
         try {
           const request = pendingTakeback;
           const ok = await transactRoom(room => {
-            if (room.status !== 'active' || !request || room.takebackRequest?.ts !== request.ts || room.takebackRequest.from === clientId ||
-              !Object.values(room.players || {}).some(p => p?.id === clientId)) return;
-            const entries = sortedRoomMoves(room.moves), last = entries[entries.length - 1];
+            if (room.status !== 'active' || !request || room.takebackRequest?.ts !== request.ts || room.takebackRequest.from === getOnlinePlayerId() ||
+              !Object.values(room.players || {}).some(p => p?.id === getOnlinePlayerId())) return;
+            const entries = roomMovesForState(room), last = entries[entries.length - 1];
             if (!last || last.key !== lastEntry.key || (request.ply != null && request.ply !== entries.length)) return;
-            delete room.moves[last.key]; delete room.takebackRequest;
-            if (last.val.clockBefore) room.clock = { ...last.val.clockBefore, running: entries.length - 1 >= 2 ? (entries.length - 1) % 2 ? 'b' : 'w' : null, anchor: firebaseNow() };
+            room.head = last.val.parent || null; room.ply = entries.length - 1; delete room.takebackRequest;
+            if (last.val.clockBefore && room.timeControl && room.timeControl !== 'none') room.clock = { ...last.val.clockBefore, running: entries.length - 1 >= 2 ? (entries.length - 1) % 2 ? 'b' : 'w' : null, anchor: firebaseNow() };
             return room;
           });
           if (!ok) { showToast('Takeback no longer valid'); return; }
@@ -9561,7 +9632,7 @@
         try {
           const request = pendingTakeback;
           await transactRoom(room => {
-            if (!request || room.takebackRequest?.ts !== request.ts || request.from === clientId || !Object.values(room.players || {}).some(p => p?.id === clientId)) return;
+            if (!request || room.takebackRequest?.ts !== request.ts || request.from === getOnlinePlayerId() || !Object.values(room.players || {}).some(p => p?.id === getOnlinePlayerId())) return;
             delete room.takebackRequest; return room;
           });
           pendingTakeback = null;
@@ -9588,16 +9659,16 @@
           if (onlineTransport === 'peerjs') {
             if (!p2pConn || !p2pConn.open) return;
             const ts = Date.now();
-            pendingTakeback = { from: clientId, fromName: myName, ts };
-            p2pConn.send({ type: 'tb_req', from: clientId, fromName: myName, ts });
+            pendingTakeback = { from: getOnlinePlayerId(), fromName: myName, ts };
+            p2pConn.send({ type: 'tb_req', from: getOnlinePlayerId(), fromName: myName, ts });
             renderStatus(); showToast('Takeback request sent!');
             return;
           }
           if (!roomRef) return;
           try {
             const ok = await transactRoom(room => {
-              if (room.status !== 'active' || room.takebackRequest || !sortedRoomMoves(room.moves).length || !room.players?.[userColor] || room.players[userColor].id !== clientId) return;
-              room.takebackRequest = { from: clientId, fromName: myName, ts: Date.now(), ply: sortedRoomMoves(room.moves).length }; return room;
+              if (room.status !== 'active' || room.takebackRequest || !(room.ply || 0) || !room.players?.[userColor] || room.players[userColor].id !== getOnlinePlayerId()) return;
+              room.takebackRequest = { from: getOnlinePlayerId(), fromName: myName, ts: Date.now(), ply: (room.ply || 0) }; return room;
             });
             if (!ok) { showToast('Takeback request no longer valid'); return; }
             showToast('Takeback request sent!');
@@ -9646,8 +9717,8 @@
         if (!roomRef) return;
         const request = pendingDraw;
         const ok = await transactRoom(room => {
-          if (room.status !== 'active' || !request || room.drawRequest?.ts !== request.ts || request.from === clientId || room.players?.[userColor]?.id !== clientId) return;
-          room.status = 'draw'; room.drawReason = 'Draw by agreement.'; delete room.drawRequest; delete room.takebackRequest; return room;
+          if (room.status !== 'active' || !request || room.drawRequest?.ts !== request.ts || request.from === getOnlinePlayerId() || room.players?.[userColor]?.id !== getOnlinePlayerId()) return;
+          room.status = 'draw'; room.drawReason = 'Draw by agreement.'; room.endedAt = firebaseNow(); delete room.drawRequest; delete room.takebackRequest; return room;
         });
         if (!ok) showToast('Draw offer no longer valid');
       });
@@ -9664,7 +9735,7 @@
         if (!roomRef) return;
         const request = pendingDraw;
         await transactRoom(room => {
-          if (!request || room.drawRequest?.ts !== request.ts || request.from === clientId || room.players?.[userColor]?.id !== clientId) return;
+          if (!request || room.drawRequest?.ts !== request.ts || request.from === getOnlinePlayerId() || room.players?.[userColor]?.id !== getOnlinePlayerId()) return;
           delete room.drawRequest; return room;
         });
         pendingDraw = null;
@@ -9686,16 +9757,16 @@
           if (onlineTransport === 'peerjs') {
             if (!p2pConn || !p2pConn.open) return;
             const ts = Date.now();
-            pendingDraw = { from: clientId, fromName: myName, ts };
-            p2pConn.send({ type: 'draw_req', from: clientId, fromName: myName, ts });
+            pendingDraw = { from: getOnlinePlayerId(), fromName: myName, ts };
+            p2pConn.send({ type: 'draw_req', from: getOnlinePlayerId(), fromName: myName, ts });
             renderAll();
             showToast('Draw offer sent');
             return;
           }
           if (!roomRef) return;
           const ok = await transactRoom(room => {
-            if (room.status !== 'active' || room.drawRequest || room.players?.[userColor]?.id !== clientId) return;
-            room.drawRequest = { from: clientId, fromName: myName, ts: Date.now() }; return room;
+            if (room.status !== 'active' || room.drawRequest || room.players?.[userColor]?.id !== getOnlinePlayerId()) return;
+            room.drawRequest = { from: getOnlinePlayerId(), fromName: myName, ts: Date.now() }; return room;
           });
           if (!ok) { showToast('Draw offer no longer valid'); return; }
           showToast('Draw offer sent');
@@ -9741,8 +9812,8 @@
               }
               if (!roomRef) return;
               transactRoom(room => {
-                if (room.status !== 'active' || room.players?.[userColor]?.id !== clientId) return;
-                room.status = 'resigned'; room.winner = opp(userColor); room.resignedName = myName;
+                if (room.status !== 'active' || room.players?.[userColor]?.id !== getOnlinePlayerId()) return;
+                room.status = 'resigned'; room.winner = opp(userColor); room.resignedName = myName; room.endedAt = firebaseNow();
                 delete room.takebackRequest; delete room.drawRequest; return room;
               }).catch(() => showToast('Could not resign'));
               return;
@@ -9995,19 +10066,38 @@
       friendEl('addFriendCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendFriend();}});
       friendEl('copyFriendCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(friendCode);friendStatus('Friend code copied.');}catch{friendEl('myFriendCode').select();friendStatus('Copy the selected code.');}});
 
+      function ensureChessRoomAuth() {
+        initFirebaseAuth();
+        if (!fbAuth || !chessAuthReady) return Promise.reject(new Error('Authentication unavailable'));
+        return chessAuthReady.then(async () => {
+          let user = fbAuth.currentUser;
+          if (!user) {
+            if (!chessGuestSignIn) chessGuestSignIn = fbAuth.signInAnonymously().finally(() => { chessGuestSignIn = null; });
+            user = (await chessGuestSignIn).user;
+          }
+          if (!user) throw new Error('No authenticated player');
+          firebasePlayerId = user.uid;
+          return user;
+        });
+      }
       function initFirebaseAuth() {
         if (authInitialized || typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return;
         if (!initFirebase()) return;
         try {
           fbAuth = firebase.auth();
           authInitialized = true;
-          fbAuth.onAuthStateChanged(user => {
-            currentAuthUser = user || null;
-            startFriends(currentAuthUser);
-            renderAccountUI(currentAuthUser);
-            syncGameArchive(currentAuthUser);
-            renderStatsUI();
-            if (currentAuthUser) syncAccountFromCloud(currentAuthUser);
+          chessAuthReady = new Promise((resolve, reject) => {
+            let first = true;
+            fbAuth.onAuthStateChanged(user => {
+              currentAuthUser = user || null;
+              const accountUser = user && !user.isAnonymous ? user : null;
+              startFriends(accountUser);
+              renderAccountUI(accountUser);
+              syncGameArchive(accountUser);
+              renderStatsUI();
+              if (accountUser) syncAccountFromCloud(accountUser);
+              if (first) { first = false; resolve(); }
+            }, error => { if (first) { first = false; reject(error); } });
           });
         } catch { }
       }
@@ -10018,6 +10108,8 @@
           showToast('Firebase Auth unavailable right now');
           return;
         }
+        if (roomCode || roomRef || chessGuestSignIn || chessRoomOpening || chessAccountChanging) { showToast('Leave your room before changing accounts'); return; }
+        chessAccountChanging = true;
         try {
           const provider = new firebase.auth.GoogleAuthProvider();
           await fbAuth.signInWithPopup(provider);
@@ -10031,15 +10123,18 @@
           } else {
             showToast('Sign-in failed: ' + ((e && e.message) || 'try again'));
           }
-        }
+        } finally { chessAccountChanging = false; }
       });
 
       document.getElementById('signOutBtn').addEventListener('click', async () => {
         if (!fbAuth) return;
+        if (roomCode || roomRef || chessGuestSignIn || chessRoomOpening || chessAccountChanging) { showToast('Leave your room before changing accounts'); return; }
+        chessAccountChanging = true;
         try {
           await fbAuth.signOut();
+          firebasePlayerId = null;
           showToast('Signed out (guest stats kept locally)');
-        } catch { }
+        } catch { } finally { chessAccountChanging = false; }
       });
 
       initFirebaseAuth();
@@ -10054,7 +10149,7 @@
           switchMode('online');
           document.getElementById('joinCodeInput').value = urlRoom.toUpperCase();
           if (urlRoom.toUpperCase().startsWith('P2P-') || fbConfig) joinOnlineRoom(urlRoom);
-        } else if (humanResume?.mode === 'online' && humanResume.player === clientId && humanResume.room && !humanResume.room.startsWith('P2P-')) {
+        } else if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) {
           switchMode('online');
           document.getElementById('joinCodeInput').value = humanResume.room;
           if (fbConfig) joinOnlineRoom(humanResume.room, true);
