@@ -3975,6 +3975,34 @@
       }
     }
 
+    /* The hidden attribute must win over every analysis layout rule. */
+    #analysisControls[hidden],
+    #analysisControls > [hidden],
+    body.match-in-progress .app:not(.review-layout) #analysisControls {
+      display: none !important;
+    }
+    @media (min-width: 821px) and (min-height: 540px) {
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col {
+        justify-content: center;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row {
+        flex: 0 1 auto;
+        min-height: 0;
+        --board-limit: min(100%, 680px, calc(100dvh - 210px));
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row .board-wrap {
+        width: var(--board-limit);
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row:has(.eval-side.visible) .board-wrap {
+        width: min(var(--board-limit), calc(100% - 32px));
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #bottomBar {
+        flex: 0 0 42px;
+        min-height: 42px;
+        visibility: visible;
+      }
+    }
+
     #analysisControls:not([hidden]) {
       display: flex;
       gap: 6px;
