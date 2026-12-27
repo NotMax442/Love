@@ -2612,7 +2612,7 @@
         </div>
       </div>
 
-      <div id="analysisControls" hidden style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;"><button id="analysisToggle" type="button">Free Analysis</button><button id="analysisUndo" type="button" hidden>Undo variation</button><button id="analysisReturn" type="button" hidden>Return to game</button><span id="analysisStatus" aria-live="polite"></span></div>
+      <div id="analysisControls" hidden><button id="analysisToggle" type="button">Free Analysis</button><button id="analysisUndo" type="button" hidden>Undo variation</button><button id="analysisReturn" type="button" hidden>Return to game</button><span id="analysisStatus" aria-live="polite"></span></div>
       <div class="review-nav" id="reviewNav">
         <button id="revFirstBtn" title="Start">|◀</button>
         <button id="revPrevBtn" title="Previous move">◀</button>
@@ -3973,6 +3973,13 @@
         max-height: 100%;
         overflow-y: auto;
       }
+    }
+
+    #analysisControls:not([hidden]) {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 6px 0;
     }
 
     .review-player-name { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
