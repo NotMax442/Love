@@ -4104,7 +4104,7 @@
       let gameAccId = 0;
       let accChartRange = 12;
       let currentAuthUser = null;
-      let chessAuthReady = null, chessGuestSignIn = null;
+      let chessAuthReady = null, chessGuestSignIn = null, chessRoomOpening = false;
       let fbAuth = null;
       let authInitialized = false;
       let mySpectatorRef = null;
@@ -5994,14 +5994,16 @@
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
           // Firebase can retry with the server value instead of aborting early.
-          if (!current) return null;
+          if (!current) return; // Never create/delete from an uninitialized local transaction snapshot.
           const players = current.players || {};
           const present = c => players[c] && now - (leaseTime(players[c]) || current.createdAt || now) < ROOM_GRACE;
           const live = ['w', 'b'].filter(present);
           const stale = ['w', 'b'].filter(c => players[c] && !present(c));
           const terminal = ['abandoned', 'timeout', 'resigned', 'draw', 'finished', 'closed'].includes(current.status);
           // Finished rooms are removed once either player's lease expires.
-          if (terminal) return stale.length && (!current.endedAt || now - current.endedAt >= 30000) ? null : undefined;
+          // Preserve final results for reconnecting players and spectators. Cleanup must not
+          // remove a result before every connected client has observed it.
+          if (terminal) return undefined;
           if (current.status === 'active') {
             // A clock expiration takes priority over the disconnect deadline.
             if (current.clock?.running && roomClockAt(current.clock, now)[current.clock.running] <= 0) {
@@ -6649,7 +6651,7 @@
       }
 
       async function createOnlineRoom() {
-        if (roomRef) { showToast('Leave your current room first'); return; }
+        if (roomRef || chessRoomOpening) { showToast('Leave your current room first'); return; }
         if (navigator.onLine === false) {
           showToast('You are offline — connect to create a room');
           return;
@@ -6658,10 +6660,13 @@
           createP2PRoom('Firebase offline');
           return;
         }
+        chessRoomOpening = true;
+        try {
         try { await ensureChessRoomAuth(); }
-        catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
+        catch (e) { chessRoomOpening = false; showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
         const activeCount = await countActiveFirebaseRooms();
         if (activeCount >= FIREBASE_GAME_THRESHOLD) {
+          chessRoomOpening = false;
           createP2PRoom(`High traffic (${activeCount}+ games)`);
           return;
         }
@@ -6708,10 +6713,11 @@
         } catch (e) {
           createP2PRoom('Server busy');
         }
+        } finally { chessRoomOpening = false; }
       }
 
       async function joinOnlineRoom(rawCode, skipNamePrompt = false) {
-        if (roomRef) { showToast('Leave your current room first'); return; }
+        if (roomRef || chessRoomOpening) { showToast('Leave your current room first'); return; }
         const code = (rawCode || document.getElementById('joinCodeInput').value).trim().toUpperCase();
         if (!code || code.length < 4) { showToast('Enter a valid room code'); return; }
         const savedLocalName = (lsGet(LS_NAME_KEY) || '').trim();
@@ -6729,6 +6735,8 @@
           showToast('Firebase unavailable — use a P2P- room code');
           return;
         }
+        chessRoomOpening = true;
+        try {
         try { await ensureChessRoomAuth(); }
         catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
         if (skipNamePrompt && humanResume?.mode === 'online' && humanResume.room === code && humanResume.player !== firebasePlayerId) {
@@ -6803,6 +6811,7 @@
         } catch (e) {
           showToast('Join failed: ' + (e.message || 'Check DB rules'));
         }
+        } finally { chessRoomOpening = false; }
       }
 
       // ---- UI Rendering ----
@@ -10096,7 +10105,7 @@
           showToast('Firebase Auth unavailable right now');
           return;
         }
-        if (roomRef || chessGuestSignIn) { showToast('Leave your room before changing accounts'); return; }
+        if (roomRef || chessGuestSignIn || chessRoomOpening) { showToast('Leave your room before changing accounts'); return; }
         try {
           const provider = new firebase.auth.GoogleAuthProvider();
           await fbAuth.signInWithPopup(provider);
