@@ -4250,7 +4250,7 @@
         firebaseOffsetRef = fbDb.ref('.info/serverTimeOffset');
         firebaseOffsetRef.on('value', snap => { const v = snap.val(); if (typeof v === 'number') { firebaseServerOffset = v; firebaseOffsetReady = true; } });
         firebaseConnectionRef.on('value', snap => {
-          if (snap.val() === true && roomRef && !roomHeartbeat) startRoomHeartbeat(roomRef);
+          if (snap.val() === true && roomRef && userColor !== 's' && !roomHeartbeat) startRoomHeartbeat(roomRef);
         });
       }
       function stopFirebaseMetadata() {
@@ -5948,13 +5948,17 @@
       }
 
       // Presence leases: retain player seats for reconnect, but expire abandoned rooms.
-      const ROOM_GRACE = 10 * 60 * 1000;
-      let roomHeartbeat = null, roomCleanupBusy = false;
+      const ROOM_GRACE = 3 * 60 * 1000;
+      const ROOM_HEARTBEAT = 15000;
+      const ROOM_CHECK = 5000;
+      let roomHeartbeat = null, roomExpiryTimer = null, roomCleanupBusy = false;
       const leaseTime = entry => entry && (entry.lastSeen || entry.ts || 0);
       const leaseAlive = (entry, now) => !!entry && now - leaseTime(entry) < ROOM_GRACE;
       function stopRoomHeartbeat() {
         if (roomHeartbeat) clearInterval(roomHeartbeat);
         roomHeartbeat = null;
+        if (roomExpiryTimer) clearInterval(roomExpiryTimer);
+        roomExpiryTimer = null;
       }
       function startRoomHeartbeat(ref) {
         stopRoomHeartbeat();
@@ -5967,12 +5971,15 @@
                 if (!seat || seat.id !== clientId) return;
                 return { ...seat, lastSeen: now };
               }, undefined, false);
-            } else if (userColor === 's') {
-              await ref.child('spectators/' + clientId).set({ ts: now });
             }
           } catch (error) { console.warn('Room heartbeat/cleanup failed', error); }
         };
-        roomHeartbeat = setInterval(beat, 30000);
+        roomHeartbeat = setInterval(beat, ROOM_HEARTBEAT);
+        roomExpiryTimer = setInterval(() => {
+          if (roomRef !== ref || !firebaseOffsetReady || userColor === 's' || roomCleanupBusy) return;
+          roomCleanupBusy = true;
+          expireRoom(ref).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
+        }, ROOM_CHECK);
         beat();
       }
       async function expireRoom(ref) {
@@ -5983,35 +5990,39 @@
           // A cold transaction cache can initially report null; return null so
           // Firebase can retry with the server value instead of aborting early.
           if (!current) return null;
-          const players = current.players || {}, spectators = current.spectators || {};
-          // Legacy rooms without player timestamps get a grace period from creation.
-          const isLive = p => !!p && now - (leaseTime(p) || current.createdAt || now) < ROOM_GRACE;
-          const nextSpectators = Object.fromEntries(Object.entries(spectators).filter(([,p]) => isLive(p)));
-          const nextPlayers = Object.fromEntries(Object.entries(players).filter(([,p]) => isLive(p)));
-          const oldPlayers = Object.values(players).filter(Boolean);
-          const remaining = Object.values(nextPlayers);
-          const stalePlayer = remaining.length !== oldPlayers.length;
-          if (!remaining.length && !Object.keys(nextSpectators).length) return null;
-          // Never replace a timed-out player midgame: the original move authors
-          // must remain stable. Close the abandoned match instead of stranding
-          // the connected opponent or assigning a stranger their seat.
-          const abandoned = current.status === 'abandoned' ||
-            (!remaining.length && stalePlayer) ||
-            (current.status === 'active' && (stalePlayer || !players.w || !players.b));
-          const nextHost = remaining.some(p => p.id === current.hostId) ? current.hostId : (remaining[0]?.id || null);
-          if (!abandoned && !stalePlayer && Object.keys(nextSpectators).length === Object.keys(spectators).length && nextHost === current.hostId) return;
-          if (current.status === 'abandoned' && !stalePlayer && Object.keys(nextSpectators).length === Object.keys(spectators).length && nextHost === current.hostId) return;
-          return { ...current, players: nextPlayers, spectators: nextSpectators, hostId: nextHost,
-            ...(abandoned ? { status: 'abandoned' } : {}) };
+          const players = current.players || {};
+          const present = c => players[c] && now - (leaseTime(players[c]) || current.createdAt || now) < ROOM_GRACE;
+          const live = ['w', 'b'].filter(present);
+          const stale = ['w', 'b'].filter(c => players[c] && !present(c));
+          const terminal = ['abandoned', 'timeout', 'resigned', 'draw', 'finished', 'closed'].includes(current.status);
+          // Finished rooms are removed once either player's lease expires.
+          if (terminal) return stale.length ? null : undefined;
+          if (current.status === 'active') {
+            // A clock expiration takes priority over the disconnect deadline.
+            if (current.clock?.running && roomClockAt(current.clock, now)[current.clock.running] <= 0) {
+              return { ...current, status: 'timeout', winner: opp(current.clock.running), endedAt: now };
+            }
+            if (!live.length) return null;
+            if (stale.length) {
+              return { ...current, status: 'abandoned', winner: live[0],
+                abandonedColor: stale[0], abandonedAt: now, endedAt: now };
+            }
+            return undefined;
+          }
+          // Waiting rooms have no result; remove expired seats and transfer host.
+          if (!live.length) return null;
+          if (!stale.length) return undefined;
+          const nextPlayers = { ...players };
+          stale.forEach(c => { delete nextPlayers[c]; });
+          return { ...current, players: nextPlayers, hostId: nextPlayers[live[0]].id };
         }, undefined, false);
         return result;
       }
 
       // Seat-level cleanup works even when Firebase rules reject writes at the room root.
       async function removeFirebasePresence(ref, role, wasHost) {
-        if (role === 's') {
-          await ref.child('spectators/' + clientId).remove();
-        } else if (role === 'w' || role === 'b') {
+        if (role === 's') return { deleted: false };
+        else if (role === 'w' || role === 'b') {
         const seatRef = ref.child('players/' + role);
         // Prime the transaction cache. A transaction callback can initially receive
         // null even when the remote seat exists; aborting on that null left players stuck.
@@ -6111,7 +6122,7 @@
         roomCode = code;
         roomRef = fbDb.ref('rooms/' + code);
         startFirebaseMetadata();
-        startRoomHeartbeat(roomRef);
+        if (userColor === 'w' || userColor === 'b') startRoomHeartbeat(roomRef);
         document.getElementById('activeRoomCode').textContent = code;
         document.getElementById('lobbyView').classList.add('hidden');
         document.getElementById('activeRoomCard').classList.remove('hidden');
@@ -6120,10 +6131,10 @@
 
         roomRef.on('value', snap => {
           const data = snap.val();
-          if (!data || data.status === 'closed' || data.status === 'abandoned') {
-            const abandoned = data?.status === 'abandoned';
+          if (!data || data.status === 'closed') {
+            const abandoned = false;
             detachRoom(true, !!data).catch(error => console.warn('Room cleanup failed', error));
-            showToast(abandoned ? 'Match ended: a player did not reconnect within 10 minutes.' : 'Room closed or not found');
+            showToast('Room closed or not found');
             renderAll();
             return;
           }
@@ -6132,7 +6143,7 @@
           const stale = (data.status === 'active' && (!data.players?.w || !data.players?.b)) ||
             [...Object.values(data.players || {}), ...Object.values(data.spectators || {})]
               .some(p => p && (leaseTime(p) || data.createdAt) && now - (leaseTime(p) || data.createdAt) >= ROOM_GRACE);
-          if (stale && !roomCleanupBusy) {
+          if (stale && userColor !== 's' && !roomCleanupBusy) {
             roomCleanupBusy = true;
             expireRoom(roomRef).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
           }
@@ -6173,7 +6184,7 @@
           else userColor = 's';
 
           if (onlineRoomStatus === 'active' && userColor !== 's') saveHumanResume();
-          else clearHumanResume();
+          else if (!gameOver && onlineRoomStatus !== 'abandoned') clearHumanResume();
 
           // Preserve a manual board flip until role or game epoch changes.
           const epoch = data.epoch || 1;
@@ -6299,9 +6310,18 @@
 
           // Live spectator count
           const specObj = data.spectators || {};
-          spectatorCount = Object.values(specObj).filter(p => leaseAlive(p, firebaseNow())).length;
+          spectatorCount = 0; // Read-only spectators do not publish presence.
 
           // Remote timeout
+          if (data.status === 'abandoned' && !gameOver) {
+            gameOver = true;
+            gameWinnerColor = data.winner || null;
+            const winner = getPlayerDisplayName(data.winner || 'w');
+            gameResultText = `${winner} wins by abandonment.`;
+            if (!wasInitialSync) playSound('gameover');
+            showGameOverModal(gameResultText);
+          }
+
           if (data.status === 'timeout' && !gameOver) {
             gameOver = true;
             gameWinnerColor = data.winner || null;
@@ -6700,10 +6720,10 @@
           await expireRoom(roomRef);
           const snap = await roomRef.once('value');
           let data = snap.val();
-          if (!data || data.status === 'closed' || data.status === 'abandoned' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
+          if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
           let p = data.players || {};
           const alreadyIn = (p.w && p.w.id === clientId) || (p.b && p.b.id === clientId);
-          if (!alreadyIn) {
+          if (!alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
             // Claim a seat atomically. Concurrent joiners must never overwrite each other.
             let joinResult = 'missing';
             const result = await roomRef.transaction(room => {
@@ -6711,7 +6731,7 @@
               // Returning undefined aborts before the server can supply the real room.
               if (!room) { joinResult = 'missing'; return null; }
               const seats = room.players || {};
-              if (room.status === 'closed' || room.status === 'abandoned' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
+              if (room.status === 'closed' || !Object.values(seats).some(Boolean)) { joinResult = 'missing'; return; }
               if ((seats.w && seats.w.id === clientId) || (seats.b && seats.b.id === clientId)) {
                 joinResult = 'player';
                 return room;
@@ -6721,13 +6741,13 @@
               const seat = room.status === 'waiting' ? (!seats.w ? 'w' : !seats.b ? 'b' : null) : null;
               if (!seat) {
                 joinResult = 'spectator';
-                return { ...room, spectators: { ...(room.spectators || {}), [clientId]: { ts: firebaseNow() } } };
+                return; // Spectators do not write to the room.
               }
               joinResult = 'player';
               return { ...room, players: { ...seats, [seat]: { id: clientId, name, colorPreference: 'random', ready: false, lastSeen: firebaseNow() } } };
             }, undefined, false);
             data = result.snapshot.val();
-            if (!data || !result.committed) {
+            if (!data || (!result.committed && joinResult !== 'spectator')) {
               lsDel(LS_ROOM_KEY);
               showToast('Room no longer exists');
               return;
@@ -6735,7 +6755,7 @@
             if (joinResult === 'missing') { showToast('Room closed or not found'); return; }
             if (joinResult === 'spectator') { userColor = 's'; showToast('Room full or game in progress — joining as spectator'); }
             p = data.players || {};
-          } else {
+          } else if (alreadyIn) {
             // Renew the existing seat immediately, before subscribing.
             const seat = (p.w && p.w.id === clientId) ? 'w' : 'b';
             userColor = seat;
@@ -6744,6 +6764,7 @@
               return { ...current, name, lastSeen: firebaseNow() };
             }, undefined, false);
           }
+          if (!alreadyIn && !(p.w?.id === clientId || p.b?.id === clientId)) showToast('Joining as a read-only spectator');
           if (p.w?.id === clientId) userColor = 'w';
           else if (p.b?.id === clientId) userColor = 'b';
           else userColor = 's';
@@ -9102,7 +9123,22 @@
         const btn = document.getElementById('leaveRoomBtn');
         btn.disabled = true;
         try {
-          await detachRoom();
+          if (onlineTransport === 'firebase' && roomRef && (userColor === 'w' || userColor === 'b') && !gameOver) {
+            const role = userColor;
+            const result = await roomRef.transaction(room => {
+              if (!room || room.status !== 'active' || room.players?.[role]?.id !== clientId) return;
+              const now = firebaseNow();
+              if (room.clock?.running && roomClockAt(room.clock, now)[room.clock.running] <= 0) {
+                return { ...room, status: 'timeout', winner: opp(room.clock.running), endedAt: now };
+              }
+              return { ...room, status: 'abandoned', winner: opp(role), abandonedColor: role, abandonedAt: now, endedAt: now };
+            }, undefined, false);
+            if (result.committed && result.snapshot.val()?.status === 'abandoned') {
+              gameOver = true; gameWinnerColor = result.snapshot.val().winner;
+              showGameOverModal(`${getPlayerDisplayName(gameWinnerColor)} wins by abandonment.`);
+            }
+          }
+          await detachRoom(true, onlineRoomStatus === 'waiting');
           showToast('Left room');
         } catch (error) {
           showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
