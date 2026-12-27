@@ -2611,6 +2611,7 @@
         </div>
       </div>
 
+      <div id="analysisControls" hidden style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;"><button id="analysisToggle" type="button">Free Analysis</button><button id="analysisUndo" type="button" hidden>Undo variation</button><button id="analysisReturn" type="button" hidden>Return to game</button><span id="analysisStatus" aria-live="polite"></span></div>
       <div class="review-nav" id="reviewNav">
         <button id="revFirstBtn" title="Start">|◀</button>
         <button id="revPrevBtn" title="Previous move">◀</button>
@@ -3287,13 +3288,13 @@
     </div>
   </div>
   <style>
-    .stats-view-modal { padding: 14px; }
-    .stats-view-modal h2 { font-size: 17px; }
-    .stats-view-modal .stat-card { padding: 5px; }
-    @media (max-width:340px) { #statsOverlay .stats-view-modal { max-width:calc(100vw - 16px) !important; padding:12px; } }
-    .stats-view-modal .acc-chart-wrap { padding: 6px 8px; }
-    .stats-view-modal #accChartBox { position: relative; padding: 2px 0 !important; }
-    .stats-view-modal .acc-chart-svg { height: 76px; overflow: visible; }
+    #statsOverlay .stats-modal { padding: 14px; }
+    #statsOverlay .stats-modal h2 { font-size: 17px; }
+    #statsOverlay .stats-modal .stat-card { padding: 5px; }
+    @media (max-width:340px) { #statsOverlay .stats-modal { max-width:calc(100vw - 16px) !important; padding:12px; } }
+    #statsOverlay .stats-modal .acc-chart-wrap { padding: 6px 8px; }
+    #statsOverlay .stats-modal #accChartBox { position: relative; padding: 2px 0 !important; }
+    #statsOverlay .stats-modal .acc-chart-svg { height: 76px; overflow: visible; }
     .acc-chart-tooltip { position:absolute; z-index:2; pointer-events:none; transform:translate(-50%,-100%); padding:3px 6px; border:1px solid var(--border); border-radius:4px; background:var(--panel); color:var(--text,#fff); font-size:10px; white-space:nowrap; box-shadow:0 2px 6px #0005; }
     .acc-chart-tooltip[hidden] { display:none; }
     .acc-hit:focus { outline:none; }
@@ -3303,10 +3304,12 @@
       flex-direction: column;
       max-height: 90vh;
       max-height: 90dvh;
-      overflow-y: auto;
+      overflow: hidden;
       overscroll-behavior: contain;
     }
 
+    #statsOverlay .stats-modal > div:not(.history-section),
+    #statsOverlay .stats-modal > button { flex-shrink: 0; }
     .history-section {
       display: flex;
       flex-direction: column;
@@ -3331,6 +3334,13 @@
     #archiveClear {
       flex-shrink: 0;
     }
+
+    #statsOverlay .stats-modal > h2 { flex-shrink: 0; padding-right: 38px; }
+    #statsCloseX { z-index: 5; flex-shrink: 0; }
+    #statsOverlay .history-section { flex: 1 1 auto; min-height: 60px; }
+    #statsOverlay #archiveList { flex: 1 1 auto; }
+    #friendsPanel { display: none; }
+    body:not(.match-in-progress) #friendsPanel { display: block; }
 
     .history-section h3 {
       margin: 4px 0 8px;
@@ -5758,6 +5768,27 @@
         vsTimer = setTimeout(() => { if (token !== preparationToken) return; el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); if (after) after(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200);
       }
       function onlineVsKey() { return 'online:' + onlineTransport + ':' + roomCode + ':' + onlineEpoch; }
+      function updateOnlineDisplayName(rawName) {
+        if (mode !== 'online' || !roomCode) return;
+        const color = ['w','b'].find(c => roomPlayers[c]?.id === clientId);
+        if (!color) return;
+        const name = (rawName.trim() || 'Player').slice(0, 20);
+        if (roomPlayers[color].name === name) return;
+        roomPlayers[color].name = name;
+        renderPlayerBars();
+        if (onlineTransport === 'peerjs') {
+          if (p2pConn?.open) {
+            if (p2pIsHost) p2pConn.send({ type:'settings', players:roomPlayers, settingsRevision:waitingSettingsRevision });
+            else p2pConn.send({ type:'playerName', id:clientId, name });
+          }
+        } else if (roomRef) {
+          const ref = roomRef;
+          ref.child('players/' + color).transaction(seat => {
+            if (!seat || seat.id !== clientId || seat.name === name) return;
+            return { ...seat, name };
+          }, undefined, false).catch(error => console.warn('Name sync failed', error));
+        }
+      }
       function getPlayerDisplayName(color) {
         if (mode === 'online' && roomCode) {
           const slot = roomPlayers[color];
@@ -6373,6 +6404,13 @@
             else if (roomPlayers.b && roomPlayers.b.id === clientId) userColor = 'b';
             flipped = userColor === 'b';
             renderAll();
+          } else if (msg.type === 'playerName' && p2pIsHost) {
+            const guest = [roomPlayers.w, roomPlayers.b].find(p => p && p.id === msg.id && p.id !== clientId);
+            if (guest && typeof msg.name === 'string' && msg.name.trim()) {
+              guest.name = msg.name.trim().slice(0, 20);
+              if (p2pConn?.open) p2pConn.send({ type:'settings', players:roomPlayers, settingsRevision:waitingSettingsRevision });
+              renderPlayerBars();
+            }
           } else if (msg.type === 'ready' && p2pIsHost && onlineRoomStatus === 'waiting') {
             const guest = [roomPlayers.w, roomPlayers.b].find(p => p && p.id === msg.id && p.id !== roomHostId);
             if (guest && msg.settingsRevision === waitingSettingsRevision) {
@@ -6926,9 +6964,68 @@
         // The player explicitly opens review from the game-over dialog.
       }
 
+      let analysisMode = false, analysisBase = null, analysisMoves = [], analysisCursor = 0;
+      let analysisSelected = -1, analysisTargets = [], analysisEpoch = 0, analysisTimer = null;
+      let analysisScore = null, analysisMate = null, analysisBest = '';
+      function analysisCapture() {
+        return {board:board.slice(),turn,castling:{...castling},epSquare,halfMoveClock,fullMoveNumber,lastMove:lastMove?{...lastMove}:null};
+      }
+      function analysisRestore(x) {
+        board=x.board.slice(); turn=x.turn; castling={...x.castling}; epSquare=x.epSquare;
+        halfMoveClock=x.halfMoveClock; fullMoveNumber=x.fullMoveNumber; lastMove=x.lastMove?{...x.lastMove}:null;
+      }
+      function analysisWith(fn) {
+        const saved=analysisCapture();
+        try { analysisRestore(analysisBase); for(const m of analysisMoves.slice(0,analysisCursor)) { applyMoveRaw(m); lastMove={from:m.from,to:m.to}; } return fn(); }
+        finally { analysisRestore(saved); }
+      }
+      function analysisStart() {
+        const saved=analysisCapture();
+        try {
+          board=new Array(64).fill(''); const back=['R','N','B','Q','K','B','N','R'];
+          for(let c=0;c<8;c++){board[c]='b'+back[c];board[8+c]='bP';board[48+c]='wP';board[56+c]='w'+back[c];}
+          turn='w';castling={wK:true,wQ:true,bK:true,bQ:true};epSquare=-1;halfMoveClock=0;fullMoveNumber=1;lastMove=null;
+          for(const h of history.slice(0,reviewIndex+1)) { const m=genLegalMoves(turn).find(m=>m.from===h.from&&m.to===h.to&&(m.promo||null)===(h.promo||null)); if(!m) throw Error('Invalid replay move'); applyMoveRaw(m);lastMove={from:m.from,to:m.to}; }
+          analysisBase=analysisCapture();
+        } finally { analysisRestore(saved); }
+        analysisMoves=[];analysisCursor=0;analysisSelected=-1;analysisTargets=[];analysisMode=true;analysisEvaluate();renderAll();
+      }
+      function analysisExit() { analysisMode=false;analysisBase=null;analysisSelected=-1;analysisTargets=[];analysisEpoch++;clearTimeout(analysisTimer); }
+      function analysisEvaluate() {
+        const epoch=++analysisEpoch;clearTimeout(analysisTimer);analysisScore=null;analysisMate=null;analysisBest='';
+        const pos=analysisWith(()=>({fen:boardToFEN(),moves:genLegalMoves(turn)}));
+        if(!pos.moves.length){analysisScore=analysisWith(()=>inCheck(turn)?(turn==='w'?-19000:19000):0);analysisMate=analysisWith(()=>inCheck(turn)?(turn==='w'?-0.5:0.5):null);return;}
+        if(!sfReady)return;
+        analysisTimer=setTimeout(async()=>{try {
+          const r=await reviewQuery(pos.fen,14,10); if(!analysisMode||epoch!==analysisEpoch)return;
+          analysisScore=r.score;analysisMate=r.mate;
+          analysisBest=analysisWith(()=>{const moves=genLegalMoves(turn);const u=uciToMove(r.bestUci);const m=u&&moves.find(x=>x.from===u.from&&x.to===u.to&&(x.promo||null)===(u.promo||null));return m?computeSAN(m,moves):'';});renderAll();
+        } catch(e){if(analysisMode&&epoch===analysisEpoch)renderAll();}},250);
+      }
+      function analysisPlay(m) {
+        const san=analysisWith(()=>computeSAN(m,genLegalMoves(turn)));
+        analysisMoves=analysisMoves.slice(0,analysisCursor);analysisMoves.push({...m,san});analysisCursor++;
+        analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();
+      }
+      function analysisClick(sq) {
+        const pos=analysisWith(()=>({piece:board[sq],turn,moves:genLegalMoves(turn)}));
+        if(analysisSelected!==-1){const choices=analysisTargets.filter(m=>m.to===sq);if(choices.length){
+          if(choices.length===1)analysisPlay(choices[0]);else{
+            const grid=document.getElementById('promoGrid');grid.innerHTML='';
+            for(const m of choices){const b=document.createElement('button');b.className='promo-btn';b.innerHTML=PIECE_SVGS[pos.turn+m.promo];b.onclick=()=>{document.getElementById('promoOverlay').classList.remove('open');analysisPlay(m);};grid.appendChild(b);}
+            document.getElementById('promoOverlay').classList.add('open');
+          }return;
+        }}
+        analysisSelected=pos.piece&&pos.piece[0]===pos.turn?sq:-1;analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
+      }
+      function analysisStep(delta){const next=Math.max(0,Math.min(analysisMoves.length,analysisCursor+delta));if(next===analysisCursor)return;analysisCursor=next;analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();}
+      document.getElementById('analysisToggle').onclick=()=>{if(analysisMode){analysisExit();renderAll();}else analysisStart();};
+      document.getElementById('analysisUndo').onclick=()=>analysisStep(-1);
+      document.getElementById('analysisReturn').onclick=()=>{analysisExit();renderAll();};
       function enterReview(idx = null) {
         if (!gameOver || history.length === 0) return;
         if (reviewData.length !== history.length) buildGameReview();
+        if (analysisMode) analysisExit();
         reviewActive = true;
         ensureMasterBook();
         reviewIndex = idx === null ? reviewData.length - 1 : Math.max(-1, Math.min(reviewData.length - 1, idx));
@@ -7084,6 +7181,7 @@
       }
 
       function getDisplayedBoard() {
+        if (analysisMode) return analysisWith(()=>board.slice());
         if (gameOver && reviewActive && reviewIndex >= 0 && reviewData[reviewIndex]) {
           return reviewData[reviewIndex].boardSnap;
         }
@@ -7111,14 +7209,14 @@
             if (projected[sq] && projected[sq][0] === userColor) dispBoard[sq] = projected[sq];
           }
         }
-        const dispLast = (reviewActive && reviewIndex >= 0 && reviewData[reviewIndex])
+        const dispLast = analysisMode ? (analysisCursor ? analysisMoves[analysisCursor-1] : analysisBase.lastMove) : (reviewActive && reviewIndex >= 0 && reviewData[reviewIndex])
           ? reviewData[reviewIndex].lastMove
           : (reviewActive && reviewIndex === -1 ? null : lastMove);
-        const revItem = (reviewActive && reviewIndex >= 0 && reviewData[reviewIndex] && reviewMoveVisible(reviewIndex)) ? reviewData[reviewIndex] : null;
-        const checkSq = !reviewActive && inCheck(turn) ? findKing(turn) : -1;
+        const revItem = (!analysisMode && reviewActive && reviewIndex >= 0 && reviewData[reviewIndex] && reviewMoveVisible(reviewIndex)) ? reviewData[reviewIndex] : null;
+        const checkSq = analysisMode ? analysisWith(()=>inCheck(turn)?findKing(turn):-1) : (!reviewActive && inCheck(turn) ? findKing(turn) : -1);
         const targetsMap = new Map();
-        if (!reviewActive) {
-          for (const m of legalTargets) if (!targetsMap.has(m.to)) targetsMap.set(m.to, m);
+        if (analysisMode || !reviewActive) {
+          for (const m of (analysisMode ? analysisTargets : legalTargets)) if (!targetsMap.has(m.to)) targetsMap.set(m.to, m);
         }
 
         for (const { sq, r, c, vr, vc } of getDisplayedSquares()) {
@@ -7132,7 +7230,7 @@
             div.style.setProperty('--badge-bg', revItem.color);
           }
           if (!reviewActive && queuedPremove.some(pm => sq === pm.from || sq === pm.to)) div.classList.add('premove');
-          if (!reviewActive && sq === selectedSq) div.classList.add('selected');
+          if (sq === (analysisMode ? analysisSelected : (!reviewActive ? selectedSq : -1))) div.classList.add('selected');
           if (sq === checkSq) div.classList.add('in-check');
           if (!reviewActive && dragState && dragState.from === sq) div.classList.add('dragging');
           if (!reviewActive && (activeAnims.some(a => a.to === sq) || pendingSlideQueue.some(a => a.toSq === sq))) div.classList.add('anim-hidden');
@@ -7159,7 +7257,7 @@
             if (m.premove) {
               h.className = 'move-hint premove-dot';
             } else {
-              h.className = 'move-hint ' + ((!!board[sq] || !!m.ep) ? 'ring' : 'dot');
+              h.className = 'move-hint ' + ((!!dispBoard[sq] || !!m.ep) ? 'ring' : 'dot');
             }
             div.appendChild(h);
           }
@@ -7277,6 +7375,7 @@
         }
 
         if (!gameOver) {
+          if (analysisMode) analysisExit();
           reviewActive = false;
           reviewIndex = -1;
         }
@@ -7302,8 +7401,8 @@
           document.getElementById('reviewNav').classList.add('visible');
           evalSide.classList.toggle('flipped', flipped);
           const revCur = (reviewActive && reviewIndex >= 0 && reviewData[reviewIndex]) ? reviewData[reviewIndex] : null;
-          const rawScore = revCur ? revCur.evalAfter : (reviewActive && reviewIndex === -1 ? (reviewSummary?.initialEval?.score ?? 0) : evaluate());
-          const curMate = revCur ? (revCur.mateAfter ?? null) : (reviewActive && reviewIndex === -1 ? (reviewSummary?.initialEval?.mate ?? null) : null);
+          const rawScore = analysisMode ? (analysisScore ?? analysisWith(()=>evaluate())) : revCur ? revCur.evalAfter : (reviewActive && reviewIndex === -1 ? (reviewSummary?.initialEval?.score ?? 0) : evaluate());
+          const curMate = analysisMode ? analysisMate : revCur ? (revCur.mateAfter ?? null) : (reviewActive && reviewIndex === -1 ? (reviewSummary?.initialEval?.mate ?? null) : null);
           const curEvalCp = rawScore / 100;
           const clamped = curMate !== null ? (curMate > 0 ? 8 : -8) : Math.max(-8, Math.min(8, curEvalCp));
           document.getElementById('evalFillV').style.height = `${50 + (clamped / 8) * 46}%`;
@@ -7347,7 +7446,10 @@
             stats.innerHTML = '<div class="comparison-label comparison-heading">Move quality</div><div class="comparison-count comparison-white comparison-heading">White</div><div class="comparison-count comparison-heading">Black</div>' + categories.map(([tag, label]) => `<div class="comparison-label ${tag}">${label}</div><div class="comparison-count comparison-white">${counts.w[tag] || 0}</div><div class="comparison-count">${counts.b[tag] || 0}</div>`).join('');
           }
           const noteEl = document.getElementById('revNoteText');
-          if (reviewIndex >= 0 && reviewData[reviewIndex]) {
+          if (analysisMode) {
+            const state=analysisWith(()=>({turn,moves:genLegalMoves(turn),check:inCheck(turn)}));
+            noteEl.textContent = state.moves.length ? `${state.turn==='w'?'White':'Black'} to move${state.check?' · Check':''}. ${analysisBest?'Stockfish best: '+analysisBest+'.':sfReady?'Analyzing position…':'Stockfish unavailable.'} ${analysisMoves.slice(0,analysisCursor).map(m=>m.san).join(' ')}` : (state.check?'Checkmate.':'Stalemate.');
+          } else if (reviewIndex >= 0 && reviewData[reviewIndex]) {
             const it = reviewData[reviewIndex];
             const moveNum = Math.floor(reviewIndex / 2) + 1;
             const side = (it.mover || (reviewIndex % 2 === 0 ? 'w' : 'b')) === 'w' ? `${moveNum}.` : `${moveNum}…`;
@@ -7364,8 +7466,8 @@
             noteEl.textContent = 'Starting position — tap ▶ to step through.';
           }
           document.getElementById('revFirstBtn').disabled = reviewIndex <= -1;
-          document.getElementById('revPrevBtn').disabled = reviewIndex <= -1;
-          document.getElementById('revNextBtn').disabled = reviewIndex >= reviewData.length - 1;
+          document.getElementById('revPrevBtn').disabled = analysisMode ? analysisCursor===0 : reviewIndex <= -1;
+          document.getElementById('revNextBtn').disabled = analysisMode ? analysisCursor>=analysisMoves.length : reviewIndex >= reviewData.length - 1;
           document.getElementById('revLastBtn').disabled = reviewIndex >= reviewData.length - 1;
           renderReviewInsights();
         } else {
@@ -7442,6 +7544,11 @@
         renderClocks();
         renderStatus();
         renderMoves();
+        const ac=document.getElementById('analysisControls');ac.hidden=!(reviewActive&&gameOver&&history.length);
+        document.getElementById('analysisToggle').textContent=analysisMode?'Exit Analysis':'Free Analysis';
+        document.getElementById('analysisUndo').hidden=!analysisMode;document.getElementById('analysisUndo').disabled=analysisCursor===0;
+        document.getElementById('analysisReturn').hidden=!analysisMode;
+        document.getElementById('analysisStatus').textContent=analysisMode?`Variation: ${analysisCursor}/${analysisMoves.length}`:'';
         const isOnline = mode === 'online';
         const matchStarted = history.length > 0;
         const isLocal = mode === 'local';
@@ -7877,6 +7984,7 @@
           cleanupDrag();
           renderBoard();
         }
+        if (analysisMode) { const sq=getSqFromPoint(e.clientX,e.clientY);if(sq!==-1)analysisClick(sq);return; }
         const isPremoveMode = canUserPremove();
         if (!canUserMove() && !isPremoveMode) return;
         const sq = getSqFromPoint(e.clientX, e.clientY);
@@ -9317,14 +9425,14 @@
       document.getElementById('persistentReviewBtn').addEventListener('click', openFinishedGameReview);
       function reviewStep(from, direction) { return Math.max(-1, Math.min(history.length - 1, from + direction)); }
       document.getElementById('revFirstBtn').addEventListener('click', () => enterReview(-1));
-      document.getElementById('revPrevBtn').addEventListener('click', () => enterReview(reviewStep(reviewIndex, -1)));
-      document.getElementById('revNextBtn').addEventListener('click', () => enterReview(reviewStep(reviewIndex, 1)));
+      document.getElementById('revPrevBtn').addEventListener('click', () => analysisMode ? analysisStep(-1) : enterReview(reviewStep(reviewIndex, -1)));
+      document.getElementById('revNextBtn').addEventListener('click', () => analysisMode ? analysisStep(1) : enterReview(reviewStep(reviewIndex, 1)));
       document.getElementById('revLastBtn').addEventListener('click', () => enterReview(reviewData.length - 1));
       window.addEventListener('keydown', e => {
         if (!reviewActive || !gameOver) return;
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-        if (e.key === 'ArrowLeft') enterReview(reviewStep(reviewIndex, -1));
-        else if (e.key === 'ArrowRight') enterReview(reviewStep(reviewIndex, 1));
+        if (e.key === 'ArrowLeft') { if(analysisMode)analysisStep(-1);else enterReview(reviewStep(reviewIndex, -1)); }
+        else if (e.key === 'ArrowRight') { if(analysisMode)analysisStep(1);else enterReview(reviewStep(reviewIndex, 1)); }
         else if (e.key === 'Home') enterReview(-1);
         else if (e.key === 'End') enterReview(reviewData.length - 1);
       });
@@ -9681,6 +9789,7 @@
         if (val) lsSet(LS_NAME_KEY, val);
         else lsDel(LS_NAME_KEY);
         renderPlayerBars();
+        updateOnlineDisplayName(e.target.value);
       });
       const savedLocalW = lsGet(LS_LOCAL_W_KEY);
       const savedLocalB = lsGet(LS_LOCAL_B_KEY);
