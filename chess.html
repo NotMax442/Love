@@ -4162,12 +4162,12 @@
       let previousFirebaseRole = null;
 
       // Chat is scoped to the current online room, never to local or bot games.
-      let chatMessages = [], chatSeen = new Set(), chatUnread = 0, chatOpen = false, chatSending = false, chatPruning = false, chatFirebaseInitialized = false;
+      let chatMessages = [], chatSeen = new Set(), chatUnread = 0, chatOpen = false, chatSending = false, chatFirebaseInitialized = false;
       const chatEl = id => document.getElementById(id);
       const CHAT_COOLDOWN_MS = 1000;
       let chatCooldownUntil = 0, chatCooldownTimer = null;
       function resetRoomChat() {
-        chatMessages = []; chatSeen = new Set(); chatUnread = 0; chatOpen = false; chatSending = false; chatPruning = false; chatFirebaseInitialized = false;
+        chatMessages = []; chatSeen = new Set(); chatUnread = 0; chatOpen = false; chatSending = false; chatFirebaseInitialized = false;
         chatEl('roomChatInput').value = '';
         chatEl('roomChatMessages').replaceChildren();
         renderRoomChat();
@@ -4211,12 +4211,7 @@
         const initial = !chatFirebaseInitialized;
         for (const [key, m] of entries.slice(-50)) receiveRoomChat(key, m, initial);
         chatFirebaseInitialized = true;
-        // The room host bounds Firebase history. Updates are atomic at individual message paths.
-        if (false) {
-          const ref = roomRef, updates = Object.fromEntries(entries.slice(0,-50).map(([key]) => [key,null]));
-          chatPruning = true;
-          ref.child('chat').update(updates).catch(error => console.warn('Chat pruning failed', error)).finally(() => { if (roomRef === ref) chatPruning = false; });
-        }
+        // Chat records are immutable; retention is handled only by trusted cleanup.
       }
       chatEl('roomChatToggle').addEventListener('click', () => {
         chatOpen = !chatOpen; if (chatOpen) { chatUnread = 0; chatEl('roomChatMessages').scrollTop = chatEl('roomChatMessages').scrollHeight; }
@@ -4327,7 +4322,6 @@
           if (room.clock) {
             const c = roomClockAt(room.clock, now);
             if (room.timeControl !== 'none' && c[color] <= 0) return;
-            move.clockBefore = c;
             if (expectedPly > 2) c[color] += parseTimeControl(room.timeControl).incMs;
             room.clock = { ...c, running: expectedPly >= 2 ? opp(color) : null, anchor: now };
           }
@@ -6052,7 +6046,6 @@
       // Release the waiting seat and transfer host ownership in one transaction.
       async function removeFirebasePresence(ref, role, wasHost, departingId = getOnlinePlayerId()) {
         if (role !== 'w' && role !== 'b') return { deleted: false };
-        await ref.once('value');
         const stateSnap = await ref.once('value');
         const state = stateSnap.val();
         if (state?.status === 'waiting' && state.players?.[role]?.id === departingId && Object.values(state.players || {}).filter(Boolean).length === 1) { await ref.parent.remove(); return {deleted:true}; }
