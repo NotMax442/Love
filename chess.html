@@ -3870,6 +3870,106 @@
       }
     }
 
+    /* Compact live-game workspace for desktop and landscape tablets.
+       Keep setup, mobile, board-focus and post-game review layouts independent. */
+    @media (min-width: 821px) and (min-height: 540px) {
+      body.match-in-progress:not(.board-focus) .top-nav-bar {
+        max-width: 1200px;
+        height: 42px;
+        padding: 6px 18px 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) {
+        max-width: 1200px;
+        height: calc(100vh - 42px);
+        height: calc(100dvh - 42px);
+        padding: 6px 18px 12px;
+        grid-template-columns: minmax(0, 1fr) minmax(310px, 400px);
+        gap: 14px;
+        align-items: stretch;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col {
+        width: min(100%, 680px, calc(100vh - 154px));
+        width: min(100%, 680px, calc(100dvh - 154px));
+        max-width: none;
+        margin: auto;
+        gap: 5px;
+        min-height: 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row {
+        --board-limit: 100%;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row .board-wrap {
+        width: 100%;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row:has(.eval-side.visible) .board-wrap {
+        width: calc(100% - 32px);
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .player-bar {
+        flex: 0 0 42px;
+        min-height: 42px;
+        padding: 2px 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .avatar {
+        width: 34px;
+        height: 34px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .side-col {
+        min-height: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-presentation {
+        flex: 0 0 auto;
+        min-height: 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-heading {
+        padding: 8px 12px;
+        font-size: 17px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-message {
+        flex: none;
+        gap: 10px;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-bot-icon {
+        font-size: 28px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-message p {
+        margin: 3px 0 0;
+        line-height: 1.3;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-opening {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .moves-box {
+        flex: 1 1 0;
+        min-height: 0;
+        height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #resignRow:not(.hidden) {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        position: static;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #resignRow button {
+        min-height: 40px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #utilityBtnRow {
+        flex: 0 0 auto;
+        margin: 6px 12px 8px;
+      }
+      /* Explicitly opening chat should not push the game below the viewport. */
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col:has(#roomChat[open]),
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col:has(#roomChatToggle[aria-expanded="true"]) {
+        max-height: 100%;
+        overflow-y: auto;
+      }
+    }
+
     .review-player-name { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
     .review-player-rating { color: var(--muted); font-size: 12px; margin-top: 3px; }
     .app.review-layout .review-stats, .review-stats.review-comparison {
