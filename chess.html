@@ -2994,6 +2994,7 @@
         <div class="review-note" id="revNote">
           <span id="revNoteText">Use arrows or click any move to review.</span>
         </div>
+        <button id="reviewBestBtn" type="button" disabled>Show best move</button>
         <div id="analysisControls" hidden aria-label="Review variations">
           <button id="analysisToggle" type="button">Try a move</button>
           <button id="analysisUndo" type="button" hidden>Undo</button>
@@ -4015,6 +4016,7 @@
       flex-wrap: wrap;
       margin: 10px 0;
     }
+    #reviewBestBtn { width: 100%; min-height: 36px; margin: 8px 0 0; }
     #analysisControls button {
       flex: 1 1 auto;
       min-height: 34px;
@@ -7151,6 +7153,7 @@
         // The player explicitly opens review from the game-over dialog.
       }
 
+      let reviewBestHint = null;
       let analysisMode = false, analysisBase = null, analysisMoves = [], analysisCursor = 0;
       let analysisSelected = -1, analysisTargets = [], analysisEpoch = 0, analysisTimer = null;
       let analysisScore = null, analysisMate = null, analysisBest = '';
@@ -7206,6 +7209,16 @@
         analysisSelected=pos.piece&&pos.piece[0]===pos.turn?sq:-1;analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
       }
       function analysisStep(delta){const next=Math.max(0,Math.min(analysisMoves.length,analysisCursor+delta));if(next===analysisCursor)return;analysisCursor=next;analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();}
+      document.getElementById('reviewBestBtn').onclick = () => {
+        if (!reviewActive || !reviewSummary?.deep) return;
+        const target = Math.max(0, reviewIndex);
+        const item = reviewData[target];
+        const move = uciToMove(item?.bestUci);
+        if (!move) return;
+        enterReview(target - 1);
+        reviewBestHint = { index: target, move, san: item.bestSan };
+        renderAll();
+      };
       document.getElementById('analysisToggle').onclick=()=>{if(analysisMode){analysisExit();renderAll();}else analysisStart();};
       document.getElementById('analysisUndo').onclick=()=>analysisStep(-1);
       document.getElementById('analysisReturn').onclick=()=>{analysisExit();renderAll();};
@@ -7213,6 +7226,7 @@
         if (!gameOver || history.length === 0) return;
         if (reviewData.length !== history.length) buildGameReview();
         if (analysisMode) analysisExit();
+        reviewBestHint = null;
         reviewActive = true;
         ensureMasterBook();
         reviewIndex = idx === null ? reviewData.length - 1 : Math.max(-1, Math.min(reviewData.length - 1, idx));
@@ -7343,7 +7357,10 @@
               reviewData[i].label = cls.label;
               reviewData[i].badge = cls.badge;
               reviewData[i].color = cls.color;
-              if (bmUci) reviewData[i].bestSan = sanList[i].bestSans[bmUci] || bmUci;
+              if (bmUci) {
+                reviewData[i].bestUci = bmUci;
+                reviewData[i].bestSan = sanList[i].bestSans[bmUci] || bmUci;
+              }
             }
             const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
             reviewSummary = {
@@ -7652,6 +7669,9 @@
           } else {
             noteEl.textContent = 'Starting position — tap ▶ to step through.';
           }
+          if (reviewBestHint && reviewIndex === reviewBestHint.index - 1) {
+            noteEl.textContent = 'Stockfish best move: ' + reviewBestHint.san + '.';
+          }
           document.getElementById('revFirstBtn').disabled = reviewIndex <= -1;
           document.getElementById('revPrevBtn').disabled = analysisMode ? analysisCursor===0 : reviewIndex <= -1;
           document.getElementById('revNextBtn').disabled = analysisMode ? analysisCursor>=analysisMoves.length : reviewIndex >= reviewData.length - 1;
@@ -7731,6 +7751,10 @@
         renderClocks();
         renderStatus();
         renderMoves();
+        const bestBtn = document.getElementById('reviewBestBtn');
+        const bestTarget = reviewData[Math.max(0, reviewIndex)];
+        bestBtn.disabled = !reviewSummary?.deep || !bestTarget?.bestUci;
+        bestBtn.textContent = reviewIndex < 0 ? 'Show best for next move' : 'Show best for selected move';
         const ac=document.getElementById('analysisControls');ac.hidden=!(reviewActive&&gameOver&&history.length);
         document.getElementById('analysisToggle').textContent=analysisMode?'Exit variation':'Try a move';
         document.getElementById('analysisUndo').hidden=!analysisMode;document.getElementById('analysisUndo').disabled=analysisCursor===0;
@@ -8107,6 +8131,9 @@
         const svg = document.getElementById('arrowLayer');
         if (!svg) return;
         let out = '';
+        if (reviewActive && reviewBestHint && reviewIndex === reviewBestHint.index - 1) {
+          out += makeArrowSvgMarkup(reviewBestHint.move.from, reviewBestHint.move.to, 'green', false);
+        }
         for (const [sq, colorKey] of drawMarks.entries()) {
           const { vr, vc } = sqVisualPos(sq);
           const x = vc * 100;
