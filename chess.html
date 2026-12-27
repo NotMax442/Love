@@ -916,6 +916,23 @@
       border-color: var(--danger);
     }
 
+    /* Readiness is a reversible, guest-only action. */
+    #guestReadyBtn.primary,
+    #guestReadyBtn.primary:hover:not(:disabled) {
+      background: #66bb6a;
+      border-color: #66bb6a;
+      color: #102b15;
+    }
+    #guestReadyBtn.primary:hover:not(:disabled) { background: #7dcc81; border-color: #7dcc81; }
+    #guestReadyBtn.primary[aria-pressed="true"],
+    #guestReadyBtn.primary[aria-pressed="true"]:hover:not(:disabled) {
+      background: #dc625b;
+      border-color: #dc625b;
+      color: #fff;
+    }
+    #guestReadyBtn.primary[aria-pressed="true"]:hover:not(:disabled) { background: #eb756d; border-color: #eb756d; }
+    #guestReadyBtn.primary:disabled { opacity: .68; }
+
     .board-row {
       display: flex;
       align-items: stretch;
@@ -4028,7 +4045,8 @@
         blue: 'rgba(74, 144, 226, 0.42)'
       };
       let pendingPromo = null;
-      let queuedPremove = null; // { from, to, promo? }
+      let queuedPremove = []; // Ordered premoves, never sent until individually legal.
+      let premoveTimer = null;
       let activeAnims = []; // active sliding pieces [{ to, el }]
       let lastDropMove = null; // { from, to } so drag-drops snap cleanly without double slide
       let reviewActive = false;
@@ -4169,7 +4187,7 @@
       }
       function resetFirebaseReplay() {
         appliedOnlineMoveCount = 0; appliedOnlineKeys = [];
-        queuedPremove = null; pendingPromo = null; lastDropMove = null;
+        clearPremoves(); pendingPromo = null; lastDropMove = null;
         pendingSlideQueue = []; onlineClockState = null;
         initPosition();
       }
@@ -4262,7 +4280,7 @@
         selectedSq = -1;
         legalTargets = [];
         pendingPromo = null;
-        queuedPremove = null;
+        clearPremoves();
         cleanupDrag();
         activeAnims.forEach(a => { if (a.timer) clearTimeout(a.timer); a.el.remove(); });
         activeAnims = [];
@@ -4544,7 +4562,7 @@
         const key = posKey();
         posCounts[key] = (posCounts[key] || 0) + 1;
 
-        const preserveSelection = mode !== 'local' && selectedSq !== -1 && board[selectedSq] && board[selectedSq][0] === userColor && m.from !== selectedSq;
+        const preserveSelection = mode !== 'local' && selectedSq !== -1 && getPremovePiece(selectedSq) && getPremovePiece(selectedSq)[0] === userColor && m.from !== selectedSq;
         if (preserveSelection) {
           if (dragState) cleanupDrag();
           legalTargets = turn === userColor ? genLegalMoves(turn).filter(move => move.from === selectedSq) : genPremoveTargets(selectedSq).map(to => ({ from: selectedSq, to, premove: true }));
@@ -4583,7 +4601,7 @@
           else playSound('move');
         }
 
-        if (gameOver) { selectedSq = -1; legalTargets = []; if (dragState) cleanupDrag(); }
+        if (gameOver) { clearPremoves(); selectedSq = -1; legalTargets = []; if (dragState) cleanupDrag(); }
         const skipAnim = opts.silent || opts.skipRender ||
           (lastDropMove && lastDropMove.from === m.from && lastDropMove.to === m.to) ||
           (mode === 'local' && document.getElementById('localAutoFlip')?.checked);
@@ -4618,6 +4636,7 @@
           clocks[mover] += clockIncMs;
           clockLastTick = Date.now();
           renderClocks();
+          if (mode === 'local') saveHumanResume();
         }
         if (mode === 'online' && !opts.fromRemote) {
           if (onlineTransport === 'peerjs' && p2pConn && p2pConn.open) {
@@ -4635,7 +4654,7 @@
           }
         } else if (mode === 'ai' && !gameOver && !opts.fromRemote && turn !== userColor) {
           scheduleAI();
-        } else if (!gameOver && !opts.skipRender && opts.fromRemote && turn === userColor && queuedPremove) {
+        } else if (!gameOver && !opts.skipRender && opts.fromRemote && turn === userColor && queuedPremove.length) {
           tryExecuteQueuedPremove();
         }
       }
@@ -5708,6 +5727,29 @@
         setTimeout(() => { if (input) input.focus(); }, 60);
       }
 
+      const READY_COOLDOWN_MS = 3000;
+      let readyCooldownKey = null, readyCooldownUntil = 0, readyCooldownTicker = null;
+      function updateReadyCooldownRoom() {
+        const key = roomCode ? `${onlineTransport}:${roomCode}` : null;
+        if (key === readyCooldownKey) return;
+        readyCooldownKey = key;
+        readyCooldownUntil = 0;
+        if (key) {
+          try { readyCooldownUntil = Number(sessionStorage.getItem('chessReadyCooldown:' + key)) || 0; } catch {}
+          if (readyCooldownUntil > Date.now() + READY_COOLDOWN_MS) readyCooldownUntil = 0;
+        }
+      }
+      function beginReadyCooldown() {
+        updateReadyCooldownRoom();
+        readyCooldownUntil = Date.now() + READY_COOLDOWN_MS;
+        if (readyCooldownKey) {
+          try { sessionStorage.setItem('chessReadyCooldown:' + readyCooldownKey, String(readyCooldownUntil)); } catch {}
+        }
+      }
+      function stopReadyCooldownTicker() {
+        if (readyCooldownTicker !== null) clearInterval(readyCooldownTicker);
+        readyCooldownTicker = null;
+      }
       function renderRoomWaitingUI() {
         const activeCard = document.getElementById('activeRoomCard');
         if (!activeCard || !roomCode) return;
@@ -5778,11 +5820,19 @@
             guestNote.textContent = `${hostName}'s settings: ${formatTimeControlLabel(activeTimeControl)} · Host color: ${hostColor}. ${guestReady ? 'Waiting for host to start.' : 'Confirm when ready.'}`;
           }
         }
+        updateReadyCooldownRoom();
         if (guestReadyBtn) {
-          guestReadyBtn.classList.toggle('hidden', !(waiting && !host && mySlot));
-          guestReadyBtn.textContent = mySlot?.ready ? 'Ready — Cancel' : 'Confirm Ready';
+          const showReady = Boolean(waiting && !host && mySlot);
+          const remaining = Math.max(0, readyCooldownUntil - Date.now());
+          const readyLabel = mySlot?.ready ? 'Ready — Cancel' : 'Confirm Ready';
+          guestReadyBtn.classList.toggle('hidden', !showReady);
+          guestReadyBtn.disabled = !showReady || remaining > 0;
+          guestReadyBtn.textContent = showReady && remaining > 0 ? `${readyLabel} (${Math.ceil(remaining / 1000)}s)` : readyLabel;
           guestReadyBtn.setAttribute('aria-pressed', String(Boolean(mySlot?.ready)));
-        }
+          if (showReady && remaining > 0 && readyCooldownTicker === null) {
+            readyCooldownTicker = setInterval(renderRoomWaitingUI, 100);
+          } else if (!showReady || remaining === 0) stopReadyCooldownTicker();
+        } else stopReadyCooldownTicker();
       }
 
       // Presence leases: retain player seats for reconnect, but expire abandoned rooms.
@@ -6030,6 +6080,9 @@
           }
           if (data.timeControl && data.timeControl !== activeTimeControl) resetClocksFromControl(data.timeControl);
           syncFirebaseClock(data.clock);
+          // Replay and role assignment may have changed board orientation.
+          // Paint immediately even when the clock loop is paused or replay is incomplete.
+          renderClocks();
 
           // Apply any new remote moves
           let playedNew = false;
@@ -6169,7 +6222,7 @@
           syncRematchOffer(data.rematchRequest || null);
           renderAll();
           if (lastRemoteAnim) runQueuedSlideAnims();
-          if (playedNew && !wasInitialSync && !gameOver && turn === userColor && queuedPremove) {
+          if (!wasInitialSync && !gameOver && turn === userColor && queuedPremove.length) {
             tryExecuteQueuedPremove();
           }
         });
@@ -6968,7 +7021,14 @@
 
       function renderBoard() {
         boardEl.innerHTML = '';
-        const dispBoard = getDisplayedBoard();
+        const dispBoard = getDisplayedBoard().slice();
+        if (!reviewActive && queuedPremove.length) {
+          const projected = getPremoveBoard();
+          for (let sq = 0; sq < 64; sq++) {
+            if (dispBoard[sq] && dispBoard[sq][0] === userColor) dispBoard[sq] = '';
+            if (projected[sq] && projected[sq][0] === userColor) dispBoard[sq] = projected[sq];
+          }
+        }
         const dispLast = (reviewActive && reviewIndex >= 0 && reviewData[reviewIndex])
           ? reviewData[reviewIndex].lastMove
           : (reviewActive && reviewIndex === -1 ? null : lastMove);
@@ -6989,7 +7049,7 @@
             div.dataset.badge = revItem.badge;
             div.style.setProperty('--badge-bg', revItem.color);
           }
-          if (!reviewActive && queuedPremove && (sq === queuedPremove.from || sq === queuedPremove.to)) div.classList.add('premove');
+          if (!reviewActive && queuedPremove.some(pm => sq === pm.from || sq === pm.to)) div.classList.add('premove');
           if (!reviewActive && sq === selectedSq) div.classList.add('selected');
           if (sq === checkSq) div.classList.add('in-check');
           if (!reviewActive && dragState && dragState.from === sq) div.classList.add('dragging');
@@ -7125,7 +7185,7 @@
           if (userColor === 's') txt.textContent = `Spectating · ${turnName} (${cName}) to move`;
           else if (pendingTakeback && pendingTakeback.from === clientId) txt.textContent = 'Waiting for takeback reply…';
           else if (pendingDraw && pendingDraw.from === clientId) txt.textContent = 'Waiting for draw reply…';
-          else if (queuedPremove) txt.textContent = 'Premove queued (right-click to cancel)';
+          else if (queuedPremove.length) txt.textContent = `${queuedPremove.length} premove${queuedPremove.length === 1 ? '' : 's'} queued (right-click to cancel)`;
           else if (mode === 'local' && !localGameActive) txt.textContent = 'Enter player names & press Play';
           else if (mode === 'local') {
             txt.textContent = `${turnName}'s turn (${cName})`;
@@ -7143,7 +7203,7 @@
         const reviewRematchBtn = document.getElementById('reviewRematchBtn');
         if (reviewRematchBtn) {
           reviewRematchBtn.classList.toggle('hidden', !(gameOver && (mode !== 'online' || (roomCode && userColor !== 's'))));
-          reviewRematchBtn.disabled = !canRequestRematch() || rematchPending || (!!pendingRematch && pendingRematch.from !== clientId);
+          reviewRematchBtn.disabled = !canRequestRematch() || rematchPending;
           reviewRematchBtn.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === clientId ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
         }
         const persistentRematch = document.getElementById('persistentRematchBtn');
@@ -7292,11 +7352,12 @@
         const level = document.getElementById('levelSelect').value;
         document.querySelectorAll('#botChoices .bot-choice').forEach(card => card.setAttribute('aria-pressed', String(card.dataset.level === level)));
         const modalRematch = document.getElementById('rematchBtn');
-        modalRematch.disabled = !canRequestRematch() || rematchPending || (!!pendingRematch && pendingRematch.from !== clientId);
+        modalRematch.disabled = !canRequestRematch() || rematchPending;
         modalRematch.textContent = rematchPending ? 'Please wait…' : pendingRematch ? (pendingRematch.from === clientId ? `Cancel rematch (${rematchSeconds(pendingRematch)}s)` : `Rematch requested (${rematchSeconds(pendingRematch)}s)`) : 'Rematch';
         renderBoard();
         renderAnnotations();
         renderPlayerBars();
+        renderClocks();
         renderStatus();
         renderMoves();
         const isOnline = mode === 'online';
@@ -7336,7 +7397,7 @@
         pgnBtnEl.classList.toggle('hidden', !showPgn);
 
         const persistentReviewRow = document.getElementById('persistentReviewRow');
-        if (persistentReviewRow) { persistentReviewRow.classList.toggle('hidden', !(gameOver && history.length > 0 && !reviewActive)); persistentReviewRow.style.gridTemplateColumns = canRequestRematch() ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'; }
+        if (persistentReviewRow) { persistentReviewRow.classList.toggle('hidden', !(gameOver && !reviewActive && (history.length > 0 || canRequestRematch()))); persistentReviewRow.style.gridTemplateColumns = canRequestRematch() ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'; }
 
         const utilityRow = document.getElementById('utilityBtnRow');
         if (utilityRow) {
@@ -7415,8 +7476,31 @@
         return turn !== userColor || aiThinking;
       }
 
+      function clearPremoves() {
+        queuedPremove.length = 0;
+        if (premoveTimer !== null) clearTimeout(premoveTimer);
+        premoveTimer = null;
+      }
+      function getPremoveBoard() {
+        const projected = board.slice();
+        for (const pm of queuedPremove) {
+          const piece = projected[pm.from];
+          if (!piece || piece[0] !== userColor) continue;
+          projected[pm.from] = '';
+          projected[pm.to] = pm.promo ? userColor + pm.promo : piece;
+          if (piece[1] === 'K' && Math.abs(pm.to - pm.from) === 2) {
+            const r = sqToR(pm.from), kingSide = pm.to > pm.from;
+            const rookFrom = rcToSq(r, kingSide ? 7 : 0), rookTo = rcToSq(r, kingSide ? 5 : 3);
+            if (projected[rookFrom] === userColor + 'R') {
+              projected[rookTo] = projected[rookFrom]; projected[rookFrom] = '';
+            }
+          }
+        }
+        return projected;
+      }
+      function getPremovePiece(sq) { return getPremoveBoard()[sq]; }
       function genPremoveTargets(from) {
-        const p = board[from];
+        const p = getPremovePiece(from);
         if (!p || p[0] !== userColor) return [];
         const type = p[1], r = sqToR(from), c = sqToC(from);
         const out = [];
@@ -7449,17 +7533,23 @@
       }
 
       function tryExecuteQueuedPremove() {
-        if (!queuedPremove || gameOver || turn !== userColor) return;
-        const pm = queuedPremove;
-        queuedPremove = null;
-        const candidates = genLegalMoves(turn).filter(m => m.from === pm.from && m.to === pm.to);
-        if (candidates.length === 0) {
-          renderAll();
-          return;
-        }
-        const chosen = candidates.find(m => m.promo === (pm.promo || 'Q')) || candidates[0];
-        setTimeout(() => {
-          if (!gameOver && turn === userColor) commitMove(chosen);
+        if (!queuedPremove.length || gameOver || turn !== userColor || premoveTimer !== null) return;
+        const pm = queuedPremove[0];
+        const room = roomCode, game = gameAccId;
+        premoveTimer = setTimeout(() => {
+          premoveTimer = null;
+          if (gameOver || turn !== userColor || room !== roomCode || game !== gameAccId || queuedPremove[0] !== pm) return;
+          if (!canUserMove()) return;
+          const candidates = genLegalMoves(turn).filter(m => m.from === pm.from && m.to === pm.to);
+          const chosen = candidates.find(m => m.promo === (pm.promo || 'Q')) || candidates[0];
+          if (!chosen) {
+            clearPremoves(); selectedSq = -1; legalTargets = []; renderAll();
+            showToast('Premove no longer legal; queue cleared.');
+            return;
+          }
+          queuedPremove.shift();
+          selectedSq = -1; legalTargets = [];
+          commitMove(chosen);
         }, 90);
       }
 
@@ -7476,10 +7566,10 @@
         if (canUserPremove()) {
           const valid = genPremoveTargets(from);
           if (!valid.includes(to)) return false;
-          const p = board[from];
+          const p = getPremovePiece(from);
           const promoRank = userColor === 'w' ? 0 : 7;
           const isPromo = p && p[1] === 'P' && sqToR(to) === promoRank;
-          queuedPremove = { from, to, promo: isPromo ? 'Q' : null };
+          queuedPremove.push({ from, to, promo: isPromo ? 'Q' : null });
           selectedSq = -1;
           legalTargets = [];
           playSound('move');
@@ -7518,8 +7608,8 @@
 
       boardWrap.addEventListener('contextmenu', e => {
         e.preventDefault();
-        if (queuedPremove) {
-          queuedPremove = null;
+        if (queuedPremove.length) {
+          clearPremoves();
           selectedSq = -1;
           legalTargets = [];
           renderBoard();
@@ -7713,7 +7803,7 @@
           tryMove(selectedSq, sq);
           return;
         }
-        const p = board[sq];
+        const p = isPremoveMode ? getPremovePiece(sq) : board[sq];
         if (p && p[0] === (mode === 'local' ? turn : userColor)) {
           selectedSq = sq;
           legalTargets = isPremoveMode
@@ -7742,7 +7832,7 @@
           try { boardWrap.setPointerCapture(e.pointerId); } catch { }
         } else {
           selectedSq = -1; legalTargets = [];
-          if (queuedPremove) { queuedPremove = null; renderStatus(); }
+          // Right-click cancels the queue; an empty left-click only clears selection.
           renderBoard();
         }
       });
@@ -8150,7 +8240,7 @@
         const topEl = document.getElementById('topClock');
         const botEl = document.getElementById('bottomClock');
         if (!topEl || !botEl) return;
-        if (activeTimeControl === 'none' || clocks.w === 0 && clocks.b === 0 && !gameOver) {
+        if (activeTimeControl === 'none') {
           topEl.classList.add('hidden');
           botEl.classList.add('hidden');
           return;
@@ -8306,6 +8396,19 @@
         return true;
       }
 
+      async function transactRematchRoom(mutator) {
+        const ref = roomRef;
+        if (!ref) return false;
+        // Firebase may initially invoke a transaction with null if the room is
+        // not in the local cache. Read it first, then recheck atomically.
+        const snapshot = await ref.once('value');
+        if (!snapshot.exists() || roomRef !== ref) return false;
+        const result = await ref.transaction(room => {
+          if (!room || roomRef !== ref) return;
+          return mutator(room);
+        }, undefined, false);
+        return result.committed;
+      }
       function canRequestRematch() {
         if (!gameOver) return false;
         if (mode !== 'online') return true;
@@ -8321,7 +8424,7 @@
         const label = outgoing ? `Cancel rematch (${seconds}s)` : `Rematch requested (${seconds}s)`;
         for (const id of ['rematchBtn', 'reviewRematchBtn', 'persistentRematchBtn']) {
           const button = document.getElementById(id);
-          if (button && !rematchPending) { button.textContent = label; button.disabled = !outgoing || !canRequestRematch(); }
+          if (button && !rematchPending) { button.textContent = label; button.disabled = !canRequestRematch(); }
         }
         document.getElementById('rematchOfferDesc').textContent = `${request.fromName || 'Your opponent'} wants a rematch${request.swap ? ' (colors will switch)' : ''}. Expires in ${seconds}s.`;
         if (seconds === 0 && !rematchPending) expireRematch(request);
@@ -8331,7 +8434,7 @@
         syncRematchOffer(null); renderAll(); showToast('Rematch request expired.');
         if (onlineTransport !== 'peerjs') {
           try {
-            await transactRoom(room => {
+            await transactRematchRoom(room => {
               const current = room.rematchRequest;
               if (!current || current.from !== request.from || current.ts !== request.ts || current.epoch !== request.epoch || rematchSeconds(current) > 0) return;
               delete room.rematchRequest; return room;
@@ -8360,7 +8463,7 @@
             if (!p2pConn?.open) throw new Error('Opponent is disconnected.');
             p2pConn.send({ type: 'rematch_cancel', request });
           } else {
-            const ok = await transactRoom(room => {
+            const ok = await transactRematchRoom(room => {
               const current = room.rematchRequest;
               if (!current || current.from !== clientId || current.ts !== request.ts || current.epoch !== request.epoch) return;
               delete room.rematchRequest; return room;
@@ -8392,7 +8495,7 @@
           rematchPending = false; renderAll(); return;
         }
         try {
-          const ok = await transactRoom(room => {
+          const ok = await transactRematchRoom(room => {
             const current = room.rematchRequest;
             if ((room.epoch || 1) !== request.epoch || !current || rematchSeconds(current) === 0 || current.from !== request.from || current.ts !== request.ts || current.epoch !== request.epoch || current.from === clientId || !Object.values(room.players || {}).some(p => p?.id === clientId) || room.status === 'waiting' || (room.status === 'active' && sortedRoomMoves(room.moves).length !== history.length)) return;
             delete room.rematchRequest;
@@ -8419,6 +8522,7 @@
           rematchPending = true;
           renderAll();
           const epoch = onlineEpoch;
+          const finishedPly = history.length;
           const hostPlayer = Object.values(roomPlayers).find(p => p?.id === roomHostId);
           const swap = hostPlayer?.colorPreference ? hostPlayer.colorPreference === 'random' : !!autoSwitchColors;
           const request = { from: clientId, fromName: myName, epoch, swap, ts: rematchNow() };
@@ -8431,9 +8535,9 @@
             showToast('Rematch request sent.');
             return;
           }
-          if (!roomRef) { rematchPending = false; renderAll(); return; }
-          transactRoom(room => {
-            if ((room.epoch || 1) !== epoch || room.status === 'waiting' || (room.status === 'active' && sortedRoomMoves(room.moves).length !== history.length) || (room.rematchRequest && rematchSeconds(room.rematchRequest) > 0) || !isPlayer(room.players) || !room.players?.w || !room.players?.b) return;
+          if (!roomRef) { rematchPending = false; renderAll(); showToast('Room is not connected.'); return; }
+          transactRematchRoom(room => {
+            if ((room.epoch || 1) !== epoch || room.status === 'waiting' || (room.status === 'active' && sortedRoomMoves(room.moves).length !== finishedPly) || (room.rematchRequest && rematchSeconds(room.rematchRequest) > 0) || !isPlayer(room.players) || !room.players?.w || !room.players?.b) return;
             room.rematchRequest = request;
             return room;
           }).then(ok => { if (ok) showToast('Rematch request sent.'); else showToast('Rematch request was not sent: room state changed.'); })
@@ -8883,6 +8987,11 @@
         if (isRoomHost() || onlineRoomStatus !== 'waiting') return;
         const guest = [roomPlayers.w, roomPlayers.b].find(p => p?.id === clientId);
         if (!guest) return;
+        updateReadyCooldownRoom();
+        if (Date.now() < readyCooldownUntil) return;
+        if (onlineTransport === 'peerjs' ? !p2pConn?.open : !roomRef) return;
+        beginReadyCooldown();
+        renderRoomWaitingUI();
         const ready = !guest.ready;
         const confirmedRevision = waitingSettingsRevision;
         if (onlineTransport === 'peerjs') {
@@ -9029,9 +9138,19 @@
       document.getElementById('acceptRematchBtn').addEventListener('click', () => respondRematch(true));
       document.getElementById('declineRematchBtn').addEventListener('click', () => respondRematch(false));
       document.getElementById('modalNewGameBtn').addEventListener('click', startNewGame);
-      document.getElementById('rematchBtn').addEventListener('click', () => pendingRematch?.from === clientId ? cancelRematch() : startRematch());
-      document.getElementById('reviewRematchBtn').addEventListener('click', () => pendingRematch?.from === clientId ? cancelRematch() : startRematch());
-      document.getElementById('persistentRematchBtn').addEventListener('click', () => pendingRematch?.from === clientId ? cancelRematch() : startRematch());
+      function handleRematchClick() {
+        if (rematchPending) return;
+        if (pendingRematch?.from === clientId) { cancelRematch(); return; }
+        if (pendingRematch) {
+          if (rematchSeconds(pendingRematch) > 0) document.getElementById('rematchOfferOverlay').classList.add('open');
+          else expireRematch(pendingRematch);
+          return;
+        }
+        startRematch();
+      }
+      document.getElementById('rematchBtn').addEventListener('click', handleRematchClick);
+      document.getElementById('reviewRematchBtn').addEventListener('click', handleRematchClick);
+      document.getElementById('persistentRematchBtn').addEventListener('click', handleRematchClick);
       const closeGameOver = () => document.getElementById('gameOverOverlay').classList.remove('open');
       document.getElementById('gameOverCloseX').addEventListener('click', closeGameOver);
       document.getElementById('gameOverOverlay').addEventListener('click', e => {
@@ -9437,7 +9556,14 @@
       loadStoredFirebaseConfig();
       initPosition();
       renderAll();
-      window.addEventListener('pagehide', () => { saveHumanResume(); saveBotGame(); });
+      window.addEventListener('pagehide', () => {
+        if (mode === 'local' && localGameActive && !gameOver && activeTimeControl !== 'none' && history.length >= 2 && clockLastTick) {
+          const elapsed = Math.max(0, Date.now() - clockLastTick);
+          clocks[turn] = Math.max(0, clocks[turn] - elapsed);
+          clockLastTick = Date.now();
+        }
+        saveHumanResume(); saveBotGame();
+      });
       function syncOnlineAvailability() {
         const isOnline = navigator.onLine !== false;
         const createBtn = document.getElementById('createRoomBtn');
@@ -9600,7 +9726,7 @@
           if (!gameOver && humanResume.clocks) {
             resetClocksFromControl(humanResume.timeControl || 'none');
             clocks = { ...humanResume.clocks }; flipped = !!humanResume.flipped;
-            clockLastTick = Date.now(); renderAll();
+            clockLastTick = Date.now(); renderAll(); renderClocks();
           } else clearHumanResume();
         } else if (mode === 'ai' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && hasSavedBotGame()) {
           continueBotGame();
