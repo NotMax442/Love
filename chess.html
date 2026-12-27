@@ -4298,6 +4298,7 @@
       function sendFirebaseMove(m) {
         if (!roomRef || firebaseMovePending) return;
         const expectedPly = history.length, epoch = onlineEpoch, color = userColor, now = firebaseNow();
+        const finalResult = gameOver ? { winner: gameWinnerColor, reason: gameResultText } : null;
         const moveRef = roomRef.child('moves').push();
         firebaseMovePending = true;
         transactRoom(room => {
@@ -4314,6 +4315,7 @@
             if (expectedPly > 2) c[color] += parseTimeControl(room.timeControl).incMs;
             room.clock = { ...c, running: expectedPly >= 2 ? opp(color) : null, anchor: now };
           }
+          if (finalResult) { room.status = 'finished'; room.winner = finalResult.winner; room.resultReason = finalResult.reason; room.endedAt = now; }
           return room;
         }).then(ok => { if (!ok) firebaseMutationFailed('Move rejected: room state changed. Resynchronizing.'); })
           .catch(() => firebaseMutationFailed('Move sync failed. Resynchronizing.'))
@@ -5996,7 +5998,7 @@
           const stale = ['w', 'b'].filter(c => players[c] && !present(c));
           const terminal = ['abandoned', 'timeout', 'resigned', 'draw', 'finished', 'closed'].includes(current.status);
           // Finished rooms are removed once either player's lease expires.
-          if (terminal) return stale.length ? null : undefined;
+          if (terminal) return stale.length && (!current.endedAt || now - current.endedAt >= 30000) ? null : undefined;
           if (current.status === 'active') {
             // A clock expiration takes priority over the disconnect deadline.
             if (current.clock?.running && roomClockAt(current.clock, now)[current.clock.running] <= 0) {
@@ -6288,6 +6290,13 @@
             }
             pendingDraw = null;
             drOverlay.classList.remove('open');
+          }
+
+          // Board-derived result persisted with the final move, including for spectators and reconnects.
+          if (data.status === 'finished' && !gameOver) {
+            gameOver = true; gameWinnerColor = data.winner || null;
+            gameResultText = data.resultReason || 'Game finished.';
+            showGameOverModal(gameResultText);
           }
 
           // Remote draw agreement
@@ -8515,7 +8524,7 @@
           transactRoom(room => {
             if (room.status !== 'active' || room.clock?.running !== loserColor || room.players?.[winnerColor]?.id !== clientId) return;
             if (roomClockAt(room.clock, firebaseNow())[loserColor] > 0) return;
-            room.status = 'timeout'; room.winner = winnerColor; delete room.takebackRequest; delete room.drawRequest;
+            room.status = 'timeout'; room.winner = winnerColor; room.endedAt = firebaseNow(); delete room.takebackRequest; delete room.drawRequest;
             return room;
           }).catch(() => { });
           return;
@@ -8941,7 +8950,7 @@
         if (isActiveOnlineGame()) {
           const msg = onlineTransport === 'peerjs'
             ? `You're in a PeerJS match (${roomCode}). Leaving drops the direct connection and ends this game.`
-            : `You're currently in room ${roomCode}. Leaving now won't delete the room, so you can rejoin with the code.`;
+            : `You're currently in room ${roomCode}. Leaving an active Firebase match will count as abandonment.`;
           showConfirm(
             'Leave live match?',
             msg,
@@ -9144,7 +9153,8 @@
           showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
         } finally {
           btn.disabled = false;
-          initPosition(); renderAll();
+          if (!roomRef) initPosition();
+          renderAll();
         }
       });
       document.getElementById('copyCodeBtn').addEventListener('click', () => {
@@ -9683,7 +9693,7 @@
         const request = pendingDraw;
         const ok = await transactRoom(room => {
           if (room.status !== 'active' || !request || room.drawRequest?.ts !== request.ts || request.from === clientId || room.players?.[userColor]?.id !== clientId) return;
-          room.status = 'draw'; room.drawReason = 'Draw by agreement.'; delete room.drawRequest; delete room.takebackRequest; return room;
+          room.status = 'draw'; room.drawReason = 'Draw by agreement.'; room.endedAt = firebaseNow(); delete room.drawRequest; delete room.takebackRequest; return room;
         });
         if (!ok) showToast('Draw offer no longer valid');
       });
@@ -9778,7 +9788,7 @@
               if (!roomRef) return;
               transactRoom(room => {
                 if (room.status !== 'active' || room.players?.[userColor]?.id !== clientId) return;
-                room.status = 'resigned'; room.winner = opp(userColor); room.resignedName = myName;
+                room.status = 'resigned'; room.winner = opp(userColor); room.resignedName = myName; room.endedAt = firebaseNow();
                 delete room.takebackRequest; delete room.drawRequest; return room;
               }).catch(() => showToast('Could not resign'));
               return;
