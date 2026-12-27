@@ -4303,14 +4303,17 @@
       }
       function sendFirebaseMove(m) {
         if (!roomRef || firebaseMovePending) return;
-        const expectedPly = history.length, epoch = onlineEpoch, color = userColor, now = firebaseNow();
+        const expectedPly = history.length, epoch = onlineEpoch, color = userColor;
         const finalResult = gameOver ? { winner: gameWinnerColor, reason: gameResultText } : null;
         const moveRef = roomRoot(roomRef).child('moves').push();
         firebaseMovePending = true;
         roomRef.once('value').then(stateSnap => {
           const state = stateSnap.val();
           if (!state || state.status !== 'active' || state.epoch !== epoch || (state.ply || 0) !== expectedPly - 1) throw new Error('Stale move');
-          const record = { from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: now, ply: expectedPly, epoch, parent: state.head || null };
+          // Capture the clock after the state read, not before a potentially slow network request.
+          // Firebase resolves the move timestamp on the server for the rules and other clients.
+          const now = firebaseNow();
+          const record = { from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
           if (state.clock) record.clockBefore = roomClockAt(state.clock, now);
           return moveRef.set(record).then(() => { firebaseMoveRecords[moveRef.key] = record; return transactRoom(room => {
           const moves = roomMovesForState(room);
