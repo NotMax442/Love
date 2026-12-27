@@ -3203,7 +3203,7 @@
 
   <!-- Stats Modal -->
   <div class="overlay" id="statsOverlay">
-    <div class="modal" style="position:relative;text-align:left;max-width:360px;">
+    <div class="modal stats-view-modal" style="position:relative;text-align:left;max-width:310px;">
       <button class="modal-close-x" id="statsCloseX" type="button" aria-label="Close"><svg width="16" height="16"
           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
           stroke-linejoin="round">
@@ -3287,6 +3287,17 @@
     </div>
   </div>
   <style>
+    .stats-view-modal { padding: 14px; }
+    .stats-view-modal h2 { font-size: 17px; }
+    .stats-view-modal .stat-card { padding: 5px; }
+    @media (max-width:340px) { #statsOverlay .stats-view-modal { max-width:calc(100vw - 16px) !important; padding:12px; } }
+    .stats-view-modal .acc-chart-wrap { padding: 6px 8px; }
+    .stats-view-modal #accChartBox { position: relative; padding: 2px 0 !important; }
+    .stats-view-modal .acc-chart-svg { height: 76px; overflow: visible; }
+    .acc-chart-tooltip { position:absolute; z-index:2; pointer-events:none; transform:translate(-50%,-100%); padding:3px 6px; border:1px solid var(--border); border-radius:4px; background:var(--panel); color:var(--text,#fff); font-size:10px; white-space:nowrap; box-shadow:0 2px 6px #0005; }
+    .acc-chart-tooltip[hidden] { display:none; }
+    .acc-hit:focus { outline:none; }
+    .acc-hit:focus-visible { stroke:#fff; stroke-width:1.5; }
     .stats-modal {
       display: flex;
       flex-direction: column;
@@ -8220,7 +8231,7 @@
           return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${pts.length > 24 ? 2.1 : (pts.length > 12 ? 2.7 : 3.4)}" fill="${col}" stroke="#1b1a18" stroke-width="1.3"><title>${c.p.acc}% · ${c.p.deep ? 'Stockfish' : 'Estimated'}</title></circle>`;
         }).join('');
         box.innerHTML =
-          `<svg class="acc-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Accuracy percentage chart">` +
+          `<div class="acc-chart-tooltip" hidden></div><svg class="acc-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Accuracy percentage chart">` +
           `<defs><linearGradient id="accGrad" x1="0" y1="0" x2="0" y2="1">` +
           `<stop offset="0%" stop-color="#81b64c" stop-opacity="0.34"/>` +
           `<stop offset="100%" stop-color="#81b64c" stop-opacity="0.02"/>` +
@@ -8228,8 +8239,35 @@
           grid +
           (areaPts ? `<polygon points="${areaPts}" fill="url(#accGrad)"/>` : '') +
           (coords.length > 1 ? `<polyline points="${linePts}" fill="none" stroke="#81b64c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '') +
-          dots +
+          dots + coords.map((c,i) => `<circle class="acc-hit" data-index="${i}" cx="${c.x}" cy="${c.y}" r="8" fill="transparent" tabindex="0" role="button" aria-label="Game ${i+1}: ${c.p.acc}% accuracy, ${c.p.deep ? 'Stockfish' : 'Estimated'}"/>`).join('') +
           `</svg>`;
+        const svg = box.querySelector('svg');
+        const tip = box.querySelector('.acc-chart-tooltip');
+        const showPoint = i => {
+          const c = coords[i], hit = svg.querySelector(`[data-index="${i}"]`);
+          if (!c || !hit) return;
+          const sr = svg.getBoundingClientRect(), br = box.getBoundingClientRect();
+          const x = sr.left - br.left + c.x / W * sr.width;
+          const y = sr.top - br.top + c.y / H * sr.height;
+          tip.textContent = `Game ${i+1} · ${c.p.acc}% · ${c.p.deep ? 'Stockfish' : 'Estimated'}`;
+          tip.hidden = false;
+          const half = tip.offsetWidth / 2 + 2;
+          tip.style.left = `${Math.max(half, Math.min(br.width-half,x))}px`;
+          tip.style.top = `${Math.max(tip.offsetHeight+2,y-5)}px`;
+        };
+        const hidePoint = () => { tip.hidden = true; };
+        svg.addEventListener('pointermove', e => {
+          const r = svg.getBoundingClientRect();
+          const x = (e.clientX-r.left)*W/r.width, y = (e.clientY-r.top)*H/r.height;
+          if (x < pL-10 || x > W-pR+10 || y < pT-10 || y > H-pB+10) { hidePoint(); return; }
+          let best = 0, dist = Infinity;
+          coords.forEach((c,i) => { const d=(c.x-x)**2+(c.y-y)**2; if(d<dist){dist=d;best=i;} });
+          showPoint(best);
+        });
+        svg.addEventListener('pointerleave', e => { if(e.pointerType !== 'touch') hidePoint(); });
+        svg.addEventListener('click', e => { if(e.target.dataset.index !== undefined) showPoint(Number(e.target.dataset.index)); });
+        svg.addEventListener('focusin', e => { if(e.target.dataset.index !== undefined) showPoint(Number(e.target.dataset.index)); });
+        svg.addEventListener('focusout', hidePoint);
       }
       function renderStatsUI() {
         const s = loadStats();
