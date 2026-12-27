@@ -2523,12 +2523,12 @@
   </div>
 
   <div class="top-nav-bar lobby-mode" id="topNavBar">
-    <a class="back-home-btn" href="https://testforuhs.com/" aria-label="Back to Home"><svg viewBox="0 0 24 24"
+    <a class="back-home-btn" href="https://testforuhs.com/" aria-label="Back to TestforUHS" title="Back to TestforUHS"><svg viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true">
         <path d="M19 12H5" />
         <path d="m12 19-7-7 7-7" />
-      </svg><span>Back to Home</span></a>
+      </svg><span>Back to TestforUHS</span></a>
   </div>
 
   <div class="app lobby-mode" id="appRoot">
@@ -3273,6 +3273,13 @@
       line-height: 1
     }
 
+    .archive-square svg {
+      width: 80%;
+      height: 80%;
+      display: block;
+      pointer-events: none;
+    }
+
     .archive-square.light {
       background: #f0d9b5
     }
@@ -3457,6 +3464,11 @@
 
     .app:not(.lobby-mode) .side-col> :not(.match-presentation):not(.moves-box):not(#resignRow) {
       margin: 10px 14px
+    }
+
+    /* The match summary belongs to active games, not the setup lobby. */
+    body:not(.match-in-progress) #matchPresentation {
+      display: none;
     }
 
     .app:not(.lobby-mode) .match-presentation {
@@ -7062,6 +7074,7 @@
       }
 
       function renderAll() {
+        if (mode === 'ai' && gameOver) lsDel(LS_BOT_SAVE_KEY);
         renderMatchPresentation();
         syncBackgroundReview();
         if (gameOver && gameResultText) saveCompletedArchive();
@@ -7090,6 +7103,15 @@
         if (!inMatch && document.body.classList.contains('board-focus')) setBoardFocus(false);
         if (appRoot) appRoot.classList.toggle('lobby-mode', !inMatch);
         if (topNavBar) topNavBar.classList.toggle('lobby-mode', !inMatch);
+        const backNav = document.querySelector('.back-home-btn');
+        if (backNav) {
+          const inSetup = !inMatch && !roomCode;
+          const label = inSetup ? 'Back to TestforUHS' : 'Back to Game Setup';
+          backNav.setAttribute('href', inSetup ? 'https://testforuhs.com/' : '#');
+          backNav.setAttribute('aria-label', label);
+          backNav.setAttribute('title', label);
+          backNav.querySelector('span').textContent = label;
+        }
         if (boardCol) boardCol.classList.toggle('hidden', !inMatch);
         if (movesBoxEl) movesBoxEl.classList.toggle('hidden', !inMatch);
 
@@ -7736,11 +7758,9 @@
         const b = i < 0 ? start : items[i].boardSnap;
         const lm = i < 0 ? null : items[i].lastMove;
         const el = document.getElementById('archiveBoard'); el.replaceChildren();
-        const glyph = { P: '♙', N: '♘', B: '♗', R: '♖', Q: '♕', K: '♔' };
-        const black = { P: '♟︎', N: '♞', B: '♝', R: '♜', Q: '♛', K: '♚' };
         for (let j = 0; j < 64; j++) {
           const q = document.createElement('div'); q.className = 'archive-square ' + ((Math.floor(j / 8) + j % 8) % 2 ? 'dark' : 'light');
-          if (b[j]) { q.classList.add(b[j][0] === 'w' ? 'white' : 'black'); q.textContent = (b[j][0] === 'w' ? glyph : black)[b[j][1]]; }
+          if (b[j] && PIECE_SVGS[b[j]]) q.innerHTML = PIECE_SVGS[b[j]];
           if (lm && (lm.from === j || lm.to === j)) q.classList.add('last');
           if (j % 8 === 0) { const t = document.createElement('small'); t.textContent = 8 - Math.floor(j / 8); q.append(t); }
           el.append(q);
@@ -8320,21 +8340,14 @@
       const backHomeBtn = document.querySelector('.back-home-btn');
       if (backHomeBtn) {
         backHomeBtn.addEventListener('click', e => {
-          if (!isActiveOnlineGame()) return;
+          if (backHomeBtn.getAttribute('href') !== '#') return;
           e.preventDefault();
-          const targetUrl = backHomeBtn.getAttribute('href');
-          const msg = onlineTransport === 'peerjs'
-            ? `You're in a PeerJS match (${roomCode}). Leaving drops the direct connection and ends this game.`
-            : `You're currently in room ${roomCode}. Your game stays saved—when you come back to Chess, you'll automatically rejoin.`;
-          showConfirm(
-            'Leave live match?',
-            msg,
-            'Leave Page',
-            () => {
-              allowUnload = true;
-              window.location.href = targetUrl;
-            }
-          );
+          const active = !gameOver && (botGameActive || localGameActive || Boolean(roomCode));
+          if (!active) { startNewGame(); return; }
+          const msg = mode === 'online'
+            ? 'Leave this room and return to the Play a Friend setup? You will need to rejoin the room.'
+            : 'Leave this game and return to the setup screen? Your current game will be reset.';
+          showConfirm('Back to Game Setup?', msg, 'Leave Game', startNewGame);
         });
       }
 
