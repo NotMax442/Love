@@ -3873,25 +3873,30 @@
     /* Compact live-game workspace for desktop and landscape tablets.
        Keep setup, mobile, board-focus and post-game review layouts independent. */
     @media (min-width: 821px) and (min-height: 540px) {
+      body.match-in-progress:not(.board-focus):has(.app:not(.lobby-mode):not(.review-layout)) {
+        overflow-y: hidden;
+      }
       body.match-in-progress:not(.board-focus) .top-nav-bar {
         max-width: 1200px;
         height: 42px;
         padding: 6px 18px 0;
       }
       body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) {
-        max-width: 1200px;
+        width: 100%;
+        max-width: none;
         height: calc(100vh - 42px);
         height: calc(100dvh - 42px);
         padding: 6px 18px 12px;
-        grid-template-columns: minmax(0, 1fr) minmax(310px, 400px);
-        gap: 14px;
+        grid-template-columns: minmax(0, min(680px, calc(100dvh - 154px))) minmax(300px, 380px);
+        gap: 28px;
+        justify-content: center;
         align-items: stretch;
+        min-height: 0;
       }
       body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col {
-        width: min(100%, 680px, calc(100vh - 154px));
-        width: min(100%, 680px, calc(100dvh - 154px));
+        width: 100%;
         max-width: none;
-        margin: auto;
+        margin: auto 0;
         gap: 5px;
         min-height: 0;
       }
