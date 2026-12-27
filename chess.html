@@ -10047,6 +10047,13 @@
           if(!target){friendStatus('Friend code not found.');return;}
           if(target.uid===friendUser.uid){friendStatus('You cannot add yourself.');return;}
           const ref=fbDb.ref('chessFriendRequests/'+target.uid+'/'+friendUser.uid);
+          const prior=(await ref.once('value')).val();
+          if(prior?.status==='accepted'){
+            const profile=(await fbDb.ref('chessFriendProfiles/'+friendUser.uid).once('value')).val();
+            if(!profile?.name)throw new Error('Friend profile unavailable');
+            await fbDb.ref().update({['chessFriends/'+friendUser.uid+'/'+target.uid]:target.name,['chessFriends/'+target.uid+'/'+friendUser.uid]:profile.name});
+            friendStatus('Friend synchronized.');return;
+          }
           const result=await ref.transaction(v=>v || {name:(friendUser.displayName||'Player').slice(0,40),status:'pending',createdAt:Date.now()},undefined,false);
           if(result.committed) friendStatus('Request sent to '+target.name+'.');
           else if(result.snapshot.val()?.status==='accepted') await retrySentFriend(target.uid,target.name);
