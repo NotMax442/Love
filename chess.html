@@ -4146,7 +4146,8 @@
       let fbDb = null;
       let fbConfig = null;
       let roomCode = null;
-      let roomRef = null;
+      let roomRef = null, roomRootRef = null, firebaseMoveRecords = {};
+      const roomRoot = ref => ref.parent;
       let roomPlayers = { w: null, b: null };
       let appliedOnlineMoveCount = 0;
       let onlineEpoch = 0;
@@ -4211,7 +4212,7 @@
         for (const [key, m] of entries.slice(-50)) receiveRoomChat(key, m, initial);
         chatFirebaseInitialized = true;
         // The room host bounds Firebase history. Updates are atomic at individual message paths.
-        if (data.hostId === getOnlinePlayerId() && entries.length > 50 && !chatPruning && roomRef) {
+        if (false) {
           const ref = roomRef, updates = Object.fromEntries(entries.slice(0,-50).map(([key]) => [key,null]));
           chatPruning = true;
           ref.child('chat').update(updates).catch(error => console.warn('Chat pruning failed', error)).finally(() => { if (roomRef === ref) chatPruning = false; });
@@ -4239,7 +4240,7 @@
             p2pConn.send({ type:'chat', key, message }); receiveRoomChat(key, message);
           } else {
             if (!roomRef) throw new Error('Disconnected');
-            await roomRef.child('chat').push(message);
+            await roomRoot(roomRef).child('chat').push(message);
           }
           if (roomCode === sendingRoom && input.value.trim() === text) input.value = '';
         } catch { if (roomCode === sendingRoom) showToast('Message not sent. Please try again.'); }
@@ -4294,7 +4295,7 @@
           if (roomRef !== ref || roomCode !== code) return;
           const data = snap.val(); if (!data) return;
           resetFirebaseReplay(); onlineEpoch = data.epoch || 1;
-          ref.off('value'); subscribeRoom(code);
+          roomRoot(ref).off('value'); subscribeRoom(code);
         }).catch(() => { });
       }
       async function transactRoom(mutator) {
@@ -4309,15 +4310,20 @@
         if (!roomRef || firebaseMovePending) return;
         const expectedPly = history.length, epoch = onlineEpoch, color = userColor, now = firebaseNow();
         const finalResult = gameOver ? { winner: gameWinnerColor, reason: gameResultText } : null;
-        const moveRef = roomRef.child('moves').push();
+        const moveRef = roomRoot(roomRef).child('moves').push();
         firebaseMovePending = true;
-        transactRoom(room => {
-          const moves = sortedRoomMoves(room.moves);
+        roomRef.once('value').then(stateSnap => {
+          const state = stateSnap.val();
+          if (!state || state.status !== 'active' || state.epoch !== epoch || (state.ply || 0) !== expectedPly - 1) throw new Error('Stale move');
+          const record = { from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: now, ply: expectedPly, epoch, parent: state.head || null };
+          if (state.clock) record.clockBefore = roomClockAt(state.clock, now);
+          return moveRef.set(record).then(() => { firebaseMoveRecords[moveRef.key] = record; return transactRoom(room => {
+          const moves = roomMovesForState(room);
           if (room.status !== 'active' || room.epoch !== epoch || moves.length !== expectedPly - 1 ||
             !room.players || !room.players[color] || room.players[color].id !== getOnlinePlayerId() ||
             color !== (moves.length % 2 ? 'b' : 'w')) return;
-          const move = { from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: now, ply: expectedPly };
-          room.moves = { ...room.moves, [moveRef.key]: move };
+          if (!firebaseMoveRecords[moveRef.key]) return;
+          room.head = moveRef.key; room.ply = expectedPly;
           if (room.clock) {
             const c = roomClockAt(room.clock, now);
             if (room.timeControl !== 'none' && c[color] <= 0) return;
@@ -4327,7 +4333,7 @@
           }
           if (finalResult) { room.status = 'finished'; room.winner = finalResult.winner; room.resultReason = finalResult.reason; room.endedAt = now; }
           return room;
-        }).then(ok => { if (!ok) firebaseMutationFailed('Move rejected: room state changed. Resynchronizing.'); })
+        }); }); }).then(ok => { if (!ok) firebaseMutationFailed('Move rejected: room state changed. Resynchronizing.'); })
           .catch(() => firebaseMutationFailed('Move sync failed. Resynchronizing.'))
           .finally(() => { firebaseMovePending = false; });
       }
@@ -5965,6 +5971,11 @@
       const ROOM_CHECK = 5000;
       let roomHeartbeat = null, roomExpiryTimer = null, roomCleanupBusy = false;
       const leaseTime = entry => entry && (entry.lastSeen || entry.ts || 0);
+      function roomMovesForState(state, records = firebaseMoveRecords) {
+        const out = [], seen = new Set(); let key = state?.head || null;
+        while (key) { if (seen.has(key)) return []; seen.add(key); const val = records[key]; if (!val || val.epoch !== state.epoch) return []; out.push({ key, val }); key = val.parent || null; }
+        out.reverse(); return out.length === (state?.ply || 0) ? out : [];
+      }
       const leaseAlive = (entry, now) => !!entry && now - leaseTime(entry) < ROOM_GRACE;
       function stopRoomHeartbeat() {
         if (roomHeartbeat) clearInterval(roomHeartbeat);
@@ -5998,6 +6009,10 @@
         const initial = await ref.once('value');
         if (!initial.exists()) return { committed: false, snapshot: initial };
         const now = firebaseNow();
+        const state = initial.val(), ps = state?.players || {};
+        const terminalState = ['abandoned','timeout','resigned','draw','finished','closed'].includes(state?.status);
+        const staleState = ['w','b'].filter(c => ps[c] && now - (leaseTime(ps[c]) || state.createdAt || now) >= ROOM_GRACE);
+        if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return ref.parent.remove().then(() => ({committed:true,snapshot:initial}));
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
           // Firebase can retry with the server value instead of aborting early.
@@ -6011,13 +6026,13 @@
           // Finished rooms are removed once either player's lease expires.
           // Keep the result available while either player can still reconnect. Once both
           // leases have expired and the result has been visible for 30 seconds, clean up.
-          if (terminal) return stale.length === 2 && current.endedAt && now - current.endedAt >= 30000 ? null : undefined;
+          if (terminal) return undefined;
           if (current.status === 'active') {
             // A clock expiration takes priority over the disconnect deadline.
             if (current.clock?.running && roomClockAt(current.clock, now)[current.clock.running] <= 0) {
               return { ...current, status: 'timeout', winner: opp(current.clock.running), endedAt: now };
             }
-            if (!live.length) return null;
+            if (!live.length) return undefined;
             if (stale.length) {
               return { ...current, status: 'abandoned', winner: live[0],
                 abandonedColor: stale[0], abandonedAt: now, endedAt: now };
@@ -6025,7 +6040,7 @@
             return undefined;
           }
           // Waiting rooms have no result; remove expired seats and transfer host.
-          if (!live.length) return null;
+          if (!live.length) return undefined;
           if (!stale.length) return undefined;
           const nextPlayers = { ...players };
           stale.forEach(c => { delete nextPlayers[c]; });
@@ -6038,6 +6053,9 @@
       async function removeFirebasePresence(ref, role, wasHost, departingId = getOnlinePlayerId()) {
         if (role !== 'w' && role !== 'b') return { deleted: false };
         await ref.once('value');
+        const stateSnap = await ref.once('value');
+        const state = stateSnap.val();
+        if (state?.status === 'waiting' && state.players?.[role]?.id === departingId && Object.values(state.players || {}).filter(Boolean).length === 1) { await ref.parent.remove(); return {deleted:true}; }
         const result = await ref.transaction(current => {
           if (!current) return null;
           if (current.status !== 'waiting' || current.players?.[role]?.id !== departingId) return;
@@ -6062,7 +6080,7 @@
         const departingRole = userColor;
         const departingWasHost = roomHostId === getOnlinePlayerId();
         const departingSpectator = mySpectatorRef;
-        if (departingRef) { try { departingRef.off(); } catch { } }
+        if (departingRef) { try { roomRoot(departingRef).off(); } catch { } }
         let cleanup = Promise.resolve({ deleted: false });
         if (departingSpectator) {
           mySpectatorRef = null;
@@ -6076,8 +6094,8 @@
         spectatorCount = 0;
         if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); }
         if (roomRef) {
-          try { roomRef.off(); } catch { }
-          roomRef = null;
+          try { roomRoot(roomRef).off(); } catch { }
+          roomRef = null; roomRootRef = null; firebaseMoveRecords = {};
         }
         if (p2pConn) { try { p2pConn.close(); } catch { } p2pConn = null; }
         if (p2pPeer) { try { p2pPeer.destroy(); } catch { } p2pPeer = null; }
@@ -6104,7 +6122,8 @@
       function subscribeRoom(code) {
         resetRoomChat();
         roomCode = code;
-        roomRef = fbDb.ref('rooms/' + code);
+        roomRootRef = fbDb.ref('roomsV2/' + code);
+        roomRef = roomRootRef.child('state');
         startFirebaseMetadata();
         if (userColor === 'w' || userColor === 'b') startRoomHeartbeat(roomRef);
         document.getElementById('activeRoomCode').textContent = code;
@@ -6113,8 +6132,11 @@
         document.getElementById('connDot').className = 'conn-dot ok';
         document.getElementById('connLabel').textContent = 'Live Room';
 
-        roomRef.on('value', snap => {
-          const data = snap.val();
+        roomRootRef.on('value', snap => {
+          const raw = snap.val();
+          const data = raw ? { ...raw.state, chat: raw.chat || {} } : null;
+          if (raw) firebaseMoveRecords = raw.moves || {};
+          if (data) data.moves = Object.fromEntries(roomMovesForState(data).map(e => [e.key,e.val]));
           if (!data || data.status === 'closed') {
             const abandoned = false;
             detachRoom(true, !!data).catch(error => console.warn('Room cleanup failed', error));
@@ -6177,7 +6199,7 @@
           }
           previousFirebaseRole = userColor;
           if (onlineRoomStatus === 'active' && !(Object.keys(data.moves || {}).length) && ((prevStatus === 'waiting') || (prevEpoch && epoch !== prevEpoch))) showVsIntro(onlineVsKey());
-          onlineMoveEntries = sortedRoomMoves(data.moves);
+          onlineMoveEntries = roomMovesForState(data);
           const moveArr = onlineMoveEntries.map(e => e.val);
           const prefixChanged = appliedOnlineKeys.some((key, i) => onlineMoveEntries[i]?.key !== key);
           if (epoch !== onlineEpoch || moveArr.length < appliedOnlineMoveCount || prefixChanged || appliedOnlineMoveCount < 0) {
@@ -6356,7 +6378,7 @@
           if (!fbDb) { resolve(999); return; }
           const cutoff = Date.now() - 2 * 3600 * 1000;
           const timer = setTimeout(() => resolve(0), 2500);
-          fbDb.ref('rooms').orderByChild('status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
+          fbDb.ref('roomsV2').orderByChild('state/status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
             .then(snap => {
               clearTimeout(timer);
               resolve(snap.numChildren());
@@ -6672,11 +6694,11 @@
               players
             };
             for (let attempt = 0; attempt < 8; attempt++) {
-              code = genRoomCode(); ref = fbDb.ref('rooms/' + code);
+              code = genRoomCode(); ref = fbDb.ref('roomsV2/' + code);
               // Prime the cache so an existing room cannot be mistaken for an empty one.
               const existing = await ref.once('value');
               if (existing.exists()) continue;
-              const claim = await ref.transaction(current => current === null ? roomData : undefined, undefined, false);
+              const claim = await ref.transaction(current => current === null ? {state:{...roomData,ply:0}} : undefined, undefined, false);
               if (claim.committed) { created = true; break; }
             }
             if (!created) throw new Error('Could not reserve a unique room code');
@@ -6722,7 +6744,8 @@
           const name = typedName || savedLocalName || 'Player 2';
           lsSet(LS_NAME_KEY, name);
           try {
-            const roomRef = fbDb.ref('rooms/' + code);
+            const roomRootRef = fbDb.ref('roomsV2/' + code);
+            const roomRef = roomRootRef.child('state');
             await expireRoom(roomRef);
             const snap = await roomRef.once('value');
             let data = snap.val();
@@ -8535,7 +8558,7 @@
           if (onlineTransport === 'peerjs') {
             if (p2pConn && p2pConn.open) p2pConn.send({ type: 'timeout', winner: winnerColor });
           } else if (roomRef) {
-            roomRef.update({ status: 'timeout', winner: winnerColor, takebackRequest: null, drawRequest: null }).catch(() => { });
+            roomRef.update({ status: 'timeout', winner: winnerColor, endedAt: firebaseNow(), takebackRequest: null, drawRequest: null }).catch(() => { });
           }
         }
         playSound('gameover');
@@ -8784,12 +8807,12 @@
         try {
           const ok = await transactRematchRoom(room => {
             const current = room.rematchRequest;
-            if ((room.epoch || 1) !== request.epoch || !current || rematchSeconds(current) === 0 || current.from !== request.from || current.ts !== request.ts || current.epoch !== request.epoch || current.from === getOnlinePlayerId() || !Object.values(room.players || {}).some(p => p?.id === getOnlinePlayerId()) || room.status === 'waiting' || (room.status === 'active' && sortedRoomMoves(room.moves).length !== history.length)) return;
+            if ((room.epoch || 1) !== request.epoch || !current || rematchSeconds(current) === 0 || current.from !== request.from || current.ts !== request.ts || current.epoch !== request.epoch || current.from === getOnlinePlayerId() || !Object.values(room.players || {}).some(p => p?.id === getOnlinePlayerId()) || room.status === 'waiting' || (room.status === 'active' && (room.ply || 0) !== history.length)) return;
             delete room.rematchRequest;
             if (accept) {
               room.epoch = request.epoch + 1; room.status = 'active';
               if (current.swap) room.players = { w: room.players.b, b: room.players.w };
-              delete room.winner; delete room.resignedName; delete room.drawReason; delete room.moves;
+              delete room.winner; delete room.resignedName; delete room.drawReason; room.head = null; room.ply = 0;
               delete room.takebackRequest; delete room.drawRequest;
               const base = parseTimeControl(room.timeControl).baseMs;
               room.clock = { w: base, b: base, running: null, anchor: firebaseNow() };
@@ -8825,7 +8848,7 @@
           }
           if (!roomRef) { rematchPending = false; renderAll(); showToast('Room is not connected.'); return; }
           transactRematchRoom(room => {
-            if ((room.epoch || 1) !== epoch || room.status === 'waiting' || (room.status === 'active' && sortedRoomMoves(room.moves).length !== finishedPly) || (room.rematchRequest && rematchSeconds(room.rematchRequest) > 0) || !isPlayer(room.players) || !room.players?.w || !room.players?.b) return;
+            if ((room.epoch || 1) !== epoch || room.status === 'waiting' || (room.status === 'active' && (room.ply || 0) !== finishedPly) || (room.rematchRequest && rematchSeconds(room.rematchRequest) > 0) || !isPlayer(room.players) || !room.players?.w || !room.players?.b) return;
             room.rematchRequest = request;
             return room;
           }).then(ok => { if (ok) showToast('Rematch request sent.'); else showToast('Rematch request was not sent: room state changed.'); })
@@ -9581,9 +9604,9 @@
           const ok = await transactRoom(room => {
             if (room.status !== 'active' || !request || room.takebackRequest?.ts !== request.ts || room.takebackRequest.from === getOnlinePlayerId() ||
               !Object.values(room.players || {}).some(p => p?.id === getOnlinePlayerId())) return;
-            const entries = sortedRoomMoves(room.moves), last = entries[entries.length - 1];
+            const entries = roomMovesForState(room), last = entries[entries.length - 1];
             if (!last || last.key !== lastEntry.key || (request.ply != null && request.ply !== entries.length)) return;
-            delete room.moves[last.key]; delete room.takebackRequest;
+            room.head = last.val.parent || null; room.ply = entries.length - 1; delete room.takebackRequest;
             if (last.val.clockBefore) room.clock = { ...last.val.clockBefore, running: entries.length - 1 >= 2 ? (entries.length - 1) % 2 ? 'b' : 'w' : null, anchor: firebaseNow() };
             return room;
           });
@@ -9641,8 +9664,8 @@
           if (!roomRef) return;
           try {
             const ok = await transactRoom(room => {
-              if (room.status !== 'active' || room.takebackRequest || !sortedRoomMoves(room.moves).length || !room.players?.[userColor] || room.players[userColor].id !== getOnlinePlayerId()) return;
-              room.takebackRequest = { from: getOnlinePlayerId(), fromName: myName, ts: Date.now(), ply: sortedRoomMoves(room.moves).length }; return room;
+              if (room.status !== 'active' || room.takebackRequest || !(room.ply || 0) || !room.players?.[userColor] || room.players[userColor].id !== getOnlinePlayerId()) return;
+              room.takebackRequest = { from: getOnlinePlayerId(), fromName: myName, ts: Date.now(), ply: (room.ply || 0) }; return room;
             });
             if (!ok) { showToast('Takeback request no longer valid'); return; }
             showToast('Takeback request sent!');
