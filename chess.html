@@ -2612,7 +2612,6 @@
         </div>
       </div>
 
-      <div id="analysisControls" hidden><button id="analysisToggle" type="button">Free Analysis</button><button id="analysisUndo" type="button" hidden>Undo variation</button><button id="analysisReturn" type="button" hidden>Return to game</button><span id="analysisStatus" aria-live="polite"></span></div>
       <div class="review-nav" id="reviewNav">
         <button id="revFirstBtn" title="Start">|◀</button>
         <button id="revPrevBtn" title="Previous move">◀</button>
@@ -2994,6 +2993,12 @@
         <div class="review-stats" id="revStats"></div>
         <div class="review-note" id="revNote">
           <span id="revNoteText">Use arrows or click any move to review.</span>
+        </div>
+        <div id="analysisControls" hidden aria-label="Review variations">
+          <button id="analysisToggle" type="button">Try a move</button>
+          <button id="analysisUndo" type="button" hidden>Undo</button>
+          <button id="analysisReturn" type="button" hidden>Back to review</button>
+          <span id="analysisStatus" aria-live="polite"></span>
         </div>
         <button class="blue" id="deepReviewBtn" title="Depth 16 baseline, same-position comparisons at depth 20–22"
           style="padding:7px 10px;font-size:12px;">Analyze with Stockfish</button>
@@ -4005,9 +4010,21 @@
 
     #analysisControls:not([hidden]) {
       display: flex;
+      align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin: 6px 0;
+      margin: 10px 0;
+    }
+    #analysisControls button {
+      flex: 1 1 auto;
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    #analysisStatus {
+      flex-basis: 100%;
+      color: var(--muted);
+      font-size: 12px;
     }
 
     .review-player-name { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
@@ -7715,7 +7732,7 @@
         renderStatus();
         renderMoves();
         const ac=document.getElementById('analysisControls');ac.hidden=!(reviewActive&&gameOver&&history.length);
-        document.getElementById('analysisToggle').textContent=analysisMode?'Exit Analysis':'Free Analysis';
+        document.getElementById('analysisToggle').textContent=analysisMode?'Exit variation':'Try a move';
         document.getElementById('analysisUndo').hidden=!analysisMode;document.getElementById('analysisUndo').disabled=analysisCursor===0;
         document.getElementById('analysisReturn').hidden=!analysisMode;
         document.getElementById('analysisStatus').textContent=analysisMode?`Variation: ${analysisCursor}/${analysisMoves.length}`:'';
