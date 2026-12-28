@@ -2898,6 +2898,13 @@
             </select>
             <div id="onlineTimeChoices"></div>
           </div>
+          <div class="field">
+            <label for="onlineVariantSelect">Chess variant</label>
+            <select id="onlineVariantSelect" style="width:100%;min-height:44px;padding:10px 12px;background:var(--panel-alt);color:var(--text);border:1px solid var(--border);border-radius:8px;">
+              <option value="standard">Standard chess</option>
+              <option value="kingofthehill">King of the Hill</option>
+            </select>
+          </div>
           <button class="blue" id="createRoomBtn" style="width:100%;padding:10px 14px;font-weight:700;">Create
             Room</button>
           <div id="offlineRoomHint" class="hidden" style="font-size:11px;color:var(--muted);padding:0 2px;">You're
@@ -4312,6 +4319,8 @@
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
+      let onlineVariant = 'standard';
+      const selectedOnlineVariant = () => document.getElementById('onlineVariantSelect').value;
       const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960', atomic: 'Atomic', crazyhouse: 'Crazyhouse', fogofwar: 'Fog of War' };
       let chess960Index = null, resume960Index = null;
       const pocketTypes=['P','N','B','R','Q'];
@@ -4621,7 +4630,7 @@
       const opp = c => c === 'w' ? 'b' : 'w';
 
       function initPosition() {
-        gameVariant = mode === 'local' ? (document.getElementById('localVariantSelect')?.value || 'standard') : 'standard';
+        gameVariant = mode === 'local' ? (document.getElementById('localVariantSelect')?.value || 'standard') : onlineVariant;
         reviewRunEpoch++;
         reviewAutoAttempted = false;
         statsRecordedForGame = false;
@@ -6502,6 +6511,7 @@
         p2pIsHost = false;
         onlineTransport = 'firebase';
         onlineRoomStatus = 'waiting';
+        onlineVariant = 'standard';
         roomHostId = null;
         prevOnlinePlayerIds = new Set();
         roomCode = null;
@@ -6554,6 +6564,10 @@
             expireRoom(roomRef).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
           }
           syncRoomChat(data);
+          const incomingVariant = data.variant || 'standard';
+          if (!['standard','kingofthehill'].includes(incomingVariant)) { showToast('Unsupported room variant'); return; }
+          const variantChanged = onlineVariant !== incomingVariant;
+          onlineVariant = incomingVariant;
           const prevStatus = onlineRoomStatus;
           const prevEpoch = onlineEpoch;
           roomPlayers = {
@@ -6602,7 +6616,7 @@
           onlineMoveEntries = roomMovesForState(data);
           const moveArr = onlineMoveEntries.map(e => e.val);
           const prefixChanged = appliedOnlineKeys.some((key, i) => onlineMoveEntries[i]?.key !== key);
-          if (epoch !== onlineEpoch || moveArr.length < appliedOnlineMoveCount || prefixChanged || appliedOnlineMoveCount < 0) {
+          if (variantChanged || epoch !== onlineEpoch || moveArr.length < appliedOnlineMoveCount || prefixChanged || appliedOnlineMoveCount < 0) {
             onlineEpoch = epoch;
             resetFirebaseReplay();
             document.getElementById('gameOverOverlay').classList.remove('open');
@@ -7049,12 +7063,14 @@
       }
 
       async function createOnlineRoom() {
+        onlineVariant = selectedOnlineVariant();
         if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         if (navigator.onLine === false) {
           showToast('You are offline — connect to create a room');
           return;
         }
         if (!initFirebase()) {
+          if (onlineVariant !== 'standard') { showToast('Online variants require Firebase'); return; }
           createP2PRoom('Firebase offline');
           return;
         }
@@ -7064,6 +7080,7 @@
           catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
           const activeCount = await countActiveFirebaseRooms();
           if (activeCount >= FIREBASE_GAME_THRESHOLD) {
+            if (onlineVariant !== 'standard') { showToast('Online variants are temporarily unavailable under high traffic'); return; }
             createP2PRoom(`High traffic (${activeCount}+ games)`);
             return;
           }
@@ -7090,6 +7107,7 @@
               hostId: getOnlinePlayerId(),
               settingsRevision: 0,
               timeControl: tc,
+              variant: onlineVariant,
               clock: { w: clocks.w, b: clocks.b, running: null, anchor: firebaseNow() },
               players
             };
@@ -7108,6 +7126,7 @@
             subscribeRoom(code);
             showToast(`Room ${code} created — share the link to invite!`);
           } catch (e) {
+            if (onlineVariant !== 'standard') { showToast('Could not create variant room: ' + (e.message || 'check Firebase rules')); return; }
             createP2PRoom('Server busy');
           }
   
