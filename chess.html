@@ -6575,9 +6575,12 @@
         for (let i = 0; i < MAX_ROOM_SPECTATORS; i++) {
           const slot = slots.child(String(i));
           // Each session owns a unique leaf. A stale disconnect can only remove that leaf.
-          const result = await slot.transaction(current => current === null
-            ? { [session]: getOnlinePlayerId() }
-            : undefined, undefined, false);
+          const result = await slot.transaction(current => {
+            // A marker may remain after its session leaf disconnects.
+            // Only reclaim a slot whose recorded session is no longer present.
+            if (current && (typeof current._session !== 'string' || current[current._session] !== undefined)) return;
+            return { _session: session, [session]: getOnlinePlayerId() };
+          }, undefined, false);
           if (!result.committed) continue;
           try {
             const sessionRef = slot.child(session);
@@ -6900,7 +6903,7 @@
           }
 
           // Live spectator count
-          spectatorCount = Object.keys(data.spectatorSlots || {}).filter(k => /^[0-4]$/.test(k) && Object.keys(data.spectatorSlots[k] || {}).length > 0).length;
+          spectatorCount = Object.keys(data.spectatorSlots || {}).filter(k => /^[0-4]$/.test(k) && typeof data.spectatorSlots[k]?._session === 'string' && data.spectatorSlots[k][data.spectatorSlots[k]._session] !== undefined).length;
           const specBadge = document.getElementById('spectatorBadge');
           const specCountEl = document.getElementById('spectatorCount');
           if (specBadge && specCountEl) {
