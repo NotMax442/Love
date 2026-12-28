@@ -6559,6 +6559,8 @@
       // slot writes to their owner and allow claims only while the room is active.
       async function claimSpectatorSlot(root, roomState) {
         if (roomState.status !== 'active') throw new Error('Only ongoing games can be spectated');
+        // Fail closed: raw Fog of War state is not safe for spectator clients.
+        if (roomState.variant === 'fogofwar') throw new Error('Fog of War spectating is disabled until server-side visibility filtering is available');
         const session = root.push().key;
         const slots = root.child('spectators');
         for (let i = 0; i < MAX_ROOM_SPECTATORS; i++) {
