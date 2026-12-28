@@ -3164,6 +3164,7 @@
         <button id="closeModalBtn">Review</button>
         <button id="modalNewGameBtn" type="button">New Game</button>
         <button class="primary" id="rematchBtn">Rematch</button>
+        <button class="danger hidden" id="spectatorLeaveBtn" type="button">Leave Room</button>
       </div>
     </div>
   </div>
@@ -8312,9 +8313,10 @@
         pgnBtnEl.classList.toggle('hidden', !showPgn);
 
         const persistentReviewRow = document.getElementById('persistentReviewRow');
-        document.getElementById('persistentReviewBtn').classList.toggle('hidden', gameVariant !== 'standard');
-        document.getElementById('closeModalBtn').classList.toggle('hidden', gameVariant !== 'standard');
-        if (persistentReviewRow) { persistentReviewRow.classList.toggle('hidden', !(gameOver && !reviewActive && (history.length > 0 || canRequestRematch()))); persistentReviewRow.style.gridTemplateColumns = canRequestRematch() ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'; }
+        const isOnlineSpectator = mode === 'online' && userColor === 's';
+        document.getElementById('persistentReviewBtn').classList.toggle('hidden', gameVariant !== 'standard' || isOnlineSpectator);
+        document.getElementById('closeModalBtn').classList.toggle('hidden', gameVariant !== 'standard' || isOnlineSpectator);
+        if (persistentReviewRow) { persistentReviewRow.classList.toggle('hidden', isOnlineSpectator || !(gameOver && !reviewActive && (history.length > 0 || canRequestRematch()))); persistentReviewRow.style.gridTemplateColumns = canRequestRematch() ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'; }
 
         const utilityRow = document.getElementById('utilityBtnRow');
         if (utilityRow) {
@@ -8362,7 +8364,7 @@
         const showNewGame = gameOver || (!isOnline && (isLocal ? (localGameActive || matchStarted) : (botGameActive || matchStarted)));
         if (newGameRow) { newGameRow.classList.toggle('hidden', !showNewGame || (gameOver && !reviewActive)); newGameRow.style.gridTemplateColumns = document.getElementById('reviewRematchBtn')?.classList.contains('hidden') ? '1fr' : 'repeat(2,minmax(0,1fr))'; }
         const modalNew = document.getElementById('modalNewGameBtn');
-        if (modalNew) modalNew.classList.toggle('hidden', !gameOver);
+        if (modalNew) modalNew.classList.toggle('hidden', !gameOver || (isOnline && userColor === 's'));
         newGameBtn.textContent = 'New Game';
         newGameBtn.disabled = false;
       }
@@ -9322,6 +9324,11 @@
         }
         document.getElementById('gameOverTitle').textContent = gameWinnerColor === 'd' ? 'Draw' : (msg.startsWith('Checkmate') ? 'Checkmate!' : 'Game Over');
         document.getElementById('gameOverDesc').textContent = msg;
+        const isSpectator = mode === 'online' && userColor === 's';
+        const spectatorLeave = document.getElementById('spectatorLeaveBtn');
+        spectatorLeave.classList.toggle('hidden', !isSpectator);
+        document.getElementById('rematchBtn').classList.toggle('hidden', isSpectator);
+        document.getElementById('gameOverOverlay').querySelector('.btn-row').style.gridTemplateColumns = isSpectator ? '1fr' : 'repeat(3,minmax(0,1fr))';
         renderEndSummary();
         document.getElementById('gameOverOverlay').classList.add('open');
       }
@@ -9844,6 +9851,10 @@
       document.getElementById('tabOnline').addEventListener('click', () => switchMode('online'));
       document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
       document.getElementById('joinRoomBtn').addEventListener('click', () => joinOnlineRoom());
+      document.getElementById('spectatorLeaveBtn').addEventListener('click', () => {
+        document.getElementById('gameOverOverlay').classList.remove('open');
+        document.getElementById('leaveRoomBtn').click();
+      });
       document.getElementById('leaveRoomBtn').addEventListener('click', async () => {
         const btn = document.getElementById('leaveRoomBtn');
         btn.disabled = true;
@@ -10178,7 +10189,7 @@
         if (e.target === e.currentTarget) closeGameOver();
       });
       function openFinishedGameReview() {
-        if (gameVariant !== 'standard' || !gameOver || history.length === 0) return;
+        if ((mode === 'online' && userColor === 's') || gameVariant !== 'standard' || !gameOver || history.length === 0) return;
         document.getElementById('gameOverOverlay').classList.remove('open');
         if (navigator.onLine === false) return;
         // Reopening an active review preserves the current move; the first opening starts at the end.
