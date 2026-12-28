@@ -6563,21 +6563,24 @@
         const slots = root.child('spectators');
         for (let i = 0; i < MAX_ROOM_SPECTATORS; i++) {
           const slot = slots.child(String(i));
+          // Each session owns a unique leaf. A stale disconnect can only remove that leaf.
           const result = await slot.transaction(current => current === null
-            ? { uid: getOnlinePlayerId(), session }
+            ? { [session]: getOnlinePlayerId() }
             : undefined, undefined, false);
           if (!result.committed) continue;
           try {
-            await slot.onDisconnect().remove();
+            const sessionRef = slot.child(session);
+            await sessionRef.onDisconnect().remove();
             const latest = (await root.child('state').once('value')).val();
             if (!latest || latest.status !== 'active') throw new Error('This game is no longer active');
-            mySpectatorRef = slot;
+            mySpectatorRef = sessionRef;
             spectatorSessionId = session;
             return;
           } catch (error) {
             try {
-              await slot.onDisconnect().cancel();
-              await slot.transaction(current => current?.session === session ? null : undefined, undefined, false);
+              const sessionRef = slot.child(session);
+              await sessionRef.onDisconnect().cancel();
+              await sessionRef.transaction(current => current === getOnlinePlayerId() ? null : undefined, undefined, false);
             } catch (cleanupError) { console.warn('Spectator cleanup pending', cleanupError); }
             throw error;
           }
@@ -6598,7 +6601,7 @@
           await ref.onDisconnect().cancel();
           disconnectCancelled = true;
           const result = await ref.transaction(
-            current => current?.session === session ? null : undefined,
+            current => current === getOnlinePlayerId() ? null : undefined,
             undefined,
             false
           );
@@ -6878,7 +6881,7 @@
           }
 
           // Live spectator count
-          spectatorCount = Object.keys(data.spectatorSlots || {}).filter(k => /^[0-4]$/.test(k) && data.spectatorSlots[k]?.uid).length;
+          spectatorCount = Object.keys(data.spectatorSlots || {}).filter(k => /^[0-4]$/.test(k) && Object.keys(data.spectatorSlots[k] || {}).length > 0).length;
           const specBadge = document.getElementById('spectatorBadge');
           const specCountEl = document.getElementById('spectatorCount');
           if (specBadge && specCountEl) {
