@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
   <meta name="robots" content="noindex">
   <title>Live Chess · Online Multiplayer &amp; AI</title>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js"></script>
@@ -2611,7 +2612,6 @@
         </div>
       </div>
 
-      <div id="analysisControls" hidden style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;"><button id="analysisToggle" type="button">Free Analysis</button><button id="analysisUndo" type="button" hidden>Undo variation</button><button id="analysisReturn" type="button" hidden>Return to game</button><span id="analysisStatus" aria-live="polite"></span></div>
       <div class="review-nav" id="reviewNav">
         <button id="revFirstBtn" title="Start">|◀</button>
         <button id="revPrevBtn" title="Previous move">◀</button>
@@ -2989,10 +2989,22 @@
           </select>
           <button id="cancelReviewBtn" type="button" hidden>Pause analysis</button>
         </div>
+        <div class="review-guide" aria-label="Key move navigation">
+          <button id="reviewPrevKey" type="button">← Previous key move</button>
+          <span id="reviewKeyProgress" aria-live="polite"></span>
+          <button id="reviewNextKey" type="button">Next key move →</button>
+        </div>
         <div id="reviewMoments" style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;"></div>
         <div class="review-stats" id="revStats"></div>
         <div class="review-note" id="revNote">
           <span id="revNoteText">Use arrows or click any move to review.</span>
+        </div>
+        <button id="reviewBestBtn" type="button" disabled>Show best move</button>
+        <div id="analysisControls" hidden aria-label="Review variations">
+          <button id="analysisToggle" type="button">Try a move</button>
+          <button id="analysisUndo" type="button" hidden>Undo</button>
+          <button id="analysisReturn" type="button" hidden>Back to review</button>
+          <span id="analysisStatus" aria-live="polite"></span>
         </div>
         <button class="blue" id="deepReviewBtn" title="Depth 16 baseline, same-position comparisons at depth 20–22"
           style="padding:7px 10px;font-size:12px;">Analyze with Stockfish</button>
@@ -3867,6 +3879,163 @@
       .app.review-layout .side-col>.moves-box {
         min-height: 260px
       }
+    }
+
+    /* Compact live-game workspace for desktop and landscape tablets.
+       Keep setup, mobile, board-focus and post-game review layouts independent. */
+    @media (min-width: 821px) and (min-height: 540px) {
+      body.match-in-progress:not(.board-focus):has(.app:not(.lobby-mode):not(.review-layout)) {
+        overflow-y: hidden;
+      }
+      body.match-in-progress:not(.board-focus) .top-nav-bar {
+        max-width: 1200px;
+        height: 42px;
+        padding: 6px 18px 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) {
+        width: 100%;
+        max-width: none;
+        height: calc(100vh - 42px);
+        height: calc(100dvh - 42px);
+        padding: 6px 18px 12px;
+        grid-template-columns: minmax(0, min(680px, calc(100dvh - 154px))) minmax(300px, 380px);
+        gap: 28px;
+        justify-content: center;
+        align-items: stretch;
+        min-height: 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col {
+        width: 100%;
+        max-width: none;
+        margin: auto 0;
+        gap: 5px;
+        min-height: 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row {
+        --board-limit: 100%;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row .board-wrap {
+        width: 100%;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row:has(.eval-side.visible) .board-wrap {
+        width: calc(100% - 32px);
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .player-bar {
+        flex: 0 0 42px;
+        min-height: 42px;
+        padding: 2px 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .avatar {
+        width: 34px;
+        height: 34px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .side-col {
+        min-height: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-presentation {
+        flex: 0 0 auto;
+        min-height: 0;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-heading {
+        padding: 8px 12px;
+        font-size: 17px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-message {
+        flex: none;
+        gap: 10px;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-bot-icon {
+        font-size: 28px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-message p {
+        margin: 3px 0 0;
+        line-height: 1.3;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-opening {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .moves-box {
+        flex: 1 1 0;
+        min-height: 0;
+        height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #resignRow:not(.hidden) {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        position: static;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #resignRow button {
+        min-height: 40px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #utilityBtnRow {
+        flex: 0 0 auto;
+        margin: 6px 12px 8px;
+      }
+      /* Explicitly opening chat should not push the game below the viewport. */
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col:has(#roomChat[open]),
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col:has(#roomChatToggle[aria-expanded="true"]) {
+        max-height: 100%;
+        overflow-y: auto;
+      }
+    }
+
+    /* The hidden attribute must win over every analysis layout rule. */
+    #analysisControls[hidden],
+    #analysisControls > [hidden],
+    body.match-in-progress .app:not(.review-layout) #analysisControls {
+      display: none !important;
+    }
+    @media (min-width: 821px) and (min-height: 540px) {
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-col {
+        justify-content: center;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row {
+        flex: 0 1 auto;
+        min-height: 0;
+        --board-limit: min(100%, 680px, calc(100dvh - 210px));
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row .board-wrap {
+        width: var(--board-limit);
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .board-row:has(.eval-side.visible) .board-wrap {
+        width: min(var(--board-limit), calc(100% - 32px));
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #bottomBar {
+        flex: 0 0 42px;
+        min-height: 42px;
+        visibility: visible;
+      }
+    }
+
+    #analysisControls:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    #reviewBestBtn { width: 100%; min-height: 36px; margin: 8px 0 0; }
+    .review-guide { display:grid; grid-template-columns:1fr auto 1fr; gap:6px; align-items:center; margin:8px 0; }
+    .review-guide button { min-height:34px; padding:6px 8px; font-size:11px; }
+    .review-guide span { color:var(--muted); font-size:11px; white-space:nowrap; }
+    #reviewNextKey { text-align:right; }
+    #analysisControls button {
+      flex: 1 1 auto;
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    #analysisStatus {
+      flex-basis: 100%;
+      color: var(--muted);
+      font-size: 12px;
     }
 
     .review-player-name { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
@@ -5101,8 +5270,8 @@
             const old = req.result;
             if (!old || old.depth < depth) {
               store.put({
-                key, depth, score: result.score, mate: result.mate ?? null,
-                bestUci: result.bestUci ?? null, lastUsed: Date.now()
+                key, depth: result.completedDepth, score: result.score, mate: result.mate ?? null,
+                bestUci: result.bestUci ?? null, source: result.source || 'stockfish', lastUsed: Date.now()
               });
             }
           };
@@ -5135,14 +5304,72 @@
       const REVIEW_QUALITIES = { fast: [8, 8, 10], standard: [10, 10, 14], deep: [12, 14, 18] };
       let reviewRunEpoch = 0;
       let reviewAutoAttempted = false;
+      function reviewKeyMoves() {
+        return reviewData.map((r, i) => ({r, i})).filter(({r, i}) =>
+          reviewMoveVisible(i) && ['blunder', 'mistake', 'inacc'].includes(r.tag));
+      }
+      function reviewKeyStep(direction) {
+        if (!reviewActive || analysisMode) return;
+        const keys = reviewKeyMoves();
+        const target = direction > 0 ? keys.find(k => k.i > reviewIndex)
+          : keys.slice().reverse().find(k => k.i < reviewIndex);
+        if (target) enterReview(target.i);
+      }
+      document.getElementById('reviewPrevKey').onclick = () => reviewKeyStep(-1);
+      document.getElementById('reviewNextKey').onclick = () => reviewKeyStep(1);
       function renderReviewInsights() {
         const moments = document.getElementById('reviewMoments');
         if (!moments || !reviewActive) return;
         moments.replaceChildren();
-        const important = reviewData.map((r, i) => ({ r, i })).filter(({ r, i }) => reviewMoveVisible(i) && ['blunder', 'mistake', 'inacc'].includes(r.tag)).sort((a, b) => (b.r.loss || 0) - (a.r.loss || 0)).slice(0, 8);
-        for (const { r, i } of important) { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${r.san} ${r.badge}`; b.title = `${r.label}: ${Math.round(r.loss || 0)} centipawns lost`; b.onclick = () => enterReview(i); moments.appendChild(b); }
-        if (!important.length) moments.textContent = 'No classified key moments yet.';
+        const keys = reviewKeyMoves();
+        const current = keys.findIndex(k => k.i === reviewIndex);
+        document.getElementById('reviewKeyProgress').textContent = keys.length
+          ? (current >= 0 ? (current + 1) + ' / ' + keys.length : keys.length + ' key moves')
+          : '0 key moves';
+        document.getElementById('reviewPrevKey').disabled = analysisMode || !keys.some(k => k.i < reviewIndex);
+        document.getElementById('reviewNextKey').disabled = analysisMode || !keys.some(k => k.i > reviewIndex);
+        const important = keys.slice().sort((a, b) => (b.r.loss || 0) - (a.r.loss || 0)).slice(0, 8);
+        for (const { r, i } of important) {
+          const b = document.createElement('button'); b.type = 'button';
+          b.textContent = `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${r.san} ${r.badge}`;
+          b.title = `${r.label}: ${Math.round(r.loss || 0)} centipawns lost`;
+          b.setAttribute('aria-current', i === reviewIndex ? 'true' : 'false');
+          b.onclick = () => enterReview(i); moments.appendChild(b);
+        }
+        if (!important.length) moments.textContent = reviewSummary?.deep ? 'No classified key moments.' : 'Key moments appear as analysis progresses.';
       }
+      // Lichess stores existing evaluations only; misses and network failures fall back locally.
+      const cloudMisses = new Set();
+      let cloudChain = Promise.resolve(), cloudNext = 0, cloudBlockedUntil = 0;
+      function lichessReview(fen, minDepth) {
+        const key = reviewPositionKey(fen);
+        if (cloudMisses.has(key)) return Promise.resolve(null);
+        const task = cloudChain.then(async () => {
+          if (Date.now() < cloudBlockedUntil || cloudMisses.has(key)) return null;
+          const delay = Math.max(0, cloudNext - Date.now());
+          if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+          cloudNext = Date.now() + 1500;
+          try {
+            const url = 'https://lichess.org/api/cloud-eval?multiPv=1&fen=' + encodeURIComponent(fen);
+            const response = await fetch(url, { signal: AbortSignal.timeout(5000), credentials: 'omit' });
+            if (response.status === 429) { cloudBlockedUntil = Date.now() + 60000; return null; }
+            if (response.status === 404) {
+              cloudMisses.add(key);
+              if (cloudMisses.size > 1000) cloudMisses.delete(cloudMisses.values().next().value);
+              return null;
+            }
+            if (!response.ok) return null;
+            const data = await response.json(), pv = data.pvs?.[0];
+            if (!Number.isInteger(data.depth) || data.depth < minDepth || !pv || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(pv.moves?.split(' ')[0] || '')) return null;
+            if (!Number.isFinite(pv.cp) && !Number.isInteger(pv.mate)) return null;
+            const mate = Number.isInteger(pv.mate) ? (pv.mate === 0 ? (fen.split(' ')[1] === 'w' ? -0.5 : 0.5) : pv.mate) : null;
+            return { score: mate === null ? pv.cp : (mate > 0 ? 19000 - Math.abs(mate) * 100 : -19000 + Math.abs(mate) * 100), mate, bestUci: pv.moves.split(' ')[0], completedDepth: data.depth, source: 'lichess' };
+          } catch (_) { return null; }
+        });
+        cloudChain = task.catch(() => null);
+        return task;
+      }
+
       function reviewQuery(fen, depth, priority = 0, searchMove = null) {
         const positionKey = reviewPositionKey(fen) + (searchMove ? "|forced:" + searchMove : "");
         const key = depth + '|' + positionKey;
@@ -5163,8 +5390,13 @@
         }
         const promise = (async () => {
           const saved = await readSavedReview(positionKey, depth);
-          if (saved) {  return { score: saved.score, mate: saved.mate, bestUci: saved.bestUci, completedDepth: saved.depth }; }
+          if (saved) {  return { score: saved.score, mate: saved.mate, bestUci: saved.bestUci, completedDepth: saved.depth, source: saved.source || 'stockfish' }; }
           
+          // Never send live-game positions, background prefetches, or forced lines to Lichess.
+          if (gameOver && priority >= 1 && !searchMove) {
+            const cloud = await lichessReview(fen, depth);
+            if (cloud) { saveReview(positionKey, cloud.completedDepth, cloud); return cloud; }
+          }
           let result;
           if (reviewPoolBroken) result = await sfQuery(fen, { skill: 20, depth, searchMove, timeoutMs: 180000 });
           else {
@@ -6908,11 +7140,16 @@
         return arr.length ? Math.round(10 * arr.reduce((a, b) => a + b, 0) / arr.length) / 10 : null;
       }
 
-      function classifyMove(lossCp) {
-        if (lossCp <= 12) return { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
-        if (lossCp <= 55) return { tag: 'good', label: 'Good', badge: '✓', color: '#a7d17b' };
-        if (lossCp <= 140) return { tag: 'inacc', label: 'Inaccuracy', badge: '?!', color: '#f6d365' };
-        if (lossCp <= 290) return { tag: 'mistake', label: 'Mistake', badge: '?', color: '#f59e0b' };
+      function classifyMove(lossCp, before, after, mover, isBest = false) {
+        if (isBest) return { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
+        // A centipawn loss matters less when the position is already decisively won or lost.
+        // Keep the old CP thresholds for the lightweight preview.
+        const loss = before == null || after == null ? lossCp :
+          Math.max(0, winChance((mover === 'w' ? 1 : -1) * before) - winChance((mover === 'w' ? 1 : -1) * after));
+        if (loss <= (before == null ? 12 : 2)) return { tag: 'excellent', label: 'Excellent', badge: '✓', color: '#81b64c' };
+        if (loss <= (before == null ? 55 : 5)) return { tag: 'good', label: 'Good', badge: '✓', color: '#a7d17b' };
+        if (loss <= (before == null ? 140 : 10)) return { tag: 'inacc', label: 'Inaccuracy', badge: '?!', color: '#f6d365' };
+        if (loss <= (before == null ? 290 : 20)) return { tag: 'mistake', label: 'Mistake', badge: '?', color: '#f59e0b' };
         return { tag: 'blunder', label: 'Blunder', badge: '??', color: '#eb6150' };
       }
 
@@ -6944,7 +7181,7 @@
 
         const results = [];
         const losses = { w: [], b: [] };
-        const counts = { book: 0, best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
+        const counts = { book: 0, best: 0, excellent: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
 
         const quickEval = () => {
           const mvs = genLegalMoves(turn);
@@ -6976,7 +7213,7 @@
 
             const bestSan = bestMove ? computeSAN(bestMove, legal) : h.san;
             const loss = Math.max(0, isMax ? (bestScore - playedScore) : (playedScore - bestScore));
-            const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss);
+            const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss, null, null, mover, !!bestMove && bestMove.from === h.from && bestMove.to === h.to && (bestMove.promo || null) === (h.promo || null));
             if (cls.tag && cls.tag !== 'book') losses[mover].push(loss);
             if (cls.tag) counts[cls.tag]++;
 
@@ -7019,6 +7256,7 @@
         // The player explicitly opens review from the game-over dialog.
       }
 
+      let reviewBestHint = null, reviewBestRequest = 0, reviewBestPending = false;
       let analysisMode = false, analysisBase = null, analysisMoves = [], analysisCursor = 0;
       let analysisSelected = -1, analysisTargets = [], analysisEpoch = 0, analysisTimer = null;
       let analysisScore = null, analysisMate = null, analysisBest = '';
@@ -7034,15 +7272,24 @@
         try { analysisRestore(analysisBase); for(const m of analysisMoves.slice(0,analysisCursor)) { applyMoveRaw(m); lastMove={from:m.from,to:m.to}; } return fn(); }
         finally { analysisRestore(saved); }
       }
-      function analysisStart() {
+      function buildReviewBase() {
         const saved=analysisCapture();
         try {
           board=new Array(64).fill(''); const back=['R','N','B','Q','K','B','N','R'];
           for(let c=0;c<8;c++){board[c]='b'+back[c];board[8+c]='bP';board[48+c]='wP';board[56+c]='w'+back[c];}
           turn='w';castling={wK:true,wQ:true,bK:true,bQ:true};epSquare=-1;halfMoveClock=0;fullMoveNumber=1;lastMove=null;
           for(const h of history.slice(0,reviewIndex+1)) { const m=genLegalMoves(turn).find(m=>m.from===h.from&&m.to===h.to&&(m.promo||null)===(h.promo||null)); if(!m) throw Error('Invalid replay move'); applyMoveRaw(m);lastMove={from:m.from,to:m.to}; }
-          analysisBase=analysisCapture();
+          return analysisCapture();
         } finally { analysisRestore(saved); }
+      }
+      function reviewWith(fn) {
+        const saved=analysisCapture();
+        try { analysisRestore(buildReviewBase()); return fn(); }
+        finally { analysisRestore(saved); }
+      }
+      function analysisStart() {
+        reviewBestRequest++;reviewBestPending=false;reviewBestHint=null;
+        analysisBase=buildReviewBase();
         analysisMoves=[];analysisCursor=0;analysisSelected=-1;analysisTargets=[];analysisMode=true;analysisEvaluate();renderAll();
       }
       function analysisExit() { analysisMode=false;analysisBase=null;analysisSelected=-1;analysisTargets=[];analysisEpoch++;clearTimeout(analysisTimer); }
@@ -7073,7 +7320,58 @@
         }}
         analysisSelected=pos.piece&&pos.piece[0]===pos.turn?sq:-1;analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
       }
+      function reviewPlay(m) {
+        const next=history[reviewIndex+1];
+        if(next && next.from===m.from && next.to===m.to && (next.promo||null)===(m.promo||null)) {
+          enterReview(reviewIndex+1);
+        } else {
+          analysisStart();
+          analysisPlay(m);
+        }
+      }
+      function reviewChoose(choices) {
+        if(choices.length===1){reviewPlay(choices[0]);return;}
+        const grid=document.getElementById('promoGrid');grid.innerHTML='';
+        const color=reviewWith(()=>turn);
+        for(const m of choices){const b=document.createElement('button');b.className='promo-btn';b.innerHTML=PIECE_SVGS[color+m.promo];b.onclick=()=>{document.getElementById('promoOverlay').classList.remove('open');reviewPlay(m);};grid.appendChild(b);}
+        document.getElementById('promoOverlay').classList.add('open');
+      }
+      function reviewClick(sq) {
+        const pos=reviewWith(()=>({piece:board[sq],turn,moves:genLegalMoves(turn)}));
+        if(analysisSelected!==-1){const choices=analysisTargets.filter(m=>m.to===sq);if(choices.length){reviewChoose(choices);return;}}
+        analysisSelected=pos.piece&&pos.piece[0]===pos.turn?sq:-1;
+        analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
+      }
       function analysisStep(delta){const next=Math.max(0,Math.min(analysisMoves.length,analysisCursor+delta));if(next===analysisCursor)return;analysisCursor=next;analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();}
+      document.getElementById('reviewBestBtn').onclick = async () => {
+        if (!reviewActive || analysisMode || !gameOver || reviewBestPending) return;
+        const index = reviewIndex;
+        const position = reviewWith(()=>({fen:boardToFEN(),moves:genLegalMoves(turn)}));
+        if (!position.moves.length) return;
+        const request = ++reviewBestRequest;
+        const showBest = uci => {
+          const parsed=uciToMove(uci);
+          const move=parsed&&position.moves.find(m=>m.from===parsed.from&&m.to===parsed.to&&(m.promo||null)===(parsed.promo||null));
+          if(!move) throw new Error('Engine best move is not legal in this position');
+          reviewBestHint={index,move,san:reviewWith(()=>computeSAN(move,position.moves))};
+        };
+        try {
+          const cached=reviewData[index+1]?.bestUci;
+          if(cached) showBest(cached);
+          else {
+            if(!sfReady){showToast('Stockfish is not ready.');return;}
+            reviewBestPending=true;renderAll();
+            const result=await reviewQuery(position.fen,14,3);
+            if(request!==reviewBestRequest || !reviewActive || analysisMode || reviewIndex!==index || !gameOver) return;
+            showBest(result.bestUci);
+          }
+          if(request===reviewBestRequest) renderAll();
+        } catch(error) {
+          if(request===reviewBestRequest) showToast('Could not find the best move for this position.');
+        } finally {
+          if(request===reviewBestRequest){reviewBestPending=false;renderAll();}
+        }
+      };
       document.getElementById('analysisToggle').onclick=()=>{if(analysisMode){analysisExit();renderAll();}else analysisStart();};
       document.getElementById('analysisUndo').onclick=()=>analysisStep(-1);
       document.getElementById('analysisReturn').onclick=()=>{analysisExit();renderAll();};
@@ -7081,6 +7379,9 @@
         if (!gameOver || history.length === 0) return;
         if (reviewData.length !== history.length) buildGameReview();
         if (analysisMode) analysisExit();
+        reviewBestRequest++;reviewBestPending=false;
+        analysisSelected=-1;analysisTargets=[];
+        reviewBestHint = null;
         reviewActive = true;
         ensureMasterBook();
         reviewIndex = idx === null ? reviewData.length - 1 : Math.max(-1, Math.min(reviewData.length - 1, idx));
@@ -7164,23 +7465,37 @@
           // Compare the engine's best move and the played move from the SAME root.
           // searchmoves restricts the root to the actual move, avoiding child/root depth mismatch.
           const refinedPairs = new Map();
+          // A cloud/cache hit can be deeper than the forced local search. Never compare
+          // scores from unequal depths: rerun both roots locally at the requested depth.
+          async function compareAtDepth(fen, played, depth) {
+            let best = await reviewQuery(fen, depth, 2);
+            let forced = best.bestUci === played ? best : await reviewQuery(fen, depth, 2, played);
+            if (best.completedDepth !== forced.completedDepth) {
+              best = await sfQuery(fen, { skill: 20, depth, timeoutMs: 180000 });
+              forced = best.bestUci === played ? best : await sfQuery(fen, { skill: 20, depth, searchMove: played, timeoutMs: 180000 });
+              if (best.completedDepth !== forced.completedDepth) throw new Error('Unequal engine depths');
+            }
+            return [best, forced];
+          }
           let compared = 0;
           const pairs = await Promise.all(history.map(async (h, i) => {
             checkRun();
             if (analysisSide !== null && h.piece[0] !== analysisSide) return null;
             const played = reviewMoveUci(h), root = evals[i];
-            if (root.bestUci === played) { compared++; return [root, root]; }
-            // Opening-book moves do not contribute to accuracy or move-loss statistics.
-            if (isReviewBookMove(i)) { compared++; return [root, evals[i + 1]]; }
-            let best = root;
-            let forced = evals[i + 1];
-            const mover = h.piece[0];
-            const sign = mover === 'w' ? 1 : -1;
-            const loss = Math.max(0, sign * (best.score - forced.score));
-            const depth = loss >= 100 || best.mate !== null || forced.mate !== null ? criticalDepth : refinementDepth;
-            [best, forced] = await Promise.all([
-              reviewQuery(fens[i], depth, 2), reviewQuery(fens[i], depth, 2, played)
-            ]);
+            const mover = h.piece[0], sign = mover === 'w' ? 1 : -1;
+            // Book moves are excluded from accuracy, but still need a reliable best-move hint.
+            if (isReviewBookMove(i)) {
+              const bookRoot = await reviewQuery(fens[i], refinementDepth, 2);
+              checkRun(); compared++; return [bookRoot, evals[i + 1]];
+            }
+            const preliminaryLoss = Math.max(0, sign * (root.score - evals[i + 1].score));
+            const depth = preliminaryLoss >= 100 || root.mate !== null || evals[i + 1].mate !== null ? criticalDepth : refinementDepth;
+            let [best, forced] = await compareAtDepth(fens[i], played, depth);
+            // A shallow scan can miss a serious error. Recheck newly discovered large losses.
+            const confirmedLoss = Math.max(0, sign * (best.score - forced.score));
+            if (depth < criticalDepth && (confirmedLoss >= 100 || best.mate !== null || forced.mate !== null)) {
+              [best, forced] = await compareAtDepth(fens[i], played, criticalDepth);
+            }
             checkRun();
             refinedMoves++;
             compared++;
@@ -7191,7 +7506,7 @@
           if (evals.length === fens.length && gameOver && history.map(reviewMoveUci).join(' ') === analyzedHistory) {
             const losses = { w: [], b: [] };
             const moveAccuracies = { w: [], b: [] };
-            const counts = { book: 0, best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
+            const counts = { book: 0, best: 0, excellent: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
             for (let i = 0; i < history.length; i++) {
               if (evals[i + 1]) { reviewData[i].evalAfter = evals[i + 1].score; reviewData[i].mateAfter = evals[i + 1].mate; }
               const mover = history[i].piece[0];
@@ -7200,7 +7515,7 @@
               const isMax = mover === 'w';
               const [before, after] = refinedPairs.get(i) || [evals[i], evals[i + 1]];
               const loss = before.bestUci === reviewMoveUci(history[i]) ? 0 : Math.max(0, isMax ? (before.score - after.score) : (after.score - before.score));
-              const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss);
+              const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss, before.score, after.score, mover, before.bestUci === reviewMoveUci(history[i]));
               if (cls.tag !== 'book') { losses[mover].push(loss); moveAccuracies[mover].push(before.bestUci === reviewMoveUci(history[i]) ? 100 : moveAccuracy(before.score, after.score, mover)); }
               counts[cls.tag]++;
               const bmUci = before.bestUci || '';
@@ -7211,7 +7526,10 @@
               reviewData[i].label = cls.label;
               reviewData[i].badge = cls.badge;
               reviewData[i].color = cls.color;
-              if (bmUci) reviewData[i].bestSan = sanList[i].bestSans[bmUci] || bmUci;
+              if (bmUci) {
+                reviewData[i].bestUci = bmUci;
+                reviewData[i].bestSan = sanList[i].bestSans[bmUci] || bmUci;
+              }
             }
             const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
             reviewSummary = {
@@ -7221,7 +7539,7 @@
             };
             recordGameAccuracy(gameResultText);
             renderAll();
-            showToast(`Stockfish review complete: ${refinedMoves} deeper checks.`);
+            showToast(`Game review complete: ${refinedMoves} deeper checks.`);
           }
         } catch (error) {
           showToast(epoch !== reviewRunEpoch ? 'Analysis paused. Completed positions are cached.' : 'Stockfish review interrupted');
@@ -7270,9 +7588,7 @@
         const revItem = (!analysisMode && reviewActive && reviewIndex >= 0 && reviewData[reviewIndex] && reviewMoveVisible(reviewIndex)) ? reviewData[reviewIndex] : null;
         const checkSq = analysisMode ? analysisWith(()=>inCheck(turn)?findKing(turn):-1) : (!reviewActive && inCheck(turn) ? findKing(turn) : -1);
         const targetsMap = new Map();
-        if (analysisMode || !reviewActive) {
-          for (const m of (analysisMode ? analysisTargets : legalTargets)) if (!targetsMap.has(m.to)) targetsMap.set(m.to, m);
-        }
+        for (const m of (reviewActive ? analysisTargets : legalTargets)) if (!targetsMap.has(m.to)) targetsMap.set(m.to, m);
 
         for (const { sq, r, c, vr, vc } of getDisplayedSquares()) {
           const div = document.createElement('div');
@@ -7285,7 +7601,7 @@
             div.style.setProperty('--badge-bg', revItem.color);
           }
           if (!reviewActive && queuedPremove.some(pm => sq === pm.from || sq === pm.to)) div.classList.add('premove');
-          if (sq === (analysisMode ? analysisSelected : (!reviewActive ? selectedSq : -1))) div.classList.add('selected');
+          if (sq === (reviewActive ? analysisSelected : selectedSq)) div.classList.add('selected');
           if (sq === checkSq) div.classList.add('in-check');
           if (!reviewActive && dragState && dragState.from === sq) div.classList.add('dragging');
           if (!reviewActive && (activeAnims.some(a => a.to === sq) || pendingSlideQueue.some(a => a.toSq === sq))) div.classList.add('anim-hidden');
@@ -7495,7 +7811,7 @@
               const mover = r.mover || history[i]?.piece?.[0] || (i % 2 === 0 ? 'w' : 'b');
               if (counts[mover]) counts[mover][r.tag] = (counts[mover][r.tag] || 0) + 1;
             });
-            const categories = [['book', '📖 Book'], ['best', '★ Best'], ['good', '✓ Good'], ['inacc', '?! Inaccuracy'], ['mistake', '? Mistake'], ['blunder', '?? Blunder']];
+            const categories = [['book', '📖 Book'], ['best', '★ Best'], ['excellent', '✓ Excellent'], ['good', '✓ Good'], ['inacc', '?! Inaccuracy'], ['mistake', '? Mistake'], ['blunder', '?? Blunder']];
             const stats = document.getElementById('revStats');
             stats.classList.add('review-comparison');
             stats.innerHTML = '<div class="comparison-label comparison-heading">Move quality</div><div class="comparison-count comparison-white comparison-heading">White</div><div class="comparison-count comparison-heading">Black</div>' + categories.map(([tag, label]) => `<div class="comparison-label ${tag}">${label}</div><div class="comparison-count comparison-white">${counts.w[tag] || 0}</div><div class="comparison-count">${counts.b[tag] || 0}</div>`).join('');
@@ -7519,6 +7835,9 @@
             }
           } else {
             noteEl.textContent = 'Starting position — tap ▶ to step through.';
+          }
+          if (reviewBestHint && reviewIndex === reviewBestHint.index) {
+            noteEl.textContent = 'Stockfish best move: ' + reviewBestHint.san + '.';
           }
           document.getElementById('revFirstBtn').disabled = reviewIndex <= -1;
           document.getElementById('revPrevBtn').disabled = analysisMode ? analysisCursor===0 : reviewIndex <= -1;
@@ -7599,8 +7918,13 @@
         renderClocks();
         renderStatus();
         renderMoves();
+        const bestBtn = document.getElementById('reviewBestBtn');
+        const bestNext = reviewData[reviewIndex+1];
+        const bestAvailable = reviewActive && !analysisMode && (bestNext?.bestUci || sfReady) && reviewWith(()=>genLegalMoves(turn).length>0);
+        bestBtn.disabled = !bestAvailable || reviewBestPending;
+        bestBtn.textContent = reviewBestPending ? 'Finding best move…' : 'Show best move for this position';
         const ac=document.getElementById('analysisControls');ac.hidden=!(reviewActive&&gameOver&&history.length);
-        document.getElementById('analysisToggle').textContent=analysisMode?'Exit Analysis':'Free Analysis';
+        document.getElementById('analysisToggle').textContent=analysisMode?'Exit variation':'Try a move';
         document.getElementById('analysisUndo').hidden=!analysisMode;document.getElementById('analysisUndo').disabled=analysisCursor===0;
         document.getElementById('analysisReturn').hidden=!analysisMode;
         document.getElementById('analysisStatus').textContent=analysisMode?`Variation: ${analysisCursor}/${analysisMoves.length}`:'';
@@ -7975,6 +8299,9 @@
         const svg = document.getElementById('arrowLayer');
         if (!svg) return;
         let out = '';
+        if (reviewActive && reviewBestHint && reviewIndex === reviewBestHint.index) {
+          out += makeArrowSvgMarkup(reviewBestHint.move.from, reviewBestHint.move.to, 'green', false);
+        }
         for (const [sq, colorKey] of drawMarks.entries()) {
           const { vr, vc } = sqVisualPos(sq);
           const x = vc * 100;
@@ -8023,6 +8350,7 @@
         renderAnnotations();
       });
 
+      let reviewPointer=null;
       boardWrap.addEventListener('pointerdown', e => {
         if (e.button === 2) {
           const sq = clientToSq(e.clientX, e.clientY);
@@ -8040,6 +8368,7 @@
           renderBoard();
         }
         if (analysisMode) { const sq=getSqFromPoint(e.clientX,e.clientY);if(sq!==-1)analysisClick(sq);return; }
+        if (reviewActive) { const sq=getSqFromPoint(e.clientX,e.clientY);if(sq!==-1){reviewPointer={id:e.pointerId,sq,x:e.clientX,y:e.clientY};reviewClick(sq);try{boardWrap.setPointerCapture(e.pointerId);}catch{}}return; }
         const isPremoveMode = canUserPremove();
         if (!canUserMove() && !isPremoveMode) return;
         const sq = getSqFromPoint(e.clientX, e.clientY);
@@ -8105,6 +8434,7 @@
         }
       });
       function endDrag(e) {
+        if(reviewPointer && e?.pointerId===reviewPointer.id){const p=reviewPointer;reviewPointer=null;const target=getSqFromPoint(e.clientX,e.clientY);if(!analysisMode&&target!==-1&&target!==p.sq&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>4){const m=analysisTargets.filter(m=>m.from===p.sq&&m.to===target);if(m.length)reviewChoose(m);}return;}
         if (!dragState) return;
         if (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
         const { from, moved } = dragState;
@@ -8116,8 +8446,9 @@
         } else renderBoard();
       }
       boardWrap.addEventListener('pointerup', endDrag);
-      boardWrap.addEventListener('pointercancel', () => { if (dragState) { cleanupDrag(); renderBoard(); } });
+      boardWrap.addEventListener('pointercancel', () => { reviewPointer=null;if (dragState) { cleanupDrag(); renderBoard(); } });
       boardWrap.addEventListener('lostpointercapture', () => {
+        reviewPointer=null;
         if (dragState) { cleanupDrag(); renderBoard(); }
       });
       window.addEventListener('pointerup', e => {
