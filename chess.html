@@ -4593,7 +4593,7 @@
           // Capture the clock after the state read, not before a potentially slow network request.
           // Firebase resolves the move timestamp on the server for the rules and other clients.
           const now = firebaseNow();
-          const record = { from: m.drop ? 64 : m.from, to: m.to, drop: m.drop || null, promo: m.promo || null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
+          const record = { from: m.drop ? 64 : m.from, to: m.to, drop: m.drop || null, promo: m.promo ? String(m.promo).toLowerCase() : null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
           if (state.clock) record.clockBefore = roomClockAt(state.clock, now);
           return moveRef.set(record).then(() => { firebaseMoveRecords[moveRef.key] = record; return transactRoom(room => {
           // State carries the authoritative sequence pointer. Do not depend on the root
@@ -5824,7 +5824,7 @@
             const move = genLegalMoves(turn).find(m => reviewMoveUci(m) === uci);
             if (!move) return false;
             const before = positionKey();
-            const masterHash = masterBookView && i < 15 ? polyglotHash() : null;
+            const masterHash = gameVariant === 'standard' && masterBookView && i < 15 ? polyglotHash() : null;
             applyMoveRaw(move);
             visit(positionKey(), { before, uci, masterHash }, i);
           }
@@ -6646,12 +6646,12 @@
             // The sender already applied this exact optimistic move. Acknowledge it, do not apply twice.
             const localSnap = history[appliedOnlineMoveCount];
             if (rm.by === getOnlinePlayerId() && history.length === appliedOnlineMoveCount + 1 && localSnap &&
-              (localSnap.drop || null) === (rm.drop || null) && (rm.drop ? rm.from === 64 : localSnap.from === rm.from) && localSnap.to === rm.to && (localSnap.promo || null) === (rm.promo || null) &&
+              (localSnap.drop || null) === (rm.drop || null) && (rm.drop ? rm.from === 64 : localSnap.from === rm.from) && localSnap.to === rm.to && (localSnap.promo || null) === (rm.promo ? String(rm.promo).toUpperCase() : null) &&
               (rm.ply == null || rm.ply === appliedOnlineMoveCount + 1)) {
               appliedOnlineKeys.push(entry.key); appliedOnlineMoveCount++; playedNew = true; continue;
             }
             const legal = genLegalMoves(turn);
-            const match = legal.find(m => (m.drop || null) === (rm.drop || null) && (rm.drop ? rm.from === 64 : m.from === rm.from) && m.to === rm.to && (m.promo || null) === (rm.promo || null));
+            const match = legal.find(m => (m.drop || null) === (rm.drop || null) && (rm.drop ? rm.from === 64 : m.from === rm.from) && m.to === rm.to && (m.promo || null) === (rm.promo ? String(rm.promo).toUpperCase() : null));
             const expectedColor = turn;
             if (!match || (rm.ply != null && rm.ply !== appliedOnlineMoveCount + 1) ||
               !roomPlayers[expectedColor] || rm.by !== roomPlayers[expectedColor].id) {
@@ -7965,7 +7965,7 @@
           reviewActive = false;
           reviewIndex = -1;
         }
-        if (mode === 'local' && localGameActive && !gameOver && gameVariant !== 'standard') {
+        if (((mode === 'local' && localGameActive) || (mode === 'online' && roomCode && onlineRoomStatus === 'active')) && !gameOver && gameVariant !== 'standard') {
           const counts = checkCounts();
           txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : gameVariant === 'giveaway' ? ` · Pieces: White ${giveawayPieceCount('w')}, Black ${giveawayPieceCount('b')} · Captures are mandatory` : gameVariant === 'kingofthehill' ? ' · King of the Hill: reach d4, d5, e4 or e5' : gameVariant === 'crazyhouse' ? ' · Crazyhouse: select a pocket piece, then an empty square' : '';
         }
@@ -9246,7 +9246,7 @@
           initPosition();
           for (const rm of data.moves) {
             const legal = genLegalMoves(turn);
-            const match = legal.find(m => m.from === rm.from && m.to === rm.to && (m.promo || null) === (rm.promo || null));
+            const match = legal.find(m => m.from === rm.from && m.to === rm.to && (m.promo || null) === (rm.promo ? String(rm.promo).toUpperCase() : null));
             if (!match) throw new Error('Invalid saved move');
             commitMove(match, { fromRemote: true, silent: true, skipRender: true, skipModal: true });
           }
@@ -9375,6 +9375,11 @@
             delete room.rematchRequest;
             if (accept) {
               room.epoch = request.epoch + 1; room.status = 'active';
+              if (room.variant === 'chess960') {
+                let nextIdx = Math.floor(Math.random() * 960);
+                if (nextIdx === room.chess960Index) nextIdx = (nextIdx + 1) % 960;
+                room.chess960Index = nextIdx;
+              }
               if (current.swap) room.players = { w: room.players.b, b: room.players.w };
               delete room.winner; delete room.resignedName; delete room.drawReason; room.head = null; room.ply = 0;
               delete room.takebackRequest; delete room.drawRequest;
