@@ -2903,6 +2903,12 @@
             <select id="onlineVariantSelect" style="width:100%;min-height:44px;padding:10px 12px;background:var(--panel-alt);color:var(--text);border:1px solid var(--border);border-radius:8px;">
               <option value="standard">Standard chess</option>
               <option value="kingofthehill">King of the Hill</option>
+              <option value="3check">Three-Check</option>
+              <option value="giveaway">Giveaway</option>
+              <option value="atomic">Atomic Chess</option>
+              <option value="chess960">Chess960</option>
+              <option value="crazyhouse">Crazyhouse</option>
+              <option value="fogofwar">Fog of War</option>
             </select>
           </div>
           <button class="blue" id="createRoomBtn" style="width:100%;padding:10px 14px;font-weight:700;">Create
@@ -4319,14 +4325,15 @@
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
-      let onlineVariant = 'standard';
+      let onlineVariant = 'standard', online960Index = null;
+      const onlineVariants = ["standard","kingofthehill","3check","giveaway","atomic","chess960","crazyhouse","fogofwar"];
       const selectedOnlineVariant = () => document.getElementById('onlineVariantSelect').value;
       const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960', atomic: 'Atomic', crazyhouse: 'Crazyhouse', fogofwar: 'Fog of War' };
       let chess960Index = null, resume960Index = null;
       const pocketTypes=['P','N','B','R','Q'];
       const emptyPockets=()=>({w:{P:0,N:0,B:0,R:0,Q:0},b:{P:0,N:0,B:0,R:0,Q:0}});
       let pockets=emptyPockets(), promoted=new Set(), selectedDrop=null, fogHandoff=false;
-      const fogActive=()=>gameVariant==='fogofwar'&&mode==='local'&&localGameActive&&!gameOver;
+      const fogActive=()=>gameVariant==='fogofwar'&&!gameOver&&((mode==='local'&&localGameActive)||(mode==='online'&&onlineRoomStatus==='active'));
       function fogVisible(color){const seen=new Set();for(let from=0;from<64;from++){const p=board[from];if(!p||p[0]!==color)continue;seen.add(from);const r=sqToR(from),c=sqToC(from),t=p[1],add=(y,x)=>{if(y>=0&&y<8&&x>=0&&x<8)seen.add(rcToSq(y,x));};if(t==='P'){const d=color==='w'?-1:1;add(r+d,c-1);add(r+d,c+1);if(r+d>=0&&r+d<8&&!board[rcToSq(r+d,c)]){add(r+d,c);if(r===(color==='w'?6:1))add(r+2*d,c);}continue;}const diagonal=[[-1,-1],[-1,1],[1,-1],[1,1]],straight=[[-1,0],[1,0],[0,-1],[0,1]];const dirs=t==='N'?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]:t==='K'?[...diagonal,...straight]:t==='B'?diagonal:t==='R'?straight:[...diagonal,...straight];for(const [dy,dx] of dirs){let y=r+dy,x=c+dx;while(y>=0&&y<8&&x>=0&&x<8){add(y,x);if(t==='N'||t==='K'||board[rcToSq(y,x)])break;y+=dy;x+=dx;}}}return seen;}
       const pocketKey=()=>pocketTypes.map(t=>pockets.w[t]).join(',')+'|'+pocketTypes.map(t=>pockets.b[t]).join(',')+'|'+[...promoted].sort((a,b)=>a-b).join(',');
       function chess960BackRank(index) {
@@ -4586,7 +4593,7 @@
           // Capture the clock after the state read, not before a potentially slow network request.
           // Firebase resolves the move timestamp on the server for the rules and other clients.
           const now = firebaseNow();
-          const record = { from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
+          const record = { from: m.drop ? 64 : m.from, to: m.to, drop: m.drop || null, promo: m.promo || null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
           if (state.clock) record.clockBefore = roomClockAt(state.clock, now);
           return moveRef.set(record).then(() => { firebaseMoveRecords[moveRef.key] = record; return transactRoom(room => {
           // State carries the authoritative sequence pointer. Do not depend on the root
@@ -4641,7 +4648,7 @@
         arrowDrag = null;
         board = new Array(64).fill('');
         pockets=emptyPockets(); promoted=new Set(); selectedDrop=null;fogHandoff=gameVariant==='fogofwar';
-        chess960Index = gameVariant === 'chess960' ? (Number.isInteger(resume960Index) ? resume960Index : Math.floor(Math.random()*960)) : null;
+        chess960Index = gameVariant === 'chess960' ? (Number.isInteger(resume960Index) ? resume960Index : mode === 'online' ? online960Index : Math.floor(Math.random()*960)) : null;
         resume960Index = null;
         const back = initialBackRank(gameVariant, chess960Index);
         for (let c = 0; c < 8; c++) {
@@ -4997,7 +5004,7 @@
         selectedDrop=null;
         snap.san = san;
         lastMove = { from: m.from, to: m.to };
-        if(gameVariant==='fogofwar')fogHandoff=true;
+        if(gameVariant==='fogofwar'&&mode==='local')fogHandoff=true;
         history.push(snap);
         recordBackgroundMove(history.length - 1, reviewBefore, boardToFEN());
         const key = posKey();
@@ -6511,7 +6518,7 @@
         p2pIsHost = false;
         onlineTransport = 'firebase';
         onlineRoomStatus = 'waiting';
-        onlineVariant = 'standard';
+        onlineVariant = 'standard'; online960Index = null;
         roomHostId = null;
         prevOnlinePlayerIds = new Set();
         roomCode = null;
@@ -6565,9 +6572,10 @@
           }
           syncRoomChat(data);
           const incomingVariant = data.variant || 'standard';
-          if (!['standard','kingofthehill'].includes(incomingVariant)) { showToast('Unsupported room variant'); return; }
+          if (!onlineVariants.includes(incomingVariant) || (incomingVariant === 'chess960' && (!Number.isInteger(data.chess960Index) || data.chess960Index < 0 || data.chess960Index > 959))) { showToast('Unsupported room variant'); return; }
           const variantChanged = onlineVariant !== incomingVariant;
           onlineVariant = incomingVariant;
+          online960Index = incomingVariant === 'chess960' ? data.chess960Index : null;
           const prevStatus = onlineRoomStatus;
           const prevEpoch = onlineEpoch;
           roomPlayers = {
@@ -6638,12 +6646,12 @@
             // The sender already applied this exact optimistic move. Acknowledge it, do not apply twice.
             const localSnap = history[appliedOnlineMoveCount];
             if (rm.by === getOnlinePlayerId() && history.length === appliedOnlineMoveCount + 1 && localSnap &&
-              localSnap.from === rm.from && localSnap.to === rm.to && (localSnap.promo || null) === (rm.promo || null) &&
+              (localSnap.drop || null) === (rm.drop || null) && (rm.drop ? rm.from === 64 : localSnap.from === rm.from) && localSnap.to === rm.to && (localSnap.promo || null) === (rm.promo || null) &&
               (rm.ply == null || rm.ply === appliedOnlineMoveCount + 1)) {
               appliedOnlineKeys.push(entry.key); appliedOnlineMoveCount++; playedNew = true; continue;
             }
             const legal = genLegalMoves(turn);
-            const match = legal.find(m => m.from === rm.from && m.to === rm.to && (m.promo || null) === (rm.promo || null));
+            const match = legal.find(m => (m.drop || null) === (rm.drop || null) && (rm.drop ? rm.from === 64 : m.from === rm.from) && m.to === rm.to && (m.promo || null) === (rm.promo || null));
             const expectedColor = turn;
             if (!match || (rm.ply != null && rm.ply !== appliedOnlineMoveCount + 1) ||
               !roomPlayers[expectedColor] || rm.by !== roomPlayers[expectedColor].id) {
@@ -6651,9 +6659,9 @@
               break;
             }
             if (match) {
-              const movingPiece = board[match.from];
+              const movingPiece = match.drop ? turn + match.drop : board[match.from];
               const isRemoteDrop = rm.by === getOnlinePlayerId() && lastDropMove && lastDropMove.from === match.from && lastDropMove.to === match.to;
-              if (!wasInitialSync && isLast && !isRemoteDrop) {
+              if (!wasInitialSync && isLast && !isRemoteDrop && !match.drop && gameVariant !== 'fogofwar') {
                 lastRemoteAnim = { piece: movingPiece, from: match.from, to: match.to, castle: match.castle || null, captured: board[match.ep ? rcToSq(sqToR(match.from), sqToC(match.to)) : match.to], capturedSq: match.ep ? rcToSq(sqToR(match.from), sqToC(match.to)) : match.to };
               }
               commitMove(match, {
@@ -7064,6 +7072,7 @@
 
       async function createOnlineRoom() {
         onlineVariant = selectedOnlineVariant();
+        online960Index = onlineVariant === 'chess960' ? Math.floor(Math.random()*960) : null;
         if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         if (navigator.onLine === false) {
           showToast('You are offline — connect to create a room');
@@ -7108,6 +7117,7 @@
               settingsRevision: 0,
               timeControl: tc,
               variant: onlineVariant,
+              chess960Index: online960Index,
               clock: { w: clocks.w, b: clocks.b, running: null, anchor: firebaseNow() },
               players
             };
@@ -7757,8 +7767,8 @@
       }
 
       function renderBoard() {
-        if(fogActive()&&!fogHandoff)flipped=turn==='b';
-        const fogMask=fogActive()?fogVisible(turn):null;
+        if(fogActive()&&!fogHandoff)flipped=(mode==='online'&&userColor!=='s'?userColor:turn)==='b';
+        const fogMask=fogActive()?(mode==='online'?(userColor==='s'?new Set():fogVisible(userColor)):fogVisible(turn)):null;
         let fogCover=document.getElementById('fogHandoffCover');
         if(!fogCover){fogCover=document.createElement('div');fogCover.id='fogHandoffCover';fogCover.style.cssText='position:absolute;inset:0;z-index:90;background:#202733;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center';boardWrap.style.position='relative';boardWrap.append(fogCover);}
         fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
@@ -8245,7 +8255,7 @@
       }
 
       function canUserPremove() {
-        if (gamePreparing || gameOver || pendingPromo || userColor === 's') return false;
+        if (gamePreparing || gameOver || pendingPromo || userColor === 's' || (mode==='online'&&gameVariant==='fogofwar')) return false;
         if (mode === 'local') return false;
         if (mode === 'ai' && !botGameActive) return false;
         if (mode === 'online') {
