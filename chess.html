@@ -4758,12 +4758,6 @@
         // A direct capture must not explode the attacking side's king.
         const attackBoard=b.slice(); attackBoard[ek]='';
         if(!near(k,ek) && isSquareAttacked(k,enemy,attackBoard)) return true;
-        if(enemy===turn && epSquare>=0 && !near(epSquare,ek)) {
-          const victim=rcToSq(sqToR(epSquare)+(enemy==='w'?1:-1),sqToC(epSquare));
-          const sourceRow=sqToR(epSquare)+(enemy==='w'?1:-1);
-          const pawnThreat=[sqToC(epSquare)-1,sqToC(epSquare)+1].some(c=>sourceRow>=0&&sourceRow<8&&c>=0&&c<8&&b[rcToSq(sourceRow,c)]===enemy+'P');
-          if(b[victim]&&b[victim][0]===color&&near(epSquare,k)&&pawnThreat) return true;
-        }
         return false;
       }
       function inCheck(color, b = board) {
