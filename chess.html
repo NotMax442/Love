@@ -5394,8 +5394,14 @@
           if (saved) {  return { score: saved.score, mate: saved.mate, bestUci: saved.bestUci, completedDepth: saved.depth, source: saved.source || 'stockfish' }; }
           
           // Never send live-game positions, background prefetches, or forced lines to Lichess.
-          if (gameOver && priority >= 1 && !searchMove) {
-            const cloud = await lichessReview(fen, depth);
+          if (gameOver && priority >= 1 && !searchMove && Date.now() >= cloudNext) {
+            // Give an immediately available cloud result a short head start, but never
+            // hold local Stockfish behind the serialized cloud queue or network timeout.
+            let timer;
+            const cloud = await Promise.race([
+              lichessReview(fen, depth),
+              new Promise(resolve => { timer = setTimeout(() => resolve(null), 300); })
+            ]).finally(() => clearTimeout(timer));
             if (cloud) { saveReview(positionKey, cloud.completedDepth, cloud); return cloud; }
           }
           let result;
