@@ -4301,6 +4301,11 @@
       function initialBackRank(variant, index) {
         return variant === 'chess960' ? chess960BackRank(index) : ['R','N','B','Q','K','B','N','R'];
       }
+      function chess960FEN(index) {
+        const rank=initialBackRank('chess960',index), rooks=rank.map((p,i)=>p==='R'?FILES[i]:null).filter(Boolean);
+        const rights=(rooks[1]+rooks[0]).toUpperCase()+rooks[1]+rooks[0];
+        return rank.join('').toLowerCase()+'/pppppppp/8/8/8/8/PPPPPPPP/'+rank.join('')+' w '+rights+' - 0 1';
+      }
       function castleLayout(color, side) {
         const row = color === 'w' ? 7 : 0;
         const rank = initialBackRank(gameVariant, chess960Index);
@@ -8756,7 +8761,7 @@
         const result = g.winner === 'w' ? '1-0' : g.winner === 'b' ? '0-1' : '1/2-1/2';
         const esc = x => String(x).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, ' ');
         const moves = g.moves.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + m.san).join(' ');
-        const pgn = `[Event "Saved Chess Game"]\n[Date "${new Date(g.ts).toISOString().slice(0, 10).replace(/-/g, '.')}"]\n[White "${esc(g.white)}"]\n[Black "${esc(g.black)}"]\n[Result "${result}"]\n\n${moves} ${result}`;
+        const pgn = `[Event "Saved Chess Game"]\n[Date "${new Date(g.ts).toISOString().slice(0, 10).replace(/-/g, '.')}"]\n[White "${esc(g.white)}"]\n[Black "${esc(g.black)}"]\n${g.variant&&g.variant!=='standard'?`[Variant "${g.variant==='3check'?'Three-check':variantNames[g.variant]}"]\n`:''}${g.variant==='chess960'?`[SetUp "1"]\n[FEN "${chess960FEN(g.chess960Index)}"]\n`:''}[Result "${result}"]\n\n${moves} ${result}`;
         try { await navigator.clipboard.writeText(pgn); showToast('PGN copied'); } catch { const ta = document.createElement('textarea'); ta.value = pgn; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); showToast(ok ? 'PGN copied' : 'Clipboard unavailable'); }
       };
       document.getElementById('archiveClear').onclick = () => {
@@ -10263,7 +10268,7 @@
           if (history[i + 1]) mStr += ` ${history[i + 1].san}`;
           mStr += ' ';
         }
-        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : gameVariant === 'giveaway' ? 'Giveaway' : gameVariant === 'chess960' ? 'Chess960' : 'King of the Hill'}"]\n` : ''}${gameVariant==='chess960'?`[FEN "${initialBackRank('chess960',chess960Index).join('').toLowerCase()}/pppppppp/8/8/8/8/PPPPPPPP/${initialBackRank('chess960',chess960Index).join('')} w KQkq - 0 1"]\n[SetUp "1"]\n`:''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
+        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : gameVariant === 'giveaway' ? 'Giveaway' : gameVariant === 'chess960' ? 'Chess960' : 'King of the Hill'}"]\n` : ''}${gameVariant==='chess960'?`[FEN "${chess960FEN(chess960Index)}"]\n[SetUp "1"]\n`:''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
       }
 
       document.getElementById('pgnBtn').addEventListener('click', copyCurrentPgn);
