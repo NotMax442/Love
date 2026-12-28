@@ -5807,9 +5807,10 @@
       // Replay using the same legal-move engine as the live game, without changing it.
       // Position keys include side to move, castling rights and en-passant state.
       function replayReviewPositions(moves, visit) {
-        const saved = { board, turn, castling, epSquare, halfMoveClock, fullMoveNumber, lastMove };
+        const saved = { board, turn, castling, epSquare, halfMoveClock, fullMoveNumber, lastMove, pockets, promoted };
         try {
           board = Array(64).fill('');
+          pockets = emptyPockets(); promoted = new Set();
           const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
           for (let c = 0; c < 8; c++) {
             board[rcToSq(0, c)] = 'b' + back[c]; board[rcToSq(1, c)] = 'bP';
@@ -5830,7 +5831,8 @@
           }
           return true;
         } finally {
-          pockets=saved.pockets;promoted=saved.promoted;board = saved.board; turn = saved.turn; castling = saved.castling;
+          pockets = saved.pockets; promoted = saved.promoted;
+          board = saved.board; turn = saved.turn; castling = saved.castling;
           epSquare = saved.epSquare; halfMoveClock = saved.halfMoveClock;
           fullMoveNumber = saved.fullMoveNumber; lastMove = saved.lastMove;
         }
