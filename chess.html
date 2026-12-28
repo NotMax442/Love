@@ -6563,42 +6563,40 @@
         return { deleted: !result.snapshot.exists() };
       }
 
-      // Five fixed slots make admission atomic per slot. Security rules must restrict
-      // slot writes to their owner and allow claims only while the room is active.
-      async function claimSpectatorSlot(root, roomState) {
-        if (roomState.status !== 'active') throw new Error('Only ongoing games can be spectated');
-        // Fail closed: raw Fog of War state is not safe for spectator clients.
-        if (roomState.variant === 'fogofwar') throw new Error('Fog of War spectating is disabled until server-side visibility filtering is available');
+      // Blind create-only writes: no pre-admission read of private state or slots.
+      // The server atomically permits only vacant/stale slots in active non-Fog rooms.
+      async function claimSpectatorSlot(root) {
         const session = root.push().key;
         const slots = root.child('spectators');
+        const uid = getOnlinePlayerId();
         for (let i = 0; i < MAX_ROOM_SPECTATORS; i++) {
           const slot = slots.child(String(i));
-          // Each session owns a unique leaf. A stale disconnect can only remove that leaf.
-          const result = await slot.transaction(current => {
-            // A marker may remain after its session leaf disconnects.
-            // Only reclaim a slot whose recorded session is no longer present.
-            if (current && (typeof current._session !== 'string' || current[current._session] !== undefined)) return;
-            return { _session: session, [session]: getOnlinePlayerId() };
-          }, undefined, false);
-          if (!result.committed) continue;
+          const sessionRef = slot.child(session);
           try {
-            const sessionRef = slot.child(session);
+            await slot.set({ _session: session, [session]: uid });
+          } catch (error) {
+            if (error.code === 'PERMISSION_DENIED' || error.code === 'permission-denied') continue;
+            throw error;
+          }
+          try {
             await sessionRef.onDisconnect().remove();
             const latest = (await root.child('state').once('value')).val();
-            if (!latest || latest.status !== 'active') throw new Error('This game is no longer active');
+            if (!latest || latest.status !== 'active' || latest.variant === 'fogofwar') {
+              throw new Error('This game is no longer available for spectating');
+            }
             mySpectatorRef = sessionRef;
             spectatorSessionId = session;
-            return;
+            return latest;
           } catch (error) {
             try {
-              const sessionRef = slot.child(session);
               await sessionRef.onDisconnect().cancel();
-              await sessionRef.transaction(current => current === getOnlinePlayerId() ? null : undefined, undefined, false);
+              await sessionRef.remove();
             } catch (cleanupError) { console.warn('Spectator cleanup pending', cleanupError); }
             throw error;
           }
         }
-        throw new Error('This room already has 5 spectators');
+        // A full room, closed/missing room, or disabled variant is deliberately indistinguishable.
+        throw new Error('Room unavailable or spectator capacity reached');
       }
 
       async function releaseSpectatorSlot(ref, session) {
@@ -7355,9 +7353,18 @@
           try {
             const roomRootRef = fbDb.ref('roomsV2/' + code);
             const roomRef = roomRootRef.child('state');
-            await expireRoom(roomRef);
-            const snap = await roomRef.once('value');
-            let data = snap.val();
+            let data;
+            let spectatorAdmitted = false;
+            try {
+              await expireRoom(roomRef);
+              const snap = await roomRef.once('value');
+              data = snap.val();
+            } catch (error) {
+              if (error.code !== 'PERMISSION_DENIED' && error.code !== 'permission-denied') throw error;
+              // Private active state is unreadable until the server admits this spectator.
+              data = await claimSpectatorSlot(roomRootRef);
+              spectatorAdmitted = true;
+            }
             if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
             let p = data.players || {};
             const alreadyIn = (p.w && p.w.id === getOnlinePlayerId()) || (p.b && p.b.id === getOnlinePlayerId());
@@ -7407,7 +7414,7 @@
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
             if (userColor === 's') {
-              await claimSpectatorSlot(roomRootRef, data);
+              if (!spectatorAdmitted) data = await claimSpectatorSlot(roomRootRef);
               spectatorSide = 'w';
               flipped = false;
             } else {
