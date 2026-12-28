@@ -7298,11 +7298,16 @@
             };
             for (let attempt = 0; attempt < 8; attempt++) {
               code = genRoomCode(); ref = fbDb.ref('roomsV2/' + code);
-              // Prime the cache so an existing room cannot be mistaken for an empty one.
-              const existing = await ref.once('value');
-              if (existing.exists()) continue;
-              const claim = await ref.transaction(current => current === null ? {state:{...roomData,ply:0}} : undefined, undefined, false);
-              if (claim.committed) { created = true; break; }
+              // The create-only room write is atomic under the room write rule.
+              // Existing private rooms need not be readable to retry a random code.
+              try {
+                await ref.set({ state: { ...roomData, ply: 0 } });
+                created = true;
+                break;
+              } catch (error) {
+                if (/permission.denied/i.test(error?.code || error?.message || '')) continue;
+                throw error;
+              }
             }
             if (!created) throw new Error('Could not reserve a unique room code');
             onlineEpoch = 1;
