@@ -7291,11 +7291,9 @@
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
             if (userColor === 's') {
-              const choice = window.prompt('Choose your spectator perspective: White or Black. You cannot switch sides while watching.', 'White');
-              if (choice === null) return;
-              const side = choice.trim().toLowerCase();
-              if (!['white', 'black', 'w', 'b'].includes(side)) { showToast('Choose White or Black'); return; }
-              spectatorSide = side.startsWith('w') ? 'w' : 'b';
+              const choice = window.prompt('Choose your spectator perspective: White or Black. If you do not choose, a side will be assigned randomly. You cannot switch sides while watching.', '');
+              const side = (choice || '').trim().toLowerCase();
+              spectatorSide = side === 'white' || side === 'w' ? 'w' : side === 'black' || side === 'b' ? 'b' : Math.random() < 0.5 ? 'w' : 'b';
               flipped = spectatorSide === 'b';
             } else spectatorSide = null;
             onlineEpoch = data.epoch || 1;
