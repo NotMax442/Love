@@ -4687,7 +4687,6 @@
       }
       let pendingTakeback = null; // { from, fromName, ts }
       let pendingDraw = null; // { from, fromName, ts }
-      const FIREBASE_GAME_THRESHOLD = 40;
       let onlineTransport = 'firebase'; // 'firebase' | 'peerjs'
       let onlineRoomStatus = 'waiting'; // 'waiting' | 'active' | 'timeout' | 'resigned' | 'draw'
       let roomHostId = null;
@@ -6991,20 +6990,6 @@
         }, handleRoomReadError);
       }
 
-      function countActiveFirebaseRooms() {
-        return new Promise((resolve, reject) => {
-          if (!fbDb) { reject(new Error('Firebase database unavailable')); return; }
-          const cutoff = Date.now() - 2 * 3600 * 1000;
-          const timer = setTimeout(() => reject(new Error('Room capacity check timed out')), 2500);
-          fbDb.ref('roomsV2').orderByChild('state/status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
-            .then(snap => {
-              clearTimeout(timer);
-              resolve(snap.numChildren());
-            })
-            .catch(error => { clearTimeout(timer); console.error('Room capacity check failed', error); reject(error); });
-        });
-      }
-
       function wireP2PConn(conn, code, myName) {
         p2pConn = conn;
         conn.on('open', () => {
@@ -7283,14 +7268,6 @@
         try {
           try { await ensureChessRoomAuth(); }
           catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
-          let activeCount;
-          try { activeCount = await countActiveFirebaseRooms(); }
-          catch (error) { console.error('Unable to check room capacity', error); showToast('Unable to check online room availability. Please try again.'); return; }
-          if (activeCount >= FIREBASE_GAME_THRESHOLD) {
-            if (onlineVariant !== 'standard') { showToast('Online variants are temporarily unavailable under high traffic'); return; }
-            createP2PRoom(`High traffic (${activeCount}+ games)`);
-            return;
-          }
           onlineTransport = 'firebase';
           const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
           lsSet(LS_NAME_KEY, name);
