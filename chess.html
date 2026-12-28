@@ -4754,11 +4754,10 @@
         if(k<0) return true;
         if(ek<0) return false;
         const near=(a,z)=>Math.max(Math.abs(sqToR(a)-sqToR(z)),Math.abs(sqToC(a)-sqToC(z)))<=1;
+        // Atomic check is a direct attack on the king, not a threat to an adjacent piece.
+        // A direct capture must not explode the attacking side's king.
         const attackBoard=b.slice(); attackBoard[ek]='';
-        for(let r=Math.max(0,sqToR(k)-1);r<=Math.min(7,sqToR(k)+1);r++) for(let c=Math.max(0,sqToC(k)-1);c<=Math.min(7,sqToC(k)+1);c++) {
-          const center=rcToSq(r,c);
-          if((center===k || (b[center]&&b[center][0]===color)) && !near(center,ek) && isSquareAttacked(center,enemy,attackBoard)) return true;
-        }
+        if(!near(k,ek) && isSquareAttacked(k,enemy,attackBoard)) return true;
         if(enemy===turn && epSquare>=0 && !near(epSquare,ek)) {
           const victim=rcToSq(sqToR(epSquare)+(enemy==='w'?1:-1),sqToC(epSquare));
           const sourceRow=sqToR(epSquare)+(enemy==='w'?1:-1);
