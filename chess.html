@@ -3274,38 +3274,6 @@
     </div>
   </div>
 
-  <script>
-    (() => {
-      const overlay = document.getElementById('statsOverlay');
-      const tabs = [...overlay.querySelectorAll('[role="tab"]')];
-      const select = (tab, focus = false) => {
-        tabs.forEach(t => {
-          const active = t === tab;
-          t.setAttribute('aria-selected', String(active));
-          t.tabIndex = active ? 0 : -1;
-          document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
-        });
-        if (focus) tab.focus();
-      };
-      tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => select(tab));
-        tab.addEventListener('keydown', event => {
-          let next;
-          if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-          else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
-          else if (event.key === 'Home') next = 0;
-          else if (event.key === 'End') next = tabs.length - 1;
-          else return;
-          event.preventDefault();
-          select(tabs[next], true);
-        });
-      });
-      const observer = new MutationObserver(() => {
-        if (overlay.classList.contains('open') || overlay.classList.contains('active')) select(tabs[0]);
-      });
-      observer.observe(overlay, {attributes:true, attributeFilter:['class']});
-    })();
-  </script>
   <!-- Stats Modal -->
   <div class="overlay" id="statsOverlay">
     <div class="modal stats-view-modal" style="position:relative;text-align:left;max-width:310px;">
@@ -3379,6 +3347,38 @@
     </div>
   </div>
 
+  <script>
+    (() => {
+      const overlay = document.getElementById('statsOverlay');
+      const tabs = [...overlay.querySelectorAll('[role="tab"]')];
+      const select = (tab, focus = false) => {
+        tabs.forEach(t => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', String(active));
+          t.tabIndex = active ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+        });
+        if (focus) tab.focus();
+      };
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('keydown', event => {
+          let next;
+          if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          select(tabs[next], true);
+        });
+      });
+      const observer = new MutationObserver(() => {
+        if (overlay.classList.contains('open') || overlay.classList.contains('active')) select(tabs[0]);
+      });
+      observer.observe(overlay, {attributes:true, attributeFilter:['class']});
+    })();
+  </script>
   <div class="overlay" id="archiveOverlay">
     <div class="modal archive-modal">
       <button id="archiveClose" class="modal-close-x" aria-label="Close history">×</button>
