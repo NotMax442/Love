@@ -6613,9 +6613,6 @@
           else if (roomPlayers.b && roomPlayers.b.id === getOnlinePlayerId()) userColor = 'b';
           else userColor = 's';
 
-          if (onlineRoomStatus === 'active' && userColor !== 's') saveHumanResume();
-          else if (!gameOver && onlineRoomStatus !== 'abandoned') clearHumanResume();
-
           // Preserve a manual board flip until role or game epoch changes.
           const epoch = data.epoch || 1;
           if (epoch !== onlineEpoch || (previousFirebaseRole !== userColor)) {
@@ -6631,6 +6628,10 @@
             resetFirebaseReplay();
             document.getElementById('gameOverOverlay').classList.remove('open');
           }
+          // Save only after an epoch reset has cleared the previous game's gameOver state.
+          if (onlineRoomStatus === 'active' && userColor !== 's') saveHumanResume();
+          else if (!gameOver && onlineRoomStatus !== 'abandoned') clearHumanResume();
+
           if (data.timeControl && data.timeControl !== activeTimeControl) resetClocksFromControl(data.timeControl);
           syncFirebaseClock(data.clock);
           // Replay and role assignment may have changed board orientation.
