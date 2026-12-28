@@ -3360,18 +3360,18 @@
     </div>
   </div>
   <style>
-    #statsOverlay .stats-modal { padding: 14px; }
-    #statsOverlay .stats-modal h2 { font-size: 17px; }
-    #statsOverlay .stats-modal .stat-card { padding: 5px; }
-    @media (max-width:340px) { #statsOverlay .stats-modal { max-width:calc(100vw - 16px) !important; padding:12px; } }
-    #statsOverlay .stats-modal .acc-chart-wrap { padding: 6px 8px; }
-    #statsOverlay .stats-modal #accChartBox { position: relative; padding: 2px 0 !important; }
-    #statsOverlay .stats-modal .acc-chart-svg { height: 76px; overflow: visible; }
+    #statsOverlay .stats-view-modal { padding: 14px; }
+    #statsOverlay .stats-view-modal h2 { font-size: 17px; }
+    #statsOverlay .stats-view-modal .stat-card { padding: 5px; }
+    @media (max-width:340px) { #statsOverlay .stats-view-modal { max-width:calc(100vw - 16px) !important; padding:12px; } }
+    #statsOverlay .stats-view-modal .acc-chart-wrap { padding: 6px 8px; }
+    #statsOverlay .stats-view-modal #accChartBox { position: relative; padding: 2px 0 !important; }
+    #statsOverlay .stats-view-modal .acc-chart-svg { height: 76px; overflow: visible; }
     .acc-chart-tooltip { position:absolute; z-index:2; pointer-events:none; transform:translate(-50%,-100%); padding:3px 6px; border:1px solid var(--border); border-radius:4px; background:var(--panel); color:var(--text,#fff); font-size:10px; white-space:nowrap; box-shadow:0 2px 6px #0005; }
     .acc-chart-tooltip[hidden] { display:none; }
     .acc-hit:focus { outline:none; }
     .acc-hit:focus-visible { stroke:#fff; stroke-width:1.5; }
-    .stats-modal {
+    .stats-modal, .stats-view-modal {
       display: flex;
       flex-direction: column;
       max-height: 90vh;
@@ -3380,8 +3380,8 @@
       overscroll-behavior: contain;
     }
 
-    #statsOverlay .stats-modal > div:not(.history-section),
-    #statsOverlay .stats-modal > button { flex-shrink: 0; }
+    #statsOverlay .stats-view-modal > div:not(.history-section),
+    #statsOverlay .stats-view-modal > button { flex-shrink: 0; }
     .history-section {
       display: flex;
       flex-direction: column;
@@ -3407,7 +3407,7 @@
       flex-shrink: 0;
     }
 
-    #statsOverlay .stats-modal > h2 { flex-shrink: 0; padding-right: 38px; }
+    #statsOverlay .stats-view-modal > h2 { flex-shrink: 0; padding-right: 38px; }
     #statsCloseX { z-index: 5; flex-shrink: 0; }
     #statsOverlay .history-section { flex: 1 1 auto; min-height: 60px; }
     #statsOverlay #archiveList { flex: 1 1 auto; }
