@@ -6606,11 +6606,14 @@
             false
           );
           if (!result.committed) {
-            throw new Error('Spectator slot release was not committed');
+            // A disconnect may already have removed this exact session leaf.
+            if ((await ref.once('value')).exists()) {
+              throw new Error('Spectator slot release was not committed');
+            }
           }
         } catch (error) {
           // If cancellation succeeded but release failed, restore disconnect cleanup.
-          // The known same-UID reconnect race remains a separate unresolved issue.
+          // The hook targets only this immutable session path, never a replacement session.
           if (disconnectCancelled) {
             try { await ref.onDisconnect().remove(); }
             catch (restoreError) { console.warn('Spectator disconnect cleanup could not be restored', restoreError); }
