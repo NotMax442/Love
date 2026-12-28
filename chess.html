@@ -2802,6 +2802,7 @@
             <option value="crazyhouse">Crazyhouse — capture pieces and drop them back onto the board</option>
             <option value="fogofwar">Fog of War — hidden pieces, no check, capture the king to win</option>
           </select>
+          <p id="localVariantSelectDescription" aria-live="polite" style="grid-column:1/-1;margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--muted);"></p>
         </div>
         <div class="field" style="grid-column:span 2;">
           <label for="localTimeSelect">Time control</label>
@@ -2910,6 +2911,7 @@
               <option value="crazyhouse">Crazyhouse</option>
               <option value="fogofwar">Fog of War</option>
             </select>
+          <p id="onlineVariantSelectDescription" aria-live="polite" style="grid-column:1/-1;margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--muted);"></p>
           </div>
           <button class="blue" id="createRoomBtn" style="width:100%;padding:10px 14px;font-weight:700;">Create
             Room</button>
@@ -4038,7 +4040,8 @@
       body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .side-col {
         min-height: 0;
         height: 100%;
-        overflow: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
       body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .match-presentation {
         flex: 0 0 auto;
@@ -4066,9 +4069,10 @@
         font-size: 12px;
       }
       body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .moves-box {
-        flex: 1 1 0;
-        min-height: 0;
-        height: 0;
+        flex: 0 0 110px;
+        min-height: 110px;
+        height: 110px;
+        max-height: 110px;
         overflow-y: auto;
         overscroll-behavior: contain;
       }
@@ -4375,6 +4379,22 @@
       const onlineVariants = ["standard","kingofthehill","3check","giveaway","atomic","chess960","crazyhouse","fogofwar"];
       const selectedOnlineVariant = () => document.getElementById('onlineVariantSelect').value;
       const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960', atomic: 'Atomic', crazyhouse: 'Crazyhouse', fogofwar: 'Fog of War' };
+      const variantDescriptions = {
+        standard: 'Capture the enemy king by checkmate. Standard chess rules apply.',
+        kingofthehill: 'Win by checkmate or by moving your king onto d4, d5, e4, or e5.',
+        '3check': 'Win by giving your opponent three checks or by checkmate.',
+        giveaway: 'Captures are mandatory. Win by losing all your pieces or having no legal moves. Check and checkmate do not apply.',
+        chess960: 'The back rank is randomized. Castling moves the king and rook to their usual final squares; select your king and then the rook to castle.',
+        atomic: 'Captures explode the capturing piece and adjacent non-pawn pieces. Adjacent pawns survive unless directly captured. Win by exploding the enemy king.',
+        crazyhouse: 'Captured pieces become your reserve. Drop a reserve piece instead of moving; pawns cannot be dropped on the first or eighth rank.',
+        fogofwar: 'You see only squares visible to your pieces. Check is not announced or enforced; win by capturing the enemy king.'
+      };
+      ['localVariantSelect','onlineVariantSelect'].forEach(id => {
+        const select = document.getElementById(id), description = document.getElementById(id+'Description');
+        const update = () => { description.textContent = variantDescriptions[select.value] || ''; };
+        select.addEventListener('change', update);
+        update();
+      });
       let chess960Index = null, resume960Index = null;
       const pocketTypes=['P','N','B','R','Q'];
       const emptyPockets=()=>({w:{P:0,N:0,B:0,R:0,Q:0},b:{P:0,N:0,B:0,R:0,Q:0}});
