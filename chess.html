@@ -883,6 +883,7 @@
     }
 
     #createRoomBtn:disabled,
+    #joinRoomBtn:disabled,
     #closeModalBtn:disabled,
     #persistentReviewBtn:disabled,
     #deepReviewBtn:disabled {
@@ -10262,10 +10263,15 @@
           analyze.disabled = false;
         }
         const createBtn = document.getElementById('createRoomBtn');
+        const joinBtn = document.getElementById('joinRoomBtn');
         const hint = document.getElementById('offlineRoomHint');
         if (createBtn) {
           createBtn.disabled = !isOnline;
           createBtn.title = isOnline ? '' : 'Connect to the internet to create a room';
+        }
+        if (joinBtn) {
+          joinBtn.disabled = !isOnline;
+          joinBtn.title = isOnline ? '' : 'Connect to the internet to join a room';
         }
         if (hint) hint.classList.toggle('hidden', isOnline);
       }
