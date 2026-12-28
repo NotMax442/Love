@@ -3157,8 +3157,9 @@
 
   <!-- Promotion Modal -->
   <div class="overlay" id="promoOverlay">
-    <div class="modal">
-      <h2>Promote Pawn</h2>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="promoTitle" style="position:relative;">
+      <button type="button" class="modal-close-x" id="promoCancel" aria-label="Cancel promotion">×</button>
+      <h2 id="promoTitle">Promote Pawn</h2>
       <p>Choose a piece</p>
       <div class="promo-grid" id="promoGrid"></div>
     </div>
@@ -7731,9 +7732,7 @@
         const pos=analysisWith(()=>({piece:board[sq],turn,moves:genLegalMoves(turn)}));
         if(analysisSelected!==-1){const choices=analysisTargets.filter(m=>m.to===sq);if(choices.length){
           if(choices.length===1)analysisPlay(choices[0]);else{
-            const grid=document.getElementById('promoGrid');grid.innerHTML='';
-            for(const m of choices){const b=document.createElement('button');b.className='promo-btn';b.innerHTML=PIECE_SVGS[pos.turn+m.promo];b.onclick=()=>{document.getElementById('promoOverlay').classList.remove('open');analysisPlay(m);};grid.appendChild(b);}
-            document.getElementById('promoOverlay').classList.add('open');
+            openPromoModal(choices, pos.turn, move => analysisPlay(move));
           }return;
         }}
         analysisSelected=pos.piece&&pos.piece[0]===pos.turn?sq:-1;analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
@@ -7749,10 +7748,7 @@
       }
       function reviewChoose(choices) {
         if(choices.length===1){reviewPlay(choices[0]);return;}
-        const grid=document.getElementById('promoGrid');grid.innerHTML='';
-        const color=reviewWith(()=>turn);
-        for(const m of choices){const b=document.createElement('button');b.className='promo-btn';b.innerHTML=PIECE_SVGS[color+m.promo];b.onclick=()=>{document.getElementById('promoOverlay').classList.remove('open');reviewPlay(m);};grid.appendChild(b);}
-        document.getElementById('promoOverlay').classList.add('open');
+        openPromoModal(choices, reviewWith(()=>turn), move => reviewPlay(move));
       }
       function reviewClick(sq) {
         const pos=reviewWith(()=>({piece:board[sq],turn,moves:genLegalMoves(turn)}));
@@ -8585,41 +8581,63 @@
           const p = getPremovePiece(from);
           const promoRank = userColor === 'w' ? 0 : 7;
           const isPromo = p && p[1] === 'P' && sqToR(to) === promoRank;
-          queuedPremove.push({ from, to, promo: isPromo ? 'Q' : null });
-          selectedSq = -1;
-          legalTargets = [];
-          playSound('move');
-          renderBoard();
-          renderStatus();
+          const queueMove = promo => {
+            queuedPremove.push({ from, to, promo });
+            selectedSq = -1;
+            legalTargets = [];
+            playSound('move');
+            renderBoard();
+            renderStatus();
+          };
+          if (isPromo) {
+            openPromoModal(['Q','R','B','N'].map(promo => ({ from, to, promo })), userColor, move => queueMove(move.promo));
+          } else {
+            queueMove(null);
+          }
           return true;
         }
         const candidates = genLegalMoves(turn).filter(m => m.from === from && targetSquare(m) === to);
         if (candidates.length === 0) return false;
         if (candidates.length > 1 && candidates[0].promo) {
-          openPromoModal(candidates);
+          openPromoModal(candidates, turn);
           return true;
         }
         commitMove(candidates[0]);
         return true;
       }
 
-      function openPromoModal(candidates) {
+      function cancelPromotion() {
+        pendingPromo = null;
+        document.getElementById('promoOverlay').classList.remove('open');
+      }
+      document.getElementById('promoCancel').addEventListener('click', cancelPromotion);
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.getElementById('promoOverlay').classList.contains('open')) {
+          event.preventDefault();
+          cancelPromotion();
+        }
+      });
+      function openPromoModal(candidates, color, onChoose = move => commitMove(move)) {
         pendingPromo = candidates;
         const grid = document.getElementById('promoGrid');
         grid.innerHTML = '';
+        const names = { Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight' };
         for (const type of [...new Set(candidates.map(m => m.promo))]) {
           const btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'promo-btn';
-          btn.innerHTML = PIECE_SVGS[turn + type];
+          btn.setAttribute('aria-label', 'Promote to ' + names[type]);
+          btn.innerHTML = PIECE_SVGS[color + type];
           btn.addEventListener('click', () => {
-            document.getElementById('promoOverlay').classList.remove('open');
-            const chosen = pendingPromo.find(c => c.promo === type);
-            pendingPromo = null;
-            if (chosen) commitMove(chosen);
+            const chosen = pendingPromo && pendingPromo.find(c => c.promo === type);
+            if (!chosen) return;
+            cancelPromotion();
+            onChoose(chosen);
           });
           grid.appendChild(btn);
         }
         document.getElementById('promoOverlay').classList.add('open');
+        grid.querySelector('button')?.focus();
       }
 
       boardWrap.addEventListener('contextmenu', e => {
