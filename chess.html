@@ -2898,6 +2898,19 @@
             </select>
             <div id="onlineTimeChoices"></div>
           </div>
+          <div class="field">
+            <label for="onlineVariantSelect">Chess variant</label>
+            <select id="onlineVariantSelect" style="width:100%;min-height:44px;padding:10px 12px;background:var(--panel-alt);color:var(--text);border:1px solid var(--border);border-radius:8px;">
+              <option value="standard">Standard chess</option>
+              <option value="kingofthehill">King of the Hill</option>
+              <option value="3check">Three-Check</option>
+              <option value="giveaway">Giveaway</option>
+              <option value="atomic">Atomic Chess</option>
+              <option value="chess960">Chess960</option>
+              <option value="crazyhouse">Crazyhouse</option>
+              <option value="fogofwar">Fog of War</option>
+            </select>
+          </div>
           <button class="blue" id="createRoomBtn" style="width:100%;padding:10px 14px;font-weight:700;">Create
             Room</button>
           <div id="offlineRoomHint" class="hidden" style="font-size:11px;color:var(--muted);padding:0 2px;">You're
@@ -4312,12 +4325,15 @@
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
+      let onlineVariant = 'standard', online960Index = null;
+      const onlineVariants = ["standard","kingofthehill","3check","giveaway","atomic","chess960","crazyhouse","fogofwar"];
+      const selectedOnlineVariant = () => document.getElementById('onlineVariantSelect').value;
       const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960', atomic: 'Atomic', crazyhouse: 'Crazyhouse', fogofwar: 'Fog of War' };
       let chess960Index = null, resume960Index = null;
       const pocketTypes=['P','N','B','R','Q'];
       const emptyPockets=()=>({w:{P:0,N:0,B:0,R:0,Q:0},b:{P:0,N:0,B:0,R:0,Q:0}});
       let pockets=emptyPockets(), promoted=new Set(), selectedDrop=null, fogHandoff=false;
-      const fogActive=()=>gameVariant==='fogofwar'&&mode==='local'&&localGameActive&&!gameOver;
+      const fogActive=()=>gameVariant==='fogofwar'&&!gameOver&&((mode==='local'&&localGameActive)||(mode==='online'&&onlineRoomStatus==='active'));
       function fogVisible(color){const seen=new Set();for(let from=0;from<64;from++){const p=board[from];if(!p||p[0]!==color)continue;seen.add(from);const r=sqToR(from),c=sqToC(from),t=p[1],add=(y,x)=>{if(y>=0&&y<8&&x>=0&&x<8)seen.add(rcToSq(y,x));};if(t==='P'){const d=color==='w'?-1:1;add(r+d,c-1);add(r+d,c+1);if(r+d>=0&&r+d<8&&!board[rcToSq(r+d,c)]){add(r+d,c);if(r===(color==='w'?6:1))add(r+2*d,c);}continue;}const diagonal=[[-1,-1],[-1,1],[1,-1],[1,1]],straight=[[-1,0],[1,0],[0,-1],[0,1]];const dirs=t==='N'?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]:t==='K'?[...diagonal,...straight]:t==='B'?diagonal:t==='R'?straight:[...diagonal,...straight];for(const [dy,dx] of dirs){let y=r+dy,x=c+dx;while(y>=0&&y<8&&x>=0&&x<8){add(y,x);if(t==='N'||t==='K'||board[rcToSq(y,x)])break;y+=dy;x+=dx;}}}return seen;}
       const pocketKey=()=>pocketTypes.map(t=>pockets.w[t]).join(',')+'|'+pocketTypes.map(t=>pockets.b[t]).join(',')+'|'+[...promoted].sort((a,b)=>a-b).join(',');
       function chess960BackRank(index) {
@@ -4577,7 +4593,7 @@
           // Capture the clock after the state read, not before a potentially slow network request.
           // Firebase resolves the move timestamp on the server for the rules and other clients.
           const now = firebaseNow();
-          const record = { from: m.from, to: m.to, promo: m.promo || null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
+          const record = { from: m.drop ? 64 : m.from, to: m.to, drop: m.drop || null, promo: m.promo ? String(m.promo).toLowerCase() : null, by: getOnlinePlayerId(), ts: firebase.database.ServerValue.TIMESTAMP, ply: expectedPly, epoch, parent: state.head || null };
           if (state.clock) record.clockBefore = roomClockAt(state.clock, now);
           return moveRef.set(record).then(() => { firebaseMoveRecords[moveRef.key] = record; return transactRoom(room => {
           // State carries the authoritative sequence pointer. Do not depend on the root
@@ -4621,7 +4637,7 @@
       const opp = c => c === 'w' ? 'b' : 'w';
 
       function initPosition() {
-        gameVariant = mode === 'local' ? (document.getElementById('localVariantSelect')?.value || 'standard') : 'standard';
+        gameVariant = mode === 'local' ? (document.getElementById('localVariantSelect')?.value || 'standard') : onlineVariant;
         reviewRunEpoch++;
         reviewAutoAttempted = false;
         statsRecordedForGame = false;
@@ -4631,8 +4647,8 @@
         if (typeof drawMarks !== 'undefined') drawMarks.clear();
         arrowDrag = null;
         board = new Array(64).fill('');
-        pockets=emptyPockets(); promoted=new Set(); selectedDrop=null;fogHandoff=gameVariant==='fogofwar';
-        chess960Index = gameVariant === 'chess960' ? (Number.isInteger(resume960Index) ? resume960Index : Math.floor(Math.random()*960)) : null;
+        pockets=emptyPockets(); promoted=new Set(); selectedDrop=null;fogHandoff=gameVariant==='fogofwar'&&mode==='local';
+        chess960Index = gameVariant === 'chess960' ? (Number.isInteger(resume960Index) ? resume960Index : mode === 'online' ? online960Index : Math.floor(Math.random()*960)) : null;
         resume960Index = null;
         const back = initialBackRank(gameVariant, chess960Index);
         for (let c = 0; c < 8; c++) {
@@ -4738,18 +4754,10 @@
         if(k<0) return true;
         if(ek<0) return false;
         const near=(a,z)=>Math.max(Math.abs(sqToR(a)-sqToR(z)),Math.abs(sqToC(a)-sqToC(z)))<=1;
-        const attackBoard=b.slice(); attackBoard[ek]='';
-        for(let r=Math.max(0,sqToR(k)-1);r<=Math.min(7,sqToR(k)+1);r++) for(let c=Math.max(0,sqToC(k)-1);c<=Math.min(7,sqToC(k)+1);c++) {
-          const center=rcToSq(r,c);
-          if((center===k || (b[center]&&b[center][0]===color)) && !near(center,ek) && isSquareAttacked(center,enemy,attackBoard)) return true;
-        }
-        if(enemy===turn && epSquare>=0 && !near(epSquare,ek)) {
-          const victim=rcToSq(sqToR(epSquare)+(enemy==='w'?1:-1),sqToC(epSquare));
-          const sourceRow=sqToR(epSquare)+(enemy==='w'?1:-1);
-          const pawnThreat=[sqToC(epSquare)-1,sqToC(epSquare)+1].some(c=>sourceRow>=0&&sourceRow<8&&c>=0&&c<8&&b[rcToSq(sourceRow,c)]===enemy+'P');
-          if(b[victim]&&b[victim][0]===color&&near(epSquare,k)&&pawnThreat) return true;
-        }
-        return false;
+        // Connected kings are immune to check in Atomic.
+        // Keep the enemy king on the board: it can block a sliding attack.
+        if(near(k,ek)) return false;
+        return isSquareAttacked(k,enemy,b);
       }
       function inCheck(color, b = board) {
         if (gameVariant === 'giveaway'||gameVariant==='fogofwar') return false;
@@ -4988,7 +4996,7 @@
         selectedDrop=null;
         snap.san = san;
         lastMove = { from: m.from, to: m.to };
-        if(gameVariant==='fogofwar')fogHandoff=true;
+        if(gameVariant==='fogofwar'&&mode==='local')fogHandoff=true;
         history.push(snap);
         recordBackgroundMove(history.length - 1, reviewBefore, boardToFEN());
         const key = posKey();
@@ -5791,9 +5799,10 @@
       // Replay using the same legal-move engine as the live game, without changing it.
       // Position keys include side to move, castling rights and en-passant state.
       function replayReviewPositions(moves, visit) {
-        const saved = { board, turn, castling, epSquare, halfMoveClock, fullMoveNumber, lastMove };
+        const saved = { board, turn, castling, epSquare, halfMoveClock, fullMoveNumber, lastMove, pockets, promoted };
         try {
           board = Array(64).fill('');
+          pockets = emptyPockets(); promoted = new Set();
           const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
           for (let c = 0; c < 8; c++) {
             board[rcToSq(0, c)] = 'b' + back[c]; board[rcToSq(1, c)] = 'bP';
@@ -5808,13 +5817,14 @@
             const move = genLegalMoves(turn).find(m => reviewMoveUci(m) === uci);
             if (!move) return false;
             const before = positionKey();
-            const masterHash = masterBookView && i < 15 ? polyglotHash() : null;
+            const masterHash = gameVariant === 'standard' && masterBookView && i < 15 ? polyglotHash() : null;
             applyMoveRaw(move);
             visit(positionKey(), { before, uci, masterHash }, i);
           }
           return true;
         } finally {
-          pockets=saved.pockets;promoted=saved.promoted;board = saved.board; turn = saved.turn; castling = saved.castling;
+          pockets = saved.pockets; promoted = saved.promoted;
+          board = saved.board; turn = saved.turn; castling = saved.castling;
           epSquare = saved.epSquare; halfMoveClock = saved.halfMoveClock;
           fullMoveNumber = saved.fullMoveNumber; lastMove = saved.lastMove;
         }
@@ -6502,6 +6512,7 @@
         p2pIsHost = false;
         onlineTransport = 'firebase';
         onlineRoomStatus = 'waiting';
+        onlineVariant = 'standard'; online960Index = null;
         roomHostId = null;
         prevOnlinePlayerIds = new Set();
         roomCode = null;
@@ -6554,6 +6565,11 @@
             expireRoom(roomRef).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
           }
           syncRoomChat(data);
+          const incomingVariant = data.variant || 'standard';
+          if (!onlineVariants.includes(incomingVariant) || (incomingVariant === 'chess960' && (!Number.isInteger(data.chess960Index) || data.chess960Index < 0 || data.chess960Index > 959))) { showToast('Unsupported room variant'); return; }
+          const variantChanged = onlineVariant !== incomingVariant;
+          onlineVariant = incomingVariant;
+          online960Index = incomingVariant === 'chess960' ? data.chess960Index : null;
           const prevStatus = onlineRoomStatus;
           const prevEpoch = onlineEpoch;
           roomPlayers = {
@@ -6589,9 +6605,6 @@
           else if (roomPlayers.b && roomPlayers.b.id === getOnlinePlayerId()) userColor = 'b';
           else userColor = 's';
 
-          if (onlineRoomStatus === 'active' && userColor !== 's') saveHumanResume();
-          else if (!gameOver && onlineRoomStatus !== 'abandoned') clearHumanResume();
-
           // Preserve a manual board flip until role or game epoch changes.
           const epoch = data.epoch || 1;
           if (epoch !== onlineEpoch || (previousFirebaseRole !== userColor)) {
@@ -6602,11 +6615,15 @@
           onlineMoveEntries = roomMovesForState(data);
           const moveArr = onlineMoveEntries.map(e => e.val);
           const prefixChanged = appliedOnlineKeys.some((key, i) => onlineMoveEntries[i]?.key !== key);
-          if (epoch !== onlineEpoch || moveArr.length < appliedOnlineMoveCount || prefixChanged || appliedOnlineMoveCount < 0) {
+          if (variantChanged || epoch !== onlineEpoch || moveArr.length < appliedOnlineMoveCount || prefixChanged || appliedOnlineMoveCount < 0) {
             onlineEpoch = epoch;
             resetFirebaseReplay();
             document.getElementById('gameOverOverlay').classList.remove('open');
           }
+          // Save only after an epoch reset has cleared the previous game's gameOver state.
+          if (onlineRoomStatus === 'active' && userColor !== 's') saveHumanResume();
+          else if (!gameOver && onlineRoomStatus !== 'abandoned') clearHumanResume();
+
           if (data.timeControl && data.timeControl !== activeTimeControl) resetClocksFromControl(data.timeControl);
           syncFirebaseClock(data.clock);
           // Replay and role assignment may have changed board orientation.
@@ -6624,12 +6641,12 @@
             // The sender already applied this exact optimistic move. Acknowledge it, do not apply twice.
             const localSnap = history[appliedOnlineMoveCount];
             if (rm.by === getOnlinePlayerId() && history.length === appliedOnlineMoveCount + 1 && localSnap &&
-              localSnap.from === rm.from && localSnap.to === rm.to && (localSnap.promo || null) === (rm.promo || null) &&
+              (localSnap.drop || null) === (rm.drop || null) && (rm.drop ? rm.from === 64 : localSnap.from === rm.from) && localSnap.to === rm.to && (localSnap.promo || null) === (rm.promo ? String(rm.promo).toUpperCase() : null) &&
               (rm.ply == null || rm.ply === appliedOnlineMoveCount + 1)) {
               appliedOnlineKeys.push(entry.key); appliedOnlineMoveCount++; playedNew = true; continue;
             }
             const legal = genLegalMoves(turn);
-            const match = legal.find(m => m.from === rm.from && m.to === rm.to && (m.promo || null) === (rm.promo || null));
+            const match = legal.find(m => (m.drop || null) === (rm.drop || null) && (rm.drop ? rm.from === 64 : m.from === rm.from) && m.to === rm.to && (m.promo || null) === (rm.promo ? String(rm.promo).toUpperCase() : null));
             const expectedColor = turn;
             if (!match || (rm.ply != null && rm.ply !== appliedOnlineMoveCount + 1) ||
               !roomPlayers[expectedColor] || rm.by !== roomPlayers[expectedColor].id) {
@@ -6637,9 +6654,9 @@
               break;
             }
             if (match) {
-              const movingPiece = board[match.from];
+              const movingPiece = match.drop ? turn + match.drop : board[match.from];
               const isRemoteDrop = rm.by === getOnlinePlayerId() && lastDropMove && lastDropMove.from === match.from && lastDropMove.to === match.to;
-              if (!wasInitialSync && isLast && !isRemoteDrop) {
+              if (!wasInitialSync && isLast && !isRemoteDrop && !match.drop && gameVariant !== 'fogofwar') {
                 lastRemoteAnim = { piece: movingPiece, from: match.from, to: match.to, castle: match.castle || null, captured: board[match.ep ? rcToSq(sqToR(match.from), sqToC(match.to)) : match.to], capturedSq: match.ep ? rcToSq(sqToR(match.from), sqToC(match.to)) : match.to };
               }
               commitMove(match, {
@@ -6774,16 +6791,16 @@
       }
 
       function countActiveFirebaseRooms() {
-        return new Promise(resolve => {
-          if (!fbDb) { resolve(999); return; }
+        return new Promise((resolve, reject) => {
+          if (!fbDb) { reject(new Error('Firebase database unavailable')); return; }
           const cutoff = Date.now() - 2 * 3600 * 1000;
-          const timer = setTimeout(() => resolve(0), 2500);
+          const timer = setTimeout(() => reject(new Error('Room capacity check timed out')), 2500);
           fbDb.ref('roomsV2').orderByChild('state/status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
             .then(snap => {
               clearTimeout(timer);
               resolve(snap.numChildren());
             })
-            .catch(() => { clearTimeout(timer); resolve(999); });
+            .catch(error => { clearTimeout(timer); console.error('Room capacity check failed', error); reject(error); });
         });
       }
 
@@ -7049,12 +7066,15 @@
       }
 
       async function createOnlineRoom() {
+        onlineVariant = selectedOnlineVariant();
+        online960Index = onlineVariant === 'chess960' ? Math.floor(Math.random()*960) : null;
         if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         if (navigator.onLine === false) {
           showToast('You are offline — connect to create a room');
           return;
         }
         if (!initFirebase()) {
+          if (onlineVariant !== 'standard') { showToast('Online variants require Firebase'); return; }
           createP2PRoom('Firebase offline');
           return;
         }
@@ -7062,8 +7082,11 @@
         try {
           try { await ensureChessRoomAuth(); }
           catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
-          const activeCount = await countActiveFirebaseRooms();
+          let activeCount;
+          try { activeCount = await countActiveFirebaseRooms(); }
+          catch (error) { console.error('Unable to check room capacity', error); showToast('Unable to check online room availability. Please try again.'); return; }
           if (activeCount >= FIREBASE_GAME_THRESHOLD) {
+            if (onlineVariant !== 'standard') { showToast('Online variants are temporarily unavailable under high traffic'); return; }
             createP2PRoom(`High traffic (${activeCount}+ games)`);
             return;
           }
@@ -7090,6 +7113,8 @@
               hostId: getOnlinePlayerId(),
               settingsRevision: 0,
               timeControl: tc,
+              variant: onlineVariant,
+              chess960Index: online960Index,
               clock: { w: clocks.w, b: clocks.b, running: null, anchor: firebaseNow() },
               players
             };
@@ -7108,6 +7133,7 @@
             subscribeRoom(code);
             showToast(`Room ${code} created — share the link to invite!`);
           } catch (e) {
+            if (onlineVariant !== 'standard') { showToast('Could not create variant room: ' + (e.message || 'check Firebase rules')); return; }
             createP2PRoom('Server busy');
           }
   
@@ -7738,12 +7764,12 @@
       }
 
       function renderBoard() {
-        if(fogActive()&&!fogHandoff)flipped=turn==='b';
-        const fogMask=fogActive()?fogVisible(turn):null;
+        if(fogActive()&&!fogHandoff)flipped=(mode==='online'&&userColor!=='s'?userColor:turn)==='b';
+        const fogMask=fogActive()?(mode==='online'?(userColor==='s'?new Set():fogVisible(userColor)):fogVisible(turn)):null;
         let fogCover=document.getElementById('fogHandoffCover');
         if(!fogCover){fogCover=document.createElement('div');fogCover.id='fogHandoffCover';fogCover.style.cssText='position:absolute;inset:0;z-index:90;background:#202733;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center';boardWrap.style.position='relative';boardWrap.append(fogCover);}
         fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
-        if(fogActive()&&fogHandoff){let msg=fogCover.querySelector('strong');if(!msg){msg=document.createElement('strong');const btn=document.createElement('button');btn.type='button';btn.textContent='Reveal my position';btn.style.cssText='padding:12px 20px;font-size:16px';btn.onclick=()=>{fogHandoff=false;flipped=turn==='b';selectedSq=-1;legalTargets=[];renderAll();};fogCover.append(msg,btn);}msg.textContent=(turn==='w'?'White':'Black')+' to move — pass the device';}
+        if(fogActive()&&fogHandoff){let msg=fogCover.querySelector('strong');if(!msg){msg=document.createElement('strong');const btn=document.createElement('button');btn.type='button';btn.textContent='Reveal my position';btn.style.cssText='padding:12px 20px;font-size:16px';btn.onclick=()=>{fogHandoff=false;flipped=(mode==='online'&&userColor!=='s'?userColor:turn)==='b';selectedSq=-1;legalTargets=[];renderAll();};fogCover.append(msg,btn);}msg.textContent=(turn==='w'?'White':'Black')+' to move — pass the device';}
         let pocketUI=document.getElementById('crazyhousePockets');
         if(!pocketUI){pocketUI=document.createElement('div');pocketUI.id='crazyhousePockets';boardWrap.parentNode.parentNode.insertBefore(pocketUI,boardWrap.parentNode);}
         pocketUI.hidden=gameVariant!=='crazyhouse'||reviewActive||analysisMode;
@@ -7806,7 +7832,7 @@
             pd.className = 'piece'; pd.innerHTML = PIECE_SVGS[p];
             div.appendChild(pd);
           }
-          if (targetsMap.has(sq) && !fogActive()) {
+          if (targetsMap.has(sq) && (!fogActive() || (!fogHandoff && fogMask.has(sq)))) {
             const m = targetsMap.get(sq);
             const h = document.createElement('div');
             if (m.premove) {
@@ -7934,7 +7960,7 @@
           reviewActive = false;
           reviewIndex = -1;
         }
-        if (mode === 'local' && localGameActive && !gameOver && gameVariant !== 'standard') {
+        if (((mode === 'local' && localGameActive) || (mode === 'online' && roomCode && onlineRoomStatus === 'active')) && !gameOver && gameVariant !== 'standard') {
           const counts = checkCounts();
           txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : gameVariant === 'giveaway' ? ` · Pieces: White ${giveawayPieceCount('w')}, Black ${giveawayPieceCount('b')} · Captures are mandatory` : gameVariant === 'kingofthehill' ? ' · King of the Hill: reach d4, d5, e4 or e5' : gameVariant === 'crazyhouse' ? ' · Crazyhouse: select a pocket piece, then an empty square' : '';
         }
@@ -8226,7 +8252,7 @@
       }
 
       function canUserPremove() {
-        if (gamePreparing || gameOver || pendingPromo || userColor === 's') return false;
+        if (gamePreparing || gameOver || pendingPromo || userColor === 's' || (mode==='online'&&gameVariant==='fogofwar')) return false;
         if (mode === 'local') return false;
         if (mode === 'ai' && !botGameActive) return false;
         if (mode === 'online') {
@@ -9215,7 +9241,7 @@
           initPosition();
           for (const rm of data.moves) {
             const legal = genLegalMoves(turn);
-            const match = legal.find(m => m.from === rm.from && m.to === rm.to && (m.promo || null) === (rm.promo || null));
+            const match = legal.find(m => m.from === rm.from && m.to === rm.to && (m.promo || null) === (rm.promo ? String(rm.promo).toUpperCase() : null));
             if (!match) throw new Error('Invalid saved move');
             commitMove(match, { fromRemote: true, silent: true, skipRender: true, skipModal: true });
           }
@@ -9344,6 +9370,11 @@
             delete room.rematchRequest;
             if (accept) {
               room.epoch = request.epoch + 1; room.status = 'active';
+              if (room.variant === 'chess960') {
+                let nextIdx = Math.floor(Math.random() * 960);
+                if (nextIdx === room.chess960Index) nextIdx = (nextIdx + 1) % 960;
+                room.chess960Index = nextIdx;
+              }
               if (current.swap) room.players = { w: room.players.b, b: room.players.w };
               delete room.winner; delete room.resignedName; delete room.drawReason; room.head = null; room.ply = 0;
               delete room.takebackRequest; delete room.drawRequest;
@@ -10672,7 +10703,7 @@
         if (authInitialized || typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return;
         if (!initFirebase()) return;
         try {
-          fbAuth = firebase.auth();
+          fbAuth = fbApp.auth();
           authInitialized = true;
           chessAuthReady = new Promise((resolve, reject) => {
             let first = true;
