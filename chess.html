@@ -4455,7 +4455,9 @@
       let fbAuth = null;
       let authInitialized = false;
       let mySpectatorRef = null;
+      let spectatorSessionId = null;
       let spectatorCount = 0;
+      const MAX_ROOM_SPECTATORS = 5;
       let flipped = false;
       let aiLevel = 8;
       let aiThinking = false;
@@ -6355,6 +6357,8 @@
       function renderRoomWaitingUI() {
         const activeCard = document.getElementById('activeRoomCard');
         if (!activeCard || !roomCode) return;
+        const flipControl = document.getElementById('flipBtn');
+        if (flipControl) flipControl.disabled = mode === 'online' && userColor === 's' && fogActive();
         const wSlot = roomPlayers.w;
         const bSlot = roomPlayers.b;
         const fillSlot = (color, slot) => {
@@ -6550,6 +6554,43 @@
         return { deleted: !result.snapshot.exists() };
       }
 
+      // Five fixed slots make admission atomic per slot. Security rules must restrict
+      // slot writes to their owner and allow claims only while the room is active.
+      async function claimSpectatorSlot(root, roomState) {
+        if (roomState.status !== 'active') throw new Error('Only ongoing games can be spectated');
+        const session = root.push().key;
+        const slots = root.child('spectators');
+        for (let i = 0; i < MAX_ROOM_SPECTATORS; i++) {
+          const slot = slots.child(String(i));
+          const result = await slot.transaction(current => current === null
+            ? { uid: getOnlinePlayerId(), session }
+            : undefined, undefined, false);
+          if (!result.committed) continue;
+          try {
+            await slot.onDisconnect().remove();
+            const latest = (await root.child('state').once('value')).val();
+            if (!latest || latest.status !== 'active') throw new Error('This game is no longer active');
+            mySpectatorRef = slot;
+            spectatorSessionId = session;
+            return;
+          } catch (error) {
+            try {
+              await slot.onDisconnect().cancel();
+              await slot.transaction(current => current?.session === session ? null : undefined, undefined, false);
+            } catch (cleanupError) { console.warn('Spectator cleanup pending', cleanupError); }
+            throw error;
+          }
+        }
+        throw new Error('This room already has 5 spectators');
+      }
+
+      async function releaseSpectatorSlot(ref, session) {
+        if (!ref || !session) return;
+        // Do not reuse a slot if the old disconnect hook could still remove it.
+        await ref.onDisconnect().cancel();
+        await ref.transaction(current => current?.session === session ? null : undefined, undefined, false);
+      }
+
       function detachRoom(clearSaved = true, cleanPresence = true) {
         resetRoomChat();
         stopRoomHeartbeat();
@@ -6557,10 +6598,13 @@
         const departingRole = userColor;
         const departingWasHost = roomHostId === getOnlinePlayerId();
         const departingSpectator = mySpectatorRef;
+        const departingSpectatorSession = spectatorSessionId;
         if (departingRef) { try { roomRoot(departingRef).off(); } catch { } }
         let cleanup = Promise.resolve({ deleted: false });
         if (departingSpectator) {
           mySpectatorRef = null;
+          spectatorSessionId = null;
+          cleanup = cleanup.then(() => releaseSpectatorSlot(departingSpectator, departingSpectatorSession));
         }
         spectatorSide = null;
         if (departingRef && cleanPresence) {
@@ -6613,7 +6657,7 @@
 
         roomRootRef.on('value', snap => {
           const raw = snap.val();
-          const data = raw ? { ...raw.state, chat: raw.chat || {} } : null;
+          const data = raw ? { ...raw.state, chat: raw.chat || {}, spectatorSlots: raw.spectators || {} } : null;
           if (raw) firebaseMoveRecords = raw.moves || {};
           if (data) data.moves = Object.fromEntries(roomMovesForState(data).map(e => [e.key,e.val]));
           if (!data || data.status === 'closed') {
@@ -6807,8 +6851,13 @@
           }
 
           // Live spectator count
-          const specObj = data.spectators || {};
-          spectatorCount = 0; // Read-only spectators do not publish presence.
+          spectatorCount = Object.keys(data.spectatorSlots || {}).filter(k => /^[0-4]$/.test(k) && data.spectatorSlots[k]?.uid).length;
+          const specBadge = document.getElementById('spectatorBadge');
+          const specCountEl = document.getElementById('spectatorCount');
+          if (specBadge && specCountEl) {
+            specBadge.classList.toggle('hidden', spectatorCount <= 0);
+            specCountEl.textContent = String(spectatorCount);
+          }
 
           // Remote timeout
           if (data.status === 'abandoned' && !gameOver) {
@@ -7292,9 +7341,17 @@
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
             if (userColor === 's') {
+              await claimSpectatorSlot(roomRootRef, data);
               spectatorSide = 'w';
               flipped = false;
-            } else spectatorSide = null;
+            } else {
+              spectatorSide = null;
+              if (mySpectatorRef) {
+                await releaseSpectatorSlot(mySpectatorRef, spectatorSessionId);
+                mySpectatorRef = null;
+                spectatorSessionId = null;
+              }
+            }
             onlineEpoch = data.epoch || 1;
             onlineRoomStatus = data.status || 'active';
             roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
@@ -10215,6 +10272,10 @@
         if (e.target.value === 'slate') document.body.classList.add('theme-slate');
       });
       document.getElementById('flipBtn').addEventListener('click', () => {
+        if (mode === 'online' && userColor === 's' && fogActive()) {
+          showToast('Fog of War spectators are locked to White’s perspective');
+          return;
+        }
         boardWrap.classList.remove('flipping');
         void boardWrap.offsetWidth;
         boardWrap.classList.add('flipping');
