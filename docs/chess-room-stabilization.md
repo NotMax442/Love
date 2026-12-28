@@ -51,6 +51,16 @@ Status: implementation and targeted emulator/browser checks reported passing at 
 
 This is the next security milestone. The current broad `roomsV2` collection and room reads expose raw state and moves. Denying a child read cannot override a granted parent read.
 
+### Client audit (development)
+
+- `subscribeRoom` listens to the entire room root and consumes state, moves and spectator slots. Replace this with separately managed listeners before denying active room-root reads. Ensure detach removes all new listeners.
+- `countActiveFirebaseRooms` queries `roomsV2` directly. Replace with a minimal capacity/discovery mechanism before denying collection reads; do not expose private room records to support a count.
+- `createOnlineRoom` reads and transacts on a candidate room root. A blanket denial of all room-root reads would break room creation and collision detection. Preserve narrowly scoped waiting/nonexistent-room access or redesign creation, and test concurrent claims.
+- `joinOnlineRoom` reads state before seat or spectator admission. Active Fog state cannot be used as public admission metadata. Separate admission metadata from game state, or require a server-authorized admission path. Do not grant raw Fog access to make joining work.
+- `expireRoom` and atomic room/chat deletion require lifecycle regressions after listener and rules changes.
+
+First checkpoint: update permanent tests to include direct collection and room-root read denial, then run them against the current candidate to establish the expected failures. Do not deploy the broad-read removal independently of compatible client changes.
+
 1. Inventory every `roomsV2` listener and query in the client, including room discovery, room code lookup, active game synchronization, and spectator count.
 2. Design a minimal public lobby index containing only intentionally public metadata. Verify query authorization and indexes; do not expose the room collection to support discovery.
 3. Replace broad room-root subscriptions with narrowly scoped reads. Authorize seated players only for game state and moves, and authorize spectator presence separately as required.
