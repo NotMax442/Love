@@ -3092,7 +3092,7 @@
       </div>
       <section id="roomChat" class="room-chat hidden" aria-label="Room chat">
         <div class="room-chat-toggle" id="roomChatHeader">
-          <span>💬 Chat</span><span id="roomChatChevron">▾</span>
+          <span>💬 Chat</span>
         </div>
         <div id="roomChatBody" class="room-chat-body hidden">
           <div id="roomChatMessages" class="room-chat-messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
@@ -4552,7 +4552,7 @@
         chatEl('roomChatToggle').setAttribute('aria-selected', String(chatOpen));
         chatEl('roomChatBody').classList.toggle('hidden', !chatOpen);
         chatEl('roomChatToggle').setAttribute('aria-expanded', String(chatOpen));
-        chatEl('roomChatChevron').textContent = chatOpen ? '▴' : '▾';
+
         chatEl('roomChatUnread').textContent = chatUnread > 99 ? '99+' : String(chatUnread);
         chatEl('roomChatUnread').classList.toggle('hidden', !chatUnread);
         const canSend = userColor !== 's' && Boolean(roomPlayers[userColor] && roomPlayers[userColor].id === getOnlinePlayerId() && roomPlayers.w && roomPlayers.b) && (onlineTransport !== 'peerjs' || Boolean(p2pConn && p2pConn.open));
@@ -8590,7 +8590,7 @@
             renderStatus();
           };
           if (isPromo) {
-            openPromoModal(['Q','R','B','N'].map(promo => ({ from, to, promo })), userColor, move => queueMove(move.promo));
+            openPromoModal(promotionTypes().map(promo => ({ from, to, promo })), userColor, move => queueMove(move.promo));
           } else {
             queueMove(null);
           }
@@ -8621,7 +8621,7 @@
         pendingPromo = candidates;
         const grid = document.getElementById('promoGrid');
         grid.innerHTML = '';
-        const names = { Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight' };
+        const names = { Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight', K: 'King' };
         for (const type of [...new Set(candidates.map(m => m.promo))]) {
           const btn = document.createElement('button');
           btn.type = 'button';
