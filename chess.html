@@ -6557,11 +6557,8 @@
               if (current.players?.[winner]?.id !== getOnlinePlayerId()) return;
               return { ...current, status: 'timeout', winner, endedAt: now };
             }
-            if (!live.length) return undefined;
-            if (stale.length) {
-              return { ...current, status: 'abandoned', winner: live[0],
-                abandonedColor: stale[0], abandonedAt: now, endedAt: now };
-            }
+            // A disconnected player may reconnect while their clock runs.
+            // Untimed games remain open until both player leases expire.
             return undefined;
           }
           // Waiting rooms have no result; remove expired seats and transfer host.
@@ -6579,7 +6576,25 @@
         if (role !== 'w' && role !== 'b') return { deleted: false };
         const stateSnap = await ref.once('value');
         const state = stateSnap.val();
-        if (state?.status === 'waiting' && state.players?.[role]?.id === departingId && Object.values(state.players || {}).filter(Boolean).length === 1) { await deleteFirebaseRoom(ref); return {deleted:true}; }
+        if (state?.players?.[role]?.id !== departingId) return { deleted: false };
+        const otherRole = role === 'w' ? 'b' : 'w';
+        // Waiting-room host handoff is transactional; active/terminal rooms are
+        // deleted only when no other live player remains. Spectators do not count.
+        const other = state.players?.[otherRole];
+        if (state.status === 'waiting' && !other) {
+          await deleteFirebaseRoom(ref);
+          return {deleted:true};
+        }
+        if (state.status !== 'waiting') {
+          const now = firebaseNow();
+          const otherAlive = other && leaseAlive(other, now);
+          const otherAlreadyLeft = state.status === 'abandoned' && state.abandonedColor === otherRole;
+          if (!otherAlive || otherAlreadyLeft) {
+            await deleteFirebaseRoom(ref);
+            return {deleted:true};
+          }
+          return {deleted:false};
+        }
         const result = await ref.transaction(current => {
           if (!current) return null;
           if (current.status !== 'waiting' || current.players?.[role]?.id !== departingId) return;
@@ -6762,11 +6777,14 @@
             if (entries.length !== (data.ply || 0)) return;
             data.moves = Object.fromEntries(entries.map(e => [e.key, e.val]));
           }
-          // Only attempt room-wide cleanup when a stale lease is actually visible.
+          // Spectators do not keep rooms alive. Also check clock expiry even
+          // when both players are connected, so a disconnected player can flag.
           const now = firebaseNow();
-          const stale = (data.status === 'active' && (!data.players?.w || !data.players?.b)) ||
-            [...Object.values(data.players || {}), ...Object.values(data.spectators || {})]
-              .some(p => p && (leaseTime(p) || data.createdAt) && now - (leaseTime(p) || data.createdAt) >= ROOM_GRACE);
+          const stale = (data.status === 'active' && (!data.players?.w || !data.players?.b ||
+            (data.timeControl && data.timeControl !== 'none' && data.clock?.running &&
+             roomClockAt(data.clock, now)[data.clock.running] <= 0))) ||
+            Object.values(data.players || {}).some(p => p &&
+              now - (leaseTime(p) || data.createdAt || now) >= ROOM_GRACE);
           if (stale && userColor !== 's' && !roomCleanupBusy) {
             roomCleanupBusy = true;
             expireRoom(roomRef).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
@@ -6782,7 +6800,16 @@
             w: data.players && data.players.w ? data.players.w : null,
             b: data.players && data.players.b ? data.players.b : null
           };
-          roomHostId = data.hostId || (roomPlayers.w ? roomPlayers.w.id : (roomPlayers.b ? roomPlayers.b.id : null));
+          // Do not display expired lobby seats as present while cleanup is pending.
+          // Active games retain seats so disconnected players can reconnect.
+          if (data.status === 'waiting') {
+            for (const c of ['w','b']) {
+              const p = roomPlayers[c];
+              if (p && p.id !== getOnlinePlayerId() && !leaseAlive(p, now)) roomPlayers[c] = null;
+            }
+          }
+          const hostPresent = [roomPlayers.w, roomPlayers.b].some(p => p?.id === data.hostId);
+          roomHostId = hostPresent ? data.hostId : (roomPlayers.w?.id || roomPlayers.b?.id || null);
           onlineRoomStatus = data.status || 'active';
           waitingSettingsRevision = data.settingsRevision || 0;
 
@@ -9997,7 +10024,9 @@
               showGameOverModal(`${getPlayerDisplayName(gameWinnerColor)} wins by abandonment.`);
             }
           }
-          await detachRoom(true, onlineRoomStatus === 'waiting');
+          // Release explicit departures in every room state. In an active game
+          // the resignation transaction above records the result before cleanup.
+          await detachRoom(true, true);
           showToast('Left room');
         } catch (error) {
           showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
