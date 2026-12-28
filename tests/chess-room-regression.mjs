@@ -16,7 +16,7 @@ import test, { before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { ref, get, set, remove, runTransaction } from 'firebase/database';
+import { ref, get, set, remove, runTransaction, onValue } from 'firebase/database';
 
 const projectId = 'demo-chess-room-regression';
 const room = 'ABCD23';
@@ -41,7 +41,11 @@ async function seed(value) {
   await env.withSecurityRulesDisabled(ctx => set(ref(ctx.database(), base), value));
 }
 async function readAdmin(path) {
-  return env.withSecurityRulesDisabled(async ctx => (await get(ref(ctx.database(), path))).val());
+  let value;
+  await env.withSecurityRulesDisabled(async ctx => {
+    value = (await get(ref(ctx.database(), path))).val();
+  });
+  return value;
 }
 
 before(async () => {
@@ -60,11 +64,31 @@ test('host creates a waiting room; another user cannot overwrite it', async () =
 
 test('concurrent guests cannot both claim the same empty seat', async () => {
   await seed(roomData());
-  const claim = uid => runTransaction(at(uid, base + '/state'), current => {
-    if (!current || current.players.b) return;
-    return { ...current, players: { ...current.players, b: seat(uid) } };
-  }, { applyLocally: false });
+  // Keep each client's state synchronized while the transaction runs. A cold
+  // transaction can invoke its callback with null before the server responds.
+  const claim = async uid => {
+    const stateRef = at(uid, base + '/state');
+    let stop;
+    const ready = new Promise((resolve, reject) => {
+      stop = onValue(stateRef, resolve, reject);
+    });
+    try {
+      const initial = await ready;
+      assert.equal(initial.val()?.players?.w?.id, 'white');
+      return await runTransaction(stateRef, current => {
+        if (!current || current.players.b) return;
+        return { ...current, players: { ...current.players, b: seat(uid) } };
+      }, { applyLocally: false });
+    } finally {
+      stop();
+    }
+  };
   const results = await Promise.allSettled([claim('guest1'), claim('guest2')]);
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      assert.match(String(result.reason), /permission_denied/i);
+    }
+  }
   assert.equal(results.filter(x => x.status === 'fulfilled' && x.value.committed).length, 1);
   const state = await readAdmin(base + '/state');
   assert.ok(['guest1', 'guest2'].includes(state.players.b.id));
