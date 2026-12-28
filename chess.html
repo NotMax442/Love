@@ -4293,7 +4293,7 @@
       const emptyPockets=()=>({w:{P:0,N:0,B:0,R:0,Q:0},b:{P:0,N:0,B:0,R:0,Q:0}});
       let pockets=emptyPockets(), promoted=new Set(), selectedDrop=null, fogHandoff=false;
       const fogActive=()=>gameVariant==='fogofwar'&&mode==='local'&&localGameActive&&!gameOver;
-      function fogVisible(color){const seen=new Set();for(let from=0;from<64;from++){const p=board[from];if(!p||p[0]!==color)continue;seen.add(from);const r=sqToR(from),c=sqToC(from),t=p[1],add=(y,x)=>{if(y>=0&&y<8&&x>=0&&x<8)seen.add(rcToSq(y,x));};if(t==='P'){const d=color==='w'?-1:1;add(r+d,c-1);add(r+d,c+1);if(r+d>=0&&r+d<8&&!board[rcToSq(r+d,c)]){add(r+d,c);if(r===(color==='w'?6:1))add(r+2*d,c);}continue;}const dirs=t==='N'?KNIGHT_OFFS:t==='K'?KING_OFFS:t==='B'?BISHOP_DIRS:t==='R'?ROOK_DIRS:[...BISHOP_DIRS,...ROOK_DIRS];for(const [dy,dx] of dirs){let y=r+dy,x=c+dx;while(y>=0&&y<8&&x>=0&&x<8){add(y,x);if(t==='N'||t==='K'||board[rcToSq(y,x)])break;y+=dy;x+=dx;}}}return seen;}
+      function fogVisible(color){const seen=new Set();for(let from=0;from<64;from++){const p=board[from];if(!p||p[0]!==color)continue;seen.add(from);const r=sqToR(from),c=sqToC(from),t=p[1],add=(y,x)=>{if(y>=0&&y<8&&x>=0&&x<8)seen.add(rcToSq(y,x));};if(t==='P'){const d=color==='w'?-1:1;add(r+d,c-1);add(r+d,c+1);if(r+d>=0&&r+d<8&&!board[rcToSq(r+d,c)]){add(r+d,c);if(r===(color==='w'?6:1))add(r+2*d,c);}continue;}const diagonal=[[-1,-1],[-1,1],[1,-1],[1,1]],straight=[[-1,0],[1,0],[0,-1],[0,1]];const dirs=t==='N'?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]:t==='K'?[...diagonal,...straight]:t==='B'?diagonal:t==='R'?straight:[...diagonal,...straight];for(const [dy,dx] of dirs){let y=r+dy,x=c+dx;while(y>=0&&y<8&&x>=0&&x<8){add(y,x);if(t==='N'||t==='K'||board[rcToSq(y,x)])break;y+=dy;x+=dx;}}}return seen;}
       const pocketKey=()=>pocketTypes.map(t=>pockets.w[t]).join(',')+'|'+pocketTypes.map(t=>pockets.b[t]).join(',')+'|'+[...promoted].sort((a,b)=>a-b).join(',');
       function chess960BackRank(index) {
         if (!Number.isInteger(index) || index < 0 || index > 959) throw Error('Invalid Chess960 index');
@@ -4980,7 +4980,7 @@
         }
 
         const oppLegal = genLegalMoves(turn);
-        const oppCheck = inCheck(turn);
+        const oppCheck = gameVariant==='fogofwar'?false:inCheck(turn);
 
         const variantResult = variantWinReason(opp(turn), oppCheck);
         if (gameVariant === 'giveaway' && (giveawayPieceCount(turn) === 0 || oppLegal.length === 0)) {
