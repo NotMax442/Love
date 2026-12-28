@@ -4754,11 +4754,10 @@
         if(k<0) return true;
         if(ek<0) return false;
         const near=(a,z)=>Math.max(Math.abs(sqToR(a)-sqToR(z)),Math.abs(sqToC(a)-sqToC(z)))<=1;
-        // Atomic check is a direct attack on the king, not a threat to an adjacent piece.
-        // A direct capture must not explode the attacking side's king.
-        const attackBoard=b.slice(); attackBoard[ek]='';
-        if(!near(k,ek) && isSquareAttacked(k,enemy,attackBoard)) return true;
-        return false;
+        // Connected kings are immune to check in Atomic.
+        // Keep the enemy king on the board: it can block a sliding attack.
+        if(near(k,ek)) return false;
+        return isSquareAttacked(k,enemy,b);
       }
       function inCheck(color, b = board) {
         if (gameVariant === 'giveaway'||gameVariant==='fogofwar') return false;
