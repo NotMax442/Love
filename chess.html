@@ -7241,15 +7241,23 @@
         try { analysisRestore(analysisBase); for(const m of analysisMoves.slice(0,analysisCursor)) { applyMoveRaw(m); lastMove={from:m.from,to:m.to}; } return fn(); }
         finally { analysisRestore(saved); }
       }
-      function analysisStart() {
+      function buildReviewBase() {
         const saved=analysisCapture();
         try {
           board=new Array(64).fill(''); const back=['R','N','B','Q','K','B','N','R'];
           for(let c=0;c<8;c++){board[c]='b'+back[c];board[8+c]='bP';board[48+c]='wP';board[56+c]='w'+back[c];}
           turn='w';castling={wK:true,wQ:true,bK:true,bQ:true};epSquare=-1;halfMoveClock=0;fullMoveNumber=1;lastMove=null;
           for(const h of history.slice(0,reviewIndex+1)) { const m=genLegalMoves(turn).find(m=>m.from===h.from&&m.to===h.to&&(m.promo||null)===(h.promo||null)); if(!m) throw Error('Invalid replay move'); applyMoveRaw(m);lastMove={from:m.from,to:m.to}; }
-          analysisBase=analysisCapture();
+          return analysisCapture();
         } finally { analysisRestore(saved); }
+      }
+      function reviewWith(fn) {
+        const saved=analysisCapture();
+        try { analysisRestore(buildReviewBase()); return fn(); }
+        finally { analysisRestore(saved); }
+      }
+      function analysisStart() {
+        analysisBase=buildReviewBase();
         analysisMoves=[];analysisCursor=0;analysisSelected=-1;analysisTargets=[];analysisMode=true;analysisEvaluate();renderAll();
       }
       function analysisExit() { analysisMode=false;analysisBase=null;analysisSelected=-1;analysisTargets=[];analysisEpoch++;clearTimeout(analysisTimer); }
@@ -7280,6 +7288,28 @@
         }}
         analysisSelected=pos.piece&&pos.piece[0]===pos.turn?sq:-1;analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
       }
+      function reviewPlay(m) {
+        const next=history[reviewIndex+1];
+        if(next && next.from===m.from && next.to===m.to && (next.promo||null)===(m.promo||null)) {
+          enterReview(reviewIndex+1);
+        } else {
+          analysisStart();
+          analysisPlay(m);
+        }
+      }
+      function reviewChoose(choices) {
+        if(choices.length===1){reviewPlay(choices[0]);return;}
+        const grid=document.getElementById('promoGrid');grid.innerHTML='';
+        const color=reviewWith(()=>turn);
+        for(const m of choices){const b=document.createElement('button');b.className='promo-btn';b.innerHTML=PIECE_SVGS[color+m.promo];b.onclick=()=>{document.getElementById('promoOverlay').classList.remove('open');reviewPlay(m);};grid.appendChild(b);}
+        document.getElementById('promoOverlay').classList.add('open');
+      }
+      function reviewClick(sq) {
+        const pos=reviewWith(()=>({piece:board[sq],turn,moves:genLegalMoves(turn)}));
+        if(analysisSelected!==-1){const choices=analysisTargets.filter(m=>m.to===sq);if(choices.length){reviewChoose(choices);return;}}
+        analysisSelected=pos.piece&&pos.piece[0]===pos.turn?sq:-1;
+        analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
+      }
       function analysisStep(delta){const next=Math.max(0,Math.min(analysisMoves.length,analysisCursor+delta));if(next===analysisCursor)return;analysisCursor=next;analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();}
       document.getElementById('reviewBestBtn').onclick = () => {
         if (!reviewActive || !reviewSummary?.deep) return;
@@ -7298,6 +7328,7 @@
         if (!gameOver || history.length === 0) return;
         if (reviewData.length !== history.length) buildGameReview();
         if (analysisMode) analysisExit();
+        analysisSelected=-1;analysisTargets=[];
         reviewBestHint = null;
         reviewActive = true;
         ensureMasterBook();
@@ -7495,8 +7526,8 @@
         const revItem = (!analysisMode && reviewActive && reviewIndex >= 0 && reviewData[reviewIndex] && reviewMoveVisible(reviewIndex)) ? reviewData[reviewIndex] : null;
         const checkSq = analysisMode ? analysisWith(()=>inCheck(turn)?findKing(turn):-1) : (!reviewActive && inCheck(turn) ? findKing(turn) : -1);
         const targetsMap = new Map();
-        if (analysisMode || !reviewActive) {
-          for (const m of (analysisMode ? analysisTargets : legalTargets)) if (!targetsMap.has(m.to)) targetsMap.set(m.to, m);
+        if (true) {
+          for (const m of (reviewActive ? analysisTargets : legalTargets)) if (!targetsMap.has(m.to)) targetsMap.set(m.to, m);
         }
 
         for (const { sq, r, c, vr, vc } of getDisplayedSquares()) {
@@ -7510,7 +7541,7 @@
             div.style.setProperty('--badge-bg', revItem.color);
           }
           if (!reviewActive && queuedPremove.some(pm => sq === pm.from || sq === pm.to)) div.classList.add('premove');
-          if (sq === (analysisMode ? analysisSelected : (!reviewActive ? selectedSq : -1))) div.classList.add('selected');
+          if (sq === (reviewActive ? analysisSelected : selectedSq)) div.classList.add('selected');
           if (sq === checkSq) div.classList.add('in-check');
           if (!reviewActive && dragState && dragState.from === sq) div.classList.add('dragging');
           if (!reviewActive && (activeAnims.some(a => a.to === sq) || pendingSlideQueue.some(a => a.toSq === sq))) div.classList.add('anim-hidden');
@@ -8258,6 +8289,7 @@
         renderAnnotations();
       });
 
+      let reviewPointer=null;
       boardWrap.addEventListener('pointerdown', e => {
         if (e.button === 2) {
           const sq = clientToSq(e.clientX, e.clientY);
@@ -8275,6 +8307,7 @@
           renderBoard();
         }
         if (analysisMode) { const sq=getSqFromPoint(e.clientX,e.clientY);if(sq!==-1)analysisClick(sq);return; }
+        if (reviewActive) { const sq=getSqFromPoint(e.clientX,e.clientY);if(sq!==-1){reviewPointer={id:e.pointerId,sq,x:e.clientX,y:e.clientY};reviewClick(sq);try{boardWrap.setPointerCapture(e.pointerId);}catch{}}return; }
         const isPremoveMode = canUserPremove();
         if (!canUserMove() && !isPremoveMode) return;
         const sq = getSqFromPoint(e.clientX, e.clientY);
@@ -8340,6 +8373,7 @@
         }
       });
       function endDrag(e) {
+        if(reviewPointer && e?.pointerId===reviewPointer.id){const p=reviewPointer;reviewPointer=null;const target=getSqFromPoint(e.clientX,e.clientY);if(!analysisMode&&target!==-1&&target!==p.sq&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>4){const m=analysisTargets.filter(m=>m.from===p.sq&&m.to===target);if(m.length)reviewChoose(m);}return;}
         if (!dragState) return;
         if (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
         const { from, moved } = dragState;
@@ -8351,8 +8385,9 @@
         } else renderBoard();
       }
       boardWrap.addEventListener('pointerup', endDrag);
-      boardWrap.addEventListener('pointercancel', () => { if (dragState) { cleanupDrag(); renderBoard(); } });
+      boardWrap.addEventListener('pointercancel', () => { reviewPointer=null;if (dragState) { cleanupDrag(); renderBoard(); } });
       boardWrap.addEventListener('lostpointercapture', () => {
+        reviewPointer=null;
         if (dragState) { cleanupDrag(); renderBoard(); }
       });
       window.addEventListener('pointerup', e => {
