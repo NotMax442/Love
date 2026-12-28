@@ -2775,6 +2775,7 @@
             <option value="chess960">Chess960 — randomized back rank; castle by selecting your king then rook</option>
             <option value="atomic">Atomic Chess — captures explode adjacent pieces; pawns are immune</option>
             <option value="crazyhouse">Crazyhouse — capture pieces and drop them back onto the board</option>
+            <option value="fogofwar">Fog of War — hidden pieces, no check, capture the king to win</option>
           </select>
         </div>
         <div class="field" style="grid-column:span 2;">
@@ -4286,11 +4287,13 @@
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
-      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960', atomic: 'Atomic', crazyhouse: 'Crazyhouse' };
+      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960', atomic: 'Atomic', crazyhouse: 'Crazyhouse', fogofwar: 'Fog of War' };
       let chess960Index = null, resume960Index = null;
       const pocketTypes=['P','N','B','R','Q'];
       const emptyPockets=()=>({w:{P:0,N:0,B:0,R:0,Q:0},b:{P:0,N:0,B:0,R:0,Q:0}});
-      let pockets=emptyPockets(), promoted=new Set(), selectedDrop=null;
+      let pockets=emptyPockets(), promoted=new Set(), selectedDrop=null, fogHandoff=false;
+      const fogActive=()=>gameVariant==='fogofwar'&&mode==='local'&&localGameActive&&!gameOver;
+      function fogVisible(color){const seen=new Set();for(let from=0;from<64;from++){const p=board[from];if(!p||p[0]!==color)continue;seen.add(from);const r=sqToR(from),c=sqToC(from),t=p[1],add=(y,x)=>{if(y>=0&&y<8&&x>=0&&x<8)seen.add(rcToSq(y,x));};if(t==='P'){const d=color==='w'?-1:1;add(r+d,c-1);add(r+d,c+1);if(r+d>=0&&r+d<8&&!board[rcToSq(r+d,c)]){add(r+d,c);if(r===(color==='w'?6:1))add(r+2*d,c);}continue;}const dirs=t==='N'?KNIGHT_OFFS:t==='K'?KING_OFFS:t==='B'?BISHOP_DIRS:t==='R'?ROOK_DIRS:[...BISHOP_DIRS,...ROOK_DIRS];for(const [dy,dx] of dirs){let y=r+dy,x=c+dx;while(y>=0&&y<8&&x>=0&&x<8){add(y,x);if(t==='N'||t==='K'||board[rcToSq(y,x)])break;y+=dy;x+=dx;}}}return seen;}
       const pocketKey=()=>pocketTypes.map(t=>pockets.w[t]).join(',')+'|'+pocketTypes.map(t=>pockets.b[t]).join(',')+'|'+[...promoted].sort((a,b)=>a-b).join(',');
       function chess960BackRank(index) {
         if (!Number.isInteger(index) || index < 0 || index > 959) throw Error('Invalid Chess960 index');
@@ -4325,6 +4328,7 @@
       function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
       function checkCounts() { const counts = { w: 0, b: 0 }; history.forEach((h, i) => { if (/[+#]$/.test(h.san || '')) counts[i % 2 ? 'b' : 'w']++; }); return counts; }
       function variantWinReason(mover, checked) {
+        if (gameVariant === 'fogofwar' && findKing(opp(mover))<0) return `${getPlayerDisplayName(mover)} wins by capturing the opposing king!`;
         if (gameVariant === 'atomic' && findKing(opp(mover))<0) return `${getPlayerDisplayName(mover)} wins by exploding the opposing king!`;
         if (gameVariant === 'kingofthehill' && hillSquares.has(findKing(mover))) return `${getPlayerDisplayName(mover)} wins by reaching the center!`;
         if (gameVariant === '3check' && checked && checkCounts()[mover] >= 3) return `${getPlayerDisplayName(mover)} wins by giving three checks!`;
@@ -4602,7 +4606,7 @@
         if (typeof drawMarks !== 'undefined') drawMarks.clear();
         arrowDrag = null;
         board = new Array(64).fill('');
-        pockets=emptyPockets(); promoted=new Set(); selectedDrop=null;
+        pockets=emptyPockets(); promoted=new Set(); selectedDrop=null;fogHandoff=gameVariant==='fogofwar';
         chess960Index = gameVariant === 'chess960' ? (Number.isInteger(resume960Index) ? resume960Index : Math.floor(Math.random()*960)) : null;
         resume960Index = null;
         const back = initialBackRank(gameVariant, chess960Index);
@@ -4723,7 +4727,7 @@
         return false;
       }
       function inCheck(color, b = board) {
-        if (gameVariant === 'giveaway') return false;
+        if (gameVariant === 'giveaway'||gameVariant==='fogofwar') return false;
         if (gameVariant === 'atomic') return atomicInCheck(color,b);
         const k = findKing(color, b);
         return k !== -1 && isSquareAttacked(k, opp(color), b);
@@ -4886,6 +4890,7 @@
 
       function genLegalMoves(color = turn) {
         const pseudo = genPseudoMoves(color);
+        if (gameVariant === 'fogofwar') return moves;
         if (gameVariant === 'giveaway') {
           const captures = pseudo.filter(m => board[m.to] || m.ep);
           return captures.length ? captures : pseudo;
@@ -4901,6 +4906,7 @@
       }
 
       function computeSAN(m, legalMoves) {
+        if(gameVariant==='fogofwar'){if(m.castle)return m.castle==='K'?'O-O':'O-O-O';const p=board[m.from];return (p[1]==='P'?'':p[1])+((board[m.to]||m.ep)?'x':'')+sqName(m.to)+(m.promo?'='+m.promo:'');}
         if(m.drop){const prev=applyMoveRaw(m);const chk=inCheck(turn),mate=chk&&genLegalMoves(turn).length===0;undoMoveRaw(prev);return m.drop+'@'+sqName(m.to)+(mate?'#':chk?'+':'');}
         if (m.castle === 'K' || m.castle === 'Q') {
           const prev = applyMoveRaw(m);
@@ -4957,6 +4963,7 @@
         selectedDrop=null;
         snap.san = san;
         lastMove = { from: m.from, to: m.to };
+        if(gameVariant==='fogofwar')fogHandoff=true;
         history.push(snap);
         recordBackgroundMove(history.length - 1, reviewBefore, boardToFEN());
         const key = posKey();
@@ -5010,7 +5017,7 @@
         }
 
         if (gameOver) { clearPremoves(); selectedSq = -1; legalTargets = []; if (dragState) cleanupDrag(); }
-        const skipAnim = opts.silent || opts.skipRender || m.drop || (m.castle && gameVariant==='chess960') || (gameVariant==='atomic' && snap.captured) ||
+        const skipAnim = gameVariant==='fogofwar' || opts.silent || opts.skipRender || m.drop || (m.castle && gameVariant==='chess960') || (gameVariant==='atomic' && snap.captured) ||
           (lastDropMove && lastDropMove.from === m.from && lastDropMove.to === m.to) ||
           (mode === 'local' && document.getElementById('localAutoFlip')?.checked);
         lastDropMove = null;
@@ -5048,7 +5055,7 @@
           }
         } else if (mode === 'local' && !gameOver && !opts.skipRender) {
           const autoFlipEl = document.getElementById('localAutoFlip');
-          if (autoFlipEl && autoFlipEl.checked) {
+          if (autoFlipEl && autoFlipEl.checked && gameVariant!=='fogofwar') {
             flipped = turn === 'b';
             boardWrap.classList.remove('flipping');
             void boardWrap.offsetWidth;
@@ -7706,6 +7713,12 @@
       }
 
       function renderBoard() {
+        if(fogActive()&&!fogHandoff)flipped=turn==='b';
+        const fogMask=fogActive()?fogVisible(turn):null;
+        let fogCover=document.getElementById('fogHandoffCover');
+        if(!fogCover){fogCover=document.createElement('div');fogCover.id='fogHandoffCover';fogCover.style.cssText='position:absolute;inset:0;z-index:90;background:#202733;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center';boardWrap.style.position='relative';boardWrap.append(fogCover);}
+        fogCover.replaceChildren();fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
+        if(fogActive()&&fogHandoff){const msg=document.createElement('strong');msg.textContent=(turn==='w'?'White':'Black')+' to move — pass the device';const btn=document.createElement('button');btn.type='button';btn.textContent='Reveal my position';btn.style.cssText='padding:12px 20px;font-size:16px';btn.onclick=()=>{fogHandoff=false;flipped=turn==='b';selectedSq=-1;legalTargets=[];renderAll();};fogCover.append(msg,btn);}
         let pocketUI=document.getElementById('crazyhousePockets');
         if(!pocketUI){pocketUI=document.createElement('div');pocketUI.id='crazyhousePockets';pocketUI.style.cssText='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0';boardWrap.parentNode.insertBefore(pocketUI,boardWrap);}
         pocketUI.hidden=gameVariant!=='crazyhouse'||reviewActive||analysisMode;
@@ -7718,6 +7731,7 @@
         }
         boardEl.innerHTML = '';
         const dispBoard = getDisplayedBoard().slice();
+        if(fogMask)for(let sq=0;sq<64;sq++)if(!fogMask.has(sq))dispBoard[sq]='';
         if (!reviewActive && queuedPremove.length) {
           const projected = getPremoveBoard();
           for (let sq = 0; sq < 64; sq++) {
@@ -7729,7 +7743,7 @@
           ? reviewData[reviewIndex].lastMove
           : (reviewActive && reviewIndex === -1 ? null : lastMove);
         const revItem = (!analysisMode && reviewActive && reviewIndex >= 0 && reviewData[reviewIndex] && reviewMoveVisible(reviewIndex)) ? reviewData[reviewIndex] : null;
-        const checkSq = analysisMode ? analysisWith(()=>inCheck(turn)?findKing(turn):-1) : (!reviewActive && inCheck(turn) ? findKing(turn) : -1);
+        const checkSq = fogActive()?-1:analysisMode ? analysisWith(()=>inCheck(turn)?findKing(turn):-1) : (!reviewActive && inCheck(turn) ? findKing(turn) : -1);
         const targetsMap = new Map();
         for (const m of (reviewActive ? analysisTargets : legalTargets)) { const t=targetSquare(m); if (!targetsMap.has(t)) targetsMap.set(t,m); }
 
@@ -7738,7 +7752,7 @@
           div.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
           div.dataset.sq = String(sq);
           if (gameVariant === 'kingofthehill' && hillSquares.has(sq)) div.style.boxShadow = 'inset 0 0 0 3px #e6b800';
-          if (dispLast && (sq === dispLast.from || sq === dispLast.to)) div.classList.add('last-move');
+          if (!fogActive() && dispLast && (sq === dispLast.from || sq === dispLast.to)) div.classList.add('last-move');
           if (revItem && sq === revItem.lastMove.to) {
             div.classList.add('review-badge-sq');
             div.dataset.badge = revItem.badge;
@@ -7747,6 +7761,7 @@
           if (!reviewActive && queuedPremove.some(pm => sq === pm.from || sq === pm.to)) div.classList.add('premove');
           if (sq === (reviewActive ? analysisSelected : selectedSq)) div.classList.add('selected');
           if (sq === checkSq) div.classList.add('in-check');
+          if(fogMask&&!fogMask.has(sq)){div.style.background='#414751';div.style.backgroundImage='none';}
           if (!reviewActive && dragState && dragState.from === sq) div.classList.add('dragging');
           if (!reviewActive && (activeAnims.some(a => a.to === sq) || pendingSlideQueue.some(a => a.toSq === sq))) div.classList.add('anim-hidden');
 
@@ -7766,7 +7781,7 @@
             pd.className = 'piece'; pd.innerHTML = PIECE_SVGS[p];
             div.appendChild(pd);
           }
-          if (targetsMap.has(sq)) {
+          if (targetsMap.has(sq) && !fogActive()) {
             const m = targetsMap.get(sq);
             const h = document.createElement('div');
             if (m.premove) {
@@ -7802,7 +7817,7 @@
       function renderPlayerBars() {
         const topColor = flipped ? 'w' : 'b';
         const bottomColor = flipped ? 'b' : 'w';
-        const cap = computeCaptured();
+        const cap = fogActive()?{capturedByW:[],capturedByB:[],diff:0}:computeCaptured();
         const levelNames = { 1: '~800 Elo', 4: '~1200 Elo', 8: '~1600 Elo', 12: '~2000 Elo', 16: '~2400 Elo', 20: '~2800+ Elo' };
         const myName = document.getElementById('playerNameInput').value.trim() || 'Player';
 
@@ -7871,7 +7886,7 @@
           txt.textContent = `Waiting for opponent in ${roomCode}...`;
         } else if (aiThinking) {
           txt.textContent = 'Gemini is thinking...';
-        } else if (inCheck(turn)) {
+        } else if (!fogActive() && inCheck(turn)) {
           banner.classList.add('check');
           txt.textContent = turn === userColor ? 'Check! Your turn' : `Check! ${getPlayerDisplayName(turn)} to move`;
         } else {
@@ -8001,6 +8016,7 @@
 
       function renderMoves() {
         const box = document.getElementById('movesBox');
+        if(fogActive()){box.textContent='Move notation hidden until the game ends.';return;}
         if (history.length === 0) {
           box.innerHTML = '<div class="moves-empty">Make a move on the board to start.</div>';
           return;
@@ -8043,7 +8059,7 @@
         title.textContent = reviewActive || gameOver ? (variantGame ? 'Game Over' : 'Game Review') : mode === 'ai' ? 'Play a Bot' : mode === 'online' ? 'Online Game' : 'Two Players';
         opponent.textContent = document.getElementById('topName').textContent || 'Opponent';
         message.textContent = gameOver ? (gameResultText || (variantGame ? 'Game finished.' : 'Review your game and find key moments.')) : history.length ? 'Find the best move in this position.' : 'Make your move and control the center.';
-        const line = history.map(m => m.san.replace(/[+#?!]+$/g, '')).join(' ');
+        const line = fogActive()?'':history.map(m => m.san.replace(/[+#?!]+$/g, '')).join(' ');
         const openings = { 'e4': 'King’s Pawn Opening', 'e4 e5': 'Open Game', 'e4 e6': 'French Defense', 'e4 c5': 'Sicilian Defense', 'e4 c6': 'Caro–Kann Defense', 'e4 e5 Nf3': 'King’s Knight Opening', 'e4 e5 Nf3 Nc6 Bb5': 'Ruy López', 'e4 e5 Nf3 Nc6 Bc4': 'Italian Game', 'd4': 'Queen’s Pawn Opening', 'd4 d5': 'Closed Game', 'd4 d5 c4': 'Queen’s Gambit', 'd4 Nf6': 'Indian Defense', 'c4': 'English Opening', 'Nf3': 'Réti Opening' };
         let label = 'Starting position';
         for (const [seq, name] of Object.entries(openings)) if (line === seq || line.startsWith(seq + ' ')) label = name;
@@ -8448,6 +8464,7 @@
       }
 
       function renderAnnotations() {
+        if(fogActive()){const layer=document.getElementById('arrowLayer');if(layer)layer.innerHTML='';return;}
         const svg = document.getElementById('arrowLayer');
         if (!svg) return;
         let out = '';
@@ -10327,6 +10344,7 @@
       muteBtnEl.addEventListener('click', () => { muted = !muted; muteBtnEl.innerHTML = muted ? ICON_MUTE : ICON_VOL; });
 
       function copyCurrentPgn() {
+        if(fogActive()){showToast('PGN is available after the game');return;}
         if (history.length === 0) { showToast('No moves yet'); return; }
         const wName = getPlayerDisplayName('w').replace(/[\\"]/g, '\\$&');
         const bName = getPlayerDisplayName('b').replace(/[\\"]/g, '\\$&');
