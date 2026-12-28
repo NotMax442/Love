@@ -4895,7 +4895,7 @@
 
       function genLegalMoves(color = turn) {
         const pseudo = genPseudoMoves(color);
-        if (gameVariant === 'fogofwar') return moves;
+        if (gameVariant === 'fogofwar') return pseudo;
         if (gameVariant === 'giveaway') {
           const captures = pseudo.filter(m => board[m.to] || m.ep);
           return captures.length ? captures : pseudo;
