@@ -949,6 +949,11 @@
       width: 100%;
     }
 
+    #crazyhousePockets { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:6px 12px; width:100%; max-width:620px; margin:0 auto; }
+    #crazyhousePockets > div { min-width:0; flex-wrap:wrap; justify-content:center; }
+    #crazyhousePockets button { flex:0 1 auto; min-width:0; }
+    @media (max-width:520px) { #crazyhousePockets { grid-template-columns:1fr; } }
+
     /* Keep the complete board and both player bars within the visible viewport. */
     .board-row {
       justify-content: center;
@@ -2771,6 +2776,11 @@
             <option value="standard">Standard chess</option>
             <option value="kingofthehill">King of the Hill — reach the center with your king</option>
             <option value="3check">Three-Check — give three checks to win</option>
+            <option value="giveaway">Giveaway — lose all your pieces or run out of moves to win</option>
+            <option value="chess960">Chess960 — randomized back rank; castle by selecting your king then rook</option>
+            <option value="atomic">Atomic Chess — captures explode adjacent pieces; pawns are immune</option>
+            <option value="crazyhouse">Crazyhouse — capture pieces and drop them back onto the board</option>
+            <option value="fogofwar">Fog of War — hidden pieces, no check, capture the king to win</option>
           </select>
         </div>
         <div class="field" style="grid-column:span 2;">
@@ -4274,7 +4284,7 @@
         if (mode === 'online' && roomCode && onlineTransport === 'firebase' && onlineRoomStatus === 'active' && userColor !== 's') {
           lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'online', room: roomCode, player: getOnlinePlayerId() }));
         } else if (mode === 'local' && localGameActive) {
-          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'local', moves: history.map(h => ({from:h.from,to:h.to,promo:h.promo||null})), clocks, timeControl:activeTimeControl, flipped, variant:gameVariant }));
+          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'local', moves: history.map(h => ({from:h.from,to:h.to,promo:h.promo||null,castle:h.castle||null,drop:h.drop||null})), clocks, timeControl:activeTimeControl, flipped, variant:gameVariant, chess960Index:gameVariant==='chess960'?chess960Index:null }));
         }
       }
       let mode = 'ai'; // 'ai' | 'online'
@@ -4282,10 +4292,49 @@
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
-      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check' };
+      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960', atomic: 'Atomic', crazyhouse: 'Crazyhouse', fogofwar: 'Fog of War' };
+      let chess960Index = null, resume960Index = null;
+      const pocketTypes=['P','N','B','R','Q'];
+      const emptyPockets=()=>({w:{P:0,N:0,B:0,R:0,Q:0},b:{P:0,N:0,B:0,R:0,Q:0}});
+      let pockets=emptyPockets(), promoted=new Set(), selectedDrop=null, fogHandoff=false;
+      const fogActive=()=>gameVariant==='fogofwar'&&mode==='local'&&localGameActive&&!gameOver;
+      function fogVisible(color){const seen=new Set();for(let from=0;from<64;from++){const p=board[from];if(!p||p[0]!==color)continue;seen.add(from);const r=sqToR(from),c=sqToC(from),t=p[1],add=(y,x)=>{if(y>=0&&y<8&&x>=0&&x<8)seen.add(rcToSq(y,x));};if(t==='P'){const d=color==='w'?-1:1;add(r+d,c-1);add(r+d,c+1);if(r+d>=0&&r+d<8&&!board[rcToSq(r+d,c)]){add(r+d,c);if(r===(color==='w'?6:1))add(r+2*d,c);}continue;}const diagonal=[[-1,-1],[-1,1],[1,-1],[1,1]],straight=[[-1,0],[1,0],[0,-1],[0,1]];const dirs=t==='N'?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]:t==='K'?[...diagonal,...straight]:t==='B'?diagonal:t==='R'?straight:[...diagonal,...straight];for(const [dy,dx] of dirs){let y=r+dy,x=c+dx;while(y>=0&&y<8&&x>=0&&x<8){add(y,x);if(t==='N'||t==='K'||board[rcToSq(y,x)])break;y+=dy;x+=dx;}}}return seen;}
+      const pocketKey=()=>pocketTypes.map(t=>pockets.w[t]).join(',')+'|'+pocketTypes.map(t=>pockets.b[t]).join(',')+'|'+[...promoted].sort((a,b)=>a-b).join(',');
+      function chess960BackRank(index) {
+        if (!Number.isInteger(index) || index < 0 || index > 959) throw Error('Invalid Chess960 index');
+        let n = index; const rank = Array(8).fill(null);
+        rank[(n % 4) * 2 + 1] = 'B'; n = Math.floor(n / 4);
+        rank[(n % 4) * 2] = 'B'; n = Math.floor(n / 4);
+        const free = () => rank.map((p, i) => p ? -1 : i).filter(i => i >= 0);
+        rank[free()[n % 6]] = 'Q'; n = Math.floor(n / 6);
+        const pairs = [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];
+        const f = free(); for (const j of pairs[n]) rank[f[j]] = 'N';
+        const rest = free(); rank[rest[0]] = 'R'; rank[rest[1]] = 'K'; rank[rest[2]] = 'R';
+        return rank;
+      }
+      function initialBackRank(variant, index) {
+        return variant === 'chess960' ? chess960BackRank(index) : ['R','N','B','Q','K','B','N','R'];
+      }
+      function chess960FEN(index) {
+        const rank=initialBackRank('chess960',index), rooks=rank.map((p,i)=>p==='R'?FILES[i]:null).filter(Boolean);
+        const rights=(rooks[1]+rooks[0]).toUpperCase()+rooks[1]+rooks[0];
+        return rank.join('').toLowerCase()+'/pppppppp/8/8/8/8/PPPPPPPP/'+rank.join('')+' w '+rights+' - 0 1';
+      }
+      function castleLayout(color, side) {
+        const row = color === 'w' ? 7 : 0;
+        const rank = initialBackRank(gameVariant, chess960Index);
+        const k = rank.indexOf('K'), rooks = rank.map((p,i)=>p==='R'?i:-1).filter(i=>i>=0);
+        return { kingFrom: rcToSq(row,k), rookFrom: rcToSq(row,side==='K'?rooks[1]:rooks[0]), kingTo: rcToSq(row,side==='K'?6:2), rookTo: rcToSq(row,side==='K'?5:3) };
+      }
+      function moveMatches(m, h) { return (m.drop||null)===(h.drop||null) && m.from===h.from && m.to===h.to && (m.promo||null)===(h.promo||null) && (h.castle===undefined || (m.castle||null)===(h.castle||null)); }
+      function targetSquare(m) { return gameVariant==='chess960' && m.castle ? m.rookFrom : m.to; }
       const hillSquares = new Set([27, 28, 35, 36]);
+      function giveawayPieceCount(color) { return board.filter(p => p && p[0] === color).length; }
+      function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
       function checkCounts() { const counts = { w: 0, b: 0 }; history.forEach((h, i) => { if (/[+#]$/.test(h.san || '')) counts[i % 2 ? 'b' : 'w']++; }); return counts; }
       function variantWinReason(mover, checked) {
+        if (gameVariant === 'fogofwar' && findKing(opp(mover))<0) return `${getPlayerDisplayName(mover)} wins by capturing the opposing king!`;
+        if (gameVariant === 'atomic' && findKing(opp(mover))<0) return `${getPlayerDisplayName(mover)} wins by exploding the opposing king!`;
         if (gameVariant === 'kingofthehill' && hillSquares.has(findKing(mover))) return `${getPlayerDisplayName(mover)} wins by reaching the center!`;
         if (gameVariant === '3check' && checked && checkCounts()[mover] >= 3) return `${getPlayerDisplayName(mover)} wins by giving three checks!`;
         return null;
@@ -4562,7 +4611,10 @@
         if (typeof drawMarks !== 'undefined') drawMarks.clear();
         arrowDrag = null;
         board = new Array(64).fill('');
-        const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+        pockets=emptyPockets(); promoted=new Set(); selectedDrop=null;fogHandoff=gameVariant==='fogofwar';
+        chess960Index = gameVariant === 'chess960' ? (Number.isInteger(resume960Index) ? resume960Index : Math.floor(Math.random()*960)) : null;
+        resume960Index = null;
+        const back = initialBackRank(gameVariant, chess960Index);
         for (let c = 0; c < 8; c++) {
           board[rcToSq(0, c)] = 'b' + back[c];
           board[rcToSq(1, c)] = 'bP';
@@ -4570,7 +4622,8 @@
           board[rcToSq(7, c)] = 'w' + back[c];
         }
         turn = 'w';
-        castling = { wK: true, wQ: true, bK: true, bQ: true };
+        const canCastle = gameVariant !== 'giveaway';
+        castling = { wK: canCastle, wQ: canCastle, bK: canCastle, bQ: canCastle };
         epSquare = -1;
         halfMoveClock = 0;
         fullMoveNumber = 1;
@@ -4605,11 +4658,11 @@
         const legalEp = epSquare >= 0 && genLegalMoves(turn).some(m => m.ep && m.to === epSquare) ? epSquare : -1;
         return board.join(',') + '|' + turn + '|' +
           (castling.wK ? 'K' : '') + (castling.wQ ? 'Q' : '') + (castling.bK ? 'k' : '') + (castling.bQ ? 'q' : '') +
-          '|' + legalEp;
+          '|' + legalEp + (gameVariant==='crazyhouse'?'|'+pocketKey():'');
       }
       function claimableDrawReason() {
         if (gameOver || !history.length) return null;
-        if (halfMoveClock >= 100) return 'Draw by 50-move rule.';
+        if (gameVariant !== 'crazyhouse' && halfMoveClock >= 100) return 'Draw by 50-move rule.';
         if ((posCounts[posKey()] || 0) >= 3) return 'Draw by threefold repetition.';
         return null;
       }
@@ -4660,7 +4713,27 @@
         return false;
       }
 
+      function atomicInCheck(color,b=board) {
+        const k=findKing(color,b), enemy=opp(color), ek=findKing(enemy,b);
+        if(k<0) return true;
+        if(ek<0) return false;
+        const near=(a,z)=>Math.max(Math.abs(sqToR(a)-sqToR(z)),Math.abs(sqToC(a)-sqToC(z)))<=1;
+        const attackBoard=b.slice(); attackBoard[ek]='';
+        for(let r=Math.max(0,sqToR(k)-1);r<=Math.min(7,sqToR(k)+1);r++) for(let c=Math.max(0,sqToC(k)-1);c<=Math.min(7,sqToC(k)+1);c++) {
+          const center=rcToSq(r,c);
+          if((center===k || (b[center]&&b[center][0]===color)) && !near(center,ek) && isSquareAttacked(center,enemy,attackBoard)) return true;
+        }
+        if(enemy===turn && epSquare>=0 && !near(epSquare,ek)) {
+          const victim=rcToSq(sqToR(epSquare)+(enemy==='w'?1:-1),sqToC(epSquare));
+          const sourceRow=sqToR(epSquare)+(enemy==='w'?1:-1);
+          const pawnThreat=[sqToC(epSquare)-1,sqToC(epSquare)+1].some(c=>sourceRow>=0&&sourceRow<8&&c>=0&&c<8&&b[rcToSq(sourceRow,c)]===enemy+'P');
+          if(b[victim]&&b[victim][0]===color&&near(epSquare,k)&&pawnThreat) return true;
+        }
+        return false;
+      }
       function inCheck(color, b = board) {
+        if (gameVariant === 'giveaway'||gameVariant==='fogofwar') return false;
+        if (gameVariant === 'atomic') return atomicInCheck(color,b);
         const k = findKing(color, b);
         return k !== -1 && isSquareAttacked(k, opp(color), b);
       }
@@ -4681,7 +4754,7 @@
               const fwd = rcToSq(nr, c);
               if (!board[fwd]) {
                 if (nr === promoRank) {
-                  for (const pr of ['Q', 'R', 'B', 'N']) moves.push({ from, to: fwd, promo: pr });
+                  for (const pr of promotionTypes()) moves.push({ from, to: fwd, promo: pr });
                 } else {
                   moves.push({ from, to: fwd });
                   if (r === startRank) {
@@ -4696,7 +4769,7 @@
                 const to = rcToSq(nr, nc);
                 if (board[to] && board[to][0] === opp(color)) {
                   if (nr === promoRank) {
-                    for (const pr of ['Q', 'R', 'B', 'N']) moves.push({ from, to, promo: pr });
+                    for (const pr of promotionTypes()) moves.push({ from, to, promo: pr });
                   } else {
                     moves.push({ from, to });
                   }
@@ -4737,46 +4810,66 @@
               }
             }
             const home = color === 'w' ? 7 : 0;
-            if (r === home && c === 4 && !inCheck(color)) {
-              if (castling[color + 'K'] && !board[rcToSq(home, 5)] && !board[rcToSq(home, 6)] &&
-                board[rcToSq(home, 7)] === color + 'R' &&
-                !isSquareAttacked(rcToSq(home, 5), opp(color)) &&
-                !isSquareAttacked(rcToSq(home, 6), opp(color))) {
-                moves.push({ from, to: rcToSq(home, 6), castle: 'K' });
-              }
-              if (castling[color + 'Q'] && !board[rcToSq(home, 3)] && !board[rcToSq(home, 2)] && !board[rcToSq(home, 1)] &&
-                board[rcToSq(home, 0)] === color + 'R' &&
-                !isSquareAttacked(rcToSq(home, 3), opp(color)) &&
-                !isSquareAttacked(rcToSq(home, 2), opp(color))) {
-                moves.push({ from, to: rcToSq(home, 2), castle: 'Q' });
+            if (gameVariant !== 'giveaway' && r === home && !inCheck(color)) {
+              for (const side of ['K','Q']) {
+                const lay = castleLayout(color, side);
+                if (from !== lay.kingFrom || !castling[color+side] || board[lay.rookFrom] !== color+'R') continue;
+                const path = (a,b) => { const step=Math.sign(b-a); if (!step) return [a]; const out=[]; for(let x=a;;x+=step){out.push(x);if(x===b)break;} return out; };
+                const occupiedPath = new Set([...path(lay.kingFrom,lay.kingTo),...path(lay.rookFrom,lay.rookTo)]);
+                if ([...occupiedPath].some(x=>x!==lay.kingFrom&&x!==lay.rookFrom&&board[x])) continue;
+                let safe=true;
+                for(const sq of path(lay.kingFrom,lay.kingTo)) {
+                  const b=board.slice(); b[lay.kingFrom]=''; b[lay.rookFrom]=''; b[sq]=color+'K';
+                  if(sq===lay.kingTo && lay.rookTo!==sq) b[lay.rookTo]=color+'R';
+                  if(gameVariant==='atomic'?atomicInCheck(color,b):isSquareAttacked(sq,opp(color),b)){safe=false;break;}
+                }
+                if(safe) moves.push({from,to:lay.kingTo,castle:side,rookFrom:lay.rookFrom,rookTo:lay.rookTo});
               }
             }
           }
         }
+        if(gameVariant==='crazyhouse') for(const t of pocketTypes) if(pockets[color][t]>0) for(let to=0;to<64;to++) if(!board[to] && (t!=='P'||(sqToR(to)!==0&&sqToR(to)!==7))) moves.push({from:-1,to,drop:t});
         return moves;
       }
 
       function applyMoveRaw(m) {
+        const prevPromoted=new Set(promoted);
+        if(m.drop){
+          const color=turn, prev={from:-1,to:m.to,drop:m.drop,piece:color+m.drop,captured:'',castling:{...castling},epSquare,halfMoveClock,fullMoveNumber,prevLastMove:lastMove?{...lastMove}:null,prevPromoted};
+          if(gameVariant!=='crazyhouse'||!pockets[color][m.drop]||board[m.to])throw Error('Invalid drop');
+          pockets[color][m.drop]--;board[m.to]=color+m.drop;epSquare=-1;halfMoveClock=m.drop==='P'?0:halfMoveClock+1;if(color==='b')fullMoveNumber++;turn=opp(turn);return prev;
+        }
         const prev = {
           from: m.from, to: m.to, piece: board[m.from],
-          captured: m.ep ? board[rcToSq(sqToR(m.from), sqToC(m.to))] : board[m.to],
+          captured: m.castle ? '' : (m.ep ? board[rcToSq(sqToR(m.from), sqToC(m.to))] : board[m.to]),
           castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber,
           ep: !!m.ep, castle: m.castle || null, promo: m.promo || null,
-          prevLastMove: lastMove ? { ...lastMove } : null
+          rookFrom:m.rookFrom, rookTo:m.rookTo, exploded:[], prevPromoted, prevLastMove: lastMove ? { ...lastMove } : null
         };
         const p = board[m.from];
         const color = p[0];
+        if(gameVariant==='crazyhouse'){
+          const capSq=m.ep?rcToSq(sqToR(m.from),sqToC(m.to)):m.to;
+          if(prev.captured){const capturedType=promoted.has(capSq)?'P':prev.captured[1];if(capturedType!=='K')pockets[color][capturedType]++;promoted.delete(capSq);}
+          const wasPromoted=promoted.has(m.from);promoted.delete(m.from);
+          if(m.promo||wasPromoted)promoted.add(m.to);
+          if(m.castle){promoted.delete(m.to);promoted.delete(m.rookTo);}
+        }
         board[m.from] = '';
         if (m.ep) board[rcToSq(sqToR(m.from), sqToC(m.to))] = '';
         board[m.to] = m.promo ? (color + m.promo) : p;
-        if (m.castle === 'K') { const r = sqToR(m.from); board[rcToSq(r, 5)] = color + 'R'; board[rcToSq(r, 7)] = ''; }
-        else if (m.castle === 'Q') { const r = sqToR(m.from); board[rcToSq(r, 3)] = color + 'R'; board[rcToSq(r, 0)] = ''; }
+        if (m.castle) { board[m.from]=''; board[m.rookFrom]=''; board[m.to]=color+'K'; board[m.rookTo]=color+'R'; }
+        if(gameVariant==='atomic' && prev.captured) {
+          for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++) {
+            const r=sqToR(m.to)+dr,c=sqToC(m.to)+dc;
+            if(r<0||r>7||c<0||c>7)continue;
+            const sq=rcToSq(r,c),piece=board[sq];
+            if(piece&&(sq===m.to||piece[1]!=='P')) { prev.exploded.push({sq,piece}); board[sq]=''; }
+          }
+        }
         if (p === 'wK') { castling.wK = false; castling.wQ = false; }
         if (p === 'bK') { castling.bK = false; castling.bQ = false; }
-        if (m.from === 63 || m.to === 63) castling.wK = false;
-        if (m.from === 56 || m.to === 56) castling.wQ = false;
-        if (m.from === 7 || m.to === 7) castling.bK = false;
-        if (m.from === 0 || m.to === 0) castling.bQ = false;
+        for (const c of ['w','b']) for (const side of ['K','Q']) { const rf=castleLayout(c,side).rookFrom; if(m.from===rf||m.to===rf||prev.exploded.some(x=>x.sq===rf||x.piece===c+'K')) castling[c+side]=false; }
         epSquare = m.epPush !== undefined ? m.epPush : -1;
         halfMoveClock = (p[1] === 'P' || prev.captured) ? 0 : halfMoveClock + 1;
         if (color === 'b') fullMoveNumber++;
@@ -4787,11 +4880,14 @@
       function undoMoveRaw(prev) {
         turn = opp(turn);
         const color = prev.piece[0];
-        board[prev.from] = prev.piece;
+        if(prev.drop){board[prev.to]='';pockets[color][prev.drop]++;promoted=prev.prevPromoted;castling=prev.castling;epSquare=prev.epSquare;halfMoveClock=prev.halfMoveClock;fullMoveNumber=prev.fullMoveNumber;lastMove=prev.prevLastMove;return;}
+        if(gameVariant==='crazyhouse'&&prev.captured){const capSq=prev.ep?rcToSq(sqToR(prev.from),sqToC(prev.to)):prev.to;const t=prev.prevPromoted.has(capSq)?'P':prev.captured[1];if(t!=='K')pockets[color][t]--;}
+        promoted=prev.prevPromoted||new Set();
+        if(prev.castle) { board[prev.to]=''; board[prev.rookTo]=''; board[prev.from]=prev.piece; board[prev.rookFrom]=color+'R'; }
+        else { board[prev.from] = prev.piece;
         if (prev.ep) { board[prev.to] = ''; board[rcToSq(sqToR(prev.from), sqToC(prev.to))] = prev.captured; }
-        else board[prev.to] = prev.captured;
-        if (prev.castle === 'K') { const r = sqToR(prev.from); board[rcToSq(r, 7)] = color + 'R'; board[rcToSq(r, 5)] = ''; }
-        else if (prev.castle === 'Q') { const r = sqToR(prev.from); board[rcToSq(r, 0)] = color + 'R'; board[rcToSq(r, 3)] = ''; }
+        else board[prev.to] = prev.captured; }
+        if(prev.exploded) for(const x of prev.exploded) if(x.sq!==prev.to) board[x.sq]=x.piece;
         castling = prev.castling; epSquare = prev.epSquare;
         halfMoveClock = prev.halfMoveClock; fullMoveNumber = prev.fullMoveNumber;
         lastMove = prev.prevLastMove;
@@ -4799,16 +4895,24 @@
 
       function genLegalMoves(color = turn) {
         const pseudo = genPseudoMoves(color);
+        if (gameVariant === 'fogofwar') return pseudo;
+        if (gameVariant === 'giveaway') {
+          const captures = pseudo.filter(m => board[m.to] || m.ep);
+          return captures.length ? captures : pseudo;
+        }
         const legal = [];
+        if(gameVariant==='atomic' && findKing(color)<0) return legal;
         for (const m of pseudo) {
           const prev = applyMoveRaw(m);
-          if (!inCheck(color)) legal.push(m);
+          if (gameVariant==='atomic' ? findKing(color)>=0 && (findKing(opp(color))<0 || !inCheck(color)) : !inCheck(color)) legal.push(m);
           undoMoveRaw(prev);
         }
         return legal;
       }
 
       function computeSAN(m, legalMoves) {
+        if(gameVariant==='fogofwar'){if(m.castle)return m.castle==='K'?'O-O':'O-O-O';const p=board[m.from];return (p[1]==='P'?'':p[1])+((board[m.to]||m.ep)?'x':'')+sqName(m.to)+(m.promo?'='+m.promo:'');}
+        if(m.drop){const prev=applyMoveRaw(m);const chk=inCheck(turn),mate=chk&&genLegalMoves(turn).length===0;undoMoveRaw(prev);return m.drop+'@'+sqName(m.to)+(mate?'#':chk?'+':'');}
         if (m.castle === 'K' || m.castle === 'Q') {
           const prev = applyMoveRaw(m);
           const chk = inCheck(turn);
@@ -4821,7 +4925,7 @@
         let san = '';
         if (type !== 'P') {
           san += type;
-          const others = legalMoves.filter(o => o.from !== m.from && o.to === m.to && board[o.from] === p);
+          const others = legalMoves.filter(o => !o.drop && o.from !== m.from && o.to === m.to && board[o.from] === p);
           if (others.length > 0) {
             const sameFile = others.some(o => sqToC(o.from) === sqToC(m.from));
             const sameRank = others.some(o => sqToR(o.from) === sqToR(m.from));
@@ -4842,8 +4946,11 @@
       }
 
       function isInsufficientMaterial() {
+        if (gameVariant === 'giveaway') return false;
         const pieces = [];
         for (let i = 0; i < 64; i++) if (board[i] && board[i][1] !== 'K') pieces.push({ p: board[i], sq: i });
+        if(gameVariant==='atomic') return pieces.length===0;
+        if(gameVariant==='crazyhouse') return pieces.length===0 && ['w','b'].every(c=>pocketTypes.every(t=>!pockets[c][t]));
         if (pieces.length === 0) return true;
         if (pieces.length === 1 && (pieces[0].p[1] === 'N' || pieces[0].p[1] === 'B')) return true;
         if (pieces.length === 2 && pieces[0].p[1] === 'B' && pieces[1].p[1] === 'B' && pieces[0].p[0] !== pieces[1].p[0]) {
@@ -4858,8 +4965,10 @@
         const san = computeSAN(m, legal);
         const reviewBefore = boardToFEN();
         const snap = applyMoveRaw(m);
+        selectedDrop=null;
         snap.san = san;
         lastMove = { from: m.from, to: m.to };
+        if(gameVariant==='fogofwar')fogHandoff=true;
         history.push(snap);
         recordBackgroundMove(history.length - 1, reviewBefore, boardToFEN());
         const key = posKey();
@@ -4876,10 +4985,14 @@
         }
 
         const oppLegal = genLegalMoves(turn);
-        const oppCheck = inCheck(turn);
+        const oppCheck = gameVariant==='fogofwar'?false:inCheck(turn);
 
         const variantResult = variantWinReason(opp(turn), oppCheck);
-        if (variantResult) {
+        if (gameVariant === 'giveaway' && (giveawayPieceCount(turn) === 0 || oppLegal.length === 0)) {
+          gameOver = true; gameWinnerColor = turn;
+          gameResultText = `${getPlayerDisplayName(turn)} wins by ${giveawayPieceCount(turn) === 0 ? 'losing all pieces' : 'having no legal moves'}!`;
+          if (!silent) playSound('gameover');
+        } else if (variantResult) {
           gameOver = true; gameWinnerColor = opp(turn); gameResultText = variantResult;
           if (!silent) playSound('gameover');
         } else if (oppLegal.length === 0) {
@@ -4892,7 +5005,7 @@
             gameResultText = 'Stalemate! Draw.';
           }
           if (!silent) playSound('gameover');
-        } else if (halfMoveClock >= 150) {
+        } else if (gameVariant !== 'crazyhouse' && halfMoveClock >= 150) {
           gameOver = true; gameWinnerColor = 'd'; gameResultText = 'Draw by 75-move rule.';
           if (!silent) playSound('gameover');
         } else if (posCounts[key] >= 5) {
@@ -4909,7 +5022,7 @@
         }
 
         if (gameOver) { clearPremoves(); selectedSq = -1; legalTargets = []; if (dragState) cleanupDrag(); }
-        const skipAnim = opts.silent || opts.skipRender ||
+        const skipAnim = gameVariant==='fogofwar' || opts.silent || opts.skipRender || m.drop || (m.castle && gameVariant==='chess960') || (gameVariant==='atomic' && snap.captured) ||
           (lastDropMove && lastDropMove.from === m.from && lastDropMove.to === m.to) ||
           (mode === 'local' && document.getElementById('localAutoFlip')?.checked);
         lastDropMove = null;
@@ -4917,13 +5030,7 @@
         if (!opts.skipRender) {
           if (!skipAnim) {
             queueSlideAnim(snap.piece, m.from, m.to, snap.captured, snap.ep ? rcToSq(sqToR(m.from), sqToC(m.to)) : m.to);
-            if (snap.castle === 'K') {
-              const r = sqToR(m.from);
-              queueSlideAnim(snap.piece[0] + 'R', rcToSq(r, 7), rcToSq(r, 5));
-            } else if (snap.castle === 'Q') {
-              const r = sqToR(m.from);
-              queueSlideAnim(snap.piece[0] + 'R', rcToSq(r, 0), rcToSq(r, 3));
-            }
+            if (snap.castle && snap.rookFrom!==snap.rookTo) queueSlideAnim(snap.piece[0]+'R',snap.rookFrom,snap.rookTo);
           }
           renderAll();
           if (!skipAnim) runQueuedSlideAnims();
@@ -4953,7 +5060,7 @@
           }
         } else if (mode === 'local' && !gameOver && !opts.skipRender) {
           const autoFlipEl = document.getElementById('localAutoFlip');
-          if (autoFlipEl && autoFlipEl.checked) {
+          if (autoFlipEl && autoFlipEl.checked && gameVariant!=='fogofwar') {
             flipped = turn === 'b';
             boardWrap.classList.remove('flipping');
             void boardWrap.offsetWidth;
@@ -5687,7 +5794,7 @@
           }
           return true;
         } finally {
-          board = saved.board; turn = saved.turn; castling = saved.castling;
+          pockets=saved.pockets;promoted=saved.promoted;board = saved.board; turn = saved.turn; castling = saved.castling;
           epSquare = saved.epSquare; halfMoveClock = saved.halfMoveClock;
           fullMoveNumber = saved.fullMoveNumber; lastMove = saved.lastMove;
         }
@@ -7611,8 +7718,25 @@
       }
 
       function renderBoard() {
+        if(fogActive()&&!fogHandoff)flipped=turn==='b';
+        const fogMask=fogActive()?fogVisible(turn):null;
+        let fogCover=document.getElementById('fogHandoffCover');
+        if(!fogCover){fogCover=document.createElement('div');fogCover.id='fogHandoffCover';fogCover.style.cssText='position:absolute;inset:0;z-index:90;background:#202733;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center';boardWrap.style.position='relative';boardWrap.append(fogCover);}
+        fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
+        if(fogActive()&&fogHandoff){let msg=fogCover.querySelector('strong');if(!msg){msg=document.createElement('strong');const btn=document.createElement('button');btn.type='button';btn.textContent='Reveal my position';btn.style.cssText='padding:12px 20px;font-size:16px';btn.onclick=()=>{fogHandoff=false;flipped=turn==='b';selectedSq=-1;legalTargets=[];renderAll();};fogCover.append(msg,btn);}msg.textContent=(turn==='w'?'White':'Black')+' to move — pass the device';}
+        let pocketUI=document.getElementById('crazyhousePockets');
+        if(!pocketUI){pocketUI=document.createElement('div');pocketUI.id='crazyhousePockets';boardWrap.parentNode.parentNode.insertBefore(pocketUI,boardWrap.parentNode);}
+        pocketUI.hidden=gameVariant!=='crazyhouse'||reviewActive||analysisMode;
+        pocketUI.style.display=pocketUI.hidden?'none':'flex';
+        pocketUI.replaceChildren();
+        if(!pocketUI.hidden)for(const color of ['w','b']){
+          const group=document.createElement('div');group.style.cssText='display:flex;gap:3px;align-items:center';
+          const label=document.createElement('span');label.textContent=color==='w'?'White:':'Black:';group.append(label);
+          for(const t of pocketTypes){const btn=document.createElement('button');btn.type='button';btn.textContent=t+' ×'+pockets[color][t];btn.title='Drop '+t;btn.disabled=color!==turn||!pockets[color][t]||!canUserMove();btn.setAttribute('aria-pressed',String(selectedDrop===t&&color===turn));btn.onclick=()=>{selectedDrop=selectedDrop===t?null:t;selectedSq=-1;legalTargets=selectedDrop?genLegalMoves(turn).filter(m=>m.drop===selectedDrop):[];renderBoard();};group.append(btn);}pocketUI.append(group);
+        }
         boardEl.innerHTML = '';
         const dispBoard = getDisplayedBoard().slice();
+        if(fogMask)for(let sq=0;sq<64;sq++)if(!fogMask.has(sq))dispBoard[sq]='';
         if (!reviewActive && queuedPremove.length) {
           const projected = getPremoveBoard();
           for (let sq = 0; sq < 64; sq++) {
@@ -7624,16 +7748,16 @@
           ? reviewData[reviewIndex].lastMove
           : (reviewActive && reviewIndex === -1 ? null : lastMove);
         const revItem = (!analysisMode && reviewActive && reviewIndex >= 0 && reviewData[reviewIndex] && reviewMoveVisible(reviewIndex)) ? reviewData[reviewIndex] : null;
-        const checkSq = analysisMode ? analysisWith(()=>inCheck(turn)?findKing(turn):-1) : (!reviewActive && inCheck(turn) ? findKing(turn) : -1);
+        const checkSq = fogActive()?-1:analysisMode ? analysisWith(()=>inCheck(turn)?findKing(turn):-1) : (!reviewActive && inCheck(turn) ? findKing(turn) : -1);
         const targetsMap = new Map();
-        for (const m of (reviewActive ? analysisTargets : legalTargets)) if (!targetsMap.has(m.to)) targetsMap.set(m.to, m);
+        for (const m of (reviewActive ? analysisTargets : legalTargets)) { const t=targetSquare(m); if (!targetsMap.has(t)) targetsMap.set(t,m); }
 
         for (const { sq, r, c, vr, vc } of getDisplayedSquares()) {
           const div = document.createElement('div');
           div.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
           div.dataset.sq = String(sq);
           if (gameVariant === 'kingofthehill' && hillSquares.has(sq)) div.style.boxShadow = 'inset 0 0 0 3px #e6b800';
-          if (dispLast && (sq === dispLast.from || sq === dispLast.to)) div.classList.add('last-move');
+          if (!fogActive() && dispLast && (sq === dispLast.from || sq === dispLast.to)) div.classList.add('last-move');
           if (revItem && sq === revItem.lastMove.to) {
             div.classList.add('review-badge-sq');
             div.dataset.badge = revItem.badge;
@@ -7642,6 +7766,7 @@
           if (!reviewActive && queuedPremove.some(pm => sq === pm.from || sq === pm.to)) div.classList.add('premove');
           if (sq === (reviewActive ? analysisSelected : selectedSq)) div.classList.add('selected');
           if (sq === checkSq) div.classList.add('in-check');
+          if(fogMask&&!fogMask.has(sq)){div.style.background='#414751';div.style.backgroundImage='none';}
           if (!reviewActive && dragState && dragState.from === sq) div.classList.add('dragging');
           if (!reviewActive && (activeAnims.some(a => a.to === sq) || pendingSlideQueue.some(a => a.toSq === sq))) div.classList.add('anim-hidden');
 
@@ -7661,7 +7786,7 @@
             pd.className = 'piece'; pd.innerHTML = PIECE_SVGS[p];
             div.appendChild(pd);
           }
-          if (targetsMap.has(sq)) {
+          if (targetsMap.has(sq) && !fogActive()) {
             const m = targetsMap.get(sq);
             const h = document.createElement('div');
             if (m.premove) {
@@ -7697,7 +7822,7 @@
       function renderPlayerBars() {
         const topColor = flipped ? 'w' : 'b';
         const bottomColor = flipped ? 'b' : 'w';
-        const cap = computeCaptured();
+        const cap = fogActive()?{capturedByW:[],capturedByB:[],diff:0}:computeCaptured();
         const levelNames = { 1: '~800 Elo', 4: '~1200 Elo', 8: '~1600 Elo', 12: '~2000 Elo', 16: '~2400 Elo', 20: '~2800+ Elo' };
         const myName = document.getElementById('playerNameInput').value.trim() || 'Player';
 
@@ -7766,7 +7891,7 @@
           txt.textContent = `Waiting for opponent in ${roomCode}...`;
         } else if (aiThinking) {
           txt.textContent = 'Gemini is thinking...';
-        } else if (inCheck(turn)) {
+        } else if (!fogActive() && inCheck(turn)) {
           banner.classList.add('check');
           txt.textContent = turn === userColor ? 'Check! Your turn' : `Check! ${getPlayerDisplayName(turn)} to move`;
         } else {
@@ -7791,7 +7916,7 @@
         }
         if (mode === 'local' && localGameActive && !gameOver && gameVariant !== 'standard') {
           const counts = checkCounts();
-          txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : ' · King of the Hill: reach d4, d5, e4 or e5';
+          txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : gameVariant === 'giveaway' ? ` · Pieces: White ${giveawayPieceCount('w')}, Black ${giveawayPieceCount('b')} · Captures are mandatory` : gameVariant === 'kingofthehill' ? ' · King of the Hill: reach d4, d5, e4 or e5' : gameVariant === 'crazyhouse' ? ' · Crazyhouse: select a pocket piece, then an empty square' : '';
         }
         const evalSide = document.getElementById('evalSide');
         const reviewPanel = document.getElementById('reviewPanel');
@@ -7896,6 +8021,7 @@
 
       function renderMoves() {
         const box = document.getElementById('movesBox');
+        if(fogActive()){box.textContent='Move notation hidden until the game ends.';return;}
         if (history.length === 0) {
           box.innerHTML = '<div class="moves-empty">Make a move on the board to start.</div>';
           return;
@@ -7938,7 +8064,7 @@
         title.textContent = reviewActive || gameOver ? (variantGame ? 'Game Over' : 'Game Review') : mode === 'ai' ? 'Play a Bot' : mode === 'online' ? 'Online Game' : 'Two Players';
         opponent.textContent = document.getElementById('topName').textContent || 'Opponent';
         message.textContent = gameOver ? (gameResultText || (variantGame ? 'Game finished.' : 'Review your game and find key moments.')) : history.length ? 'Find the best move in this position.' : 'Make your move and control the center.';
-        const line = history.map(m => m.san.replace(/[+#?!]+$/g, '')).join(' ');
+        const line = fogActive()?'':history.map(m => m.san.replace(/[+#?!]+$/g, '')).join(' ');
         const openings = { 'e4': 'King’s Pawn Opening', 'e4 e5': 'Open Game', 'e4 e6': 'French Defense', 'e4 c5': 'Sicilian Defense', 'e4 c6': 'Caro–Kann Defense', 'e4 e5 Nf3': 'King’s Knight Opening', 'e4 e5 Nf3 Nc6 Bb5': 'Ruy López', 'e4 e5 Nf3 Nc6 Bc4': 'Italian Game', 'd4': 'Queen’s Pawn Opening', 'd4 d5': 'Closed Game', 'd4 d5 c4': 'Queen’s Gambit', 'd4 Nf6': 'Indian Defense', 'c4': 'English Opening', 'Nf3': 'Réti Opening' };
         let label = 'Starting position';
         for (const [seq, name] of Object.entries(openings)) if (line === seq || line.startsWith(seq + ' ')) label = name;
@@ -8005,7 +8131,7 @@
         const undoBtnEl = document.getElementById('undoBtn');
         const pgnBtnEl = document.getElementById('pgnBtn');
         const showUndo = matchStarted && !gameOver && isPlayerInMatch;
-        const showPgn = matchStarted;
+        const showPgn = matchStarted && (gameVariant !== 'fogofwar' || gameOver);
         undoBtnEl.classList.toggle('hidden', !showUndo);
         pgnBtnEl.classList.toggle('hidden', !showPgn);
 
@@ -8192,7 +8318,7 @@
           renderStatus();
           return true;
         }
-        const candidates = genLegalMoves(turn).filter(m => m.from === from && m.to === to);
+        const candidates = genLegalMoves(turn).filter(m => m.from === from && targetSquare(m) === to);
         if (candidates.length === 0) return false;
         if (candidates.length > 1 && candidates[0].promo) {
           openPromoModal(candidates);
@@ -8206,7 +8332,7 @@
         pendingPromo = candidates;
         const grid = document.getElementById('promoGrid');
         grid.innerHTML = '';
-        for (const type of ['Q', 'R', 'B', 'N']) {
+        for (const type of [...new Set(candidates.map(m => m.promo))]) {
           const btn = document.createElement('button');
           btn.className = 'promo-btn';
           btn.innerHTML = PIECE_SVGS[turn + type];
@@ -8343,6 +8469,7 @@
       }
 
       function renderAnnotations() {
+        if(fogActive()){const layer=document.getElementById('arrowLayer');if(layer)layer.innerHTML='';return;}
         const svg = document.getElementById('arrowLayer');
         if (!svg) return;
         let out = '';
@@ -8399,6 +8526,7 @@
 
       let reviewPointer=null;
       boardWrap.addEventListener('pointerdown', e => {
+        if (e.target instanceof Element && e.target.closest('#fogHandoffCover')) return;
         if (e.button === 2) {
           const sq = clientToSq(e.clientX, e.clientY);
           if (sq !== -1) {
@@ -8420,7 +8548,8 @@
         if (!canUserMove() && !isPremoveMode) return;
         const sq = getSqFromPoint(e.clientX, e.clientY);
         if (sq === -1) return;
-        if (selectedSq !== -1 && legalTargets.some(m => m.to === sq)) {
+        if(selectedDrop){const m=legalTargets.find(m=>m.drop===selectedDrop&&m.to===sq);selectedDrop=null;if(m)commitMove(m);else{legalTargets=[];renderBoard();}return;}
+        if (selectedSq !== -1 && legalTargets.some(m => targetSquare(m) === sq)) {
           tryMove(selectedSq, sq);
           return;
         }
@@ -8614,7 +8743,7 @@
         const item = {
           id, ts: old?.ts || Date.now(), mode, white: getPlayerDisplayName('w'), black: getPlayerDisplayName('b'),
           result: gameResultText, winner: gameWinnerColor, variant: gameVariant, time: activeTimeControl,
-          moves: history.map(h => ({ from: h.from, to: h.to, promo: h.promo || null, san: h.san })),
+          moves: history.map(h => ({ from: h.from, to: h.to, promo: h.promo || null, castle:h.castle||null, drop:h.drop||null, san: h.san })), chess960Index:gameVariant==='chess960'?chess960Index:null,
           review: deep ? compactArchiveReview() : (old?.review || null)
         };
         const before = readArchive();
@@ -8655,15 +8784,18 @@
       }
       // Build archived review in a temporary engine state; never replace the live game.
       function openArchivedGame(g) {
-        const saved = { board: [...board], turn, castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber, lastMove, history, reviewData, reviewSummary };
+        const saved = { pockets:{w:{...pockets.w},b:{...pockets.b}},promoted:new Set(promoted), board: [...board], turn, castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber, lastMove, history, reviewData, reviewSummary, gameVariant, chess960Index };
         try {
-          board = new Array(64).fill('');
-          const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+          board = new Array(64).fill('');pockets=emptyPockets();promoted=new Set();
+          gameVariant = Object.hasOwn(variantNames, g.variant) ? g.variant : 'standard';
+          chess960Index = gameVariant==='chess960' ? g.chess960Index : null;
+          const back = initialBackRank(gameVariant,chess960Index);
           for (let c = 0; c < 8; c++) { board[c] = 'b' + back[c]; board[8 + c] = 'bP'; board[48 + c] = 'wP'; board[56 + c] = 'w' + back[c]; }
-          turn = 'w'; castling = { wK: true, wQ: true, bK: true, bQ: true }; epSquare = -1; halfMoveClock = 0; fullMoveNumber = 1; lastMove = null; history = [];
+          const canCastle = gameVariant !== 'giveaway';
+          turn = 'w'; castling = { wK: canCastle, wQ: canCastle, bK: canCastle, bQ: canCastle }; epSquare = -1; halfMoveClock = 0; fullMoveNumber = 1; lastMove = null; history = [];
           const boards = [], last = [];
           for (const h of g.moves) {
-            const m = genLegalMoves(turn).find(x => x.from === h.from && x.to === h.to && (x.promo || null) === (h.promo || null));
+            const m = genLegalMoves(turn).find(x => moveMatches(x,h));
             if (!m) throw Error('Saved move is no longer legal');
             const snap = applyMoveRaw(m); snap.san = h.san; history.push(snap);
             lastMove = { from: m.from, to: m.to }; boards.push([...board]); last.push(lastMove);
@@ -8682,7 +8814,7 @@
         finally {
           board = saved.board; turn = saved.turn; castling = saved.castling; epSquare = saved.epSquare;
           halfMoveClock = saved.halfMoveClock; fullMoveNumber = saved.fullMoveNumber; lastMove = saved.lastMove;
-          history = saved.history; reviewData = saved.reviewData; reviewSummary = saved.reviewSummary;
+          history = saved.history; reviewData = saved.reviewData; reviewSummary = saved.reviewSummary; gameVariant = saved.gameVariant; chess960Index=saved.chess960Index;
         }
         document.getElementById('archiveTitle').textContent = `${g.white} vs ${g.black}`;
         document.getElementById('archiveOverlay').classList.add('open');
@@ -8691,7 +8823,7 @@
       function renderArchiveBoard() {
         if (!archiveViewing) return;
         const { game: g, items, summary } = archiveViewing, i = archivePly;
-        const start = ['bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR', ...Array(8).fill('bP'), ...Array(32).fill(''), ...Array(8).fill('wP'), 'wR', 'wN', 'wB', 'wQ', 'wK', 'wB', 'wN', 'wR'];
+        const rank=initialBackRank(g.variant,g.chess960Index); const start=[...rank.map(p=>'b'+p),...Array(8).fill('bP'),...Array(32).fill(''),...Array(8).fill('wP'),...rank.map(p=>'w'+p)];
         const b = i < 0 ? start : items[i].boardSnap;
         const lm = i < 0 ? null : items[i].lastMove;
         const el = document.getElementById('archiveBoard'); el.replaceChildren();
@@ -8721,7 +8853,7 @@
         const result = g.winner === 'w' ? '1-0' : g.winner === 'b' ? '0-1' : '1/2-1/2';
         const esc = x => String(x).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, ' ');
         const moves = g.moves.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + m.san).join(' ');
-        const pgn = `[Event "Saved Chess Game"]\n[Date "${new Date(g.ts).toISOString().slice(0, 10).replace(/-/g, '.')}"]\n[White "${esc(g.white)}"]\n[Black "${esc(g.black)}"]\n[Result "${result}"]\n\n${moves} ${result}`;
+        const pgn = `[Event "Saved Chess Game"]\n[Date "${new Date(g.ts).toISOString().slice(0, 10).replace(/-/g, '.')}"]\n[White "${esc(g.white)}"]\n[Black "${esc(g.black)}"]\n${g.variant&&g.variant!=='standard'?`[Variant "${g.variant==='3check'?'Three-check':variantNames[g.variant]}"]\n`:''}${g.variant==='chess960'?`[SetUp "1"]\n[FEN "${chess960FEN(g.chess960Index)}"]\n`:''}[Result "${result}"]\n\n${moves} ${result}`;
         try { await navigator.clipboard.writeText(pgn); showToast('PGN copied'); } catch { const ta = document.createElement('textarea'); ta.value = pgn; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); showToast(ok ? 'PGN copied' : 'Clipboard unavailable'); }
       };
       document.getElementById('archiveClear').onclick = () => {
@@ -10064,6 +10196,7 @@
           selectedSq = -1; legalTargets = [];
           const autoFlipEl = document.getElementById('localAutoFlip');
           if (autoFlipEl && autoFlipEl.checked) flipped = turn === 'b';
+          saveHumanResume();
           renderAll(); showToast('Move undone');
           return;
         }
@@ -10218,6 +10351,7 @@
       muteBtnEl.addEventListener('click', () => { muted = !muted; muteBtnEl.innerHTML = muted ? ICON_MUTE : ICON_VOL; });
 
       function copyCurrentPgn() {
+        if(fogActive()){showToast('PGN is available after the game');return;}
         if (history.length === 0) { showToast('No moves yet'); return; }
         const wName = getPlayerDisplayName('w').replace(/[\\"]/g, '\\$&');
         const bName = getPlayerDisplayName('b').replace(/[\\"]/g, '\\$&');
@@ -10228,7 +10362,7 @@
           if (history[i + 1]) mStr += ` ${history[i + 1].san}`;
           mStr += ' ';
         }
-        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : 'King of the Hill'}"]\n` : ''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
+        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : variantNames[gameVariant]}"]\n` : ''}${gameVariant==='chess960'?`[FEN "${chess960FEN(chess960Index)}"]\n[SetUp "1"]\n`:''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
       }
 
       document.getElementById('pgnBtn').addEventListener('click', copyCurrentPgn);
@@ -10589,10 +10723,11 @@
           if (fbConfig) joinOnlineRoom(humanResume.room, true);
         } else if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
           document.getElementById('localVariantSelect').value = Object.hasOwn(variantNames, humanResume.variant) ? humanResume.variant : 'standard';
+          resume960Index = humanResume.variant==='chess960' ? humanResume.chess960Index : null;
           mode = 'local'; doSwitchMode('local');
           localGameActive = true;
           for (const rm of humanResume.moves) {
-            const m = genLegalMoves(turn).find(x => x.from === rm.from && x.to === rm.to && (x.promo || null) === (rm.promo || null));
+            const m = genLegalMoves(turn).find(x => moveMatches(x,rm));
             if (!m) { clearHumanResume(); break; }
             commitMove(m, {fromRemote:true,silent:true,skipRender:true,skipModal:true});
           }
