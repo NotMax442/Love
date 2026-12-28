@@ -6715,19 +6715,19 @@
         const syncRoomChildren = () => {
           if (roomRootRef !== subscriptionRoot || !stateReady) return;
           const data = currentState ? { ...currentState, spectatorSlots: currentSpectators } : null;
-          if (data) {
-            if (!movesReady) return;
-            const entries = roomMovesForState(data);
-            // State and moves can arrive in either order; never replay a partial chain.
-            if (entries.length !== (data.ply || 0)) return;
-            data.moves = Object.fromEntries(entries.map(e => [e.key, e.val]));
-          }
           if (!data || data.status === 'closed') {
             const abandoned = false;
             detachRoom(true, !!data).catch(error => console.warn('Room cleanup failed', error));
             showToast('Room closed or not found');
             renderAll();
             return;
+          }
+          if (data) {
+            if (!movesReady) return;
+            const entries = roomMovesForState(data);
+            // State and moves can arrive in either order; never replay a partial chain.
+            if (entries.length !== (data.ply || 0)) return;
+            data.moves = Object.fromEntries(entries.map(e => [e.key, e.val]));
           }
           // Only attempt room-wide cleanup when a stale lease is actually visible.
           const now = firebaseNow();
@@ -6966,15 +6966,27 @@
             tryExecuteQueuedPremove();
           }
         };
+        let listenerFailed = false;
+        const handleRoomReadError = error => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
+          listenerFailed = true;
+          console.warn('Room listener failed', error);
+          detachRoom(true, false).catch(cleanupError => console.warn('Room cleanup failed', cleanupError));
+          showToast('Unable to read online room. Please try joining again.');
+          renderAll();
+        };
         subscriptionRoot.child('state').on('value', snap => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
           currentState = snap.val(); stateReady = true; syncRoomChildren();
-        });
+        }, handleRoomReadError);
         subscriptionRoot.child('moves').on('value', snap => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
           firebaseMoveRecords = snap.val() || {}; movesReady = true; syncRoomChildren();
-        });
+        }, handleRoomReadError);
         subscriptionRoot.child('spectators').on('value', snap => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
           currentSpectators = snap.val() || {}; syncRoomChildren();
-        });
+        }, handleRoomReadError);
       }
 
       function countActiveFirebaseRooms() {
