@@ -7114,11 +7114,16 @@
         return arr.length ? Math.round(10 * arr.reduce((a, b) => a + b, 0) / arr.length) / 10 : null;
       }
 
-      function classifyMove(lossCp) {
-        if (lossCp <= 12) return { tag: 'best', label: 'Excellent', badge: '★', color: '#81b64c' };
-        if (lossCp <= 55) return { tag: 'good', label: 'Good', badge: '✓', color: '#a7d17b' };
-        if (lossCp <= 140) return { tag: 'inacc', label: 'Inaccuracy', badge: '?!', color: '#f6d365' };
-        if (lossCp <= 290) return { tag: 'mistake', label: 'Mistake', badge: '?', color: '#f59e0b' };
+      function classifyMove(lossCp, before, after, mover, isBest = false) {
+        if (isBest) return { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
+        // A centipawn loss matters less when the position is already decisively won or lost.
+        // Keep the old CP thresholds for the lightweight preview.
+        const loss = before == null || after == null ? lossCp :
+          Math.max(0, winChance((mover === 'w' ? 1 : -1) * before) - winChance((mover === 'w' ? 1 : -1) * after));
+        if (loss <= (before == null ? 12 : 2)) return { tag: 'excellent', label: 'Excellent', badge: '✓', color: '#81b64c' };
+        if (loss <= (before == null ? 55 : 5)) return { tag: 'good', label: 'Good', badge: '✓', color: '#a7d17b' };
+        if (loss <= (before == null ? 140 : 10)) return { tag: 'inacc', label: 'Inaccuracy', badge: '?!', color: '#f6d365' };
+        if (loss <= (before == null ? 290 : 20)) return { tag: 'mistake', label: 'Mistake', badge: '?', color: '#f59e0b' };
         return { tag: 'blunder', label: 'Blunder', badge: '??', color: '#eb6150' };
       }
 
@@ -7150,7 +7155,7 @@
 
         const results = [];
         const losses = { w: [], b: [] };
-        const counts = { book: 0, best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
+        const counts = { book: 0, best: 0, excellent: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
 
         const quickEval = () => {
           const mvs = genLegalMoves(turn);
@@ -7182,7 +7187,7 @@
 
             const bestSan = bestMove ? computeSAN(bestMove, legal) : h.san;
             const loss = Math.max(0, isMax ? (bestScore - playedScore) : (playedScore - bestScore));
-            const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss);
+            const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss, null, null, mover, !!bestMove && bestMove.from === h.from && bestMove.to === h.to && (bestMove.promo || null) === (h.promo || null));
             if (cls.tag && cls.tag !== 'book') losses[mover].push(loss);
             if (cls.tag) counts[cls.tag]++;
 
@@ -7434,6 +7439,18 @@
           // Compare the engine's best move and the played move from the SAME root.
           // searchmoves restricts the root to the actual move, avoiding child/root depth mismatch.
           const refinedPairs = new Map();
+          // A cloud/cache hit can be deeper than the forced local search. Never compare
+          // scores from unequal depths: rerun both roots locally at the requested depth.
+          async function compareAtDepth(fen, played, depth) {
+            let best = await reviewQuery(fen, depth, 2);
+            let forced = best.bestUci === played ? best : await reviewQuery(fen, depth, 2, played);
+            if (best.completedDepth !== forced.completedDepth) {
+              best = await sfQuery(fen, { skill: 20, depth, timeoutMs: 180000 });
+              forced = best.bestUci === played ? best : await sfQuery(fen, { skill: 20, depth, searchMove: played, timeoutMs: 180000 });
+              if (best.completedDepth !== forced.completedDepth) throw new Error('Unequal engine depths');
+            }
+            return [best, forced];
+          }
           let compared = 0;
           const pairs = await Promise.all(history.map(async (h, i) => {
             checkRun();
@@ -7447,13 +7464,11 @@
             }
             const preliminaryLoss = Math.max(0, sign * (root.score - evals[i + 1].score));
             const depth = preliminaryLoss >= 100 || root.mate !== null || evals[i + 1].mate !== null ? criticalDepth : refinementDepth;
-            let best = await reviewQuery(fens[i], depth, 2);
-            let forced = best.bestUci === played ? best : await reviewQuery(fens[i], depth, 2, played);
+            let [best, forced] = await compareAtDepth(fens[i], played, depth);
             // A shallow scan can miss a serious error. Recheck newly discovered large losses.
             const confirmedLoss = Math.max(0, sign * (best.score - forced.score));
             if (depth < criticalDepth && (confirmedLoss >= 100 || best.mate !== null || forced.mate !== null)) {
-              best = await reviewQuery(fens[i], criticalDepth, 2);
-              forced = best.bestUci === played ? best : await reviewQuery(fens[i], criticalDepth, 2, played);
+              [best, forced] = await compareAtDepth(fens[i], played, criticalDepth);
             }
             checkRun();
             refinedMoves++;
@@ -7465,7 +7480,7 @@
           if (evals.length === fens.length && gameOver && history.map(reviewMoveUci).join(' ') === analyzedHistory) {
             const losses = { w: [], b: [] };
             const moveAccuracies = { w: [], b: [] };
-            const counts = { book: 0, best: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
+            const counts = { book: 0, best: 0, excellent: 0, good: 0, inacc: 0, mistake: 0, blunder: 0 };
             for (let i = 0; i < history.length; i++) {
               if (evals[i + 1]) { reviewData[i].evalAfter = evals[i + 1].score; reviewData[i].mateAfter = evals[i + 1].mate; }
               const mover = history[i].piece[0];
@@ -7474,7 +7489,7 @@
               const isMax = mover === 'w';
               const [before, after] = refinedPairs.get(i) || [evals[i], evals[i + 1]];
               const loss = before.bestUci === reviewMoveUci(history[i]) ? 0 : Math.max(0, isMax ? (before.score - after.score) : (after.score - before.score));
-              const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss);
+              const cls = isReviewBookMove(i) ? bookClass() : classifyMove(loss, before.score, after.score, mover, before.bestUci === reviewMoveUci(history[i]));
               if (cls.tag !== 'book') { losses[mover].push(loss); moveAccuracies[mover].push(before.bestUci === reviewMoveUci(history[i]) ? 100 : moveAccuracy(before.score, after.score, mover)); }
               counts[cls.tag]++;
               const bmUci = before.bestUci || '';
@@ -7770,7 +7785,7 @@
               const mover = r.mover || history[i]?.piece?.[0] || (i % 2 === 0 ? 'w' : 'b');
               if (counts[mover]) counts[mover][r.tag] = (counts[mover][r.tag] || 0) + 1;
             });
-            const categories = [['book', '📖 Book'], ['best', '★ Best'], ['good', '✓ Good'], ['inacc', '?! Inaccuracy'], ['mistake', '? Mistake'], ['blunder', '?? Blunder']];
+            const categories = [['book', '📖 Book'], ['best', '★ Best'], ['excellent', '✓ Excellent'], ['good', '✓ Good'], ['inacc', '?! Inaccuracy'], ['mistake', '? Mistake'], ['blunder', '?? Blunder']];
             const stats = document.getElementById('revStats');
             stats.classList.add('review-comparison');
             stats.innerHTML = '<div class="comparison-label comparison-heading">Move quality</div><div class="comparison-count comparison-white comparison-heading">White</div><div class="comparison-count comparison-heading">Black</div>' + categories.map(([tag, label]) => `<div class="comparison-label ${tag}">${label}</div><div class="comparison-count comparison-white">${counts.w[tag] || 0}</div><div class="comparison-count">${counts.b[tag] || 0}</div>`).join('');
