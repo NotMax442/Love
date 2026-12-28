@@ -6482,6 +6482,13 @@
         }, ROOM_CHECK);
         beat();
       }
+      async function deleteFirebaseRoom(ref) {
+        const code = ref.parent.key;
+        await ref.parent.remove();
+        // Best-effort cleanup; a future trusted janitor must handle abandoned clients.
+        try { await fbDb.ref('roomChatsV2/' + code).remove(); }
+        catch (error) { console.warn('Closed room chat cleanup failed', error); }
+      }
       async function expireRoom(ref) {
         const initial = await ref.once('value');
         if (!initial.exists()) return { committed: false, snapshot: initial };
@@ -6492,7 +6499,7 @@
         const expiredClock = state?.timeControl && state.timeControl !== 'none' && state.clock?.running && roomClockAt(state.clock, now)[state.clock.running] <= 0;
         // Do not issue a write transaction for a healthy active room every five seconds.
         if (state?.status === 'active' && !staleState.length && !expiredClock) return { committed: false, snapshot: initial };
-        if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return ref.parent.remove().then(() => ({committed:true,snapshot:initial}));
+        if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return deleteFirebaseRoom(ref).then(() => ({committed:true,snapshot:initial}));
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
           // Firebase can retry with the server value instead of aborting early.
