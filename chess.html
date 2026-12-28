@@ -3164,6 +3164,7 @@
         <button id="closeModalBtn">Review</button>
         <button id="modalNewGameBtn" type="button">New Game</button>
         <button class="primary" id="rematchBtn">Rematch</button>
+        <button class="danger hidden" id="spectatorLeaveBtn" type="button">Leave Room</button>
       </div>
     </div>
   </div>
@@ -4372,6 +4373,7 @@
       }
       let mode = 'ai'; // 'ai' | 'online'
       let userColor = 'w'; // 'w' | 'b' | 's' (spectator in online mode)
+      let spectatorSide = null; // Spectators default to White and may switch their viewing perspective.
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
@@ -4454,7 +4456,9 @@
       let fbAuth = null;
       let authInitialized = false;
       let mySpectatorRef = null;
+      let spectatorSessionId = null;
       let spectatorCount = 0;
+      const MAX_ROOM_SPECTATORS = 5;
       let flipped = false;
       let aiLevel = 8;
       let aiThinking = false;
@@ -4492,7 +4496,7 @@
       let fbDb = null;
       let fbConfig = null;
       let roomCode = null;
-      let roomRef = null, roomRootRef = null, firebaseMoveRecords = {};
+      let roomRef = null, roomRootRef = null, roomChatRef = null, firebaseMoveRecords = {};
       const roomRoot = ref => ref.parent;
       let roomPlayers = { w: null, b: null };
       let appliedOnlineMoveCount = 0;
@@ -4581,7 +4585,7 @@
             p2pConn.send({ type:'chat', key, message }); receiveRoomChat(key, message);
           } else {
             if (!roomRef) throw new Error('Disconnected');
-            await roomRoot(roomRef).child('chat').push(message);
+            await fbDb.ref('roomChatsV2/' + roomCode).push(message);
           }
           if (roomCode === sendingRoom && input.value.trim() === text) input.value = '';
         } catch { if (roomCode === sendingRoom) showToast('Message not sent. Please try again.'); }
@@ -4683,7 +4687,6 @@
       }
       let pendingTakeback = null; // { from, fromName, ts }
       let pendingDraw = null; // { from, fromName, ts }
-      const FIREBASE_GAME_THRESHOLD = 40;
       let onlineTransport = 'firebase'; // 'firebase' | 'peerjs'
       let onlineRoomStatus = 'waiting'; // 'waiting' | 'active' | 'timeout' | 'resigned' | 'draw'
       let roomHostId = null;
@@ -6354,6 +6357,8 @@
       function renderRoomWaitingUI() {
         const activeCard = document.getElementById('activeRoomCard');
         if (!activeCard || !roomCode) return;
+        const flipControl = document.getElementById('flipBtn');
+        if (flipControl) flipControl.disabled = mode === 'online' && userColor === 's' && fogActive();
         const wSlot = roomPlayers.w;
         const bSlot = roomPlayers.b;
         const fillSlot = (color, slot) => {
@@ -6476,6 +6481,15 @@
         }, ROOM_CHECK);
         beat();
       }
+      async function deleteFirebaseRoom(ref) {
+        const code = ref.parent.key;
+        // One atomic write: rules authorize both deletions against the same
+        // post-update snapshot. Never fall back to separate deletes on failure.
+        await fbDb.ref().update({
+          ['roomsV2/' + code]: null,
+          ['roomChatsV2/' + code]: null
+        });
+      }
       async function expireRoom(ref) {
         const initial = await ref.once('value');
         if (!initial.exists()) return { committed: false, snapshot: initial };
@@ -6486,7 +6500,7 @@
         const expiredClock = state?.timeControl && state.timeControl !== 'none' && state.clock?.running && roomClockAt(state.clock, now)[state.clock.running] <= 0;
         // Do not issue a write transaction for a healthy active room every five seconds.
         if (state?.status === 'active' && !staleState.length && !expiredClock) return { committed: false, snapshot: initial };
-        if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return ref.parent.remove().then(() => ({committed:true,snapshot:initial}));
+        if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return deleteFirebaseRoom(ref).then(() => ({committed:true,snapshot:initial}));
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
           // Firebase can retry with the server value instead of aborting early.
@@ -6531,7 +6545,7 @@
         if (role !== 'w' && role !== 'b') return { deleted: false };
         const stateSnap = await ref.once('value');
         const state = stateSnap.val();
-        if (state?.status === 'waiting' && state.players?.[role]?.id === departingId && Object.values(state.players || {}).filter(Boolean).length === 1) { await ref.parent.remove(); return {deleted:true}; }
+        if (state?.status === 'waiting' && state.players?.[role]?.id === departingId && Object.values(state.players || {}).filter(Boolean).length === 1) { await deleteFirebaseRoom(ref); return {deleted:true}; }
         const result = await ref.transaction(current => {
           if (!current) return null;
           if (current.status !== 'waiting' || current.players?.[role]?.id !== departingId) return;
@@ -6549,28 +6563,110 @@
         return { deleted: !result.snapshot.exists() };
       }
 
+      // Blind create-only writes: no pre-admission read of private state or slots.
+      // The server atomically permits only vacant/stale slots in active non-Fog rooms.
+      async function claimSpectatorSlot(root) {
+        const session = root.push().key;
+        const slots = root.child('spectators');
+        const uid = getOnlinePlayerId();
+        for (let i = 0; i < MAX_ROOM_SPECTATORS; i++) {
+          const slot = slots.child(String(i));
+          const sessionRef = slot.child(session);
+          try {
+            await slot.set({ _session: session, [session]: uid });
+          } catch (error) {
+            if (error.code === 'PERMISSION_DENIED' || error.code === 'permission-denied') continue;
+            throw error;
+          }
+          try {
+            await sessionRef.onDisconnect().remove();
+            const latest = (await root.child('state').once('value')).val();
+            if (!latest || latest.status !== 'active' || latest.variant === 'fogofwar') {
+              throw new Error('This game is no longer available for spectating');
+            }
+            mySpectatorRef = sessionRef;
+            spectatorSessionId = session;
+            return latest;
+          } catch (error) {
+            try {
+              await sessionRef.onDisconnect().cancel();
+              await sessionRef.remove();
+            } catch (cleanupError) { console.warn('Spectator cleanup pending', cleanupError); }
+            throw error;
+          }
+        }
+        // A full room, closed/missing room, or disabled variant is deliberately indistinguishable.
+        throw new Error('Room unavailable or spectator capacity reached');
+      }
+
+      async function releaseSpectatorSlot(ref, session) {
+        if (!ref || !session) return;
+        // Keep this exact slot synchronized while the transaction checks ownership.
+        // Detaching the room listener first can otherwise leave an empty local cache.
+        const keepSlotSynced = () => {};
+        ref.on('value', keepSlotSynced);
+        let disconnectCancelled = false;
+        try {
+          await ref.once('value');
+          // Never intentionally reuse the slot while its old disconnect hook is armed.
+          await ref.onDisconnect().cancel();
+          disconnectCancelled = true;
+          const result = await ref.transaction(
+            current => current === getOnlinePlayerId() ? null : undefined,
+            undefined,
+            false
+          );
+          if (!result.committed) {
+            // A disconnect may already have removed this exact session leaf.
+            if ((await ref.once('value')).exists()) {
+              throw new Error('Spectator slot release was not committed');
+            }
+          }
+        } catch (error) {
+          // If cancellation succeeded but release failed, restore disconnect cleanup.
+          // The hook targets only this immutable session path, never a replacement session.
+          if (disconnectCancelled) {
+            try { await ref.onDisconnect().remove(); }
+            catch (restoreError) { console.warn('Spectator disconnect cleanup could not be restored', restoreError); }
+          }
+          throw error;
+        } finally {
+          ref.off('value', keepSlotSynced);
+        }
+      }
+
       function detachRoom(clearSaved = true, cleanPresence = true) {
         resetRoomChat();
         stopRoomHeartbeat();
+        document.getElementById('connDot').className = 'conn-dot warn';
+        document.getElementById('connLabel').textContent = 'Disconnected';
         const departingRef = onlineTransport === 'firebase' ? roomRef : null;
         const departingRole = userColor;
         const departingWasHost = roomHostId === getOnlinePlayerId();
         const departingSpectator = mySpectatorRef;
-        if (departingRef) { try { roomRoot(departingRef).off(); } catch { } }
+        const departingSpectatorSession = spectatorSessionId;
+        if (departingRef) { try { const root = roomRoot(departingRef); ['state', 'moves', 'spectators'].forEach(key => root.child(key).off()); } catch { } }
+        if (roomChatRef) { roomChatRef.off(); roomChatRef = null; }
         let cleanup = Promise.resolve({ deleted: false });
         if (departingSpectator) {
           mySpectatorRef = null;
+          spectatorSessionId = null;
+          cleanup = cleanup.then(() => releaseSpectatorSlot(departingSpectator, departingSpectatorSession));
         }
+        spectatorSide = null;
         if (departingRef && cleanPresence) {
           const departingId = getOnlinePlayerId();
-          cleanup = cleanup.then(() => removeFirebasePresence(departingRef, departingRole, departingWasHost, departingId));
+          cleanup = cleanup.then(async () => {
+            const result = await removeFirebasePresence(departingRef, departingRole, departingWasHost, departingId);
+            return result;
+          });
         }
         stopFirebaseMetadata();
         appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
         spectatorCount = 0;
         if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); }
         if (roomRef) {
-          try { roomRoot(roomRef).off(); } catch { }
+          try { const root = roomRoot(roomRef); ['state', 'moves', 'spectators'].forEach(key => root.child(key).off()); } catch { }
           roomRef = null; roomRootRef = null; firebaseMoveRecords = {};
         }
         if (p2pConn) { try { p2pConn.close(); } catch { } p2pConn = null; }
@@ -6599,6 +6695,8 @@
       function subscribeRoom(code) {
         resetRoomChat();
         roomCode = code;
+        roomChatRef = fbDb.ref('roomChatsV2/' + code);
+        if (userColor !== 's') roomChatRef.on('value', snap => syncRoomChat({ chat: snap.val() || {} }));
         roomRootRef = fbDb.ref('roomsV2/' + code);
         roomRef = roomRootRef.child('state');
         startFirebaseMetadata();
@@ -6609,17 +6707,26 @@
         document.getElementById('connDot').className = 'conn-dot ok';
         document.getElementById('connLabel').textContent = 'Live Room';
 
-        roomRootRef.on('value', snap => {
-          const raw = snap.val();
-          const data = raw ? { ...raw.state, chat: raw.chat || {} } : null;
-          if (raw) firebaseMoveRecords = raw.moves || {};
-          if (data) data.moves = Object.fromEntries(roomMovesForState(data).map(e => [e.key,e.val]));
+        // Child listeners keep room reads within the scoped Firebase rules.
+        const subscriptionRoot = roomRootRef;
+        let stateReady = false, movesReady = false;
+        let currentState = null, currentSpectators = {};
+        const syncRoomChildren = () => {
+          if (roomRootRef !== subscriptionRoot || !stateReady) return;
+          const data = currentState ? { ...currentState, spectatorSlots: currentSpectators } : null;
           if (!data || data.status === 'closed') {
             const abandoned = false;
             detachRoom(true, !!data).catch(error => console.warn('Room cleanup failed', error));
             showToast('Room closed or not found');
             renderAll();
             return;
+          }
+          if (data) {
+            if (!movesReady) return;
+            const entries = roomMovesForState(data);
+            // State and moves can arrive in either order; never replay a partial chain.
+            if (entries.length !== (data.ply || 0)) return;
+            data.moves = Object.fromEntries(entries.map(e => [e.key, e.val]));
           }
           // Only attempt room-wide cleanup when a stale lease is actually visible.
           const now = firebaseNow();
@@ -6630,7 +6737,6 @@
             roomCleanupBusy = true;
             expireRoom(roomRef).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
           }
-          syncRoomChat(data);
           const incomingVariant = data.variant || 'standard';
           if (!onlineVariants.includes(incomingVariant) || (incomingVariant === 'chess960' && (!Number.isInteger(data.chess960Index) || data.chess960Index < 0 || data.chess960Index > 959))) { showToast('Unsupported room variant'); return; }
           const variantChanged = onlineVariant !== incomingVariant;
@@ -6805,8 +6911,13 @@
           }
 
           // Live spectator count
-          const specObj = data.spectators || {};
-          spectatorCount = 0; // Read-only spectators do not publish presence.
+          spectatorCount = Object.keys(data.spectatorSlots || {}).filter(k => /^[0-4]$/.test(k) && typeof data.spectatorSlots[k]?._session === 'string' && data.spectatorSlots[k][data.spectatorSlots[k]._session] !== undefined).length;
+          const specBadge = document.getElementById('spectatorBadge');
+          const specCountEl = document.getElementById('spectatorCount');
+          if (specBadge && specCountEl) {
+            specBadge.classList.toggle('hidden', spectatorCount <= 0);
+            specCountEl.textContent = String(spectatorCount);
+          }
 
           // Remote timeout
           if (data.status === 'abandoned' && !gameOver) {
@@ -6853,21 +6964,28 @@
           if (!wasInitialSync && !gameOver && turn === userColor && queuedPremove.length) {
             tryExecuteQueuedPremove();
           }
-        });
-      }
-
-      function countActiveFirebaseRooms() {
-        return new Promise((resolve, reject) => {
-          if (!fbDb) { reject(new Error('Firebase database unavailable')); return; }
-          const cutoff = Date.now() - 2 * 3600 * 1000;
-          const timer = setTimeout(() => reject(new Error('Room capacity check timed out')), 2500);
-          fbDb.ref('roomsV2').orderByChild('state/status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
-            .then(snap => {
-              clearTimeout(timer);
-              resolve(snap.numChildren());
-            })
-            .catch(error => { clearTimeout(timer); console.error('Room capacity check failed', error); reject(error); });
-        });
+        };
+        let listenerFailed = false;
+        const handleRoomReadError = error => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
+          listenerFailed = true;
+          console.warn('Room listener failed', error);
+          detachRoom(true, false).catch(cleanupError => console.warn('Room cleanup failed', cleanupError));
+          showToast('Unable to read online room. Please try joining again.');
+          renderAll();
+        };
+        subscriptionRoot.child('state').on('value', snap => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
+          currentState = snap.val(); stateReady = true; syncRoomChildren();
+        }, handleRoomReadError);
+        subscriptionRoot.child('moves').on('value', snap => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
+          firebaseMoveRecords = snap.val() || {}; movesReady = true; syncRoomChildren();
+        }, handleRoomReadError);
+        subscriptionRoot.child('spectators').on('value', snap => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
+          currentSpectators = snap.val() || {}; syncRoomChildren();
+        }, handleRoomReadError);
       }
 
       function wireP2PConn(conn, code, myName) {
@@ -7148,14 +7266,6 @@
         try {
           try { await ensureChessRoomAuth(); }
           catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
-          let activeCount;
-          try { activeCount = await countActiveFirebaseRooms(); }
-          catch (error) { console.error('Unable to check room capacity', error); showToast('Unable to check online room availability. Please try again.'); return; }
-          if (activeCount >= FIREBASE_GAME_THRESHOLD) {
-            if (onlineVariant !== 'standard') { showToast('Online variants are temporarily unavailable under high traffic'); return; }
-            createP2PRoom(`High traffic (${activeCount}+ games)`);
-            return;
-          }
           onlineTransport = 'firebase';
           const name = (document.getElementById('playerNameInput').value.trim() || 'Player 1');
           lsSet(LS_NAME_KEY, name);
@@ -7186,11 +7296,16 @@
             };
             for (let attempt = 0; attempt < 8; attempt++) {
               code = genRoomCode(); ref = fbDb.ref('roomsV2/' + code);
-              // Prime the cache so an existing room cannot be mistaken for an empty one.
-              const existing = await ref.once('value');
-              if (existing.exists()) continue;
-              const claim = await ref.transaction(current => current === null ? {state:{...roomData,ply:0}} : undefined, undefined, false);
-              if (claim.committed) { created = true; break; }
+              // The create-only room write is atomic under the room write rule.
+              // Existing private rooms need not be readable to retry a random code.
+              try {
+                await ref.set({ state: { ...roomData, ply: 0 } });
+                created = true;
+                break;
+              } catch (error) {
+                if (/permission.denied/i.test(error?.code || error?.message || '')) continue;
+                throw error;
+              }
             }
             if (!created) throw new Error('Could not reserve a unique room code');
             onlineEpoch = 1;
@@ -7238,9 +7353,18 @@
           try {
             const roomRootRef = fbDb.ref('roomsV2/' + code);
             const roomRef = roomRootRef.child('state');
-            await expireRoom(roomRef);
-            const snap = await roomRef.once('value');
-            let data = snap.val();
+            let data;
+            let spectatorAdmitted = false;
+            try {
+              await expireRoom(roomRef);
+              const snap = await roomRef.once('value');
+              data = snap.val();
+            } catch (error) {
+              if (error.code !== 'PERMISSION_DENIED' && error.code !== 'permission-denied') throw error;
+              // Private active state is unreadable until the server admits this spectator.
+              data = await claimSpectatorSlot(roomRootRef);
+              spectatorAdmitted = true;
+            }
             if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
             let p = data.players || {};
             const alreadyIn = (p.w && p.w.id === getOnlinePlayerId()) || (p.b && p.b.id === getOnlinePlayerId());
@@ -7289,6 +7413,18 @@
             if (p.w?.id === getOnlinePlayerId()) userColor = 'w';
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
+            if (userColor === 's') {
+              if (!spectatorAdmitted) data = await claimSpectatorSlot(roomRootRef);
+              spectatorSide = 'w';
+              flipped = false;
+            } else {
+              spectatorSide = null;
+              if (mySpectatorRef) {
+                await releaseSpectatorSlot(mySpectatorRef, spectatorSessionId);
+                mySpectatorRef = null;
+                spectatorSessionId = null;
+              }
+            }
             onlineEpoch = data.epoch || 1;
             onlineRoomStatus = data.status || 'active';
             roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
@@ -7830,8 +7966,9 @@
       }
 
       function renderBoard() {
-        if(fogActive()&&!fogHandoff)flipped=(mode==='online'&&userColor!=='s'?userColor:turn)==='b';
-        const fogMask=fogActive()?(mode==='online'?(userColor==='s'?new Set():fogVisible(userColor)):fogVisible(turn)):null;
+        if(mode==='online'&&userColor==='s'&&spectatorSide)flipped=spectatorSide==='b';
+        if(fogActive()&&!fogHandoff)flipped=(mode==='online'?(userColor==='s'?(spectatorSide||'w'):userColor):turn)==='b';
+        const fogMask=fogActive()?(mode==='online'?fogVisible(userColor==='s'?(spectatorSide||'w'):userColor):fogVisible(turn)):null;
         let fogCover=document.getElementById('fogHandoffCover');
         if(!fogCover){fogCover=document.createElement('div');fogCover.id='fogHandoffCover';fogCover.style.cssText='position:absolute;inset:0;z-index:90;background:#202733;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center';boardWrap.style.position='relative';boardWrap.append(fogCover);}
         fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
@@ -8009,7 +8146,7 @@
         } else {
           const cName = turn === 'w' ? 'White' : 'Black';
           const turnName = getPlayerDisplayName(turn);
-          if (userColor === 's') txt.textContent = `Spectating · ${turnName} (${cName}) to move`;
+          if (userColor === 's') txt.textContent = `Spectating as ${spectatorSide === 'b' ? 'Black' : 'White'} · ${turnName} (${cName}) to move`;
           else if (pendingTakeback && pendingTakeback.from === getOnlinePlayerId()) txt.textContent = 'Waiting for takeback reply…';
           else if (pendingDraw && pendingDraw.from === getOnlinePlayerId()) txt.textContent = 'Waiting for draw reply…';
           else if (queuedPremove.length) txt.textContent = `${queuedPremove.length} premove${queuedPremove.length === 1 ? '' : 's'} queued (right-click to cancel)`;
@@ -8248,9 +8385,10 @@
         pgnBtnEl.classList.toggle('hidden', !showPgn);
 
         const persistentReviewRow = document.getElementById('persistentReviewRow');
-        document.getElementById('persistentReviewBtn').classList.toggle('hidden', gameVariant !== 'standard');
-        document.getElementById('closeModalBtn').classList.toggle('hidden', gameVariant !== 'standard');
-        if (persistentReviewRow) { persistentReviewRow.classList.toggle('hidden', !(gameOver && !reviewActive && (history.length > 0 || canRequestRematch()))); persistentReviewRow.style.gridTemplateColumns = canRequestRematch() ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'; }
+        const isOnlineSpectator = mode === 'online' && userColor === 's';
+        document.getElementById('persistentReviewBtn').classList.toggle('hidden', gameVariant !== 'standard' || isOnlineSpectator);
+        document.getElementById('closeModalBtn').classList.toggle('hidden', gameVariant !== 'standard' || isOnlineSpectator);
+        if (persistentReviewRow) { persistentReviewRow.classList.toggle('hidden', isOnlineSpectator || !(gameOver && !reviewActive && (history.length > 0 || canRequestRematch()))); persistentReviewRow.style.gridTemplateColumns = canRequestRematch() ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'; }
 
         const utilityRow = document.getElementById('utilityBtnRow');
         if (utilityRow) {
@@ -8298,7 +8436,7 @@
         const showNewGame = gameOver || (!isOnline && (isLocal ? (localGameActive || matchStarted) : (botGameActive || matchStarted)));
         if (newGameRow) { newGameRow.classList.toggle('hidden', !showNewGame || (gameOver && !reviewActive)); newGameRow.style.gridTemplateColumns = document.getElementById('reviewRematchBtn')?.classList.contains('hidden') ? '1fr' : 'repeat(2,minmax(0,1fr))'; }
         const modalNew = document.getElementById('modalNewGameBtn');
-        if (modalNew) modalNew.classList.toggle('hidden', !gameOver);
+        if (modalNew) modalNew.classList.toggle('hidden', !gameOver || (isOnline && userColor === 's'));
         newGameBtn.textContent = 'New Game';
         newGameBtn.disabled = false;
       }
@@ -9258,6 +9396,11 @@
         }
         document.getElementById('gameOverTitle').textContent = gameWinnerColor === 'd' ? 'Draw' : (msg.startsWith('Checkmate') ? 'Checkmate!' : 'Game Over');
         document.getElementById('gameOverDesc').textContent = msg;
+        const isSpectator = mode === 'online' && userColor === 's';
+        const spectatorLeave = document.getElementById('spectatorLeaveBtn');
+        spectatorLeave.classList.toggle('hidden', !isSpectator);
+        document.getElementById('rematchBtn').classList.toggle('hidden', isSpectator);
+        document.getElementById('gameOverOverlay').querySelector('.btn-row').style.gridTemplateColumns = isSpectator ? '1fr' : 'repeat(3,minmax(0,1fr))';
         renderEndSummary();
         document.getElementById('gameOverOverlay').classList.add('open');
       }
@@ -9780,6 +9923,10 @@
       document.getElementById('tabOnline').addEventListener('click', () => switchMode('online'));
       document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
       document.getElementById('joinRoomBtn').addEventListener('click', () => joinOnlineRoom());
+      document.getElementById('spectatorLeaveBtn').addEventListener('click', () => {
+        document.getElementById('gameOverOverlay').classList.remove('open');
+        document.getElementById('leaveRoomBtn').click();
+      });
       document.getElementById('leaveRoomBtn').addEventListener('click', async () => {
         const btn = document.getElementById('leaveRoomBtn');
         btn.disabled = true;
@@ -10114,7 +10261,7 @@
         if (e.target === e.currentTarget) closeGameOver();
       });
       function openFinishedGameReview() {
-        if (gameVariant !== 'standard' || !gameOver || history.length === 0) return;
+        if ((mode === 'online' && userColor === 's') || gameVariant !== 'standard' || !gameOver || history.length === 0) return;
         document.getElementById('gameOverOverlay').classList.remove('open');
         if (navigator.onLine === false) return;
         // Reopening an active review preserves the current move; the first opening starts at the end.
@@ -10208,10 +10355,15 @@
         if (e.target.value === 'slate') document.body.classList.add('theme-slate');
       });
       document.getElementById('flipBtn').addEventListener('click', () => {
+        if (mode === 'online' && userColor === 's' && fogActive()) {
+          showToast('Fog of War spectators are locked to White’s perspective');
+          return;
+        }
         boardWrap.classList.remove('flipping');
         void boardWrap.offsetWidth;
         boardWrap.classList.add('flipping');
         flipped = !flipped;
+        if (mode === 'online' && userColor === 's') spectatorSide = flipped ? 'b' : 'w';
         renderBoard();
         renderPlayerBars();
         renderStatus();
