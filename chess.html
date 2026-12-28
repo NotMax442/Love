@@ -7806,7 +7806,7 @@
             pd.className = 'piece'; pd.innerHTML = PIECE_SVGS[p];
             div.appendChild(pd);
           }
-          if (targetsMap.has(sq) && !fogActive()) {
+          if (targetsMap.has(sq) && (!fogActive() || (!fogHandoff && fogMask.has(sq)))) {
             const m = targetsMap.get(sq);
             const h = document.createElement('div');
             if (m.premove) {
