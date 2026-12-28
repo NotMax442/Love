@@ -1087,8 +1087,16 @@
 
     .promo-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    .promo-grid > .promo-btn {
+      grid-column: span 2;
+    }
+
+    .promo-grid > .promo-btn:last-child:nth-child(4n + 1) {
+      grid-column: 4 / span 2;
     }
 
     .promo-btn {
