@@ -7709,6 +7709,7 @@
         let pocketUI=document.getElementById('crazyhousePockets');
         if(!pocketUI){pocketUI=document.createElement('div');pocketUI.id='crazyhousePockets';pocketUI.style.cssText='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0';boardWrap.parentNode.insertBefore(pocketUI,boardWrap);}
         pocketUI.hidden=gameVariant!=='crazyhouse'||reviewActive||analysisMode;
+        pocketUI.style.display=pocketUI.hidden?'none':'flex';
         pocketUI.replaceChildren();
         if(!pocketUI.hidden)for(const color of ['w','b']){
           const group=document.createElement('div');group.style.cssText='display:flex;gap:3px;align-items:center';
