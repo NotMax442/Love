@@ -2773,6 +2773,7 @@
             <option value="3check">Three-Check — give three checks to win</option>
             <option value="giveaway">Giveaway — lose all your pieces or run out of moves to win</option>
             <option value="chess960">Chess960 — randomized back rank; castle by selecting your king then rook</option>
+            <option value="atomic">Atomic Chess — captures explode adjacent pieces; pawns are immune</option>
           </select>
         </div>
         <div class="field" style="grid-column:span 2;">
@@ -4284,7 +4285,7 @@
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
-      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960' };
+      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960', atomic: 'Atomic' };
       let chess960Index = null, resume960Index = null;
       function chess960BackRank(index) {
         if (!Number.isInteger(index) || index < 0 || index > 959) throw Error('Invalid Chess960 index');
@@ -4319,6 +4320,7 @@
       function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
       function checkCounts() { const counts = { w: 0, b: 0 }; history.forEach((h, i) => { if (/[+#]$/.test(h.san || '')) counts[i % 2 ? 'b' : 'w']++; }); return counts; }
       function variantWinReason(mover, checked) {
+        if (gameVariant === 'atomic' && findKing(opp(mover))<0) return `${getPlayerDisplayName(mover)} wins by exploding the opposing king!`;
         if (gameVariant === 'kingofthehill' && hillSquares.has(findKing(mover))) return `${getPlayerDisplayName(mover)} wins by reaching the center!`;
         if (gameVariant === '3check' && checked && checkCounts()[mover] >= 3) return `${getPlayerDisplayName(mover)} wins by giving three checks!`;
         return null;
@@ -4696,8 +4698,25 @@
         return false;
       }
 
+      function atomicInCheck(color,b=board) {
+        const k=findKing(color,b), enemy=opp(color), ek=findKing(enemy,b);
+        if(k<0) return true;
+        if(ek<0) return false;
+        const near=(a,z)=>Math.max(Math.abs(sqToR(a)-sqToR(z)),Math.abs(sqToC(a)-sqToC(z)))<=1;
+        const attackBoard=b.slice(); attackBoard[ek]='';
+        for(let r=Math.max(0,sqToR(k)-1);r<=Math.min(7,sqToR(k)+1);r++) for(let c=Math.max(0,sqToC(k)-1);c<=Math.min(7,sqToC(k)+1);c++) {
+          const center=rcToSq(r,c);
+          if((center===k || (b[center]&&b[center][0]===color)) && !near(center,ek) && isSquareAttacked(center,enemy,attackBoard)) return true;
+        }
+        if(enemy===turn && epSquare>=0 && !near(epSquare,ek)) {
+          const victim=rcToSq(sqToR(epSquare)+(enemy==='w'?1:-1),sqToC(epSquare));
+          if(b[victim]&&b[victim][0]===color&&near(epSquare,k)&&isSquareAttacked(epSquare,enemy,attackBoard)) return true;
+        }
+        return false;
+      }
       function inCheck(color, b = board) {
         if (gameVariant === 'giveaway') return false;
+        if (gameVariant === 'atomic') return atomicInCheck(color,b);
         const k = findKing(color, b);
         return k !== -1 && isSquareAttacked(k, opp(color), b);
       }
@@ -4785,7 +4804,7 @@
                 for(const sq of path(lay.kingFrom,lay.kingTo)) {
                   const b=board.slice(); b[lay.kingFrom]=''; b[lay.rookFrom]=''; b[sq]=color+'K';
                   if(sq===lay.kingTo && lay.rookTo!==sq) b[lay.rookTo]=color+'R';
-                  if(isSquareAttacked(sq,opp(color),b)){safe=false;break;}
+                  if(gameVariant==='atomic'?atomicInCheck(color,b):isSquareAttacked(sq,opp(color),b)){safe=false;break;}
                 }
                 if(safe) moves.push({from,to:lay.kingTo,castle:side,rookFrom:lay.rookFrom,rookTo:lay.rookTo});
               }
@@ -4801,7 +4820,7 @@
           captured: m.castle ? '' : (m.ep ? board[rcToSq(sqToR(m.from), sqToC(m.to))] : board[m.to]),
           castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber,
           ep: !!m.ep, castle: m.castle || null, promo: m.promo || null,
-          rookFrom:m.rookFrom, rookTo:m.rookTo, prevLastMove: lastMove ? { ...lastMove } : null
+          rookFrom:m.rookFrom, rookTo:m.rookTo, exploded:[], prevLastMove: lastMove ? { ...lastMove } : null
         };
         const p = board[m.from];
         const color = p[0];
@@ -4809,9 +4828,17 @@
         if (m.ep) board[rcToSq(sqToR(m.from), sqToC(m.to))] = '';
         board[m.to] = m.promo ? (color + m.promo) : p;
         if (m.castle) { board[m.from]=''; board[m.rookFrom]=''; board[m.to]=color+'K'; board[m.rookTo]=color+'R'; }
+        if(gameVariant==='atomic' && prev.captured) {
+          for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++) {
+            const r=sqToR(m.to)+dr,c=sqToC(m.to)+dc;
+            if(r<0||r>7||c<0||c>7)continue;
+            const sq=rcToSq(r,c),piece=board[sq];
+            if(piece&&(sq===m.to||piece[1]!=='P')) { prev.exploded.push({sq,piece}); board[sq]=''; }
+          }
+        }
         if (p === 'wK') { castling.wK = false; castling.wQ = false; }
         if (p === 'bK') { castling.bK = false; castling.bQ = false; }
-        for (const c of ['w','b']) for (const side of ['K','Q']) { const rf=castleLayout(c,side).rookFrom; if(m.from===rf||m.to===rf) castling[c+side]=false; }
+        for (const c of ['w','b']) for (const side of ['K','Q']) { const rf=castleLayout(c,side).rookFrom; if(m.from===rf||m.to===rf||prev.exploded.some(x=>x.sq===rf||x.piece===c+'K')) castling[c+side]=false; }
         epSquare = m.epPush !== undefined ? m.epPush : -1;
         halfMoveClock = (p[1] === 'P' || prev.captured) ? 0 : halfMoveClock + 1;
         if (color === 'b') fullMoveNumber++;
@@ -4826,6 +4853,7 @@
         else { board[prev.from] = prev.piece;
         if (prev.ep) { board[prev.to] = ''; board[rcToSq(sqToR(prev.from), sqToC(prev.to))] = prev.captured; }
         else board[prev.to] = prev.captured; }
+        if(prev.exploded) for(const x of prev.exploded) if(x.sq!==prev.to) board[x.sq]=x.piece;
         castling = prev.castling; epSquare = prev.epSquare;
         halfMoveClock = prev.halfMoveClock; fullMoveNumber = prev.fullMoveNumber;
         lastMove = prev.prevLastMove;
@@ -4838,9 +4866,10 @@
           return captures.length ? captures : pseudo;
         }
         const legal = [];
+        if(gameVariant==='atomic' && findKing(color)<0) return legal;
         for (const m of pseudo) {
           const prev = applyMoveRaw(m);
-          if (!inCheck(color)) legal.push(m);
+          if (gameVariant==='atomic' ? findKing(color)>=0 && (findKing(opp(color))<0 || !inCheck(color)) : !inCheck(color)) legal.push(m);
           undoMoveRaw(prev);
         }
         return legal;
@@ -4883,6 +4912,7 @@
         if (gameVariant === 'giveaway') return false;
         const pieces = [];
         for (let i = 0; i < 64; i++) if (board[i] && board[i][1] !== 'K') pieces.push({ p: board[i], sq: i });
+        if(gameVariant==='atomic') return pieces.length===0;
         if (pieces.length === 0) return true;
         if (pieces.length === 1 && (pieces[0].p[1] === 'N' || pieces[0].p[1] === 'B')) return true;
         if (pieces.length === 2 && pieces[0].p[1] === 'B' && pieces[1].p[1] === 'B' && pieces[0].p[0] !== pieces[1].p[0]) {
@@ -4952,7 +4982,7 @@
         }
 
         if (gameOver) { clearPremoves(); selectedSq = -1; legalTargets = []; if (dragState) cleanupDrag(); }
-        const skipAnim = opts.silent || opts.skipRender || (m.castle && gameVariant==='chess960') ||
+        const skipAnim = opts.silent || opts.skipRender || (m.castle && gameVariant==='chess960') || (gameVariant==='atomic' && snap.captured) ||
           (lastDropMove && lastDropMove.from === m.from && lastDropMove.to === m.to) ||
           (mode === 'local' && document.getElementById('localAutoFlip')?.checked);
         lastDropMove = null;
@@ -10268,7 +10298,7 @@
           if (history[i + 1]) mStr += ` ${history[i + 1].san}`;
           mStr += ' ';
         }
-        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : gameVariant === 'giveaway' ? 'Giveaway' : gameVariant === 'chess960' ? 'Chess960' : 'King of the Hill'}"]\n` : ''}${gameVariant==='chess960'?`[FEN "${chess960FEN(chess960Index)}"]\n[SetUp "1"]\n`:''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
+        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : gameVariant === 'giveaway' ? 'Giveaway' : gameVariant === 'chess960' ? 'Chess960' : gameVariant === 'atomic' ? 'Atomic' : 'King of the Hill'}"]\n` : ''}${gameVariant==='chess960'?`[FEN "${chess960FEN(chess960Index)}"]\n[SetUp "1"]\n`:''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
       }
 
       document.getElementById('pgnBtn').addEventListener('click', copyCurrentPgn);
