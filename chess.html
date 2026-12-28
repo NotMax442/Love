@@ -7934,9 +7934,10 @@
         const message = document.getElementById('matchMessage');
         const opening = document.getElementById('matchOpening');
         if (!title || !opponent || !message || !opening) return;
-        title.textContent = reviewActive || gameOver ? 'Game Review' : mode === 'ai' ? 'Play a Bot' : mode === 'online' ? 'Online Game' : 'Two Players';
+        const variantGame = gameVariant !== 'standard';
+        title.textContent = reviewActive || gameOver ? (variantGame ? 'Game Over' : 'Game Review') : mode === 'ai' ? 'Play a Bot' : mode === 'online' ? 'Online Game' : 'Two Players';
         opponent.textContent = document.getElementById('topName').textContent || 'Opponent';
-        message.textContent = gameOver ? (gameResultText || 'Review your game and find key moments.') : history.length ? 'Find the best move in this position.' : 'Make your move and control the center.';
+        message.textContent = gameOver ? (gameResultText || (variantGame ? 'Game finished.' : 'Review your game and find key moments.')) : history.length ? 'Find the best move in this position.' : 'Make your move and control the center.';
         const line = history.map(m => m.san.replace(/[+#?!]+$/g, '')).join(' ');
         const openings = { 'e4': 'King’s Pawn Opening', 'e4 e5': 'Open Game', 'e4 e6': 'French Defense', 'e4 c5': 'Sicilian Defense', 'e4 c6': 'Caro–Kann Defense', 'e4 e5 Nf3': 'King’s Knight Opening', 'e4 e5 Nf3 Nc6 Bb5': 'Ruy López', 'e4 e5 Nf3 Nc6 Bc4': 'Italian Game', 'd4': 'Queen’s Pawn Opening', 'd4 d5': 'Closed Game', 'd4 d5 c4': 'Queen’s Gambit', 'd4 Nf6': 'Indian Defense', 'c4': 'English Opening', 'Nf3': 'Réti Opening' };
         let label = 'Starting position';
