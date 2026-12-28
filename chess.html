@@ -878,7 +878,14 @@
       cursor: not-allowed;
     }
 
-    #createRoomBtn:disabled {
+    button[hidden] {
+      display: none;
+    }
+
+    #createRoomBtn:disabled,
+    #closeModalBtn:disabled,
+    #persistentReviewBtn:disabled,
+    #deepReviewBtn:disabled {
       background: #3f3d38;
       border-color: #4f4c45;
       color: #9c9990;
@@ -4996,7 +5003,7 @@
           dot.className = 'conn-dot ok';
           const eloMap = { 1: '~800', 4: '~1200', 8: '~1600', 12: '~2000', 16: '~2400', 20: '~2800+' };
           txt.innerHTML = `<span class="conn-dot ok" id="sfDot"></span>Stockfish ${sfEngineVersion === REVIEW_ENGINE_VERSION ? '18 Lite' : '10 fallback'} ready (${eloMap[aiLevel] || '~1600'} Elo)`;
-          if (btn && !deepReviewRunning) btn.disabled = false;
+          if (btn && !deepReviewRunning) btn.disabled = navigator.onLine === false;
         } else if (sfFailed) {
           dot.className = 'conn-dot warn';
           txt.innerHTML = `<span class="conn-dot warn" id="sfDot"></span>Emergency AI only · Stockfish unavailable`;
@@ -7437,7 +7444,7 @@
 
         } catch (error) {
           showToast('Review cannot replay this game: ' + error.message);
-          deepReviewRunning = false; btn.disabled = !sfReady;
+          deepReviewRunning = false; btn.disabled = !sfReady || navigator.onLine === false;
           document.getElementById('reviewQuality').disabled = false;
           document.getElementById('cancelReviewBtn').hidden = true;
           return;
@@ -7552,7 +7559,7 @@
           showToast(epoch !== reviewRunEpoch ? 'Analysis paused. Completed positions are cached.' : 'Stockfish review interrupted');
         } finally {
           deepReviewRunning = false;
-          btn.disabled = !sfReady;
+          btn.disabled = !sfReady || navigator.onLine === false;
           document.getElementById('reviewQuality').disabled = false;
           document.getElementById('cancelReviewBtn').hidden = true;
           btn.textContent = reviewSummary?.deep ? 'Reanalyze with Stockfish' : 'Resume analysis';
