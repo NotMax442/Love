@@ -3000,6 +3000,7 @@
           <span id="revNoteText">Use arrows or click any move to review.</span>
         </div>
         <button id="reviewBestBtn" type="button" disabled>Show best move</button>
+        <button id="reviewPgnBtn" type="button" hidden>Copy PGN</button>
         <div id="analysisControls" hidden aria-label="Review variations">
           <button id="analysisToggle" type="button">Try a move</button>
           <button id="analysisUndo" type="button" hidden>Undo</button>
@@ -7923,6 +7924,7 @@
         const bestAvailable = reviewActive && !analysisMode && (bestNext?.bestUci || sfReady) && reviewWith(()=>genLegalMoves(turn).length>0);
         bestBtn.disabled = !bestAvailable || reviewBestPending;
         bestBtn.textContent = reviewBestPending ? 'Finding best move…' : 'Show best move for this position';
+        document.getElementById('reviewPgnBtn').hidden = !(reviewActive && history.length);
         const ac=document.getElementById('analysisControls');ac.hidden=!(reviewActive&&gameOver&&history.length);
         document.getElementById('analysisToggle').textContent=analysisMode?'Exit variation':'Try a move';
         document.getElementById('analysisUndo').hidden=!analysisMode;document.getElementById('analysisUndo').disabled=analysisCursor===0;
@@ -10169,7 +10171,7 @@
       muteBtnEl.innerHTML = ICON_VOL;
       muteBtnEl.addEventListener('click', () => { muted = !muted; muteBtnEl.innerHTML = muted ? ICON_MUTE : ICON_VOL; });
 
-      document.getElementById('pgnBtn').addEventListener('click', () => {
+      function copyCurrentPgn() {
         if (history.length === 0) { showToast('No moves yet'); return; }
         const wName = getPlayerDisplayName('w').replace(/[\\"]/g, '\\$&');
         const bName = getPlayerDisplayName('b').replace(/[\\"]/g, '\\$&');
@@ -10181,7 +10183,10 @@
           mStr += ' ';
         }
         copyText(`[Event "Unrated Live Match"]\n[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
-      });
+      }
+
+      document.getElementById('pgnBtn').addEventListener('click', copyCurrentPgn);
+      document.getElementById('reviewPgnBtn').addEventListener('click', copyCurrentPgn);
 
       // Boot
       const savedName = lsGet(LS_NAME_KEY);
