@@ -4372,6 +4372,7 @@
       }
       let mode = 'ai'; // 'ai' | 'online'
       let userColor = 'w'; // 'w' | 'b' | 's' (spectator in online mode)
+      let spectatorSide = null; // Fixed for the current room to avoid switching perspectives.
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
@@ -7289,6 +7290,14 @@
             if (p.w?.id === getOnlinePlayerId()) userColor = 'w';
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
+            if (userColor === 's') {
+              const choice = window.prompt('Choose your spectator perspective: White or Black. You cannot switch sides while watching.', 'White');
+              if (choice === null) return;
+              const side = choice.trim().toLowerCase();
+              if (!['white', 'black', 'w', 'b'].includes(side)) { showToast('Choose White or Black'); return; }
+              spectatorSide = side.startsWith('w') ? 'w' : 'b';
+              flipped = spectatorSide === 'b';
+            } else spectatorSide = null;
             onlineEpoch = data.epoch || 1;
             onlineRoomStatus = data.status || 'active';
             roomHostId = data.hostId || (p.w ? p.w.id : (p.b ? p.b.id : null));
@@ -7830,8 +7839,9 @@
       }
 
       function renderBoard() {
-        if(fogActive()&&!fogHandoff)flipped=(mode==='online'&&userColor!=='s'?userColor:turn)==='b';
-        const fogMask=fogActive()?(mode==='online'?(userColor==='s'?new Set():fogVisible(userColor)):fogVisible(turn)):null;
+        if(mode==='online'&&userColor==='s'&&spectatorSide)flipped=spectatorSide==='b';
+        if(fogActive()&&!fogHandoff)flipped=(mode==='online'?(userColor==='s'?(spectatorSide||'w'):userColor):turn)==='b';
+        const fogMask=fogActive()?(mode==='online'?fogVisible(userColor==='s'?(spectatorSide||'w'):userColor):fogVisible(turn)):null;
         let fogCover=document.getElementById('fogHandoffCover');
         if(!fogCover){fogCover=document.createElement('div');fogCover.id='fogHandoffCover';fogCover.style.cssText='position:absolute;inset:0;z-index:90;background:#202733;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center';boardWrap.style.position='relative';boardWrap.append(fogCover);}
         fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
