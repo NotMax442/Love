@@ -3710,6 +3710,9 @@
       display: none;
     }
 
+    .app:not(.lobby-mode) .side-col { overflow: visible; }
+    .app:not(.lobby-mode) .match-presentation { flex: 0 0 auto; min-height: 0; }
+    .app:not(.lobby-mode) .moves-box { flex: 0 1 160px; min-height: 80px; max-height: 240px; overflow-y: auto; }
     .app:not(.lobby-mode) .match-presentation {
       display: flex;
       flex-direction: column;
@@ -4881,7 +4884,7 @@
               }
             }
             const home = color === 'w' ? 7 : 0;
-            if (gameVariant !== 'giveaway' && r === home && !inCheck(color)) {
+            if (gameVariant !== 'giveaway' && r === home && (gameVariant === 'fogofwar' || !inCheck(color))) {
               for (const side of ['K','Q']) {
                 const lay = castleLayout(color, side);
                 if (from !== lay.kingFrom || !castling[color+side] || board[lay.rookFrom] !== color+'R') continue;
@@ -4889,7 +4892,7 @@
                 const occupiedPath = new Set([...path(lay.kingFrom,lay.kingTo),...path(lay.rookFrom,lay.rookTo)]);
                 if ([...occupiedPath].some(x=>x!==lay.kingFrom&&x!==lay.rookFrom&&board[x])) continue;
                 let safe=true;
-                for(const sq of path(lay.kingFrom,lay.kingTo)) {
+                for(const sq of (gameVariant === 'fogofwar' ? [] : path(lay.kingFrom,lay.kingTo))) {
                   const b=board.slice(); b[lay.kingFrom]=''; b[lay.rookFrom]=''; b[sq]=color+'K';
                   if(sq===lay.kingTo && lay.rookTo!==sq) b[lay.rookTo]=color+'R';
                   if(gameVariant==='atomic'?atomicInCheck(color,b):isSquareAttacked(sq,opp(color),b)){safe=false;break;}
