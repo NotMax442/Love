@@ -4372,7 +4372,7 @@
       }
       let mode = 'ai'; // 'ai' | 'online'
       let userColor = 'w'; // 'w' | 'b' | 's' (spectator in online mode)
-      let spectatorSide = null; // Fixed for the current room to avoid switching perspectives.
+      let spectatorSide = null; // Spectators default to White and may switch their viewing perspective.
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
@@ -6562,6 +6562,7 @@
         if (departingSpectator) {
           mySpectatorRef = null;
         }
+        spectatorSide = null;
         if (departingRef && cleanPresence) {
           const departingId = getOnlinePlayerId();
           cleanup = cleanup.then(() => removeFirebasePresence(departingRef, departingRole, departingWasHost, departingId));
@@ -7291,10 +7292,8 @@
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
             if (userColor === 's') {
-              const choice = window.prompt('Choose your spectator perspective: White or Black. If you do not choose, a side will be assigned randomly. You cannot switch sides while watching.', '');
-              const side = (choice || '').trim().toLowerCase();
-              spectatorSide = side === 'white' || side === 'w' ? 'w' : side === 'black' || side === 'b' ? 'b' : Math.random() < 0.5 ? 'w' : 'b';
-              flipped = spectatorSide === 'b';
+              spectatorSide = 'w';
+              flipped = false;
             } else spectatorSide = null;
             onlineEpoch = data.epoch || 1;
             onlineRoomStatus = data.status || 'active';
@@ -8017,7 +8016,7 @@
         } else {
           const cName = turn === 'w' ? 'White' : 'Black';
           const turnName = getPlayerDisplayName(turn);
-          if (userColor === 's') txt.textContent = `Spectating · ${turnName} (${cName}) to move`;
+          if (userColor === 's') txt.textContent = `Spectating as ${spectatorSide === 'b' ? 'Black' : 'White'} · ${turnName} (${cName}) to move`;
           else if (pendingTakeback && pendingTakeback.from === getOnlinePlayerId()) txt.textContent = 'Waiting for takeback reply…';
           else if (pendingDraw && pendingDraw.from === getOnlinePlayerId()) txt.textContent = 'Waiting for draw reply…';
           else if (queuedPremove.length) txt.textContent = `${queuedPremove.length} premove${queuedPremove.length === 1 ? '' : 's'} queued (right-click to cancel)`;
@@ -10220,6 +10219,7 @@
         void boardWrap.offsetWidth;
         boardWrap.classList.add('flipping');
         flipped = !flipped;
+        if (mode === 'online' && userColor === 's') spectatorSide = flipped ? 'b' : 'w';
         renderBoard();
         renderPlayerBars();
         renderStatus();
