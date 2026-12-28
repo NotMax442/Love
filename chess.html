@@ -4307,7 +4307,7 @@
         const k = rank.indexOf('K'), rooks = rank.map((p,i)=>p==='R'?i:-1).filter(i=>i>=0);
         return { kingFrom: rcToSq(row,k), rookFrom: rcToSq(row,side==='K'?rooks[1]:rooks[0]), kingTo: rcToSq(row,side==='K'?6:2), rookTo: rcToSq(row,side==='K'?5:3) };
       }
-      function moveMatches(m, h) { return m.from===h.from && m.to===h.to && (m.promo||null)===(h.promo||null) && (m.castle||null)===(h.castle||null); }
+      function moveMatches(m, h) { return m.from===h.from && m.to===h.to && (m.promo||null)===(h.promo||null) && (h.castle===undefined || (m.castle||null)===(h.castle||null)); }
       function targetSquare(m) { return gameVariant==='chess960' && m.castle ? m.rookFrom : m.to; }
       const hillSquares = new Set([27, 28, 35, 36]);
       function giveawayPieceCount(color) { return board.filter(p => p && p[0] === color).length; }
