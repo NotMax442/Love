@@ -7383,7 +7383,7 @@
       document.getElementById('analysisUndo').onclick=()=>analysisStep(-1);
       document.getElementById('analysisReturn').onclick=()=>{analysisExit();renderAll();};
       function enterReview(idx = null) {
-        if (!gameOver || history.length === 0) return;
+        if (navigator.onLine === false || !gameOver || history.length === 0) return;
         if (reviewData.length !== history.length) buildGameReview();
         if (analysisMode) analysisExit();
         reviewBestRequest++;reviewBestPending=false;
@@ -7397,7 +7397,7 @@
       }
 
       async function runDeepStockfishReview() {
-        if (!sfReady || deepReviewRunning || !gameOver || history.length === 0) return;
+        if (navigator.onLine === false || !sfReady || deepReviewRunning || !gameOver || history.length === 0) return;
         const btn = document.getElementById('deepReviewBtn');
         const analysisSide = null; // Analyze both sides; filter only the presentation.
         const quality = document.getElementById('reviewQuality').value;
@@ -9828,6 +9828,7 @@
       function openFinishedGameReview() {
         if (!gameOver || history.length === 0) return;
         document.getElementById('gameOverOverlay').classList.remove('open');
+        if (navigator.onLine === false) return;
         // Reopening an active review preserves the current move; the first opening starts at the end.
         if (!reviewActive) enterReview(history.length - 1);
       }
@@ -10239,6 +10240,20 @@
       });
       function syncOnlineAvailability() {
         const isOnline = navigator.onLine !== false;
+        const reviewTitle = isOnline ? '' : 'Review unavailable offline — connect to the internet';
+        for (const id of ['closeModalBtn', 'persistentReviewBtn']) {
+          const button = document.getElementById(id);
+          if (!button) continue;
+          button.disabled = !isOnline;
+          button.title = reviewTitle;
+        }
+        const analyze = document.getElementById('deepReviewBtn');
+        if (analyze && !isOnline) {
+          analyze.disabled = true;
+          if (deepReviewRunning) reviewRunEpoch++;
+        } else if (analyze && sfReady && !deepReviewRunning) {
+          analyze.disabled = false;
+        }
         const createBtn = document.getElementById('createRoomBtn');
         const hint = document.getElementById('offlineRoomHint');
         if (createBtn) {
