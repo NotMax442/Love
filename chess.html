@@ -2766,7 +2766,15 @@
           <input type="text" id="localBlackName" maxlength="20" value="" placeholder="Player 2">
         </div>
         <div class="field" style="grid-column:span 2;">
-          <label for="localTimeSelect">GAMEMODE</label>
+          <label for="localVariantSelect">Chess variant</label>
+          <select id="localVariantSelect" class="setup-select">
+            <option value="standard">Standard chess</option>
+            <option value="kingofthehill">King of the Hill — reach the center with your king</option>
+            <option value="3check">Three-Check — give three checks to win</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:span 2;">
+          <label for="localTimeSelect">Time control</label>
           <select id="localTimeSelect" class="setup-select" tabindex="-1" aria-hidden="true">
             <option value="none" selected>Untimed</option>
             <optgroup label="Bullet">
@@ -4266,13 +4274,22 @@
         if (mode === 'online' && roomCode && onlineTransport === 'firebase' && onlineRoomStatus === 'active' && userColor !== 's') {
           lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'online', room: roomCode, player: getOnlinePlayerId() }));
         } else if (mode === 'local' && localGameActive) {
-          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'local', moves: history.map(h => ({from:h.from,to:h.to,promo:h.promo||null})), clocks, timeControl:activeTimeControl, flipped }));
+          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'local', moves: history.map(h => ({from:h.from,to:h.to,promo:h.promo||null})), clocks, timeControl:activeTimeControl, flipped, variant:gameVariant }));
         }
       }
       let mode = 'ai'; // 'ai' | 'online'
       let userColor = 'w'; // 'w' | 'b' | 's' (spectator in online mode)
       let botGameActive = false;
       let localGameActive = false;
+      let gameVariant = 'standard';
+      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check' };
+      const hillSquares = new Set([27, 28, 35, 36]);
+      function checkCounts() { const counts = { w: 0, b: 0 }; history.forEach((h, i) => { if (/[+#]$/.test(h.san || '')) counts[i % 2 ? 'b' : 'w']++; }); return counts; }
+      function variantWinReason(mover, checked) {
+        if (gameVariant === 'kingofthehill' && hillSquares.has(findKing(mover))) return `${getPlayerDisplayName(mover)} wins by reaching the center!`;
+        if (gameVariant === '3check' && checked && checkCounts()[mover] >= 3) return `${getPlayerDisplayName(mover)} wins by giving three checks!`;
+        return null;
+      }
       let activeTimeControl = 'none'; // 'none' | '180+2' | '300+0' | '600+0'
       let clocks = { w: 0, b: 0 }; // remaining ms
       let clockIncMs = 0;
@@ -4535,6 +4552,7 @@
       const opp = c => c === 'w' ? 'b' : 'w';
 
       function initPosition() {
+        gameVariant = mode === 'local' ? (document.getElementById('localVariantSelect')?.value || 'standard') : 'standard';
         reviewRunEpoch++;
         reviewAutoAttempted = false;
         statsRecordedForGame = false;
@@ -4860,7 +4878,11 @@
         const oppLegal = genLegalMoves(turn);
         const oppCheck = inCheck(turn);
 
-        if (oppLegal.length === 0) {
+        const variantResult = variantWinReason(opp(turn), oppCheck);
+        if (variantResult) {
+          gameOver = true; gameWinnerColor = opp(turn); gameResultText = variantResult;
+          if (!silent) playSound('gameover');
+        } else if (oppLegal.length === 0) {
           gameOver = true;
           if (oppCheck) {
             gameWinnerColor = opp(turn);
@@ -5450,9 +5472,10 @@
           // Restored or remotely replayed moves without captured FENs are handled by the final review.
           if (backgroundRecords[common]?.uci !== reviewMoveUci(history[common])) return;
         }
-        if (sfReady && !gameOver) pumpBackgroundReview();
+        if (gameVariant === 'standard' && sfReady && !gameOver) pumpBackgroundReview();
       }
       function recordBackgroundMove(i, before, after) {
+        if (gameVariant !== 'standard') return;
         syncBackgroundReview();
         const uci = reviewMoveUci(history[i]);
         if (backgroundRecords[i]?.uci === uci && backgroundRecords[i].before === before && backgroundRecords[i].after === after) return;
@@ -7391,7 +7414,7 @@
       document.getElementById('analysisUndo').onclick=()=>analysisStep(-1);
       document.getElementById('analysisReturn').onclick=()=>{analysisExit();renderAll();};
       function enterReview(idx = null) {
-        if (navigator.onLine === false || !gameOver || history.length === 0) return;
+        if (gameVariant !== 'standard' || navigator.onLine === false || !gameOver || history.length === 0) return;
         if (reviewData.length !== history.length) buildGameReview();
         if (analysisMode) analysisExit();
         reviewBestRequest++;reviewBestPending=false;
@@ -7405,7 +7428,7 @@
       }
 
       async function runDeepStockfishReview() {
-        if (navigator.onLine === false || !sfReady || deepReviewRunning || !gameOver || history.length === 0) return;
+        if (gameVariant !== 'standard' || navigator.onLine === false || !sfReady || deepReviewRunning || !gameOver || history.length === 0) return;
         const btn = document.getElementById('deepReviewBtn');
         const analysisSide = null; // Analyze both sides; filter only the presentation.
         const quality = document.getElementById('reviewQuality').value;
@@ -7609,6 +7632,7 @@
           const div = document.createElement('div');
           div.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
           div.dataset.sq = String(sq);
+          if (gameVariant === 'kingofthehill' && hillSquares.has(sq)) div.style.boxShadow = 'inset 0 0 0 3px #e6b800';
           if (dispLast && (sq === dispLast.from || sq === dispLast.to)) div.classList.add('last-move');
           if (revItem && sq === revItem.lastMove.to) {
             div.classList.add('review-badge-sq');
@@ -7764,6 +7788,10 @@
           if (analysisMode) analysisExit();
           reviewActive = false;
           reviewIndex = -1;
+        }
+        if (mode === 'local' && localGameActive && !gameOver && gameVariant !== 'standard') {
+          const counts = checkCounts();
+          txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : ' · King of the Hill: reach d4, d5, e4 or e5';
         }
         const evalSide = document.getElementById('evalSide');
         const reviewPanel = document.getElementById('reviewPanel');
@@ -7981,6 +8009,8 @@
         pgnBtnEl.classList.toggle('hidden', !showPgn);
 
         const persistentReviewRow = document.getElementById('persistentReviewRow');
+        document.getElementById('persistentReviewBtn').classList.toggle('hidden', gameVariant !== 'standard');
+        document.getElementById('closeModalBtn').classList.toggle('hidden', gameVariant !== 'standard');
         if (persistentReviewRow) { persistentReviewRow.classList.toggle('hidden', !(gameOver && !reviewActive && (history.length > 0 || canRequestRematch()))); persistentReviewRow.style.gridTemplateColumns = canRequestRematch() ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'; }
 
         const utilityRow = document.getElementById('utilityBtnRow');
@@ -8582,7 +8612,7 @@
         const old = readArchive().find(x => x.id === id);
         const item = {
           id, ts: old?.ts || Date.now(), mode, white: getPlayerDisplayName('w'), black: getPlayerDisplayName('b'),
-          result: gameResultText, winner: gameWinnerColor, time: mode === 'local' ? 'none' : activeTimeControl,
+          result: gameResultText, winner: gameWinnerColor, variant: gameVariant, time: activeTimeControl,
           moves: history.map(h => ({ from: h.from, to: h.to, promo: h.promo || null, san: h.san })),
           review: deep ? compactArchiveReview() : (old?.review || null)
         };
@@ -8642,8 +8672,8 @@
             items = g.review.items.map((r, i) => ({ ...r, mover: i % 2 === 0 ? 'w' : 'b', boardSnap: boards[i], lastMove: last[i] }));
             summary = g.review.summary;
           } else {
-            buildGameReview();
-            items = reviewData; summary = reviewSummary;
+            if (g.variant && g.variant !== 'standard') { items = boards.map((boardSnap, i) => ({ boardSnap, lastMove: last[i], label: '', evalAfter: null })); summary = null; }
+            else { buildGameReview(); items = reviewData; summary = reviewSummary; }
           }
           archiveViewing = { game: g, items, summary };
           archivePly = g.moves.length - 1;
@@ -8671,10 +8701,10 @@
           if (j % 8 === 0) { const t = document.createElement('small'); t.textContent = 8 - Math.floor(j / 8); q.append(t); }
           el.append(q);
         }
-        const acc = summary?.deep ? ` · White ${Number(summary.wAcc).toFixed(1)}% / Black ${Number(summary.bAcc).toFixed(1)}%` : ' · Lightweight review';
+        const acc = g.variant && g.variant !== 'standard' ? ` · ${variantNames[g.variant]}` : summary?.deep ? ` · White ${Number(summary.wAcc).toFixed(1)}% / Black ${Number(summary.bAcc).toFixed(1)}%` : ' · Lightweight review';
         document.getElementById('archiveMeta').textContent = g.result + ' · ' + (g.time === 'none' ? 'Untimed' : formatTimeControlLabel(g.time)) + ' · ' + g.moves.length + ' plies' + acc;
         const r = i < 0 ? null : items[i];
-        document.getElementById('archiveMove').textContent = i < 0 ? 'Starting position' : `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} ${g.moves[i].san} · ${r.label || r.tag || ''} · Eval ${Number(r.evalAfter / 100).toFixed(2)}`;
+        document.getElementById('archiveMove').textContent = i < 0 ? 'Starting position' : `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} ${g.moves[i].san} · ${r.label || r.tag || ''}${Number.isFinite(r.evalAfter) ? ' · Eval ' + (r.evalAfter / 100).toFixed(2) : ''}`;
         for (const [id, disabled] of [['archiveFirst', i < 0], ['archivePrev', i < 0], ['archiveNext', i >= g.moves.length - 1], ['archiveLast', i >= g.moves.length - 1]]) document.getElementById(id).disabled = disabled;
       }
       function closeArchive() { document.getElementById('archiveOverlay').classList.remove('open'); archiveViewing = null; }
@@ -9834,7 +9864,7 @@
         if (e.target === e.currentTarget) closeGameOver();
       });
       function openFinishedGameReview() {
-        if (!gameOver || history.length === 0) return;
+        if (gameVariant !== 'standard' || !gameOver || history.length === 0) return;
         document.getElementById('gameOverOverlay').classList.remove('open');
         if (navigator.onLine === false) return;
         // Reopening an active review preserves the current move; the first opening starts at the end.
@@ -10197,7 +10227,7 @@
           if (history[i + 1]) mStr += ` ${history[i + 1].san}`;
           mStr += ' ';
         }
-        copyText(`[Event "Unrated Live Match"]\n[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
+        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : 'King of the Hill'}"]\n` : ''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
       }
 
       document.getElementById('pgnBtn').addEventListener('click', copyCurrentPgn);
@@ -10557,6 +10587,7 @@
           document.getElementById('joinCodeInput').value = humanResume.room;
           if (fbConfig) joinOnlineRoom(humanResume.room, true);
         } else if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
+          document.getElementById('localVariantSelect').value = Object.hasOwn(variantNames, humanResume.variant) ? humanResume.variant : 'standard';
           mode = 'local'; doSwitchMode('local');
           localGameActive = true;
           for (const rm of humanResume.moves) {
