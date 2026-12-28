@@ -8131,7 +8131,7 @@
         const undoBtnEl = document.getElementById('undoBtn');
         const pgnBtnEl = document.getElementById('pgnBtn');
         const showUndo = matchStarted && !gameOver && isPlayerInMatch;
-        const showPgn = matchStarted;
+        const showPgn = matchStarted && (gameVariant !== 'fogofwar' || gameOver);
         undoBtnEl.classList.toggle('hidden', !showUndo);
         pgnBtnEl.classList.toggle('hidden', !showPgn);
 
