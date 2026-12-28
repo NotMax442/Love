@@ -10703,7 +10703,7 @@
         if (authInitialized || typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return;
         if (!initFirebase()) return;
         try {
-          fbAuth = firebase.auth();
+          fbAuth = fbApp.auth();
           authInitialized = true;
           chessAuthReady = new Promise((resolve, reject) => {
             let first = true;
