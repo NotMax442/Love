@@ -6587,9 +6587,35 @@
 
       async function releaseSpectatorSlot(ref, session) {
         if (!ref || !session) return;
-        // Do not reuse a slot if the old disconnect hook could still remove it.
-        await ref.onDisconnect().cancel();
-        await ref.transaction(current => current?.session === session ? null : undefined, undefined, false);
+        // Keep this exact slot synchronized while the transaction checks ownership.
+        // Detaching the room listener first can otherwise leave an empty local cache.
+        const keepSlotSynced = () => {};
+        ref.on('value', keepSlotSynced);
+        let disconnectCancelled = false;
+        try {
+          await ref.once('value');
+          // Never intentionally reuse the slot while its old disconnect hook is armed.
+          await ref.onDisconnect().cancel();
+          disconnectCancelled = true;
+          const result = await ref.transaction(
+            current => current?.session === session ? null : undefined,
+            undefined,
+            false
+          );
+          if (!result.committed) {
+            throw new Error('Spectator slot release was not committed');
+          }
+        } catch (error) {
+          // If cancellation succeeded but release failed, restore disconnect cleanup.
+          // The known same-UID reconnect race remains a separate unresolved issue.
+          if (disconnectCancelled) {
+            try { await ref.onDisconnect().remove(); }
+            catch (restoreError) { console.warn('Spectator disconnect cleanup could not be restored', restoreError); }
+          }
+          throw error;
+        } finally {
+          ref.off('value', keepSlotSynced);
+        }
       }
 
       function detachRoom(clearSaved = true, cleanPresence = true) {
