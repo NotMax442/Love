@@ -949,6 +949,11 @@
       width: 100%;
     }
 
+    #crazyhousePockets { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:6px 12px; width:100%; max-width:620px; margin:0 auto; }
+    #crazyhousePockets > div { min-width:0; flex-wrap:wrap; justify-content:center; }
+    #crazyhousePockets button { flex:0 1 auto; min-width:0; }
+    @media (max-width:520px) { #crazyhousePockets { grid-template-columns:1fr; } }
+
     /* Keep the complete board and both player bars within the visible viewport. */
     .board-row {
       justify-content: center;
@@ -7717,10 +7722,10 @@
         const fogMask=fogActive()?fogVisible(turn):null;
         let fogCover=document.getElementById('fogHandoffCover');
         if(!fogCover){fogCover=document.createElement('div');fogCover.id='fogHandoffCover';fogCover.style.cssText='position:absolute;inset:0;z-index:90;background:#202733;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center';boardWrap.style.position='relative';boardWrap.append(fogCover);}
-        fogCover.replaceChildren();fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
-        if(fogActive()&&fogHandoff){const msg=document.createElement('strong');msg.textContent=(turn==='w'?'White':'Black')+' to move — pass the device';const btn=document.createElement('button');btn.type='button';btn.textContent='Reveal my position';btn.style.cssText='padding:12px 20px;font-size:16px';btn.onclick=()=>{fogHandoff=false;flipped=turn==='b';selectedSq=-1;legalTargets=[];renderAll();};fogCover.append(msg,btn);}
+        fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
+        if(fogActive()&&fogHandoff){let msg=fogCover.querySelector('strong');if(!msg){msg=document.createElement('strong');const btn=document.createElement('button');btn.type='button';btn.textContent='Reveal my position';btn.style.cssText='padding:12px 20px;font-size:16px';btn.onclick=()=>{fogHandoff=false;flipped=turn==='b';selectedSq=-1;legalTargets=[];renderAll();};fogCover.append(msg,btn);}msg.textContent=(turn==='w'?'White':'Black')+' to move — pass the device';}
         let pocketUI=document.getElementById('crazyhousePockets');
-        if(!pocketUI){pocketUI=document.createElement('div');pocketUI.id='crazyhousePockets';pocketUI.style.cssText='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0';boardWrap.parentNode.insertBefore(pocketUI,boardWrap);}
+        if(!pocketUI){pocketUI=document.createElement('div');pocketUI.id='crazyhousePockets';boardWrap.parentNode.parentNode.insertBefore(pocketUI,boardWrap.parentNode);}
         pocketUI.hidden=gameVariant!=='crazyhouse'||reviewActive||analysisMode;
         pocketUI.style.display=pocketUI.hidden?'none':'flex';
         pocketUI.replaceChildren();
@@ -8521,6 +8526,7 @@
 
       let reviewPointer=null;
       boardWrap.addEventListener('pointerdown', e => {
+        if (e.target instanceof Element && e.target.closest('#fogHandoffCover')) return;
         if (e.button === 2) {
           const sq = clientToSq(e.clientX, e.clientY);
           if (sq !== -1) {
@@ -10190,6 +10196,7 @@
           selectedSq = -1; legalTargets = [];
           const autoFlipEl = document.getElementById('localAutoFlip');
           if (autoFlipEl && autoFlipEl.checked) flipped = turn === 'b';
+          saveHumanResume();
           renderAll(); showToast('Move undone');
           return;
         }
@@ -10355,7 +10362,7 @@
           if (history[i + 1]) mStr += ` ${history[i + 1].san}`;
           mStr += ' ';
         }
-        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : gameVariant === 'giveaway' ? 'Giveaway' : gameVariant === 'chess960' ? 'Chess960' : gameVariant === 'atomic' ? 'Atomic' : 'King of the Hill'}"]\n` : ''}${gameVariant==='chess960'?`[FEN "${chess960FEN(chess960Index)}"]\n[SetUp "1"]\n`:''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
+        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : variantNames[gameVariant]}"]\n` : ''}${gameVariant==='chess960'?`[FEN "${chess960FEN(chess960Index)}"]\n[SetUp "1"]\n`:''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
       }
 
       document.getElementById('pgnBtn').addEventListener('click', copyCurrentPgn);
