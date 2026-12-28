@@ -7225,7 +7225,7 @@
         // The player explicitly opens review from the game-over dialog.
       }
 
-      let reviewBestHint = null;
+      let reviewBestHint = null, reviewBestRequest = 0, reviewBestPending = false;
       let analysisMode = false, analysisBase = null, analysisMoves = [], analysisCursor = 0;
       let analysisSelected = -1, analysisTargets = [], analysisEpoch = 0, analysisTimer = null;
       let analysisScore = null, analysisMate = null, analysisBest = '';
@@ -7257,6 +7257,7 @@
         finally { analysisRestore(saved); }
       }
       function analysisStart() {
+        reviewBestRequest++;reviewBestPending=false;reviewBestHint=null;
         analysisBase=buildReviewBase();
         analysisMoves=[];analysisCursor=0;analysisSelected=-1;analysisTargets=[];analysisMode=true;analysisEvaluate();renderAll();
       }
@@ -7311,15 +7312,34 @@
         analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
       }
       function analysisStep(delta){const next=Math.max(0,Math.min(analysisMoves.length,analysisCursor+delta));if(next===analysisCursor)return;analysisCursor=next;analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();}
-      document.getElementById('reviewBestBtn').onclick = () => {
-        if (!reviewActive || !reviewSummary?.deep) return;
-        const target = Math.max(0, reviewIndex);
-        const item = reviewData[target];
-        const move = uciToMove(item?.bestUci);
-        if (!move) return;
-        enterReview(target - 1);
-        reviewBestHint = { index: target, move, san: item.bestSan };
-        renderAll();
+      document.getElementById('reviewBestBtn').onclick = async () => {
+        if (!reviewActive || analysisMode || !gameOver || reviewBestPending) return;
+        const index = reviewIndex;
+        const position = reviewWith(()=>({fen:boardToFEN(),moves:genLegalMoves(turn)}));
+        if (!position.moves.length) return;
+        const request = ++reviewBestRequest;
+        const showBest = uci => {
+          const parsed=uciToMove(uci);
+          const move=parsed&&position.moves.find(m=>m.from===parsed.from&&m.to===parsed.to&&(m.promo||null)===(parsed.promo||null));
+          if(!move) throw new Error('Engine best move is not legal in this position');
+          reviewBestHint={index,move,san:reviewWith(()=>computeSAN(move,position.moves))};
+        };
+        try {
+          const cached=reviewData[index+1]?.bestUci;
+          if(cached) showBest(cached);
+          else {
+            if(!sfReady){showToast('Stockfish is not ready.');return;}
+            reviewBestPending=true;renderAll();
+            const result=await reviewQuery(position.fen,14,3);
+            if(request!==reviewBestRequest || !reviewActive || analysisMode || reviewIndex!==index || !gameOver) return;
+            showBest(result.bestUci);
+          }
+          if(request===reviewBestRequest) renderAll();
+        } catch(error) {
+          if(request===reviewBestRequest) showToast('Could not find the best move for this position.');
+        } finally {
+          if(request===reviewBestRequest){reviewBestPending=false;renderAll();}
+        }
       };
       document.getElementById('analysisToggle').onclick=()=>{if(analysisMode){analysisExit();renderAll();}else analysisStart();};
       document.getElementById('analysisUndo').onclick=()=>analysisStep(-1);
@@ -7328,6 +7348,7 @@
         if (!gameOver || history.length === 0) return;
         if (reviewData.length !== history.length) buildGameReview();
         if (analysisMode) analysisExit();
+        reviewBestRequest++;reviewBestPending=false;
         analysisSelected=-1;analysisTargets=[];
         reviewBestHint = null;
         reviewActive = true;
@@ -7774,7 +7795,7 @@
           } else {
             noteEl.textContent = 'Starting position — tap ▶ to step through.';
           }
-          if (reviewBestHint && reviewIndex === reviewBestHint.index - 1) {
+          if (reviewBestHint && reviewIndex === reviewBestHint.index) {
             noteEl.textContent = 'Stockfish best move: ' + reviewBestHint.san + '.';
           }
           document.getElementById('revFirstBtn').disabled = reviewIndex <= -1;
@@ -7857,9 +7878,10 @@
         renderStatus();
         renderMoves();
         const bestBtn = document.getElementById('reviewBestBtn');
-        const bestTarget = reviewData[Math.max(0, reviewIndex)];
-        bestBtn.disabled = !reviewSummary?.deep || !bestTarget?.bestUci;
-        bestBtn.textContent = reviewIndex < 0 ? 'Show best for next move' : 'Show best for selected move';
+        const bestNext = reviewData[reviewIndex+1];
+        const bestAvailable = reviewActive && !analysisMode && (bestNext?.bestUci || sfReady) && reviewWith(()=>genLegalMoves(turn).length>0);
+        bestBtn.disabled = !bestAvailable || reviewBestPending;
+        bestBtn.textContent = reviewBestPending ? 'Finding best move…' : 'Show best move for this position';
         const ac=document.getElementById('analysisControls');ac.hidden=!(reviewActive&&gameOver&&history.length);
         document.getElementById('analysisToggle').textContent=analysisMode?'Exit variation':'Try a move';
         document.getElementById('analysisUndo').hidden=!analysisMode;document.getElementById('analysisUndo').disabled=analysisCursor===0;
@@ -8236,7 +8258,7 @@
         const svg = document.getElementById('arrowLayer');
         if (!svg) return;
         let out = '';
-        if (reviewActive && reviewBestHint && reviewIndex === reviewBestHint.index - 1) {
+        if (reviewActive && reviewBestHint && reviewIndex === reviewBestHint.index) {
           out += makeArrowSvgMarkup(reviewBestHint.move.from, reviewBestHint.move.to, 'green', false);
         }
         for (const [sq, colorKey] of drawMarks.entries()) {
