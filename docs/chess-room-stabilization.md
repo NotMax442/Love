@@ -16,6 +16,18 @@ Gemini reported testing development commit `3f5a2940922fe64493297e502163b74c68d5
 Combined report: 28/30 passed. One failure was an outdated test fixture that omitted the required `_session` marker. Update that fixture before treating the suite as clean. The other failure is the real read-exposure blocker. No production deployment is authorized.
 
 
+## Reported Milestone D rules checkpoint (2026-12-28)
+
+Gemini reported testing commit `626cf13b745eafb9c66e955fe289e08cc14f29e0` with the unmodified `chess-read-isolation-candidate.json` on local RTDB emulators. This report has not been independently rerun here.
+
+- Permanent regression suite: 10/10 passed.
+- Read-isolation and compatibility suite: 11/12 passed; combined 21/22.
+- Verified by report: unauthorized roomsV2 enumeration, existing room-root reads, private chat reads, and Fog spectator state/moves reads were denied. Seated Fog players and admitted normal spectators retained their tested child reads.
+- Remaining rules failure: legacy `rooms/.read = auth != null` permits authenticated collection and descendant reads. Prepare a separate candidate with legacy collection read disabled; do not deploy until legacy client dependencies are checked.
+- Frontend incompatibilities under the candidate: collection capacity query, pre-admission active state and spectator slot reads, and room-root spectator subscriptions. Split state/moves/spectators listeners and redesign public discovery/admission without exposing private state.
+- The candidate is not deployable until frontend compatibility, legacy access, and full regression checks pass. Seated Fog players still receive raw game data; this checkpoint does not establish opponent-information secrecy against a modified player client.
+- No production deployment or merge was performed for this checkpoint.
+
 ## Current baseline
 - Room state and moves are under roomsV2; chat was recently moved to roomChatsV2.
 - The room-root subscription still includes state, moves and spectator data.
