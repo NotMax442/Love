@@ -2,6 +2,20 @@
 
 Status: development only. Do not deploy until the security and regression gates pass.
 
+## Reported emulator status (2026-12-28)
+
+Gemini reported testing development commit `3f5a2940922fe64493297e502163b74c68d5055d` with `chess-spectator-capacity-candidate.json` on local Firebase emulators. This report has not been independently rerun here.
+
+| Milestone | Reported status |
+| --- | --- |
+| A: room lifecycle | Ready to close; 7/7 atomic cleanup checks passed. |
+| B: spectator capacity | Ready to close; 18/18 targeted spectator rules and browser checks passed. |
+| C: private chat | Player-only chat checks passed; retain as regression coverage. |
+| D: Fog of War and room read isolation | Open; raw moves and roomsV2 collection remain readable to authenticated users. |
+
+Combined report: 28/30 passed. One failure was an outdated test fixture that omitted the required `_session` marker. Update that fixture before treating the suite as clean. The other failure is the real read-exposure blocker. No production deployment is authorized.
+
+
 ## Current baseline
 - Room state and moves are under roomsV2; chat was recently moved to roomChatsV2.
 - The room-root subscription still includes state, moves and spectator data.
@@ -11,6 +25,8 @@ Status: development only. Do not deploy until the security and regression gates 
 - Fog of War raw state remains sensitive. Do not enable spectator access without trusted visibility filtering.
 
 ## Milestone A: room lifecycle
+Status: implementation and targeted emulator/browser checks reported passing. Keep the concurrent join-versus-close and atomic cleanup tests in the regression suite.
+
 1. Inventory all listeners, writes, disconnect hooks and cleanup paths.
 2. Add permanent regression tests for room creation, seat joining, concurrent joins, closure, expiry, reconnect and repeated leave.
 3. Define one authoritative room lifecycle. Avoid two independent deletion operations. If chat remains separate, explicitly test failure between deletes; prefer a room-contained chat with child-level read authorization and separate state/move/spectator subscriptions.
@@ -18,7 +34,9 @@ Status: development only. Do not deploy until the security and regression gates 
 5. Test room closure while clients are offline, reconnecting, or concurrently writing. Do not claim guaranteed deletion from browser-only cleanup.
 
 ## Milestone B: spectator capacity
-- Keep a maximum of five occupied slots. A fixed scalar slot with uid and immutable session is the candidate design.
+Status: implementation and targeted emulator/browser checks reported passing at commit `3f5a294`. The current design uses a fixed slot with a `_session` marker and one matching session leaf. Marker-only slots are reclaimable and do not count as occupied.
+
+- Keep a maximum of five occupied slots.
 - Test cold transactions, simultaneous joins, stale onDisconnect, reconnect, malicious multi-child writes, ownership and release.
 - If a stale disconnect can erase a replacement, fail closed and redesign; do not weaken capacity.
 - Run the rules and browser tests against Firebase emulators before changing production.
@@ -29,12 +47,19 @@ Status: development only. Do not deploy until the security and regression gates 
 - Verify parent and collection reads cannot expose chat.
 - Verify room deletion removes chat and failed cleanup is handled explicitly.
 
-## Milestone D: Fog of War
-- No raw room or moves reads for spectators or unrelated users.
-- Keep unsafe spectator admission disabled. Trusted visibility filtering is a separate design gate.
+## Milestone D: room read isolation and Fog of War
+
+This is the next security milestone. The current broad `roomsV2` collection and room reads expose raw state and moves. Denying a child read cannot override a granted parent read.
+
+1. Inventory every `roomsV2` listener and query in the client, including room discovery, room code lookup, active game synchronization, and spectator count.
+2. Design a minimal public lobby index containing only intentionally public metadata. Verify query authorization and indexes; do not expose the room collection to support discovery.
+3. Replace broad room-root subscriptions with narrowly scoped reads. Authorize seated players only for game state and moves, and authorize spectator presence separately as required.
+4. Keep Fog of War spectator admission disabled. Also test direct SDK/REST access by spectators and unrelated authenticated users; UI restrictions alone do not protect data.
+5. Verify normal variants, public and private room discovery, reconnect, chat isolation, room cleanup, and spectator lifecycle against the revised rules.
+6. Fix the outdated `_session` fixture and rerun the entire suite. Do not deploy until the remaining read-exposure checks pass.
 
 ## Release gates
 - Existing eight-variant gameplay regressions pass.
-- Permanent emulator tests pass for all milestones.
+- Permanent emulator tests pass for all milestones, including the updated `_session` fixture.
 - Browser tests pass for lifecycle and spectator behavior.
 - No production changes or rule deployment without explicit approval.
