@@ -2771,6 +2771,7 @@
             <option value="standard">Standard chess</option>
             <option value="kingofthehill">King of the Hill — reach the center with your king</option>
             <option value="3check">Three-Check — give three checks to win</option>
+            <option value="giveaway">Giveaway — lose all your pieces or run out of moves to win</option>
           </select>
         </div>
         <div class="field" style="grid-column:span 2;">
@@ -4282,8 +4283,10 @@
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
-      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check' };
+      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway' };
       const hillSquares = new Set([27, 28, 35, 36]);
+      function giveawayPieceCount(color) { return board.filter(p => p && p[0] === color).length; }
+      function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
       function checkCounts() { const counts = { w: 0, b: 0 }; history.forEach((h, i) => { if (/[+#]$/.test(h.san || '')) counts[i % 2 ? 'b' : 'w']++; }); return counts; }
       function variantWinReason(mover, checked) {
         if (gameVariant === 'kingofthehill' && hillSquares.has(findKing(mover))) return `${getPlayerDisplayName(mover)} wins by reaching the center!`;
@@ -4570,7 +4573,8 @@
           board[rcToSq(7, c)] = 'w' + back[c];
         }
         turn = 'w';
-        castling = { wK: true, wQ: true, bK: true, bQ: true };
+        const canCastle = gameVariant !== 'giveaway';
+        castling = { wK: canCastle, wQ: canCastle, bK: canCastle, bQ: canCastle };
         epSquare = -1;
         halfMoveClock = 0;
         fullMoveNumber = 1;
@@ -4661,6 +4665,7 @@
       }
 
       function inCheck(color, b = board) {
+        if (gameVariant === 'giveaway') return false;
         const k = findKing(color, b);
         return k !== -1 && isSquareAttacked(k, opp(color), b);
       }
@@ -4681,7 +4686,7 @@
               const fwd = rcToSq(nr, c);
               if (!board[fwd]) {
                 if (nr === promoRank) {
-                  for (const pr of ['Q', 'R', 'B', 'N']) moves.push({ from, to: fwd, promo: pr });
+                  for (const pr of promotionTypes()) moves.push({ from, to: fwd, promo: pr });
                 } else {
                   moves.push({ from, to: fwd });
                   if (r === startRank) {
@@ -4696,7 +4701,7 @@
                 const to = rcToSq(nr, nc);
                 if (board[to] && board[to][0] === opp(color)) {
                   if (nr === promoRank) {
-                    for (const pr of ['Q', 'R', 'B', 'N']) moves.push({ from, to, promo: pr });
+                    for (const pr of promotionTypes()) moves.push({ from, to, promo: pr });
                   } else {
                     moves.push({ from, to });
                   }
@@ -4737,7 +4742,7 @@
               }
             }
             const home = color === 'w' ? 7 : 0;
-            if (r === home && c === 4 && !inCheck(color)) {
+            if (gameVariant !== 'giveaway' && r === home && c === 4 && !inCheck(color)) {
               if (castling[color + 'K'] && !board[rcToSq(home, 5)] && !board[rcToSq(home, 6)] &&
                 board[rcToSq(home, 7)] === color + 'R' &&
                 !isSquareAttacked(rcToSq(home, 5), opp(color)) &&
@@ -4799,6 +4804,10 @@
 
       function genLegalMoves(color = turn) {
         const pseudo = genPseudoMoves(color);
+        if (gameVariant === 'giveaway') {
+          const captures = pseudo.filter(m => board[m.to] || m.ep);
+          return captures.length ? captures : pseudo;
+        }
         const legal = [];
         for (const m of pseudo) {
           const prev = applyMoveRaw(m);
@@ -4842,6 +4851,7 @@
       }
 
       function isInsufficientMaterial() {
+        if (gameVariant === 'giveaway') return false;
         const pieces = [];
         for (let i = 0; i < 64; i++) if (board[i] && board[i][1] !== 'K') pieces.push({ p: board[i], sq: i });
         if (pieces.length === 0) return true;
@@ -4879,7 +4889,11 @@
         const oppCheck = inCheck(turn);
 
         const variantResult = variantWinReason(opp(turn), oppCheck);
-        if (variantResult) {
+        if (gameVariant === 'giveaway' && (giveawayPieceCount(turn) === 0 || oppLegal.length === 0)) {
+          gameOver = true; gameWinnerColor = turn;
+          gameResultText = `${getPlayerDisplayName(turn)} wins by ${giveawayPieceCount(turn) === 0 ? 'losing all pieces' : 'having no legal moves'}!`;
+          if (!silent) playSound('gameover');
+        } else if (variantResult) {
           gameOver = true; gameWinnerColor = opp(turn); gameResultText = variantResult;
           if (!silent) playSound('gameover');
         } else if (oppLegal.length === 0) {
@@ -7791,7 +7805,7 @@
         }
         if (mode === 'local' && localGameActive && !gameOver && gameVariant !== 'standard') {
           const counts = checkCounts();
-          txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : ' · King of the Hill: reach d4, d5, e4 or e5';
+          txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : gameVariant === 'giveaway' ? ` · Pieces: White ${giveawayPieceCount('w')}, Black ${giveawayPieceCount('b')} · Captures are mandatory` : ' · King of the Hill: reach d4, d5, e4 or e5';
         }
         const evalSide = document.getElementById('evalSide');
         const reviewPanel = document.getElementById('reviewPanel');
@@ -8206,7 +8220,7 @@
         pendingPromo = candidates;
         const grid = document.getElementById('promoGrid');
         grid.innerHTML = '';
-        for (const type of ['Q', 'R', 'B', 'N']) {
+        for (const type of [...new Set(candidates.map(m => m.promo))]) {
           const btn = document.createElement('button');
           btn.className = 'promo-btn';
           btn.innerHTML = PIECE_SVGS[turn + type];
@@ -8655,12 +8669,14 @@
       }
       // Build archived review in a temporary engine state; never replace the live game.
       function openArchivedGame(g) {
-        const saved = { board: [...board], turn, castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber, lastMove, history, reviewData, reviewSummary };
+        const saved = { board: [...board], turn, castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber, lastMove, history, reviewData, reviewSummary, gameVariant };
         try {
           board = new Array(64).fill('');
           const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
           for (let c = 0; c < 8; c++) { board[c] = 'b' + back[c]; board[8 + c] = 'bP'; board[48 + c] = 'wP'; board[56 + c] = 'w' + back[c]; }
-          turn = 'w'; castling = { wK: true, wQ: true, bK: true, bQ: true }; epSquare = -1; halfMoveClock = 0; fullMoveNumber = 1; lastMove = null; history = [];
+          gameVariant = Object.hasOwn(variantNames, g.variant) ? g.variant : 'standard';
+          const canCastle = gameVariant !== 'giveaway';
+          turn = 'w'; castling = { wK: canCastle, wQ: canCastle, bK: canCastle, bQ: canCastle }; epSquare = -1; halfMoveClock = 0; fullMoveNumber = 1; lastMove = null; history = [];
           const boards = [], last = [];
           for (const h of g.moves) {
             const m = genLegalMoves(turn).find(x => x.from === h.from && x.to === h.to && (x.promo || null) === (h.promo || null));
@@ -8682,7 +8698,7 @@
         finally {
           board = saved.board; turn = saved.turn; castling = saved.castling; epSquare = saved.epSquare;
           halfMoveClock = saved.halfMoveClock; fullMoveNumber = saved.fullMoveNumber; lastMove = saved.lastMove;
-          history = saved.history; reviewData = saved.reviewData; reviewSummary = saved.reviewSummary;
+          history = saved.history; reviewData = saved.reviewData; reviewSummary = saved.reviewSummary; gameVariant = saved.gameVariant;
         }
         document.getElementById('archiveTitle').textContent = `${g.white} vs ${g.black}`;
         document.getElementById('archiveOverlay').classList.add('open');
@@ -10228,7 +10244,7 @@
           if (history[i + 1]) mStr += ` ${history[i + 1].san}`;
           mStr += ' ';
         }
-        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : 'King of the Hill'}"]\n` : ''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
+        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : gameVariant === 'giveaway' ? 'Giveaway' : 'King of the Hill'}"]\n` : ''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
       }
 
       document.getElementById('pgnBtn').addEventListener('click', copyCurrentPgn);
