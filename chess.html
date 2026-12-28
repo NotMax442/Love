@@ -6484,10 +6484,12 @@
       }
       async function deleteFirebaseRoom(ref) {
         const code = ref.parent.key;
-        await ref.parent.remove();
-        // Best-effort cleanup; a future trusted janitor must handle abandoned clients.
-        try { await fbDb.ref('roomChatsV2/' + code).remove(); }
-        catch (error) { console.warn('Closed room chat cleanup failed', error); }
+        // One atomic write: rules authorize both deletions against the same
+        // post-update snapshot. Never fall back to separate deletes on failure.
+        await fbDb.ref().update({
+          ['roomsV2/' + code]: null,
+          ['roomChatsV2/' + code]: null
+        });
       }
       async function expireRoom(ref) {
         const initial = await ref.once('value');
@@ -6544,7 +6546,7 @@
         if (role !== 'w' && role !== 'b') return { deleted: false };
         const stateSnap = await ref.once('value');
         const state = stateSnap.val();
-        if (state?.status === 'waiting' && state.players?.[role]?.id === departingId && Object.values(state.players || {}).filter(Boolean).length === 1) { await ref.parent.remove(); return {deleted:true}; }
+        if (state?.status === 'waiting' && state.players?.[role]?.id === departingId && Object.values(state.players || {}).filter(Boolean).length === 1) { await deleteFirebaseRoom(ref); return {deleted:true}; }
         const result = await ref.transaction(current => {
           if (!current) return null;
           if (current.status !== 'waiting' || current.players?.[role]?.id !== departingId) return;
@@ -6637,7 +6639,6 @@
         resetRoomChat();
         stopRoomHeartbeat();
         const departingRef = onlineTransport === 'firebase' ? roomRef : null;
-        const departingChatRef = onlineTransport === 'firebase' ? roomChatRef : null;
         const departingRole = userColor;
         const departingWasHost = roomHostId === getOnlinePlayerId();
         const departingSpectator = mySpectatorRef;
@@ -6655,7 +6656,6 @@
           const departingId = getOnlinePlayerId();
           cleanup = cleanup.then(async () => {
             const result = await removeFirebasePresence(departingRef, departingRole, departingWasHost, departingId);
-            if (result.deleted && departingChatRef) await departingChatRef.remove();
             return result;
           });
         }
