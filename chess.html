@@ -4647,7 +4647,7 @@
         if (typeof drawMarks !== 'undefined') drawMarks.clear();
         arrowDrag = null;
         board = new Array(64).fill('');
-        pockets=emptyPockets(); promoted=new Set(); selectedDrop=null;fogHandoff=gameVariant==='fogofwar';
+        pockets=emptyPockets(); promoted=new Set(); selectedDrop=null;fogHandoff=gameVariant==='fogofwar'&&mode==='local';
         chess960Index = gameVariant === 'chess960' ? (Number.isInteger(resume960Index) ? resume960Index : mode === 'online' ? online960Index : Math.floor(Math.random()*960)) : null;
         resume960Index = null;
         const back = initialBackRank(gameVariant, chess960Index);
@@ -6796,16 +6796,16 @@
       }
 
       function countActiveFirebaseRooms() {
-        return new Promise(resolve => {
-          if (!fbDb) { resolve(999); return; }
+        return new Promise((resolve, reject) => {
+          if (!fbDb) { reject(new Error('Firebase database unavailable')); return; }
           const cutoff = Date.now() - 2 * 3600 * 1000;
-          const timer = setTimeout(() => resolve(0), 2500);
+          const timer = setTimeout(() => reject(new Error('Room capacity check timed out')), 2500);
           fbDb.ref('roomsV2').orderByChild('state/status').equalTo('active').limitToFirst(FIREBASE_GAME_THRESHOLD).once('value')
             .then(snap => {
               clearTimeout(timer);
               resolve(snap.numChildren());
             })
-            .catch(() => { clearTimeout(timer); resolve(999); });
+            .catch(error => { clearTimeout(timer); console.error('Room capacity check failed', error); reject(error); });
         });
       }
 
@@ -7087,7 +7087,9 @@
         try {
           try { await ensureChessRoomAuth(); }
           catch (e) { showToast('Firebase authentication failed: ' + (e.message || 'try again')); return; }
-          const activeCount = await countActiveFirebaseRooms();
+          let activeCount;
+          try { activeCount = await countActiveFirebaseRooms(); }
+          catch (error) { console.error('Unable to check room capacity', error); showToast('Unable to check online room availability. Please try again.'); return; }
           if (activeCount >= FIREBASE_GAME_THRESHOLD) {
             if (onlineVariant !== 'standard') { showToast('Online variants are temporarily unavailable under high traffic'); return; }
             createP2PRoom(`High traffic (${activeCount}+ games)`);
@@ -7772,7 +7774,7 @@
         let fogCover=document.getElementById('fogHandoffCover');
         if(!fogCover){fogCover=document.createElement('div');fogCover.id='fogHandoffCover';fogCover.style.cssText='position:absolute;inset:0;z-index:90;background:#202733;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center';boardWrap.style.position='relative';boardWrap.append(fogCover);}
         fogCover.style.display=fogActive()&&fogHandoff?'flex':'none';
-        if(fogActive()&&fogHandoff){let msg=fogCover.querySelector('strong');if(!msg){msg=document.createElement('strong');const btn=document.createElement('button');btn.type='button';btn.textContent='Reveal my position';btn.style.cssText='padding:12px 20px;font-size:16px';btn.onclick=()=>{fogHandoff=false;flipped=turn==='b';selectedSq=-1;legalTargets=[];renderAll();};fogCover.append(msg,btn);}msg.textContent=(turn==='w'?'White':'Black')+' to move — pass the device';}
+        if(fogActive()&&fogHandoff){let msg=fogCover.querySelector('strong');if(!msg){msg=document.createElement('strong');const btn=document.createElement('button');btn.type='button';btn.textContent='Reveal my position';btn.style.cssText='padding:12px 20px;font-size:16px';btn.onclick=()=>{fogHandoff=false;flipped=(mode==='online'&&userColor!=='s'?userColor:turn)==='b';selectedSq=-1;legalTargets=[];renderAll();};fogCover.append(msg,btn);}msg.textContent=(turn==='w'?'White':'Black')+' to move — pass the device';}
         let pocketUI=document.getElementById('crazyhousePockets');
         if(!pocketUI){pocketUI=document.createElement('div');pocketUI.id='crazyhousePockets';boardWrap.parentNode.parentNode.insertBefore(pocketUI,boardWrap.parentNode);}
         pocketUI.hidden=gameVariant!=='crazyhouse'||reviewActive||analysisMode;
