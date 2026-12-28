@@ -2772,6 +2772,7 @@
             <option value="kingofthehill">King of the Hill — reach the center with your king</option>
             <option value="3check">Three-Check — give three checks to win</option>
             <option value="giveaway">Giveaway — lose all your pieces or run out of moves to win</option>
+            <option value="chess960">Chess960 — randomized back rank; castle by selecting your king then rook</option>
           </select>
         </div>
         <div class="field" style="grid-column:span 2;">
@@ -4275,7 +4276,7 @@
         if (mode === 'online' && roomCode && onlineTransport === 'firebase' && onlineRoomStatus === 'active' && userColor !== 's') {
           lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'online', room: roomCode, player: getOnlinePlayerId() }));
         } else if (mode === 'local' && localGameActive) {
-          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'local', moves: history.map(h => ({from:h.from,to:h.to,promo:h.promo||null})), clocks, timeControl:activeTimeControl, flipped, variant:gameVariant }));
+          lsSet(HUMAN_RESUME_KEY, JSON.stringify({ mode: 'local', moves: history.map(h => ({from:h.from,to:h.to,promo:h.promo||null,castle:h.castle||null})), clocks, timeControl:activeTimeControl, flipped, variant:gameVariant, chess960Index:gameVariant==='chess960'?chess960Index:null }));
         }
       }
       let mode = 'ai'; // 'ai' | 'online'
@@ -4283,7 +4284,31 @@
       let botGameActive = false;
       let localGameActive = false;
       let gameVariant = 'standard';
-      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway' };
+      const variantNames = { standard: 'Standard chess', kingofthehill: 'King of the Hill', '3check': 'Three-Check', giveaway: 'Giveaway', chess960: 'Chess960' };
+      let chess960Index = null, resume960Index = null;
+      function chess960BackRank(index) {
+        if (!Number.isInteger(index) || index < 0 || index > 959) throw Error('Invalid Chess960 index');
+        let n = index; const rank = Array(8).fill(null);
+        rank[(n % 4) * 2 + 1] = 'B'; n = Math.floor(n / 4);
+        rank[(n % 4) * 2] = 'B'; n = Math.floor(n / 4);
+        const free = () => rank.map((p, i) => p ? -1 : i).filter(i => i >= 0);
+        rank[free()[n % 6]] = 'Q'; n = Math.floor(n / 6);
+        const pairs = [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];
+        const f = free(); for (const j of pairs[n]) rank[f[j]] = 'N';
+        const rest = free(); rank[rest[0]] = 'R'; rank[rest[1]] = 'K'; rank[rest[2]] = 'R';
+        return rank;
+      }
+      function initialBackRank(variant, index) {
+        return variant === 'chess960' ? chess960BackRank(index) : ['R','N','B','Q','K','B','N','R'];
+      }
+      function castleLayout(color, side) {
+        const row = color === 'w' ? 7 : 0;
+        const rank = initialBackRank(gameVariant, chess960Index);
+        const k = rank.indexOf('K'), rooks = rank.map((p,i)=>p==='R'?i:-1).filter(i=>i>=0);
+        return { kingFrom: rcToSq(row,k), rookFrom: rcToSq(row,side==='K'?rooks[1]:rooks[0]), kingTo: rcToSq(row,side==='K'?6:2), rookTo: rcToSq(row,side==='K'?5:3) };
+      }
+      function moveMatches(m, h) { return m.from===h.from && m.to===h.to && (m.promo||null)===(h.promo||null) && (m.castle||null)===(h.castle||null); }
+      function targetSquare(m) { return gameVariant==='chess960' && m.castle ? m.rookFrom : m.to; }
       const hillSquares = new Set([27, 28, 35, 36]);
       function giveawayPieceCount(color) { return board.filter(p => p && p[0] === color).length; }
       function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
@@ -4565,7 +4590,9 @@
         if (typeof drawMarks !== 'undefined') drawMarks.clear();
         arrowDrag = null;
         board = new Array(64).fill('');
-        const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+        chess960Index = gameVariant === 'chess960' ? (Number.isInteger(resume960Index) ? resume960Index : Math.floor(Math.random()*960)) : null;
+        resume960Index = null;
+        const back = initialBackRank(gameVariant, chess960Index);
         for (let c = 0; c < 8; c++) {
           board[rcToSq(0, c)] = 'b' + back[c];
           board[rcToSq(1, c)] = 'bP';
@@ -4742,18 +4769,20 @@
               }
             }
             const home = color === 'w' ? 7 : 0;
-            if (gameVariant !== 'giveaway' && r === home && c === 4 && !inCheck(color)) {
-              if (castling[color + 'K'] && !board[rcToSq(home, 5)] && !board[rcToSq(home, 6)] &&
-                board[rcToSq(home, 7)] === color + 'R' &&
-                !isSquareAttacked(rcToSq(home, 5), opp(color)) &&
-                !isSquareAttacked(rcToSq(home, 6), opp(color))) {
-                moves.push({ from, to: rcToSq(home, 6), castle: 'K' });
-              }
-              if (castling[color + 'Q'] && !board[rcToSq(home, 3)] && !board[rcToSq(home, 2)] && !board[rcToSq(home, 1)] &&
-                board[rcToSq(home, 0)] === color + 'R' &&
-                !isSquareAttacked(rcToSq(home, 3), opp(color)) &&
-                !isSquareAttacked(rcToSq(home, 2), opp(color))) {
-                moves.push({ from, to: rcToSq(home, 2), castle: 'Q' });
+            if (gameVariant !== 'giveaway' && r === home && !inCheck(color)) {
+              for (const side of ['K','Q']) {
+                const lay = castleLayout(color, side);
+                if (from !== lay.kingFrom || !castling[color+side] || board[lay.rookFrom] !== color+'R') continue;
+                const path = (a,b) => { const step=Math.sign(b-a); if (!step) return [a]; const out=[]; for(let x=a;;x+=step){out.push(x);if(x===b)break;} return out; };
+                const occupiedPath = new Set([...path(lay.kingFrom,lay.kingTo),...path(lay.rookFrom,lay.rookTo)]);
+                if ([...occupiedPath].some(x=>x!==lay.kingFrom&&x!==lay.rookFrom&&board[x])) continue;
+                let safe=true;
+                for(const sq of path(lay.kingFrom,lay.kingTo)) {
+                  const b=board.slice(); b[lay.kingFrom]=''; b[lay.rookFrom]=''; b[sq]=color+'K';
+                  if(sq===lay.kingTo && lay.rookTo!==sq) b[lay.rookTo]=color+'R';
+                  if(isSquareAttacked(sq,opp(color),b)){safe=false;break;}
+                }
+                if(safe) moves.push({from,to:lay.kingTo,castle:side,rookFrom:lay.rookFrom,rookTo:lay.rookTo});
               }
             }
           }
@@ -4764,24 +4793,20 @@
       function applyMoveRaw(m) {
         const prev = {
           from: m.from, to: m.to, piece: board[m.from],
-          captured: m.ep ? board[rcToSq(sqToR(m.from), sqToC(m.to))] : board[m.to],
+          captured: m.castle ? '' : (m.ep ? board[rcToSq(sqToR(m.from), sqToC(m.to))] : board[m.to]),
           castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber,
           ep: !!m.ep, castle: m.castle || null, promo: m.promo || null,
-          prevLastMove: lastMove ? { ...lastMove } : null
+          rookFrom:m.rookFrom, rookTo:m.rookTo, prevLastMove: lastMove ? { ...lastMove } : null
         };
         const p = board[m.from];
         const color = p[0];
         board[m.from] = '';
         if (m.ep) board[rcToSq(sqToR(m.from), sqToC(m.to))] = '';
         board[m.to] = m.promo ? (color + m.promo) : p;
-        if (m.castle === 'K') { const r = sqToR(m.from); board[rcToSq(r, 5)] = color + 'R'; board[rcToSq(r, 7)] = ''; }
-        else if (m.castle === 'Q') { const r = sqToR(m.from); board[rcToSq(r, 3)] = color + 'R'; board[rcToSq(r, 0)] = ''; }
+        if (m.castle) { board[m.from]=''; board[m.rookFrom]=''; board[m.to]=color+'K'; board[m.rookTo]=color+'R'; }
         if (p === 'wK') { castling.wK = false; castling.wQ = false; }
         if (p === 'bK') { castling.bK = false; castling.bQ = false; }
-        if (m.from === 63 || m.to === 63) castling.wK = false;
-        if (m.from === 56 || m.to === 56) castling.wQ = false;
-        if (m.from === 7 || m.to === 7) castling.bK = false;
-        if (m.from === 0 || m.to === 0) castling.bQ = false;
+        for (const c of ['w','b']) for (const side of ['K','Q']) { const rf=castleLayout(c,side).rookFrom; if(m.from===rf||m.to===rf) castling[c+side]=false; }
         epSquare = m.epPush !== undefined ? m.epPush : -1;
         halfMoveClock = (p[1] === 'P' || prev.captured) ? 0 : halfMoveClock + 1;
         if (color === 'b') fullMoveNumber++;
@@ -4792,11 +4817,10 @@
       function undoMoveRaw(prev) {
         turn = opp(turn);
         const color = prev.piece[0];
-        board[prev.from] = prev.piece;
+        if(prev.castle) { board[prev.to]=''; board[prev.rookTo]=''; board[prev.from]=prev.piece; board[prev.rookFrom]=color+'R'; }
+        else { board[prev.from] = prev.piece;
         if (prev.ep) { board[prev.to] = ''; board[rcToSq(sqToR(prev.from), sqToC(prev.to))] = prev.captured; }
-        else board[prev.to] = prev.captured;
-        if (prev.castle === 'K') { const r = sqToR(prev.from); board[rcToSq(r, 7)] = color + 'R'; board[rcToSq(r, 5)] = ''; }
-        else if (prev.castle === 'Q') { const r = sqToR(prev.from); board[rcToSq(r, 0)] = color + 'R'; board[rcToSq(r, 3)] = ''; }
+        else board[prev.to] = prev.captured; }
         castling = prev.castling; epSquare = prev.epSquare;
         halfMoveClock = prev.halfMoveClock; fullMoveNumber = prev.fullMoveNumber;
         lastMove = prev.prevLastMove;
@@ -4923,7 +4947,7 @@
         }
 
         if (gameOver) { clearPremoves(); selectedSq = -1; legalTargets = []; if (dragState) cleanupDrag(); }
-        const skipAnim = opts.silent || opts.skipRender ||
+        const skipAnim = opts.silent || opts.skipRender || (m.castle && gameVariant==='chess960') ||
           (lastDropMove && lastDropMove.from === m.from && lastDropMove.to === m.to) ||
           (mode === 'local' && document.getElementById('localAutoFlip')?.checked);
         lastDropMove = null;
@@ -4931,13 +4955,7 @@
         if (!opts.skipRender) {
           if (!skipAnim) {
             queueSlideAnim(snap.piece, m.from, m.to, snap.captured, snap.ep ? rcToSq(sqToR(m.from), sqToC(m.to)) : m.to);
-            if (snap.castle === 'K') {
-              const r = sqToR(m.from);
-              queueSlideAnim(snap.piece[0] + 'R', rcToSq(r, 7), rcToSq(r, 5));
-            } else if (snap.castle === 'Q') {
-              const r = sqToR(m.from);
-              queueSlideAnim(snap.piece[0] + 'R', rcToSq(r, 0), rcToSq(r, 3));
-            }
+            if (snap.castle && snap.rookFrom!==snap.rookTo) queueSlideAnim(snap.piece[0]+'R',snap.rookFrom,snap.rookTo);
           }
           renderAll();
           if (!skipAnim) runQueuedSlideAnims();
@@ -7640,7 +7658,7 @@
         const revItem = (!analysisMode && reviewActive && reviewIndex >= 0 && reviewData[reviewIndex] && reviewMoveVisible(reviewIndex)) ? reviewData[reviewIndex] : null;
         const checkSq = analysisMode ? analysisWith(()=>inCheck(turn)?findKing(turn):-1) : (!reviewActive && inCheck(turn) ? findKing(turn) : -1);
         const targetsMap = new Map();
-        for (const m of (reviewActive ? analysisTargets : legalTargets)) if (!targetsMap.has(m.to)) targetsMap.set(m.to, m);
+        for (const m of (reviewActive ? analysisTargets : legalTargets)) { const t=targetSquare(m); if (!targetsMap.has(t)) targetsMap.set(t,m); }
 
         for (const { sq, r, c, vr, vc } of getDisplayedSquares()) {
           const div = document.createElement('div');
@@ -8206,7 +8224,7 @@
           renderStatus();
           return true;
         }
-        const candidates = genLegalMoves(turn).filter(m => m.from === from && m.to === to);
+        const candidates = genLegalMoves(turn).filter(m => m.from === from && targetSquare(m) === to);
         if (candidates.length === 0) return false;
         if (candidates.length > 1 && candidates[0].promo) {
           openPromoModal(candidates);
@@ -8434,7 +8452,7 @@
         if (!canUserMove() && !isPremoveMode) return;
         const sq = getSqFromPoint(e.clientX, e.clientY);
         if (sq === -1) return;
-        if (selectedSq !== -1 && legalTargets.some(m => m.to === sq)) {
+        if (selectedSq !== -1 && legalTargets.some(m => targetSquare(m) === sq)) {
           tryMove(selectedSq, sq);
           return;
         }
@@ -8628,7 +8646,7 @@
         const item = {
           id, ts: old?.ts || Date.now(), mode, white: getPlayerDisplayName('w'), black: getPlayerDisplayName('b'),
           result: gameResultText, winner: gameWinnerColor, variant: gameVariant, time: activeTimeControl,
-          moves: history.map(h => ({ from: h.from, to: h.to, promo: h.promo || null, san: h.san })),
+          moves: history.map(h => ({ from: h.from, to: h.to, promo: h.promo || null, castle:h.castle||null, san: h.san })), chess960Index:gameVariant==='chess960'?chess960Index:null,
           review: deep ? compactArchiveReview() : (old?.review || null)
         };
         const before = readArchive();
@@ -8669,17 +8687,18 @@
       }
       // Build archived review in a temporary engine state; never replace the live game.
       function openArchivedGame(g) {
-        const saved = { board: [...board], turn, castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber, lastMove, history, reviewData, reviewSummary, gameVariant };
+        const saved = { board: [...board], turn, castling: { ...castling }, epSquare, halfMoveClock, fullMoveNumber, lastMove, history, reviewData, reviewSummary, gameVariant, chess960Index };
         try {
           board = new Array(64).fill('');
-          const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
-          for (let c = 0; c < 8; c++) { board[c] = 'b' + back[c]; board[8 + c] = 'bP'; board[48 + c] = 'wP'; board[56 + c] = 'w' + back[c]; }
           gameVariant = Object.hasOwn(variantNames, g.variant) ? g.variant : 'standard';
+          chess960Index = gameVariant==='chess960' ? g.chess960Index : null;
+          const back = initialBackRank(gameVariant,chess960Index);
+          for (let c = 0; c < 8; c++) { board[c] = 'b' + back[c]; board[8 + c] = 'bP'; board[48 + c] = 'wP'; board[56 + c] = 'w' + back[c]; }
           const canCastle = gameVariant !== 'giveaway';
           turn = 'w'; castling = { wK: canCastle, wQ: canCastle, bK: canCastle, bQ: canCastle }; epSquare = -1; halfMoveClock = 0; fullMoveNumber = 1; lastMove = null; history = [];
           const boards = [], last = [];
           for (const h of g.moves) {
-            const m = genLegalMoves(turn).find(x => x.from === h.from && x.to === h.to && (x.promo || null) === (h.promo || null));
+            const m = genLegalMoves(turn).find(x => moveMatches(x,h));
             if (!m) throw Error('Saved move is no longer legal');
             const snap = applyMoveRaw(m); snap.san = h.san; history.push(snap);
             lastMove = { from: m.from, to: m.to }; boards.push([...board]); last.push(lastMove);
@@ -8698,7 +8717,7 @@
         finally {
           board = saved.board; turn = saved.turn; castling = saved.castling; epSquare = saved.epSquare;
           halfMoveClock = saved.halfMoveClock; fullMoveNumber = saved.fullMoveNumber; lastMove = saved.lastMove;
-          history = saved.history; reviewData = saved.reviewData; reviewSummary = saved.reviewSummary; gameVariant = saved.gameVariant;
+          history = saved.history; reviewData = saved.reviewData; reviewSummary = saved.reviewSummary; gameVariant = saved.gameVariant; chess960Index=saved.chess960Index;
         }
         document.getElementById('archiveTitle').textContent = `${g.white} vs ${g.black}`;
         document.getElementById('archiveOverlay').classList.add('open');
@@ -8707,7 +8726,7 @@
       function renderArchiveBoard() {
         if (!archiveViewing) return;
         const { game: g, items, summary } = archiveViewing, i = archivePly;
-        const start = ['bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR', ...Array(8).fill('bP'), ...Array(32).fill(''), ...Array(8).fill('wP'), 'wR', 'wN', 'wB', 'wQ', 'wK', 'wB', 'wN', 'wR'];
+        const rank=initialBackRank(g.variant,g.chess960Index); const start=[...rank.map(p=>'b'+p),...Array(8).fill('bP'),...Array(32).fill(''),...Array(8).fill('wP'),...rank.map(p=>'w'+p)];
         const b = i < 0 ? start : items[i].boardSnap;
         const lm = i < 0 ? null : items[i].lastMove;
         const el = document.getElementById('archiveBoard'); el.replaceChildren();
@@ -10244,7 +10263,7 @@
           if (history[i + 1]) mStr += ` ${history[i + 1].san}`;
           mStr += ' ';
         }
-        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : gameVariant === 'giveaway' ? 'Giveaway' : 'King of the Hill'}"]\n` : ''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
+        copyText(`[Event "Unrated Live Match"]\n${gameVariant !== 'standard' ? `[Variant "${gameVariant === '3check' ? 'Three-check' : gameVariant === 'giveaway' ? 'Giveaway' : gameVariant === 'chess960' ? 'Chess960' : 'King of the Hill'}"]\n` : ''}${gameVariant==='chess960'?`[FEN "${initialBackRank('chess960',chess960Index).join('').toLowerCase()}/pppppppp/8/8/8/8/PPPPPPPP/${initialBackRank('chess960',chess960Index).join('')} w KQkq - 0 1"]\n[SetUp "1"]\n`:''}[White "${wName}"]\n[Black "${bName}"]\n[Result "${result}"]\n\n${mStr.trim()} ${result}`, 'PGN copied!');
       }
 
       document.getElementById('pgnBtn').addEventListener('click', copyCurrentPgn);
@@ -10605,10 +10624,11 @@
           if (fbConfig) joinOnlineRoom(humanResume.room, true);
         } else if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
           document.getElementById('localVariantSelect').value = Object.hasOwn(variantNames, humanResume.variant) ? humanResume.variant : 'standard';
+          resume960Index = humanResume.variant==='chess960' ? humanResume.chess960Index : null;
           mode = 'local'; doSwitchMode('local');
           localGameActive = true;
           for (const rm of humanResume.moves) {
-            const m = genLegalMoves(turn).find(x => x.from === rm.from && x.to === rm.to && (x.promo || null) === (rm.promo || null));
+            const m = genLegalMoves(turn).find(x => moveMatches(x,rm));
             if (!m) { clearHumanResume(); break; }
             commitMove(m, {fromRemote:true,silent:true,skipRender:true,skipModal:true});
           }
