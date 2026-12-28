@@ -6641,6 +6641,8 @@
       function detachRoom(clearSaved = true, cleanPresence = true) {
         resetRoomChat();
         stopRoomHeartbeat();
+        document.getElementById('connDot').className = 'conn-dot warn';
+        document.getElementById('connLabel').textContent = 'Disconnected';
         const departingRef = onlineTransport === 'firebase' ? roomRef : null;
         const departingRole = userColor;
         const departingWasHost = roomHostId === getOnlinePlayerId();
