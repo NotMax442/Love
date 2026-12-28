@@ -7896,7 +7896,7 @@
         }
         if (mode === 'local' && localGameActive && !gameOver && gameVariant !== 'standard') {
           const counts = checkCounts();
-          txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : gameVariant === 'giveaway' ? ` · Pieces: White ${giveawayPieceCount('w')}, Black ${giveawayPieceCount('b')} · Captures are mandatory` : ' · King of the Hill: reach d4, d5, e4 or e5';
+          txt.textContent += gameVariant === '3check' ? ` · Checks: White ${counts.w}/3, Black ${counts.b}/3` : gameVariant === 'giveaway' ? ` · Pieces: White ${giveawayPieceCount('w')}, Black ${giveawayPieceCount('b')} · Captures are mandatory` : gameVariant === 'kingofthehill' ? ' · King of the Hill: reach d4, d5, e4 or e5' : gameVariant === 'crazyhouse' ? ' · Crazyhouse: select a pocket piece, then an empty square' : '';
         }
         const evalSide = document.getElementById('evalSide');
         const reviewPanel = document.getElementById('reviewPanel');
