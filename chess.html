@@ -154,6 +154,20 @@
     .room-chat-form input { flex:1; min-width:0; }
     .room-chat-form button { padding:8px 12px; }
 
+
+    /* Online room sidebar: tabs replace the clipped board-column chat panel. */
+    #roomPanelTabs { display:flex; flex:0 0 auto; gap:6px; padding:8px 12px; }
+    #roomPanelTabs.hidden, #roomChat.hidden { display:none !important; }
+    #roomPanelTabs button { flex:1; padding:8px; }
+    #roomPanelTabs button[aria-selected="true"] { background:var(--accent); color:#fff; }
+    #roomChat { flex:1 1 0; min-height:220px; max-height:none; margin:0 12px 8px; display:flex; flex-direction:column; }
+    #roomChatBody { display:flex; flex-direction:column; flex:1; min-height:0; }
+    #roomChatMessages { flex:1; min-height:80px; height:auto; }
+    #roomChatForm { flex:0 0 auto; }
+    .side-col.room-chat-active > .moves-box { display:none !important; }
+    .app.review-layout .side-col > #roomPanelTabs { order:1; margin:0 !important; }
+    .app.review-layout .side-col > #roomChat { order:2; }
+
     /* Board Column */
     .board-col {
       display: flex;
@@ -1073,8 +1087,16 @@
 
     .promo-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    .promo-grid > .promo-btn {
+      grid-column: span 2;
+    }
+
+    .promo-grid > .promo-btn:last-child:nth-child(4n + 1) {
+      grid-column: 4 / span 2;
     }
 
     .promo-btn {
@@ -2677,18 +2699,7 @@
       </div>
 
 
-      <section id="roomChat" class="room-chat hidden" aria-label="Room chat">
-        <button id="roomChatToggle" class="room-chat-toggle" type="button" aria-expanded="false" aria-controls="roomChatBody">
-          <span>💬 Chat <span id="roomChatUnread" class="room-chat-badge hidden"></span></span><span id="roomChatChevron">▾</span>
-        </button>
-        <div id="roomChatBody" class="room-chat-body hidden">
-          <div id="roomChatMessages" class="room-chat-messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
-          <form id="roomChatForm" class="room-chat-form">
-            <input id="roomChatInput" type="text" maxlength="200" placeholder="Message your friend…" aria-label="Chat message" autocomplete="off">
-            <button id="roomChatSend" type="submit">Send</button>
-          </form>
-        </div>
-      </section>
+
 
     </div>
 
@@ -3083,6 +3094,23 @@
         </div>
         <div class="match-opening" id="matchOpening">Starting position</div>
       </section>
+      <div id="roomPanelTabs" class="room-panel-tabs hidden" role="tablist" aria-label="Game sidebar">
+        <button type="button" id="roomMovesTab" role="tab" aria-controls="movesBox" aria-selected="true">Moves</button>
+        <button type="button" id="roomChatToggle" role="tab" aria-controls="roomChat" aria-selected="false">Chat <span id="roomChatUnread" class="room-chat-badge hidden"></span></button>
+      </div>
+      <section id="roomChat" class="room-chat hidden" aria-label="Room chat">
+        <div class="room-chat-toggle" id="roomChatHeader">
+          <span>💬 Chat</span>
+        </div>
+        <div id="roomChatBody" class="room-chat-body hidden">
+          <div id="roomChatMessages" class="room-chat-messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
+          <form id="roomChatForm" class="room-chat-form">
+            <input id="roomChatInput" type="text" maxlength="200" placeholder="Message your friend…" aria-label="Chat message" autocomplete="off">
+            <button id="roomChatSend" type="submit">Send</button>
+          </form>
+        </div>
+      </section>
+
       <div class="moves-box" id="movesBox">
         <div class="moves-empty">Make a move on the board to start.</div>
       </div>
@@ -3137,8 +3165,9 @@
 
   <!-- Promotion Modal -->
   <div class="overlay" id="promoOverlay">
-    <div class="modal">
-      <h2>Promote Pawn</h2>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="promoTitle" style="position:relative;">
+      <button type="button" class="modal-close-x" id="promoCancel" aria-label="Cancel promotion">×</button>
+      <h2 id="promoTitle">Promote Pawn</h2>
       <p>Choose a piece</p>
       <div class="promo-grid" id="promoGrid"></div>
     </div>
@@ -4524,10 +4553,14 @@
       }
       function renderRoomChat() {
         const available = mode === 'online' && Boolean(roomCode) && onlineRoomStatus !== 'waiting' && userColor !== 's';
-        chatEl('roomChat').classList.toggle('hidden', !available);
+        chatEl('roomPanelTabs').classList.toggle('hidden', !available);
+        chatEl('roomChat').classList.toggle('hidden', !available || !chatOpen);
+        document.querySelector('.side-col').classList.toggle('room-chat-active', available && chatOpen);
+        chatEl('roomMovesTab').setAttribute('aria-selected', String(!chatOpen));
+        chatEl('roomChatToggle').setAttribute('aria-selected', String(chatOpen));
         chatEl('roomChatBody').classList.toggle('hidden', !chatOpen);
         chatEl('roomChatToggle').setAttribute('aria-expanded', String(chatOpen));
-        chatEl('roomChatChevron').textContent = chatOpen ? '▴' : '▾';
+
         chatEl('roomChatUnread').textContent = chatUnread > 99 ? '99+' : String(chatUnread);
         chatEl('roomChatUnread').classList.toggle('hidden', !chatUnread);
         const canSend = userColor !== 's' && Boolean(roomPlayers[userColor] && roomPlayers[userColor].id === getOnlinePlayerId() && roomPlayers.w && roomPlayers.b) && (onlineTransport !== 'peerjs' || Boolean(p2pConn && p2pConn.open));
@@ -4563,8 +4596,9 @@
         chatFirebaseInitialized = true;
         // Chat records are immutable; retention is handled only by trusted cleanup.
       }
+      chatEl('roomMovesTab').addEventListener('click', () => { chatOpen = false; renderRoomChat(); });
       chatEl('roomChatToggle').addEventListener('click', () => {
-        chatOpen = !chatOpen; if (chatOpen) { chatUnread = 0; chatEl('roomChatMessages').scrollTop = chatEl('roomChatMessages').scrollHeight; }
+        chatOpen = true; if (chatOpen) { chatUnread = 0; chatEl('roomChatMessages').scrollTop = chatEl('roomChatMessages').scrollHeight; }
         renderRoomChat();
       });
       chatEl('roomChatForm').addEventListener('submit', async e => {
@@ -7706,9 +7740,7 @@
         const pos=analysisWith(()=>({piece:board[sq],turn,moves:genLegalMoves(turn)}));
         if(analysisSelected!==-1){const choices=analysisTargets.filter(m=>m.to===sq);if(choices.length){
           if(choices.length===1)analysisPlay(choices[0]);else{
-            const grid=document.getElementById('promoGrid');grid.innerHTML='';
-            for(const m of choices){const b=document.createElement('button');b.className='promo-btn';b.innerHTML=PIECE_SVGS[pos.turn+m.promo];b.onclick=()=>{document.getElementById('promoOverlay').classList.remove('open');analysisPlay(m);};grid.appendChild(b);}
-            document.getElementById('promoOverlay').classList.add('open');
+            openPromoModal(choices, pos.turn, move => analysisPlay(move));
           }return;
         }}
         analysisSelected=pos.piece&&pos.piece[0]===pos.turn?sq:-1;analysisTargets=pos.moves.filter(m=>m.from===analysisSelected);renderBoard();
@@ -7724,10 +7756,7 @@
       }
       function reviewChoose(choices) {
         if(choices.length===1){reviewPlay(choices[0]);return;}
-        const grid=document.getElementById('promoGrid');grid.innerHTML='';
-        const color=reviewWith(()=>turn);
-        for(const m of choices){const b=document.createElement('button');b.className='promo-btn';b.innerHTML=PIECE_SVGS[color+m.promo];b.onclick=()=>{document.getElementById('promoOverlay').classList.remove('open');reviewPlay(m);};grid.appendChild(b);}
-        document.getElementById('promoOverlay').classList.add('open');
+        openPromoModal(choices, reviewWith(()=>turn), move => reviewPlay(move));
       }
       function reviewClick(sq) {
         const pos=reviewWith(()=>({piece:board[sq],turn,moves:genLegalMoves(turn)}));
@@ -8560,41 +8589,63 @@
           const p = getPremovePiece(from);
           const promoRank = userColor === 'w' ? 0 : 7;
           const isPromo = p && p[1] === 'P' && sqToR(to) === promoRank;
-          queuedPremove.push({ from, to, promo: isPromo ? 'Q' : null });
-          selectedSq = -1;
-          legalTargets = [];
-          playSound('move');
-          renderBoard();
-          renderStatus();
+          const queueMove = promo => {
+            queuedPremove.push({ from, to, promo });
+            selectedSq = -1;
+            legalTargets = [];
+            playSound('move');
+            renderBoard();
+            renderStatus();
+          };
+          if (isPromo) {
+            openPromoModal(promotionTypes().map(promo => ({ from, to, promo })), userColor, move => queueMove(move.promo));
+          } else {
+            queueMove(null);
+          }
           return true;
         }
         const candidates = genLegalMoves(turn).filter(m => m.from === from && targetSquare(m) === to);
         if (candidates.length === 0) return false;
         if (candidates.length > 1 && candidates[0].promo) {
-          openPromoModal(candidates);
+          openPromoModal(candidates, turn);
           return true;
         }
         commitMove(candidates[0]);
         return true;
       }
 
-      function openPromoModal(candidates) {
+      function cancelPromotion() {
+        pendingPromo = null;
+        document.getElementById('promoOverlay').classList.remove('open');
+      }
+      document.getElementById('promoCancel').addEventListener('click', cancelPromotion);
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.getElementById('promoOverlay').classList.contains('open')) {
+          event.preventDefault();
+          cancelPromotion();
+        }
+      });
+      function openPromoModal(candidates, color, onChoose = move => commitMove(move)) {
         pendingPromo = candidates;
         const grid = document.getElementById('promoGrid');
         grid.innerHTML = '';
+        const names = { Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight', K: 'King' };
         for (const type of [...new Set(candidates.map(m => m.promo))]) {
           const btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'promo-btn';
-          btn.innerHTML = PIECE_SVGS[turn + type];
+          btn.setAttribute('aria-label', 'Promote to ' + names[type]);
+          btn.innerHTML = PIECE_SVGS[color + type];
           btn.addEventListener('click', () => {
-            document.getElementById('promoOverlay').classList.remove('open');
-            const chosen = pendingPromo.find(c => c.promo === type);
-            pendingPromo = null;
-            if (chosen) commitMove(chosen);
+            const chosen = pendingPromo && pendingPromo.find(c => c.promo === type);
+            if (!chosen) return;
+            cancelPromotion();
+            onChoose(chosen);
           });
           grid.appendChild(btn);
         }
         document.getElementById('promoOverlay').classList.add('open');
+        grid.querySelector('button')?.focus();
       }
 
       boardWrap.addEventListener('contextmenu', e => {
