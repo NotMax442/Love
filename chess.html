@@ -4710,7 +4710,9 @@
         }
         if(enemy===turn && epSquare>=0 && !near(epSquare,ek)) {
           const victim=rcToSq(sqToR(epSquare)+(enemy==='w'?1:-1),sqToC(epSquare));
-          if(b[victim]&&b[victim][0]===color&&near(epSquare,k)&&isSquareAttacked(epSquare,enemy,attackBoard)) return true;
+          const sourceRow=sqToR(epSquare)+(enemy==='w'?1:-1);
+          const pawnThreat=[sqToC(epSquare)-1,sqToC(epSquare)+1].some(c=>sourceRow>=0&&sourceRow<8&&c>=0&&c<8&&b[rcToSq(sourceRow,c)]===enemy+'P');
+          if(b[victim]&&b[victim][0]===color&&near(epSquare,k)&&pawnThreat) return true;
         }
         return false;
       }
