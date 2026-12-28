@@ -6630,6 +6630,7 @@
         resetRoomChat();
         stopRoomHeartbeat();
         const departingRef = onlineTransport === 'firebase' ? roomRef : null;
+        const departingChatRef = onlineTransport === 'firebase' ? roomChatRef : null;
         const departingRole = userColor;
         const departingWasHost = roomHostId === getOnlinePlayerId();
         const departingSpectator = mySpectatorRef;
@@ -6645,7 +6646,11 @@
         spectatorSide = null;
         if (departingRef && cleanPresence) {
           const departingId = getOnlinePlayerId();
-          cleanup = cleanup.then(() => removeFirebasePresence(departingRef, departingRole, departingWasHost, departingId));
+          cleanup = cleanup.then(async () => {
+            const result = await removeFirebasePresence(departingRef, departingRole, departingWasHost, departingId);
+            if (result.deleted && departingChatRef) await departingChatRef.remove();
+            return result;
+          });
         }
         stopFirebaseMetadata();
         appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
