@@ -6646,7 +6646,7 @@
         const departingWasHost = roomHostId === getOnlinePlayerId();
         const departingSpectator = mySpectatorRef;
         const departingSpectatorSession = spectatorSessionId;
-        if (departingRef) { try { roomRoot(departingRef).off(); } catch { } }
+        if (departingRef) { try { const root = roomRoot(departingRef); ['state', 'moves', 'spectators'].forEach(key => root.child(key).off()); } catch { } }
         if (roomChatRef) { roomChatRef.off(); roomChatRef = null; }
         let cleanup = Promise.resolve({ deleted: false });
         if (departingSpectator) {
@@ -6667,7 +6667,7 @@
         spectatorCount = 0;
         if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); }
         if (roomRef) {
-          try { roomRoot(roomRef).off(); } catch { }
+          try { const root = roomRoot(roomRef); ['state', 'moves', 'spectators'].forEach(key => root.child(key).off()); } catch { }
           roomRef = null; roomRootRef = null; firebaseMoveRecords = {};
         }
         if (p2pConn) { try { p2pConn.close(); } catch { } p2pConn = null; }
@@ -6708,11 +6708,20 @@
         document.getElementById('connDot').className = 'conn-dot ok';
         document.getElementById('connLabel').textContent = 'Live Room';
 
-        roomRootRef.on('value', snap => {
-          const raw = snap.val();
-          const data = raw ? { ...raw.state, spectatorSlots: raw.spectators || {} } : null;
-          if (raw) firebaseMoveRecords = raw.moves || {};
-          if (data) data.moves = Object.fromEntries(roomMovesForState(data).map(e => [e.key,e.val]));
+        // Child listeners keep room reads within the scoped Firebase rules.
+        const subscriptionRoot = roomRootRef;
+        let stateReady = false, movesReady = false;
+        let currentState = null, currentSpectators = {};
+        const syncRoomChildren = () => {
+          if (roomRootRef !== subscriptionRoot || !stateReady) return;
+          const data = currentState ? { ...currentState, spectatorSlots: currentSpectators } : null;
+          if (data) {
+            if (!movesReady) return;
+            const entries = roomMovesForState(data);
+            // State and moves can arrive in either order; never replay a partial chain.
+            if (entries.length !== (data.ply || 0)) return;
+            data.moves = Object.fromEntries(entries.map(e => [e.key, e.val]));
+          }
           if (!data || data.status === 'closed') {
             const abandoned = false;
             detachRoom(true, !!data).catch(error => console.warn('Room cleanup failed', error));
@@ -6956,6 +6965,15 @@
           if (!wasInitialSync && !gameOver && turn === userColor && queuedPremove.length) {
             tryExecuteQueuedPremove();
           }
+        };
+        subscriptionRoot.child('state').on('value', snap => {
+          currentState = snap.val(); stateReady = true; syncRoomChildren();
+        });
+        subscriptionRoot.child('moves').on('value', snap => {
+          firebaseMoveRecords = snap.val() || {}; movesReady = true; syncRoomChildren();
+        });
+        subscriptionRoot.child('spectators').on('value', snap => {
+          currentSpectators = snap.val() || {}; syncRoomChildren();
         });
       }
 
