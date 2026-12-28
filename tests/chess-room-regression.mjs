@@ -104,17 +104,17 @@ test('non-player cannot mutate active game state', async () => {
 test('spectator can claim and release one slot; outsider cannot release it', async () => {
   await seed(roomData('active', 'standard', true));
   const slot = base + '/spectators/0';
-  await assertSucceeds(set(at('spec', slot), { [session(1)]: 'spec' }));
+  await assertSucceeds(set(at('spec', slot), { _session: session(1), [session(1)]: 'spec' }));
   await assertFails(remove(at('outsider', slot + '/' + session(1))));
   await assertSucceeds(remove(at('spec', slot + '/' + session(1))));
-  assert.equal(await readAdmin(slot), null);
+  assert.deepEqual(await readAdmin(slot), { _session: session(1) });
 });
 
 test('spectator slot rejects multiple session children in one write', async () => {
   await seed(roomData('active', 'standard', true));
   const slot = base + '/spectators/0';
   await assertFails(set(at('spec', slot), {
-    [session(1)]: 'spec', [session(2)]: 'spec'
+    _session: session(1), [session(1)]: 'spec', [session(2)]: 'spec'
   }));
   assert.equal(await readAdmin(slot), null);
 });
@@ -123,10 +123,10 @@ test('sixth slot is rejected', async () => {
   await seed(roomData('active', 'standard', true));
   for (let i = 0; i < 5; i++) {
     await assertSucceeds(set(at('spec' + i, base + '/spectators/' + i), {
-      [session(i)]: 'spec' + i
+      _session: session(i), [session(i)]: 'spec' + i
     }));
   }
-  await assertFails(set(at('spec5', base + '/spectators/5'), { [session(5)]: 'spec5' }));
+  await assertFails(set(at('spec5', base + '/spectators/5'), { _session: session(5), [session(5)]: 'spec5' }));
 });
 
 test('private chat is readable by both players, not spectators or outsiders', async () => {
@@ -158,4 +158,13 @@ test('Fog of War raw state and moves are inaccessible to spectators and outsider
     await assertFails(get(at(uid, base + '/state')));
     await assertFails(get(at(uid, base + '/moves')));
   }
+});
+
+
+test('unrelated authenticated user cannot enumerate rooms or read a Fog room root', async () => {
+  await seed(roomData('active', 'fogofwar', true));
+  await assertFails(get(at('outsider', 'roomsV2')));
+  await assertFails(get(at('outsider', base)));
+  await assertSucceeds(get(at('white', base + '/state')));
+  await assertSucceeds(get(at('black', base + '/moves')));
 });
