@@ -3274,6 +3274,38 @@
     </div>
   </div>
 
+  <script>
+    (() => {
+      const overlay = document.getElementById('statsOverlay');
+      const tabs = [...overlay.querySelectorAll('[role="tab"]')];
+      const select = (tab, focus = false) => {
+        tabs.forEach(t => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', String(active));
+          t.tabIndex = active ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+        });
+        if (focus) tab.focus();
+      };
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('keydown', event => {
+          let next;
+          if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          select(tabs[next], true);
+        });
+      });
+      const observer = new MutationObserver(() => {
+        if (overlay.classList.contains('open') || overlay.classList.contains('active')) select(tabs[0]);
+      });
+      observer.observe(overlay, {attributes:true, attributeFilter:['class']});
+    })();
+  </script>
   <!-- Stats Modal -->
   <div class="overlay" id="statsOverlay">
     <div class="modal stats-view-modal" style="position:relative;text-align:left;max-width:310px;">
@@ -3284,7 +3316,11 @@
           <path d="m6 6 12 12" />
         </svg></button>
       <h2 style="margin-bottom:10px;">Stats &amp; Accuracy</h2>
-      <div style="margin-bottom:12px;">
+      <div class="stats-modal-tabs" role="tablist" aria-label="Stats sections">
+        <button type="button" role="tab" id="statsTab" aria-controls="statsPanel" aria-selected="true" tabindex="0">Statistics</button>
+        <button type="button" role="tab" id="historyTab" aria-controls="historyPanel" aria-selected="false" tabindex="-1">Game History</button>
+      </div>
+      <div id="statsPanel" class="stats-panel" role="tabpanel" aria-labelledby="statsTab" style="margin-bottom:12px;">
         <div
           style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">
           Your Record</div>
@@ -3334,7 +3370,7 @@
         <button id="resetStatsBtn" style="width:100%;margin-top:8px;padding:6px 10px;font-size:12px;">Reset
           Stats</button>
       </div>
-      <div class="history-section">
+      <div id="historyPanel" class="history-section" role="tabpanel" aria-labelledby="historyTab" hidden>
         <h3>Game History <small id="archiveCount"></small></h3>
         <div id="archiveList"></div><button id="archiveClear" style="width:100%;margin-top:6px;">Clear Game
           History</button>
@@ -3411,6 +3447,13 @@
     #statsCloseX { z-index: 5; flex-shrink: 0; }
     #statsOverlay .history-section { flex: 1 1 auto; min-height: 60px; }
     #statsOverlay #archiveList { flex: 1 1 auto; }
+    #statsOverlay .stats-modal-tabs { display:flex; gap:4px; margin:0 0 10px; flex-shrink:0; }
+    #statsOverlay .stats-modal-tabs button { flex:1; padding:7px 3px; font-size:12px; }
+    #statsOverlay .stats-modal-tabs [aria-selected="true"] { background:var(--accent,#81b64c); color:#111; }
+    #statsOverlay .stats-panel { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+    #statsOverlay .history-section { margin:0 0 8px; padding:0; border:0; min-height:0; }
+    #statsOverlay .history-section[hidden] { display:none; }
+    #statsOverlay #archiveList { max-height:none; }
     #friendsPanel { display: none; }
     body:not(.match-in-progress) #friendsPanel { display: block; }
 
