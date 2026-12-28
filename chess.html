@@ -4496,7 +4496,7 @@
       let fbDb = null;
       let fbConfig = null;
       let roomCode = null;
-      let roomRef = null, roomRootRef = null, firebaseMoveRecords = {};
+      let roomRef = null, roomRootRef = null, roomChatRef = null, firebaseMoveRecords = {};
       const roomRoot = ref => ref.parent;
       let roomPlayers = { w: null, b: null };
       let appliedOnlineMoveCount = 0;
@@ -4585,7 +4585,7 @@
             p2pConn.send({ type:'chat', key, message }); receiveRoomChat(key, message);
           } else {
             if (!roomRef) throw new Error('Disconnected');
-            await roomRoot(roomRef).child('chat').push(message);
+            await fbDb.ref('roomChatsV2/' + roomCode).push(message);
           }
           if (roomCode === sendingRoom && input.value.trim() === text) input.value = '';
         } catch { if (roomCode === sendingRoom) showToast('Message not sent. Please try again.'); }
@@ -6635,6 +6635,7 @@
         const departingSpectator = mySpectatorRef;
         const departingSpectatorSession = spectatorSessionId;
         if (departingRef) { try { roomRoot(departingRef).off(); } catch { } }
+        if (roomChatRef) { roomChatRef.off(); roomChatRef = null; }
         let cleanup = Promise.resolve({ deleted: false });
         if (departingSpectator) {
           mySpectatorRef = null;
@@ -6680,6 +6681,8 @@
       function subscribeRoom(code) {
         resetRoomChat();
         roomCode = code;
+        roomChatRef = fbDb.ref('roomChatsV2/' + code);
+        if (userColor !== 's') roomChatRef.on('value', snap => syncRoomChat({ chat: snap.val() || {} }));
         roomRootRef = fbDb.ref('roomsV2/' + code);
         roomRef = roomRootRef.child('state');
         startFirebaseMetadata();
@@ -6692,7 +6695,7 @@
 
         roomRootRef.on('value', snap => {
           const raw = snap.val();
-          const data = raw ? { ...raw.state, chat: raw.chat || {}, spectatorSlots: raw.spectators || {} } : null;
+          const data = raw ? { ...raw.state, spectatorSlots: raw.spectators || {} } : null;
           if (raw) firebaseMoveRecords = raw.moves || {};
           if (data) data.moves = Object.fromEntries(roomMovesForState(data).map(e => [e.key,e.val]));
           if (!data || data.status === 'closed') {
@@ -6711,7 +6714,6 @@
             roomCleanupBusy = true;
             expireRoom(roomRef).catch(error => console.warn('Room expiry failed', error)).finally(() => { roomCleanupBusy = false; });
           }
-          syncRoomChat(data);
           const incomingVariant = data.variant || 'standard';
           if (!onlineVariants.includes(incomingVariant) || (incomingVariant === 'chess960' && (!Number.isInteger(data.chess960Index) || data.chess960Index < 0 || data.chess960Index > 959))) { showToast('Unsupported room variant'); return; }
           const variantChanged = onlineVariant !== incomingVariant;
