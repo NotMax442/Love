@@ -50,7 +50,7 @@
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 14;
+      const chessStagingPatch = 15;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -145,6 +145,7 @@
               <line x1="12" y1="20" x2="12" y2="4" />
               <line x1="6" y1="20" x2="6" y2="14" />
             </svg></button>
+          <button id="friendsToggle" type="button" title="Friends" aria-label="Friends" aria-expanded="false" aria-controls="friendsPanel" style="width:36px;height:36px;flex:0 0 36px;padding:0;display:grid;place-items:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M17 3a4 4 0 0 1 0 8m4 10v-2a4 4 0 0 0-3-4"/></svg></button>
           <button id="settingsBtn" title="Settings" aria-label="Settings" style="width:36px;height:36px;padding:0;"><svg
               width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
@@ -286,7 +287,7 @@
       <div class="online-panel" id="onlineControls">
         <div class="field">
           <label for="playerNameInput">Your Name</label>
-          <div style="display:flex;align-items:center;gap:8px;"><input type="text" id="playerNameInput" maxlength="20" value="" placeholder="Enter your nickname" style="flex:1;min-width:0;"><button id="friendsToggle" type="button" title="Friends" aria-label="Friends" aria-expanded="false" aria-controls="friendsPanel" style="width:36px;height:36px;flex:0 0 36px;padding:0;display:grid;place-items:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M17 3a4 4 0 0 1 0 8m4 10v-2a4 4 0 0 0-3-4"/></svg></button></div>
+          <div style="display:flex;align-items:center;gap:8px;"><input type="text" id="playerNameInput" maxlength="20" value="" placeholder="Enter your nickname" style="flex:1;min-width:0;"></div>
         </div>
 
         <section hidden id="friendsPanel" style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
