@@ -6793,13 +6793,21 @@
         // Cancel the player hook before releasing its seat. A late disconnect
         // must never refresh a seat that has already been handed to someone else.
         let cleanup = cancelPlayerDisconnect(departingPresence).then(() => ({ deleted: false }));
-        if (departingRef && departingWasHost) {
+        if (departingRef && departingWasHost && cleanPresence) {
           const departingCode = departingRef.parent.key;
-          if (publicRoomListingStates.has(departingCode)) {
-            cleanup = cleanup.then(() => unlistPublicRoom(departingCode).catch(error => {
+          // The in-memory listing cache is empty after a reload. Read the authoritative
+          // room state before unlisting so resumed public hosts still clean up on leave.
+          cleanup = cleanup.then(async () => {
+            try {
+              const state = (await departingRef.once('value')).val();
+              if (state?.visibility === 'public' && state.hostId === getOnlinePlayerId()) {
+                await unlistPublicRoom(departingCode);
+              }
+            } catch (error) {
               console.warn('Public room unlisting failed', error);
-            })).then(() => ({ deleted: false }));
-          }
+            }
+            return { deleted: false };
+          });
         }
         if (departingSpectator) {
           mySpectatorRef = null;
