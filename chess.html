@@ -2760,6 +2760,7 @@
 
       <div class="status-banner" id="statusBanner">
         <span id="statusText">Your turn (White)</span>
+        <button id="cancelPremoveBtn" type="button" hidden aria-label="Cancel all queued premoves">Cancel premoves</button>
       </div>
 
 
@@ -3912,6 +3913,49 @@
       }
     }
 
+
+    /* Keep active-game actions reachable without scrolling the desktop sidebar. */
+    @media (min-width:821px) and (min-height:540px) {
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .side-col {
+        overflow: hidden;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .moves-box {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #resignRow:not(.hidden) {
+        position: static;
+        flex: 0 0 auto;
+        margin-top: auto !important;
+      }
+    }
+    /* Mobile: keep the action bar on screen, outside the scrolling content. */
+    @media (max-width:820px) {
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) .side-col {
+        animation: none;
+        transform: none;
+        padding-bottom: 112px;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #resignRow:not(.hidden) {
+        position: fixed;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        width: min(calc(100% - 20px), 660px);
+        z-index: 30;
+        margin: 0 !important;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: #262522;
+        border: 1px solid #3a3833;
+        border-radius: 10px 10px 0 0;
+        box-shadow: 0 -3px 12px #0004;
+      }
+      body.match-in-progress:not(.board-focus) .app:not(.lobby-mode):not(.review-layout) #resignRow button {
+        min-height: 44px;
+      }
+    }
 
     /* Dedicated review layout: board on left, analysis workspace on right. */
     .app.review-layout .side-col {
@@ -5163,9 +5207,11 @@
         const key = posKey();
         posCounts[key] = (posCounts[key] || 0) + 1;
 
-        const preserveSelection = mode !== 'local' && selectedSq !== -1 && getPremovePiece(selectedSq) && getPremovePiece(selectedSq)[0] === userColor && m.from !== selectedSq;
+        const selectedPiece = selectedSq !== -1 ? getPremovePiece(selectedSq) : null;
+        const preserveSelection = mode !== 'local' && selectedSq !== -1 && selectedPiece && selectedPiece[0] === userColor && m.from !== selectedSq;
+        const preserveDrag = !!opts.fromRemote && preserveSelection && dragState && dragState.from === selectedSq && dragState.piece === selectedPiece;
         if (preserveSelection) {
-          if (dragState) cleanupDrag();
+          if (dragState && !preserveDrag) cleanupDrag();
           legalTargets = turn === userColor ? genLegalMoves(turn).filter(move => move.from === selectedSq) : genPremoveTargets(selectedSq).map(to => ({ from: selectedSq, to, premove: true }));
         } else {
           if (dragState) cleanupDrag();
@@ -8506,6 +8552,8 @@
         const banner = document.getElementById('statusBanner');
         const txt = document.getElementById('statusText');
         banner.className = 'status-banner';
+        const cancelPremoveBtn = document.getElementById('cancelPremoveBtn');
+        if (cancelPremoveBtn) cancelPremoveBtn.hidden = !queuedPremove.length || gameOver;
         if (mode === 'online' && !roomCode) {
           banner.classList.add('online');
           txt.textContent = fbConfig ? 'Create a room or enter a code to play' : 'Online setup required';
@@ -8529,7 +8577,7 @@
           if (userColor === 's') txt.textContent = `Spectating as ${spectatorSide === 'b' ? 'Black' : 'White'} · ${turnName} (${cName}) to move`;
           else if (pendingTakeback && pendingTakeback.from === getOnlinePlayerId()) txt.textContent = 'Waiting for takeback reply…';
           else if (pendingDraw && pendingDraw.from === getOnlinePlayerId()) txt.textContent = 'Waiting for draw reply…';
-          else if (queuedPremove.length) txt.textContent = `${queuedPremove.length} premove${queuedPremove.length === 1 ? '' : 's'} queued (right-click to cancel)`;
+          else if (queuedPremove.length) txt.textContent = `${queuedPremove.length} premove${queuedPremove.length === 1 ? '' : 's'} queued`;
           else if (mode === 'local' && !localGameActive) txt.textContent = 'Enter player names & press Play';
           else if (mode === 'local') {
             txt.textContent = `${turnName}'s turn (${cName})`;
@@ -8910,7 +8958,7 @@
         premoveTimer = setTimeout(() => {
           premoveTimer = null;
           if (gameOver || turn !== userColor || room !== roomCode || game !== gameAccId || queuedPremove[0] !== pm) return;
-          if (!canUserMove()) return;
+          if (!canUserMove() || dragState) return;
           const candidates = genLegalMoves(turn).filter(m => m.from === pm.from && m.to === pm.to);
           const chosen = candidates.find(m => m.promo === (pm.promo || 'Q')) || candidates[0];
           if (!chosen) {
@@ -8961,6 +9009,8 @@
           openPromoModal(candidates, turn);
           return true;
         }
+        // A deliberate legal move replaces any queued premoves that were waiting.
+        if (queuedPremove.length) clearPremoves();
         commitMove(candidates[0]);
         return true;
       }
@@ -8999,15 +9049,19 @@
         grid.querySelector('button')?.focus();
       }
 
+      function cancelQueuedPremoves() {
+        if (!queuedPremove.length) return;
+        clearPremoves();
+        if (dragState) cleanupDrag();
+        selectedSq = -1;
+        legalTargets = [];
+        renderBoard();
+        renderStatus();
+      }
+      document.getElementById('cancelPremoveBtn').addEventListener('click', cancelQueuedPremoves);
       boardWrap.addEventListener('contextmenu', e => {
         e.preventDefault();
-        if (queuedPremove.length) {
-          clearPremoves();
-          selectedSq = -1;
-          legalTargets = [];
-          renderBoard();
-          renderStatus();
-        }
+        cancelQueuedPremoves();
       });
 
       function cleanupDrag() {
@@ -9221,6 +9275,7 @@
           dragState = {
             pointerId: e.pointerId,
             from: sq,
+            piece: p,
             ghost,
             startX: e.clientX,
             startY: e.clientY,
@@ -9272,12 +9327,13 @@
           lastDropMove = { from, to: targetSq };
           if (!tryMove(from, targetSq)) { lastDropMove = null; renderBoard(); }
         } else renderBoard();
+        if (queuedPremove.length && turn === userColor) tryExecuteQueuedPremove();
       }
       boardWrap.addEventListener('pointerup', endDrag);
-      boardWrap.addEventListener('pointercancel', () => { reviewPointer=null;if (dragState) { cleanupDrag(); renderBoard(); } });
+      boardWrap.addEventListener('pointercancel', () => { reviewPointer=null;if (dragState) { cleanupDrag(); renderBoard(); if (queuedPremove.length && turn === userColor) tryExecuteQueuedPremove(); } });
       boardWrap.addEventListener('lostpointercapture', () => {
         reviewPointer=null;
-        if (dragState) { cleanupDrag(); renderBoard(); }
+        if (dragState) { cleanupDrag(); renderBoard(); if (queuedPremove.length && turn === userColor) tryExecuteQueuedPremove(); }
       });
       window.addEventListener('pointerup', e => {
         if (dragState && e.pointerId === dragState.pointerId) endDrag(e);
