@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-chess-page="lobby" lang="en">
 
 <head>
   <meta charset="UTF-8">
@@ -2611,6 +2611,10 @@
     }
   </style>
   <script async src="/assets/lucide.js"></script>
+<style>
+html[data-chess-page="lobby"] #boardCol { display:none !important; }
+html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls, html[data-chess-page="game"] #localControls, html[data-chess-page="game"] #friendsPanel, html[data-chess-page="game"] #lobbyView, html[data-chess-page="game"] #setupToggleBtn, html[data-chess-page="game"] #setupBox { display:none !important; }
+</style>
 </head>
 
 <body>
@@ -2645,7 +2649,7 @@
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 2;
+      const chessStagingPatch = 3;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -4626,6 +4630,7 @@
       let fbApp = null;
       let fbDb = null;
       let fbConfig = null;
+      const chessGamePage = document.documentElement.dataset.chessPage === 'game';
       let roomCode = null;
       let roomRef = null, roomRootRef = null, roomChatRef = null, firebaseMoveRecords = {};
       const roomRoot = ref => ref.parent;
@@ -7664,6 +7669,7 @@
       window.addEventListener('online', () => { if (canRefreshPublicRooms()) refreshPublicRooms(); });
 
       async function createOnlineRoom() {
+        if (!chessGamePage) { openChessGame('create'); return; }
         const visibility = document.getElementById('onlineRoomTypeSelect').value;
         onlineVariant = selectedOnlineVariant();
         online960Index = onlineVariant === 'chess960' ? Math.floor(Math.random()*960) : null;
@@ -7747,6 +7753,7 @@
       }
 
       async function joinOnlineRoom(rawCode, skipNamePrompt = false, spectateOnly = false) {
+        if (!chessGamePage) { const code = (rawCode || document.getElementById('joinCodeInput').value).trim().toUpperCase(); if (code.length >= 4) openChessGame('join', {room:code, watch:spectateOnly ? '1' : '0'}); else showToast('Enter a valid room code'); return; }
         if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         const code = (rawCode || document.getElementById('joinCodeInput').value).trim().toUpperCase();
         if (!code || code.length < 4) { showToast('Enter a valid room code'); return; }
@@ -8793,10 +8800,10 @@
         if (topNavBar) topNavBar.classList.toggle('lobby-mode', !inMatch);
         const backNav = document.querySelector('.back-home-btn');
         if (backNav) {
-          const inSetup = !inMatch && !roomCode;
-          const label = inSetup ? 'Back to TestforUHS' : 'Back to Game Setup';
+          const inSetup = !chessGamePage && !inMatch && !roomCode;
+          const label = inSetup ? 'Back to TestforUHS' : 'Back to Chess Lobby';
           backNav.dataset.internalSetup = String(!inSetup);
-          backNav.setAttribute('href', inSetup ? 'https://testforuhs.com/' : 'https://testforuhs.com/chess');
+          backNav.setAttribute('href', inSetup ? 'https://testforuhs.com/' : 'chess.html');
           backNav.setAttribute('aria-label', label);
           backNav.setAttribute('title', label);
           backNav.querySelector('span').textContent = label;
@@ -10137,6 +10144,7 @@
       }
 
       function startBotMatch() {
+        if (!chessGamePage) { openChessGame('bot'); return; }
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
         aiThinking = false;
         botColorPreference = document.getElementById('sideSelect').value;
@@ -10224,11 +10232,11 @@
           e.preventDefault();
           const active = !gameOver && (botGameActive || localGameActive || Boolean(roomCode));
           if (mode === 'ai' && active) saveBotGame();
-          if (!active) { startNewGame(); return; }
+          if (!active) { window.location.href = 'chess.html'; return; }
           const msg = mode === 'online'
             ? 'Leave this room and return to the Play a Friend setup? You will need to rejoin the room.'
             : mode === 'ai' ? 'Return to bot setup? Your unfinished game will be saved and can be continued later.' : 'Leave this game and return to the setup screen? Your current game will be reset.';
-          showConfirm('Back to Game Setup?', msg, 'Leave Game', () => { if (mode === 'ai') { saveBotGame(); botGameActive = false; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; aiThinking = false; initPosition(); renderAll(); } else startNewGame(); });
+          showConfirm('Back to Chess Lobby?', msg, 'Leave Game', async () => { if (mode === 'ai') { saveBotGame(); botGameActive = false; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; aiThinking = false; } else if (mode === 'online') { try { await detachRoom(true, true); } catch (error) { showToast('Room cleanup failed: ' + (error.message || 'try again')); return; } } else { clearHumanResume(); } allowUnload = true; window.location.href = 'chess.html'; });
         });
       }
 
@@ -10370,6 +10378,7 @@
       document.getElementById('tabAI').addEventListener('click', () => switchMode('ai'));
       document.getElementById('tabLocal').addEventListener('click', () => switchMode('local'));
       document.getElementById('startLocalBtn').addEventListener('click', () => {
+        if (!chessGamePage) { openChessGame('local'); return; }
         localGameActive = true;
         flipped = false;
         resetClocksFromControl(document.getElementById('localTimeSelect').value);
@@ -10414,14 +10423,14 @@
           showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
         } finally {
           btn.disabled = false;
-          if (!roomRef) initPosition();
+          if (!roomRef) { initPosition(); if (chessGamePage) { allowUnload = true; window.location.href = 'chess.html'; } }
           renderAll();
         }
       });
       document.getElementById('copyCodeBtn').addEventListener('click', () => {
         if (roomCode) copyText(roomCode, 'Room code copied!');
       });
-      const PUBLIC_CHESS_URL = 'https://testforuhs.com/chess';
+      const PUBLIC_CHESS_URL = 'https://testforuhs.com/game.html';
       function getInviteUrl() {
         if (!roomCode) return PUBLIC_CHESS_URL;
         const isRealWeb = /^https?:/i.test(window.location.protocol);
@@ -10752,7 +10761,7 @@
       try { const q = localStorage.getItem('uhs-review-quality'); if (q in REVIEW_QUALITIES) qualitySelect.value = q; } catch { }
       qualitySelect.addEventListener('change', () => { try { localStorage.setItem('uhs-review-quality', qualitySelect.value); } catch { } });
       document.getElementById('startBotBtn').addEventListener('click', startBotMatch);
-      document.getElementById('continueBotBtn').addEventListener('click', continueBotGame);
+      document.getElementById('continueBotBtn').addEventListener('click', () => { if (chessGamePage) continueBotGame(); else openChessGame('resumeBot'); });
       document.getElementById('sideSelect').addEventListener('change', e => {
         const nextColor = e.target.value === 'random' ? 'w' : e.target.value;
         if (mode !== 'ai') return;
@@ -11432,6 +11441,46 @@
       initFirebaseAuth();
       startClockLoop();
       initStockfish();
+
+
+      const chessRouteParams = new URLSearchParams(window.location.search);
+      const chessSetupIds = ['levelSelect','sideSelect','localVariantSelect','localTimeSelect','onlineSideSelect','onlineTimeSelect','onlineVariantSelect','onlineRoomTypeSelect','playerNameInput'];
+      function openChessGame(action, extra = {}) {
+        const setup = {};
+        for (const id of chessSetupIds) { const el = document.getElementById(id); if (el) setup[id] = el.value; }
+        try { sessionStorage.setItem('chessRouteSetup', JSON.stringify(setup)); } catch {}
+        window.location.href = 'game.html?' + new URLSearchParams({action, ...extra});
+      }
+      if (!chessGamePage && chessRouteParams.has('room')) {
+        window.location.replace('game.html?' + chessRouteParams);
+        return;
+      }
+      if (chessGamePage) {
+        let setup = {};
+        try { setup = JSON.parse(sessionStorage.getItem('chessRouteSetup') || '{}'); } catch {}
+        for (const [id,value] of Object.entries(setup)) { const el = document.getElementById(id); if (el) el.value = value; }
+        const action = chessRouteParams.get('action');
+        const urlRoom = chessRouteParams.get('room');
+        if (urlRoom) {
+          switchMode('online');
+          const resume = humanResume?.mode === 'online' && humanResume.room === urlRoom.toUpperCase();
+          const watching = chessRouteParams.get('watch') === '1' || spectatorResume?.room === urlRoom.toUpperCase();
+          joinOnlineRoom(urlRoom, resume || watching, watching);
+        } else if (action === 'create') { switchMode('online'); createOnlineRoom(); }
+        else if (action === 'bot') { switchMode('ai'); startBotMatch(); }
+        else if (action === 'local') { switchMode('local'); document.getElementById('startLocalBtn').click(); }
+        else if (action === 'resumeBot') { switchMode('ai'); continueBotGame(); }
+        else if (action === 'resume') { /* existing restoration below */ }
+        else if (humanResume?.mode === 'online' && humanResume.room) { switchMode('online'); joinOnlineRoom(humanResume.room, true); }
+        else if (spectatorResume?.mode === 'online' && spectatorResume.room) { switchMode('online'); joinOnlineRoom(spectatorResume.room, true, true); }
+        else if (!action) { window.location.replace('chess.html'); return; }
+        if (action !== 'resume') return;
+      } else {
+        if (humanResume?.mode === 'online' && humanResume.room) { openChessGame('join', {room:humanResume.room}); return; }
+        if (spectatorResume?.mode === 'online' && spectatorResume.room) { openChessGame('join', {room:spectatorResume.room,watch:'1'}); return; }
+        if (humanResume?.mode === 'local') { openChessGame('resume'); return; }
+        return;
+      }
 
       // Explicit invitation wins; otherwise only an unfinished human match is resumed.
       try {
