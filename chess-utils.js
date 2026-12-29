@@ -39,5 +39,30 @@
         };
         return map[tc] || tc || 'Untimed';
       }
-  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp };
+      function chess960BackRank(index) {
+        if (!Number.isInteger(index) || index < 0 || index > 959) throw Error('Invalid Chess960 index');
+        let n = index; const rank = Array(8).fill(null);
+        rank[(n % 4) * 2 + 1] = 'B'; n = Math.floor(n / 4);
+        rank[(n % 4) * 2] = 'B'; n = Math.floor(n / 4);
+        const free = () => rank.map((p, i) => p ? -1 : i).filter(i => i >= 0);
+        rank[free()[n % 6]] = 'Q'; n = Math.floor(n / 6);
+        const pairs = [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];
+        const f = free(); for (const j of pairs[n]) rank[f[j]] = 'N';
+        const rest = free(); rank[rest[0]] = 'R'; rank[rest[1]] = 'K'; rank[rest[2]] = 'R';
+        return rank;
+      }
+
+      function initialBackRank(variant, index) {
+        return variant === 'chess960' ? chess960BackRank(index) : ['R','N','B','Q','K','B','N','R'];
+      }
+
+      function chess960FEN(index) {
+        const rank=initialBackRank('chess960',index), rooks=rank.map((p,i)=>p==='R'?FILES[i]:null).filter(Boolean);
+        const rights=(rooks[1]+rooks[0]).toUpperCase()+rooks[1]+rooks[0];
+        return rank.join('').toLowerCase()+'/pppppppp/8/8/8/8/PPPPPPPP/'+rank.join('')+' w '+rights+' - 0 1';
+      }
+
+      function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
+
+  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, promotionTypes };
 })();
