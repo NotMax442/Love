@@ -46,7 +46,7 @@
         return false;
       }
 
-      function atomicInCheck(color,b=board) {
+      function atomicInCheck(color, b) {
         const k=findKing(color,b), enemy=opp(color), ek=findKing(enemy,b);
         if(k<0) return true;
         if(ek<0) return false;
