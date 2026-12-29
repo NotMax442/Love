@@ -4630,6 +4630,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
       let fbApp = null;
       let fbDb = null;
       let fbConfig = null;
+      const chessGamePage = document.documentElement.dataset.chessPage === 'game';
       let roomCode = null;
       let roomRef = null, roomRootRef = null, roomChatRef = null, firebaseMoveRecords = {};
       const roomRoot = ref => ref.parent;
@@ -11441,7 +11442,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
       startClockLoop();
       initStockfish();
 
-      const chessGamePage = document.documentElement.dataset.chessPage === 'game';
+
       const chessRouteParams = new URLSearchParams(window.location.search);
       const chessSetupIds = ['levelSelect','sideSelect','localVariantSelect','localTimeSelect','onlineSideSelect','onlineTimeSelect','onlineVariantSelect','onlineRoomTypeSelect','playerNameInput'];
       function openChessGame(action, extra = {}) {
