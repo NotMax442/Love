@@ -7493,13 +7493,44 @@
         return setPublicRoomListing(code, null);
       }
       let publicRoomsRefreshId = 0;
+      let publicRoomsTimer = null;
+      let publicRoomsLobbyActive = false;
+      let publicRoomsLoading = false;
+      function canRefreshPublicRooms() {
+        return mode === 'online' && !roomCode && !roomRef && !document.hidden;
+      }
+      function stopPublicRoomsRefresh() {
+        clearTimeout(publicRoomsTimer);
+        publicRoomsTimer = null;
+        if (publicRoomsLobbyActive) {
+          publicRoomsLobbyActive = false;
+          publicRoomsRefreshId++;
+        }
+      }
+      function schedulePublicRoomsRefresh() {
+        clearTimeout(publicRoomsTimer);
+        publicRoomsTimer = null;
+        if (publicRoomsLobbyActive && canRefreshPublicRooms()) {
+          publicRoomsTimer = setTimeout(refreshPublicRooms, 15000);
+        }
+      }
+      function syncPublicRoomsRefresh() {
+        if (!canRefreshPublicRooms()) { stopPublicRoomsRefresh(); return; }
+        if (!publicRoomsLobbyActive) {
+          publicRoomsLobbyActive = true;
+          refreshPublicRooms();
+        }
+      }
       async function refreshPublicRooms() {
         const status = document.getElementById('publicRoomsStatus');
         const list = document.getElementById('publicRoomsList');
+        if (!canRefreshPublicRooms() || publicRoomsLoading) return;
         const refreshId = ++publicRoomsRefreshId;
-        list.replaceChildren();
-        if (navigator.onLine === false) { status.textContent = 'Connect to the internet to find rooms.'; return; }
-        status.textContent = 'Loading public rooms…';
+        clearTimeout(publicRoomsTimer);
+        publicRoomsTimer = null;
+        if (navigator.onLine === false) { status.textContent = 'Connect to the internet to find rooms.'; schedulePublicRoomsRefresh(); return; }
+        publicRoomsLoading = true;
+        if (!list.childElementCount) status.textContent = 'Loading public rooms…';
         try {
           await ensureChessRoomAuth();
           const snapshot = await fbDb.ref('publicRooms').orderByChild('createdAt').limitToLast(20).once('value');
@@ -7517,6 +7548,7 @@
           }));
           if (refreshId !== publicRoomsRefreshId) return;
           const available = checked.filter(Boolean);
+          list.replaceChildren();
           status.textContent = available.length ? `${available.length} waiting room${available.length === 1 ? '' : 's'} found.` : 'No public waiting rooms found.';
           for (const { code, state } of available) {
             const row = document.createElement('div');
@@ -7543,9 +7575,17 @@
         } catch (error) {
           if (refreshId === publicRoomsRefreshId) status.textContent = 'Public rooms unavailable. Check Firebase rules and connection.';
           console.warn('Public room discovery failed', error);
+        } finally {
+          publicRoomsLoading = false;
+          if (publicRoomsLobbyActive && canRefreshPublicRooms()) {
+            if (refreshId !== publicRoomsRefreshId) refreshPublicRooms();
+            else schedulePublicRoomsRefresh();
+          }
         }
       }
       document.getElementById('refreshPublicRoomsBtn').addEventListener('click', refreshPublicRooms);
+      document.addEventListener('visibilitychange', syncPublicRoomsRefresh);
+      window.addEventListener('online', () => { if (canRefreshPublicRooms()) refreshPublicRooms(); });
 
       async function createOnlineRoom() {
         const visibility = document.getElementById('onlineRoomTypeSelect').value;
@@ -10042,6 +10082,7 @@
         document.getElementById('aiControls').classList.toggle('hidden', mode !== 'ai');
         document.getElementById('localControls').classList.toggle('hidden', mode !== 'local');
         document.getElementById('onlineControls').classList.toggle('active', mode === 'online');
+        syncPublicRoomsRefresh();
         document.getElementById('gameOverOverlay').classList.remove('open');
         if (mode === 'ai') {
           detachRoom().catch(error => showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules')));
