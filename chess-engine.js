@@ -77,5 +77,22 @@ function isInsufficientMaterial(board, gameVariant, pockets, pocketTypes) {
         return false;
       }
 
-  window.ChessEngine = { findKing, isSquareAttacked, atomicInCheck, inCheck, isInsufficientMaterial };
+function genLegalMoves(color, { board, gameVariant, genPseudoMoves, applyMoveRaw, undoMoveRaw }) {
+        const pseudo = genPseudoMoves(color);
+        if (gameVariant === 'fogofwar') return pseudo;
+        if (gameVariant === 'giveaway') {
+          const captures = pseudo.filter(m => board[m.to] || m.ep);
+          return captures.length ? captures : pseudo;
+        }
+        const legal = [];
+        if(gameVariant==='atomic' && findKing(color, board)<0) return legal;
+        for (const m of pseudo) {
+          const prev = applyMoveRaw(m);
+          if (gameVariant==='atomic' ? findKing(color, board)>=0 && (findKing(opp(color), board)<0 || !inCheck(color, board, gameVariant)) : !inCheck(color, board, gameVariant)) legal.push(m);
+          undoMoveRaw(prev);
+        }
+        return legal;
+      }
+
+  window.ChessEngine = { findKing, isSquareAttacked, atomicInCheck, inCheck, isInsufficientMaterial, genLegalMoves };
 })();
