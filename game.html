@@ -10128,7 +10128,20 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         } finally { rematchPending = false; renderAll(); }
       }
 
-      function startNewGame() {
+      async function startNewGame() {
+        if (chessGamePage) {
+          if (mode === 'online' && roomRef) {
+            try { await detachRoom(true, true); }
+            catch (error) { showToast('Room cleanup failed: ' + (error.message || 'try again')); return; }
+          }
+          if (mode === 'local') clearHumanResume();
+          if (mode === 'ai') { lsDel(LS_BOT_SAVE_KEY); botGameActive = false; }
+          if (aiTimer) clearTimeout(aiTimer);
+          aiTimer = null; aiThinking = false;
+          allowUnload = true;
+          window.location.href = 'chess.html';
+          return;
+        }
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
         aiThinking = false;
         gamePreparing = false; preparationToken++;
