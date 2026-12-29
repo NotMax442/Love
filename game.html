@@ -4235,7 +4235,7 @@
             initPosition();
             subscribeRoom(code);
             // A reload must rejoin this Firebase room, never replay the create action.
-            history.replaceState(history.state, '', '?action=join&room=' + encodeURIComponent(code) + '&watch=0');
+            window.history.replaceState(window.history.state, '', '?action=join&room=' + encodeURIComponent(code) + '&watch=0');
             showToast(`Room ${code} created — share the link to invite!`);
           } catch (e) {
             if (visibility === 'public') { showToast('Could not create public room: ' + (e.message || 'check Firebase rules')); return; }
