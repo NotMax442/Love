@@ -1650,22 +1650,7 @@
         lastMove = prev.prevLastMove;
       }
 
-      function genLegalMoves(color = turn) {
-        const pseudo = genPseudoMoves(color);
-        if (gameVariant === 'fogofwar') return pseudo;
-        if (gameVariant === 'giveaway') {
-          const captures = pseudo.filter(m => board[m.to] || m.ep);
-          return captures.length ? captures : pseudo;
-        }
-        const legal = [];
-        if(gameVariant==='atomic' && findKing(color)<0) return legal;
-        for (const m of pseudo) {
-          const prev = applyMoveRaw(m);
-          if (gameVariant==='atomic' ? findKing(color)>=0 && (findKing(opp(color))<0 || !inCheck(color)) : !inCheck(color)) legal.push(m);
-          undoMoveRaw(prev);
-        }
-        return legal;
-      }
+      function genLegalMoves(color = turn) { return window.ChessEngine.genLegalMoves(color, { board, gameVariant, genPseudoMoves, applyMoveRaw, undoMoveRaw }); }
 
       function computeSAN(m, legalMoves) {
         if(gameVariant==='fogofwar'){if(m.castle)return m.castle==='K'?'O-O':'O-O-O';const p=board[m.from];return (p[1]==='P'?'':p[1])+((board[m.to]||m.ep)?'x':'')+sqName(m.to)+(m.promo?'='+m.promo:'');}
