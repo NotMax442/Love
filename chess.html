@@ -50,7 +50,7 @@
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 16;
+      const chessStagingPatch = 17;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -7727,11 +7727,15 @@
 
       // Google-authenticated friends: private lists and recipient-owned request inboxes.
       let friendSession = 0, friendInboxRef = null, friendListRef = null, friendCodeRef = null;
+      let friendPresence = new Map(), ownPresence = null;
+      function stopFriendPresence() { for(const p of friendPresence.values()) p.ref.off('value',p.listener); friendPresence.clear(); if(ownPresence){ownPresence.connected.off('value',ownPresence.listener); ownPresence=null;} }
+      function watchFriendPresence(uid) { if(friendPresence.has(uid)) return; const ref=fbDb.ref('chessFriendPresence/'+uid); const p={ref,online:null,listener:s=>{p.online=s.exists() && s.hasChildren();renderFriends();}}; friendPresence.set(uid,p); ref.on('value',p.listener,()=>{p.online=null;renderFriends();}); }
+      function startOwnFriendPresence(user) { const connected=fbDb.ref('.info/connected'), ref=fbDb.ref('chessFriendPresence/'+user.uid).push(); const p={connected,ref,listener:null}; p.listener=s=>{if(!s.val() || ownPresence!==p)return; ref.onDisconnect().remove().then(()=>{if(ownPresence===p)return ref.set(true);}).catch(()=>{});}; ownPresence=p; connected.on('value',p.listener); }
       let friendUser = null, friendCode = '', friendRequests = {}, friendEntries = {}, friendPending = new Set();
       const friendEl = id => document.getElementById(id);
       function friendStatus(message) { friendEl('friendMessage').textContent = message || ''; }
       function friendStop() {
-        friendSession++; [friendInboxRef,friendListRef,friendCodeRef].forEach(r=>r?.off());
+        friendSession++; stopFriendPresence(); [friendInboxRef,friendListRef,friendCodeRef].forEach(r=>r?.off());
         friendInboxRef=friendListRef=friendCodeRef=null; friendUser=null; friendCode=''; friendRequests={}; friendEntries={}; friendPending.clear();
         friendEl('myFriendCode').value=''; friendStatus('');
       }
@@ -7744,13 +7748,15 @@
         const req=friendEl('friendRequestsList'), list=friendEl('friendsList'); req.replaceChildren(); list.replaceChildren();
         const entries=Object.entries(friendEntries).sort((a,b)=>a[1].localeCompare(b[1]));
         friendEl('friendCount').textContent=entries.length+' friends';
+        for(const uid of friendPresence.keys()) if(!Object.hasOwn(friendEntries,uid)){const p=friendPresence.get(uid);p.ref.off('value',p.listener);friendPresence.delete(uid);}
+        entries.forEach(([uid])=>watchFriendPresence(uid));
         Object.entries(friendRequests).forEach(([uid,r])=>{
           if (!r || !['pending','accepted','declined'].includes(r.status)) return;
           if(r.status==='pending') req.append(friendRow('Request from '+r.name,[['Accept',()=>respondFriend(uid,r,true)],['Decline',()=>respondFriend(uid,r,false)]]));
           else if(r.status==='accepted') req.append(friendRow('Accepted by '+r.name,[['Sync',()=>completeFriend(uid,r)]]));
         });
         if(!entries.length) list.append(friendRow('No friends yet.'));
-        entries.forEach(([uid,name])=>list.append(friendRow(name,[['Remove',async()=>{if(!confirm('Remove '+name+' from your friends?'))return;const me=friendUser.uid;try{await fbDb.ref().update({['chessFriends/'+me+'/'+uid]:null,['chessFriends/'+uid+'/'+me]:null});friendStatus('Friend removed.');}catch(e){friendStatus('Could not remove friend: '+e.message);}}]])));
+        entries.forEach(([uid,name])=>list.append(friendRow(name+' · '+(friendPresence.get(uid)?.online === true ? 'Online' : friendPresence.get(uid)?.online === false ? 'Offline' : 'Status unavailable'),[['Remove',async()=>{if(!confirm('Remove '+name+' from your friends?'))return;const me=friendUser.uid;try{await fbDb.ref().update({['chessFriends/'+me+'/'+uid]:null,['chessFriends/'+uid+'/'+me]:null});friendStatus('Friend removed.');}catch(e){friendStatus('Could not remove friend: '+e.message);}}]])));
       }
       async function friendProfile(user, token) {
         const uid=user.uid, ref=fbDb.ref('chessFriendProfiles/'+uid);
@@ -7771,7 +7777,7 @@
         friendStop(); friendEl('friendsSignedOut').classList.toggle('hidden',!!user); friendEl('friendsSignedIn').classList.toggle('hidden',!user);
         friendEl('friendCount').textContent=''; friendEl('friendRequestsList').replaceChildren(); friendEl('friendsList').replaceChildren();
         if(!user || !fbDb)return;
-        friendUser=user; const token=friendSession;
+        friendUser=user; startOwnFriendPresence(user); const token=friendSession;
         friendInboxRef=fbDb.ref('chessFriendRequests/'+user.uid);
         friendListRef=fbDb.ref('chessFriends/'+user.uid);
         friendInboxRef.on('value',snap=>{if(token!==friendSession)return;friendRequests=snap.val()||{};renderFriends();const cutoff=Date.now()-30*86400000;Object.entries(friendRequests).forEach(([uid,r])=>{if(r?.createdAt && r.createdAt<cutoff && r.status==='pending')friendInboxRef.child(uid).remove().catch(()=>{});});},()=>friendStatus('Friend requests unavailable. Check Firebase rules.'));
