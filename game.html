@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./chess-shared.css">
   <script src="./chess-storage.js"></script>
   <script src="./chess-constants.js"></script>
+  <script src="./chess-utils.js"></script>
 
   
   <script async src="/assets/lucide.js"></script>
@@ -961,6 +962,7 @@
         firebaseHost === 'love-staging-5tw.pages.dev' ? STAGING_FIREBASE_CONFIG : null;
 
       const { PIECE_SVGS, FILES, PIECE_VAL, MAT_VAL, PST } = window.ChessConstants;
+      const { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel } = window.ChessUtils;
 
       // ---- Audio ----
       let audioCtx = null;
@@ -1166,7 +1168,7 @@
         const k = rank.indexOf('K'), rooks = rank.map((p,i)=>p==='R'?i:-1).filter(i=>i>=0);
         return { kingFrom: rcToSq(row,k), rookFrom: rcToSq(row,side==='K'?rooks[1]:rooks[0]), kingTo: rcToSq(row,side==='K'?6:2), rookTo: rcToSq(row,side==='K'?5:3) };
       }
-      function moveMatches(m, h) { return (m.drop||null)===(h.drop||null) && m.from===h.from && m.to===h.to && (m.promo||null)===(h.promo||null) && (h.castle===undefined || (m.castle||null)===(h.castle||null)); }
+
       function targetSquare(m) { return gameVariant==='chess960' && m.castle ? m.rookFrom : m.to; }
       const hillSquares = new Set([27, 28, 35, 36]);
       function giveawayPieceCount(color) { return board.filter(p => p && p[0] === color).length; }
@@ -1350,16 +1352,8 @@
         firebaseConnectionRef = firebaseOffsetRef = null;
         firebaseOffsetReady = false;
       }
-      function sortedRoomMoves(moves) {
-        return Object.entries(moves || {}).map(([key, val]) => ({ key, val }))
-          .sort((a, b) => Number.isInteger(a.val.ply) && Number.isInteger(b.val.ply) ? a.val.ply - b.val.ply || a.key.localeCompare(b.key) : a.key.localeCompare(b.key));
-      }
-      function roomClockAt(clock, now) {
-        if (!clock) return null;
-        const result = { w: clock.w, b: clock.b };
-        if (clock.running && clock.anchor != null) result[clock.running] = Math.max(0, result[clock.running] - Math.max(0, now - clock.anchor));
-        return result;
-      }
+
+
       function syncFirebaseClock(clock) {
         if (!clock || clock.anchor == null) { onlineClockState = null; return; }
         onlineClockState = clock;
@@ -2821,14 +2815,7 @@
       }
 
       let aiTimer = null;
-      function sfDepthForSkill(lvl) {
-        if (lvl <= 1) return 4;
-        if (lvl <= 4) return 6;
-        if (lvl <= 8) return 14;
-        if (lvl <= 12) return 16;
-        if (lvl <= 16) return 18;
-        return 20;
-      }
+
 
       function scheduleAI() {
         if (gamePreparing) return;
@@ -3057,16 +3044,7 @@
         return color === userColor ? myName : 'Gemini';
       }
 
-      function formatTimeControlLabel(tc) {
-        const map = {
-          'none': 'Untimed',
-          '60+0': '1 min', '60+1': '1 | 1', '120+1': '2 | 1',
-          '180+0': '3 min', '180+2': '3 | 2', '300+0': '5 min', '300+5': '5 | 5',
-          '600+0': '10 min', '600+5': '10 | 5', '900+10': '15 | 10', '1800+0': '30 min',
-          '3600+0': '60 min'
-        };
-        return map[tc] || tc || 'Untimed';
-      }
+
 
       function isRoomHost() {
         if (mode !== 'online' || !roomCode) return false;
