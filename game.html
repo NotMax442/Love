@@ -2617,12 +2617,22 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
 </head>
 
 <body>
-  <div id="gameLoading" role="status" aria-label="Preparing game" aria-hidden="true">
+  <div id="gameLoading" class="show" role="status" aria-label="Preparing game" aria-hidden="false">
     <div class="loading-content"><div id="loadingDotsLabel" aria-hidden="true" style="color:#fff;font-size:22px;font-weight:600;min-width:140px;text-align:center">Loading.</div>
             <div id="gameLoadingStage" style="color:#cbd5e1;font-size:13px;min-height:18px" aria-live="polite">Starting…</div>
       
     </div>
   </div>
+  <script>
+    window.gamePageLoadingStartedAt = performance.now();
+    setTimeout(() => {
+      const loading = document.getElementById('gameLoading');
+      if (!window.gamePagePreparationActive && loading) {
+        loading.classList.remove('show');
+        loading.setAttribute('aria-hidden', 'true');
+      }
+    }, 1000);
+  </script>
   <div id="vsIntro" aria-hidden="true">
     <div class="vs-line">
       <div class="vs-player"><span class="vs-piece" style="color:#fff">♔</span><span class="vs-name"
@@ -6367,7 +6377,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         el.classList.remove('show'); el.setAttribute('aria-hidden', 'true');
         document.getElementById('vsWhite').textContent = getPlayerDisplayName('w');
         document.getElementById('vsBlack').textContent = getPlayerDisplayName('b');
-        gamePreparing = true; loading.classList.add('show'); loading.setAttribute('aria-hidden', 'false');
+        gamePreparing = true; window.gamePagePreparationActive = true; loading.classList.add('show'); loading.setAttribute('aria-hidden', 'false');
         const dotsLabel = document.getElementById('loadingDotsLabel');
         let dotCount = 1;
         if (dotsLabel) dotsLabel.textContent = 'Loading.';
@@ -6380,7 +6390,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         const stage = document.getElementById('gameLoadingStage');
         const setStage = text => { if (token === preparationToken && stage) stage.textContent = text; };
         const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-        const loadingStartedAt = performance.now();
+        const loadingStartedAt = window.gamePageLoadingStartedAt || performance.now();
         // Paint first, even if the tab is throttled and animation frames are delayed.
         await Promise.race([new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))), wait(100)]);
         if (token !== preparationToken) return;
@@ -6407,7 +6417,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         }
         if (token !== preparationToken) return;
         clearInterval(loadingDotsTimer);
-        gamePreparing = false; loading.classList.remove('show'); loading.setAttribute('aria-hidden', 'true');
+        gamePreparing = false; window.gamePagePreparationActive = false; loading.classList.remove('show'); loading.setAttribute('aria-hidden', 'true');
         if (after) after();
       }
       function onlineVsKey() { return 'online:' + onlineTransport + ':' + roomCode + ':' + onlineEpoch; }
