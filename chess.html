@@ -7142,13 +7142,25 @@
           showToast('Unable to read online room. Please try joining again.');
           renderAll();
         };
-        subscriptionRoot.child('state').on('value', snap => {
-          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
-          currentState = snap.val(); stateReady = true; syncRoomChildren();
-        }, handleRoomReadError);
-        subscriptionRoot.child('moves').on('value', snap => {
+        const movesRef = subscriptionRoot.child('moves');
+        let movesListening = false;
+        const onMoves = snap => {
           if (listenerFailed || roomRootRef !== subscriptionRoot) return;
           firebaseMoveRecords = snap.val() || {}; movesReady = true; syncRoomChildren();
+        };
+        subscriptionRoot.child('state').on('value', snap => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
+          currentState = snap.val(); stateReady = true;
+          // Waiting spectators have no move-read permission. No moves exist yet.
+          const waitingSpectator = userColor === 's' && currentState?.status === 'waiting';
+          if (waitingSpectator) {
+            if (movesListening) { movesRef.off('value', onMoves); movesListening = false; }
+            firebaseMoveRecords = {}; movesReady = true;
+          } else if (!movesListening) {
+            movesReady = false; movesListening = true;
+            movesRef.on('value', onMoves, handleRoomReadError);
+          }
+          syncRoomChildren();
         }, handleRoomReadError);
         subscriptionRoot.child('spectators').on('value', snap => {
           if (listenerFailed || roomRootRef !== subscriptionRoot) return;
