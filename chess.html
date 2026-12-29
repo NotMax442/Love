@@ -4411,6 +4411,7 @@
       let spectatorResume = null;
       try { spectatorResume = JSON.parse(localStorage.getItem(SPECTATOR_RESUME_KEY) || 'null'); } catch {}
       function clearSpectatorResume() { spectatorResume = null; lsDel(SPECTATOR_RESUME_KEY); }
+      let pageUnloading = false;
       function saveSpectatorResume(code = roomCode, side = spectatorSide, slotIndex = null) {
         if (!code || mode !== 'online' || onlineTransport !== 'firebase' || userColor !== 's') return;
         const prevSlot = Number.isInteger(spectatorResume?.slot) && spectatorResume.room === code ? spectatorResume.slot : null;
@@ -7165,9 +7166,12 @@
           if (listenerFailed || roomRootRef !== subscriptionRoot) return;
           listenerFailed = true;
           console.warn('Room listener failed', error);
-          detachRoom(true, false).catch(cleanupError => console.warn('Room cleanup failed', cleanupError));
-          showToast('Unable to read online room. Please try joining again.');
-          renderAll();
+          const preserveSpectatorResume = userColor === 's';
+          detachRoom(!preserveSpectatorResume && !pageUnloading, false).catch(cleanupError => console.warn('Room cleanup failed', cleanupError));
+          if (!pageUnloading) {
+            showToast('Unable to read online room. Please try joining again.');
+            renderAll();
+          }
         };
         const movesRef = subscriptionRoot.child('moves');
         let movesListening = false;
@@ -7745,7 +7749,8 @@
             playSound('join');
             showToast(`Joined room ${code}`);
           } catch (e) {
-            if (spectateOnly || userColor === 's' || spectatorResume?.room === code) clearSpectatorResume();
+            const definitiveSpectatorFailure = e?.message === 'Room unavailable or spectator capacity reached' || e?.message === 'This game is no longer available for spectating';
+            if (definitiveSpectatorFailure && (spectateOnly || userColor === 's' || spectatorResume?.room === code)) clearSpectatorResume();
             showToast('Join failed: ' + (e.message || 'Check DB rules'));
           }
   
@@ -10062,6 +10067,7 @@
 
       let allowUnload = false;
       window.addEventListener('beforeunload', e => {
+        if (userColor === 's') pageUnloading = true;
         if (allowUnload || !isActiveOnlineGame()) return;
         e.preventDefault();
         e.returnValue = '';
@@ -11001,7 +11007,9 @@
       loadStoredFirebaseConfig();
       initPosition();
       renderAll();
+      window.addEventListener('pageshow', () => { pageUnloading = false; });
       window.addEventListener('pagehide', () => {
+        pageUnloading = true;
         if (mode === 'local' && localGameActive && !gameOver && activeTimeControl !== 'none' && history.length >= 2 && clockLastTick) {
           const elapsed = Math.max(0, Date.now() - clockLastTick);
           clocks[turn] = Math.max(0, clocks[turn] - elapsed);
