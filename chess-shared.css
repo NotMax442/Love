@@ -3059,6 +3059,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
     }
 
     /* Compact active-match sidebar; review and lobby keep their own layouts. */
+    body.match-in-progress #activeRoomCard { display:none !important; }
     .match-room-summary { display:grid; gap:6px; padding:8px 12px; border-bottom:1px solid var(--border); }
     .match-room-summary.hidden { display:none; }
     .match-room-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; }
