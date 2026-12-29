@@ -20,6 +20,7 @@
   
   <script async src="/assets/lucide.js"></script>
 
+<style>.room-option-tabs{display:flex;gap:4px;padding:3px;background:var(--panel-alt);border-radius:9px}.room-option-tabs button{flex:1;min-height:32px;padding:5px 8px;border:0;background:transparent;color:var(--muted);font-size:12px}.room-option-tabs button[aria-selected="true"]{background:var(--panel);color:var(--text);box-shadow:0 1px 3px #0002}#friendsPanel[hidden]{display:none!important}</style>
 </head>
 
 <body>
@@ -49,7 +50,7 @@
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 13;
+      const chessStagingPatch = 14;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -283,7 +284,12 @@
 
       <!-- Online (Firebase) Controls -->
       <div class="online-panel" id="onlineControls">
-        <section id="friendsPanel" style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div class="field">
+          <label for="playerNameInput">Your Name</label>
+          <div style="display:flex;align-items:center;gap:8px;"><input type="text" id="playerNameInput" maxlength="20" value="" placeholder="Enter your nickname" style="flex:1;min-width:0;"><button id="friendsToggle" type="button" title="Friends" aria-label="Friends" aria-expanded="false" aria-controls="friendsPanel" style="width:36px;height:36px;flex:0 0 36px;padding:0;display:grid;place-items:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M17 3a4 4 0 0 1 0 8m4 10v-2a4 4 0 0 0-3-4"/></svg></button></div>
+        </div>
+
+        <section hidden id="friendsPanel" style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong>Friends</strong><span id="friendCount" style="font-size:11px;color:var(--muted)"></span></div>
           <div id="friendsSignedOut" style="font-size:12px;color:var(--muted);margin-top:6px;">Sign in with Google to add friends across devices.</div>
           <div id="friendsSignedIn" class="hidden" style="margin-top:8px;">
@@ -294,14 +300,9 @@
             <div id="friendRequestsList" style="margin-top:8px;"></div><div id="friendsList" style="max-height:180px;overflow:auto;"></div>
           </div>
         </section>
-        <div class="field">
-          <label for="playerNameInput">Your Name</label>
-          <input type="text" id="playerNameInput" maxlength="20" value="" placeholder="Enter your nickname">
-        </div>
-
         <!-- Lobby view -->
         <div id="lobbyView" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="mode-tabs" role="tablist" aria-label="Room options">
+          <div class="room-option-tabs" role="tablist" aria-label="Room options">
             <button type="button" id="joinRoomTab" role="tab" aria-selected="true" aria-controls="joinRoomPanel" tabindex="0">Join a room</button>
             <button type="button" id="createRoomTab" role="tab" aria-selected="false" aria-controls="createRoomPanel" tabindex="-1">Create a room</button>
           </div>
@@ -6831,6 +6832,9 @@
         saveHumanResume();
       });
       document.getElementById('tabOnline').addEventListener('click', () => switchMode('online'));
+      const friendsToggle = document.getElementById("friendsToggle");
+      const friendsPanel = document.getElementById("friendsPanel");
+      friendsToggle.addEventListener("click", () => { const open = friendsToggle.getAttribute("aria-expanded") === "true"; friendsToggle.setAttribute("aria-expanded", String(!open)); friendsPanel.hidden = open; });
       const roomTabs = ['joinRoomTab','createRoomTab'].map(id => document.getElementById(id));
       function selectRoomTab(index, focus = false) {
         roomTabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
