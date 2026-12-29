@@ -6504,7 +6504,7 @@
       async function cancelPlayerDisconnect(presence) {
         if (!presence) return;
         await presence.pending;
-        if (presence.armed) {
+        if (presence.everArmed) {
           await presence.disconnect.cancel();
           presence.armed = false;
         }
@@ -6518,6 +6518,7 @@
         const connectedRef = fbDb.ref('.info/connected');
         const presence = {
           ref, role, playerId, active: true, connected: false, armed: false,
+          everArmed: false, armQueued: false, connectionGeneration: 0,
           connectedRef, disconnect: seatRef.child('lastSeen').onDisconnect(),
           pending: previous ? cancelPlayerDisconnect(previous) : Promise.resolve()
         };
@@ -6533,21 +6534,44 @@
             return result.committed && result.snapshot.val()?.id === playerId;
           } catch (error) { console.warn('Room heartbeat failed', error); return false; }
         };
-        presence.onConnection = snap => {
-          presence.connected = snap.val() === true;
-          if (!presence.connected || !presence.active) return;
+        const queueDisconnectHook = () => {
+          if (!presence.active || !presence.connected || presence.armed || presence.armQueued) return;
+          const generation = presence.connectionGeneration;
+          presence.armQueued = true;
           // Firebase clears onDisconnect operations after a connection loss.
           // Refresh our own seat first, then arm a server-timestamped lease update.
-          presence.pending = presence.pending.then(async () => {
-            if (!presence.active || !presence.connected || roomRef !== ref) return;
+          presence.pending = presence.pending.catch(error => {
+            console.warn('Previous player disconnect cleanup failed', error);
+          }).then(async () => {
+            if (!presence.active || !presence.connected || roomRef !== ref ||
+                generation !== presence.connectionGeneration) return;
             const renewed = await beat();
-            if (!renewed || !presence.active || !presence.connected || roomRef !== ref) return;
+            if (!renewed || !presence.active || !presence.connected || roomRef !== ref ||
+                generation !== presence.connectionGeneration) return;
             await presence.disconnect.set(firebase.database.ServerValue.TIMESTAMP);
-            presence.armed = true;
-          }).catch(error => console.warn('Player disconnect hook unavailable; heartbeat fallback remains active', error));
+            presence.everArmed = true;
+            if (presence.active && presence.connected && generation === presence.connectionGeneration) {
+              presence.armed = true;
+            }
+          }).catch(error => console.warn('Player disconnect hook unavailable; heartbeat fallback remains active', error))
+            .finally(() => {
+              presence.armQueued = false;
+              // A reconnect may have occurred while the previous hook was being armed.
+              if (presence.active && presence.connected && generation !== presence.connectionGeneration) queueDisconnectHook();
+            });
+        };
+        presence.onConnection = snap => {
+          const connected = snap.val() === true;
+          if (connected === presence.connected) return;
+          presence.connected = connected;
+          presence.connectionGeneration++;
+          if (!connected) { presence.armed = false; return; }
+          queueDisconnectHook();
         };
         connectedRef.on('value', presence.onConnection);
-        roomHeartbeat = setInterval(beat, ROOM_HEARTBEAT);
+        roomHeartbeat = setInterval(() => {
+          beat().then(renewed => { if (renewed) queueDisconnectHook(); });
+        }, ROOM_HEARTBEAT);
         roomExpiryTimer = setInterval(() => {
           if (roomRef !== ref || !firebaseOffsetReady || userColor === 's' || roomCleanupBusy) return;
           roomCleanupBusy = true;
