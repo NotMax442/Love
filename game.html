@@ -6401,9 +6401,9 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         try { await Promise.race([warm(), wait(10000)]); }
         catch (err) { console.warn('Game preparation failed', err); setStage('Starting game…'); }
         if (token !== preparationToken) return;
-        // Keep fast loads visible long enough to see the spinner, unless motion is reduced.
+        // Keep the loading indicator visible for at least one second.
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          await wait(Math.max(0, 700 - (performance.now() - loadingStartedAt)));
+          await wait(Math.max(0, 1000 - (performance.now() - loadingStartedAt)));
         }
         if (token !== preparationToken) return;
         clearInterval(loadingDotsTimer);
