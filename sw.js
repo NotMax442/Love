@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.3.3';
+const CACHE_VERSION = 'v1.3.4';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -35,6 +35,7 @@ const APP_SHELL = [
     './game.html',
     './chess-shared.css',
     './chess-storage.js',
+    './chess-constants.js',
     './stockfish-18-lite-single.js',
     './stockfish-18-lite-single.wasm'
 ];
