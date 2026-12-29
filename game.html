@@ -59,7 +59,7 @@
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 11;
+      const chessStagingPatch = 12;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -3202,7 +3202,7 @@
         // A healthy waiting room must stay read-only until a joiner claims a seat.
         // Writing here before admission can be denied by Firebase rules.
         if (['waiting', 'active'].includes(state?.status) && !staleState.length && !expiredClock) return { committed: false, snapshot: initial };
-        if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return deleteFirebaseRoom(ref).then(() => ({committed:true,snapshot:initial}));
+        if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (state?.status === 'waiting' && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return deleteFirebaseRoom(ref).then(() => ({committed:true,snapshot:initial}));
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
           // Firebase can retry with the server value instead of aborting early.
@@ -3696,7 +3696,7 @@
             gameOver = true;
             gameWinnerColor = data.winner || null;
             const winner = getPlayerDisplayName(data.winner || 'w');
-            gameResultText = `${winner} wins by abandonment.`;
+            gameResultText = `${winner} wins by resignation.`;
             if (!wasInitialSync) playSound('gameover');
             showGameOverModal(gameResultText);
           }
@@ -6699,10 +6699,12 @@
           const active = !gameOver && (botGameActive || localGameActive || Boolean(roomCode));
           if (mode === 'ai' && active) saveBotGame();
           if (!active) { window.location.href = 'chess.html'; return; }
-          const msg = mode === 'online'
-            ? 'Leave this room and return to the Play a Friend setup? You will need to rejoin the room.'
+          const onlinePlayer = mode === 'online' && (userColor === 'w' || userColor === 'b');
+          const msg = onlinePlayer
+            ? 'Leaving this active game counts as resignation. Your opponent will win.'
+            : mode === 'online' ? 'Leave this room and return to the chess lobby?'
             : mode === 'ai' ? 'Return to bot setup? Your unfinished game will be saved and can be continued later.' : 'Leave this game and return to the setup screen? Your current game will be reset.';
-          showConfirm('Back to Chess Lobby?', msg, 'Leave Game', async () => { if (mode === 'ai') { saveBotGame(); botGameActive = false; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; aiThinking = false; } else if (mode === 'online') { try { await detachRoom(true, true); } catch (error) { showToast('Room cleanup failed: ' + (error.message || 'try again')); return; } } else { clearHumanResume(); } allowUnload = true; window.location.href = 'chess.html'; });
+          showConfirm(onlinePlayer ? 'Resign and leave?' : 'Back to Chess Lobby?', msg, onlinePlayer ? 'Resign and leave' : 'Leave Game', async () => { if (onlinePlayer) { document.getElementById('leaveRoomBtn').click(); return; } if (mode === 'ai') { saveBotGame(); botGameActive = false; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; aiThinking = false; } else if (mode === 'online') { try { await detachRoom(true, true); } catch (error) { showToast('Room cleanup failed: ' + (error.message || 'try again')); return; } } else { clearHumanResume(); } allowUnload = true; window.location.href = 'chess.html'; });
         });
       }
 
@@ -6874,9 +6876,9 @@
               if (room.timeControl && room.timeControl !== 'none' && room.clock?.running && roomClockAt(room.clock, now)[room.clock.running] <= 0) {
                 return { ...room, status: 'timeout', winner: opp(room.clock.running), endedAt: now };
               }
-              return { ...room, status: 'abandoned', winner: opp(role), abandonedColor: role, abandonedAt: now, endedAt: now };
+              return { ...room, status: 'resigned', winner: opp(role), abandonedColor: role, abandonedAt: now, endedAt: now };
             }, undefined, false);
-            if (result.committed && result.snapshot.val()?.status === 'abandoned') {
+            if (result.committed && result.snapshot.val()?.status === 'resigned') {
               gameOver = true; gameWinnerColor = result.snapshot.val().winner;
               showGameOverModal(`${getPlayerDisplayName(gameWinnerColor)} wins by abandonment.`);
             }
