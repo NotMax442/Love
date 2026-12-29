@@ -962,7 +962,7 @@
         firebaseHost === 'love-staging-5tw.pages.dev' ? STAGING_FIREBASE_CONFIG : null;
 
       const { PIECE_SVGS, FILES, PIECE_VAL, MAT_VAL, PST } = window.ChessConstants;
-      const { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp } = window.ChessUtils;
+      const { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, promotionTypes } = window.ChessUtils;
 
       // ---- Audio ----
       let audioCtx = null;
@@ -1142,26 +1142,9 @@
       const fogActive=()=>gameVariant==='fogofwar'&&!gameOver&&((mode==='local'&&localGameActive)||(mode==='online'&&onlineRoomStatus==='active'));
       function fogVisible(color){const seen=new Set();for(let from=0;from<64;from++){const p=board[from];if(!p||p[0]!==color)continue;seen.add(from);const r=sqToR(from),c=sqToC(from),t=p[1],add=(y,x)=>{if(y>=0&&y<8&&x>=0&&x<8)seen.add(rcToSq(y,x));};if(t==='P'){const d=color==='w'?-1:1;add(r+d,c-1);add(r+d,c+1);if(r+d>=0&&r+d<8&&!board[rcToSq(r+d,c)]){add(r+d,c);if(r===(color==='w'?6:1))add(r+2*d,c);}continue;}const diagonal=[[-1,-1],[-1,1],[1,-1],[1,1]],straight=[[-1,0],[1,0],[0,-1],[0,1]];const dirs=t==='N'?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]:t==='K'?[...diagonal,...straight]:t==='B'?diagonal:t==='R'?straight:[...diagonal,...straight];for(const [dy,dx] of dirs){let y=r+dy,x=c+dx;while(y>=0&&y<8&&x>=0&&x<8){add(y,x);if(t==='N'||t==='K'||board[rcToSq(y,x)])break;y+=dy;x+=dx;}}}return seen;}
       const pocketKey=()=>pocketTypes.map(t=>pockets.w[t]).join(',')+'|'+pocketTypes.map(t=>pockets.b[t]).join(',')+'|'+[...promoted].sort((a,b)=>a-b).join(',');
-      function chess960BackRank(index) {
-        if (!Number.isInteger(index) || index < 0 || index > 959) throw Error('Invalid Chess960 index');
-        let n = index; const rank = Array(8).fill(null);
-        rank[(n % 4) * 2 + 1] = 'B'; n = Math.floor(n / 4);
-        rank[(n % 4) * 2] = 'B'; n = Math.floor(n / 4);
-        const free = () => rank.map((p, i) => p ? -1 : i).filter(i => i >= 0);
-        rank[free()[n % 6]] = 'Q'; n = Math.floor(n / 6);
-        const pairs = [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];
-        const f = free(); for (const j of pairs[n]) rank[f[j]] = 'N';
-        const rest = free(); rank[rest[0]] = 'R'; rank[rest[1]] = 'K'; rank[rest[2]] = 'R';
-        return rank;
-      }
-      function initialBackRank(variant, index) {
-        return variant === 'chess960' ? chess960BackRank(index) : ['R','N','B','Q','K','B','N','R'];
-      }
-      function chess960FEN(index) {
-        const rank=initialBackRank('chess960',index), rooks=rank.map((p,i)=>p==='R'?FILES[i]:null).filter(Boolean);
-        const rights=(rooks[1]+rooks[0]).toUpperCase()+rooks[1]+rooks[0];
-        return rank.join('').toLowerCase()+'/pppppppp/8/8/8/8/PPPPPPPP/'+rank.join('')+' w '+rights+' - 0 1';
-      }
+
+
+
       function castleLayout(color, side) {
         const row = color === 'w' ? 7 : 0;
         const rank = initialBackRank(gameVariant, chess960Index);
@@ -1172,7 +1155,7 @@
       function targetSquare(m) { return gameVariant==='chess960' && m.castle ? m.rookFrom : m.to; }
       const hillSquares = new Set([27, 28, 35, 36]);
       function giveawayPieceCount(color) { return board.filter(p => p && p[0] === color).length; }
-      function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
+
       function checkCounts() { const counts = { w: 0, b: 0 }; history.forEach((h, i) => { if (/[+#]$/.test(h.san || '')) counts[i % 2 ? 'b' : 'w']++; }); return counts; }
       function variantWinReason(mover, checked) {
         if (gameVariant === 'fogofwar' && findKing(opp(mover))<0) return `${getPlayerDisplayName(mover)} wins by capturing the opposing king!`;
