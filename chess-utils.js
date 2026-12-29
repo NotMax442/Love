@@ -1,4 +1,11 @@
 (() => {
+  const { FILES } = window.ChessConstants;
+      const rcToSq = (r, c) => r * 8 + c;
+      const sqToR = s => s >> 3;
+      const sqToC = s => s & 7;
+      const sqName = s => FILES[sqToC(s)] + (8 - sqToR(s));
+      const opp = c => c === 'w' ? 'b' : 'w';
+
       function moveMatches(m, h) { return (m.drop||null)===(h.drop||null) && m.from===h.from && m.to===h.to && (m.promo||null)===(h.promo||null) && (h.castle===undefined || (m.castle||null)===(h.castle||null)); }
 
       function sortedRoomMoves(moves) {
@@ -32,5 +39,5 @@
         };
         return map[tc] || tc || 'Untimed';
       }
-  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel };
+  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp };
 })();
