@@ -2257,7 +2257,8 @@
       flex: none;
       overflow: visible;
       animation: preparingArcSpin .9s linear infinite;
-      transform-origin: center;
+      transform-box: view-box;
+      transform-origin: 28px 28px;
     }
 
     #gameLoading .loading-ring-track {
@@ -6378,6 +6379,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         const stage = document.getElementById('gameLoadingStage');
         const setStage = text => { if (token === preparationToken && stage) stage.textContent = text; };
         const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const loadingStartedAt = performance.now();
         // Paint first, even if the tab is throttled and animation frames are delayed.
         await Promise.race([new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))), wait(100)]);
         if (token !== preparationToken) return;
@@ -6397,6 +6399,11 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         };
         try { await Promise.race([warm(), wait(10000)]); }
         catch (err) { console.warn('Game preparation failed', err); setStage('Starting game…'); }
+        if (token !== preparationToken) return;
+        // Keep fast loads visible long enough to see the spinner, unless motion is reduced.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          await wait(Math.max(0, 700 - (performance.now() - loadingStartedAt)));
+        }
         if (token !== preparationToken) return;
         gamePreparing = false; loading.classList.remove('show'); loading.setAttribute('aria-hidden', 'true');
         if (after) after();
