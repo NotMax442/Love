@@ -6714,7 +6714,9 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         const staleState = ['w','b'].filter(c => ps[c] && now - (leaseTime(ps[c]) || state.createdAt || now) >= ROOM_GRACE);
         const expiredClock = state?.timeControl && state.timeControl !== 'none' && state.clock?.running && roomClockAt(state.clock, now)[state.clock.running] <= 0;
         // Do not issue a write transaction for a healthy active room every five seconds.
-        if (state?.status === 'active' && !staleState.length && !expiredClock) return { committed: false, snapshot: initial };
+        // A healthy waiting room must stay read-only until a joiner claims a seat.
+        // Writing here before admission can be denied by Firebase rules.
+        if (['waiting', 'active'].includes(state?.status) && !staleState.length && !expiredClock) return { committed: false, snapshot: initial };
         if ((terminalState && staleState.length === 2 && state.endedAt && now - state.endedAt >= 30000) || (!terminalState && Object.values(ps).filter(Boolean).length > 0 && staleState.length === Object.values(ps).filter(Boolean).length)) return deleteFirebaseRoom(ref).then(() => ({committed:true,snapshot:initial}));
         const result = await ref.transaction(current => {
           // A cold transaction cache can initially report null; return null so
