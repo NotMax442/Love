@@ -59,7 +59,7 @@
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 10;
+      const chessStagingPatch = 11;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -538,6 +538,10 @@
 
       <section id="matchPresentation" class="match-presentation" aria-label="Game information">
         <div class="match-heading"><span aria-hidden="true">♟</span><strong id="matchModeTitle">Play a Bot</strong>
+        </div>
+        <div id="matchRoomSummary" class="match-room-summary hidden">
+          <div class="match-room-heading"><strong>Live Room</strong><span id="matchRoomCounts" aria-live="polite"></span></div>
+          <button id="matchCopyLinkBtn" type="button">Copy room link</button>
         </div>
         <div class="match-message">
           <div class="match-bot-icon" aria-hidden="true">♟</div>
@@ -3009,6 +3013,8 @@
         };
         fillSlot('w', wSlot);
         fillSlot('b', bSlot);
+        const counts = document.getElementById('matchRoomCounts');
+        if (counts) counts.textContent = `${Number(Boolean(wSlot)) + Number(Boolean(bSlot))}/2 players · ${spectatorCount}/5 spectators`;
 
         const specRow = document.getElementById('rosterSpecRow');
         const specCnt = document.getElementById('rosterSpecCount');
@@ -5272,6 +5278,8 @@
         if (isOnline && roomCode) renderRoomWaitingUI();
         const isPlayerInMatch = !isOnline || (Boolean(roomCode) && userColor !== 's');
         document.body.classList.toggle('match-in-progress', inMatch);
+        const matchRoomSummary = document.getElementById('matchRoomSummary');
+        if (matchRoomSummary) matchRoomSummary.classList.toggle('hidden', !(inMatch && isOnline && roomCode));
 
         const appRoot = document.getElementById('appRoot');
         const topNavBar = document.getElementById('topNavBar');
@@ -6897,6 +6905,7 @@
           : PUBLIC_CHESS_URL;
         return `${base}?room=${roomCode}`;
       }
+      document.getElementById('matchCopyLinkBtn').addEventListener('click', () => document.getElementById('copyLinkBtn').click());
       document.getElementById('copyLinkBtn').addEventListener('click', () => {
         if (!roomCode) return;
         copyText(getInviteUrl(), 'Invite link copied!');
