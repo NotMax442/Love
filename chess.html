@@ -2618,17 +2618,9 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
 
 <body>
   <div id="gameLoading" role="status" aria-label="Preparing game" aria-hidden="true">
-    <div class="loading-content"><svg class="loading-ring" viewBox="0 0 56 56" aria-hidden="true">
-        <circle class="loading-ring-track" cx="28" cy="28" r="21" />
-        <g>
-          <circle class="loading-ring-arc" cx="28" cy="28" r="21" />
-          <circle class="loading-dot" cx="28" cy="7" r="2.5" />
-          <animateTransform id="loadingSpinAnimation" attributeName="transform" type="rotate" from="0 28 28" to="360 28 28" dur=".9s" repeatCount="indefinite" begin="indefinite" />
-        </g>
-      </svg>
-      <div style="color:white;font-weight:600">Preparing game…</div>
-      <div id="gameLoadingStage" style="color:#cbd5e1;font-size:13px;min-height:18px" aria-live="polite">Starting…</div>
-      <div class="loading-progress" aria-hidden="true"></div>
+    <div class="loading-content"><div id="loadingDotsLabel" aria-hidden="true" style="color:#fff;font-size:22px;font-weight:600;min-width:140px;text-align:center">Loading.</div>
+            <div id="gameLoadingStage" style="color:#cbd5e1;font-size:13px;min-height:18px" aria-live="polite">Starting…</div>
+      
     </div>
   </div>
   <div id="vsIntro" aria-hidden="true">
@@ -2651,7 +2643,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 6;
+      const chessStagingPatch = 7;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -6366,18 +6358,24 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         return out;
       }
 
-      let vsTimer = null, vsKey = null, loadingTimer = null, loadingHideTimer = null, gamePreparing = false, preparationToken = 0;
+      let vsTimer = null, vsKey = null, loadingTimer = null, loadingHideTimer = null, loadingDotsTimer = null, gamePreparing = false, preparationToken = 0;
       async function showVsIntro(key, after) {
         if (key && key === vsKey) { if (after && !gamePreparing) after(); return; }
         vsKey = key; const token = ++preparationToken;
-        clearTimeout(vsTimer); clearTimeout(loadingTimer); clearTimeout(loadingHideTimer);
+        clearTimeout(vsTimer); clearTimeout(loadingTimer); clearTimeout(loadingHideTimer); clearInterval(loadingDotsTimer);
         const el = document.getElementById('vsIntro'), loading = document.getElementById('gameLoading');
         el.classList.remove('show'); el.setAttribute('aria-hidden', 'true');
         document.getElementById('vsWhite').textContent = getPlayerDisplayName('w');
         document.getElementById('vsBlack').textContent = getPlayerDisplayName('b');
         gamePreparing = true; loading.classList.add('show'); loading.setAttribute('aria-hidden', 'false');
-        const spin = document.getElementById('loadingSpinAnimation');
-        if (spin && !matchMedia('(prefers-reduced-motion: reduce)').matches) spin.beginElement();
+        const dotsLabel = document.getElementById('loadingDotsLabel');
+        let dotCount = 1;
+        if (dotsLabel) dotsLabel.textContent = 'Loading.';
+        loadingDotsTimer = setInterval(() => {
+          if (token !== preparationToken || !gamePreparing) { clearInterval(loadingDotsTimer); return; }
+          dotCount = dotCount % 3 + 1;
+          if (dotsLabel) dotsLabel.textContent = 'Loading' + '.'.repeat(dotCount);
+        }, 400);
         // One compositor-friendly CSS animation; no competing WAAPI animation.
         const stage = document.getElementById('gameLoadingStage');
         const setStage = text => { if (token === preparationToken && stage) stage.textContent = text; };
@@ -6408,7 +6406,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
           await wait(Math.max(0, 700 - (performance.now() - loadingStartedAt)));
         }
         if (token !== preparationToken) return;
-        if (spin) spin.endElement();
+        clearInterval(loadingDotsTimer);
         gamePreparing = false; loading.classList.remove('show'); loading.setAttribute('aria-hidden', 'true');
         if (after) after();
       }
