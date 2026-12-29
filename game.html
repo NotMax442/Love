@@ -962,7 +962,7 @@
         firebaseHost === 'love-staging-5tw.pages.dev' ? STAGING_FIREBASE_CONFIG : null;
 
       const { PIECE_SVGS, FILES, PIECE_VAL, MAT_VAL, PST } = window.ChessConstants;
-      const { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel } = window.ChessUtils;
+      const { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp } = window.ChessUtils;
 
       // ---- Audio ----
       let audioCtx = null;
@@ -1435,11 +1435,6 @@
       let p2pConn = null;
       let p2pIsHost = false;
 
-      const rcToSq = (r, c) => r * 8 + c;
-      const sqToR = s => s >> 3;
-      const sqToC = s => s & 7;
-      const sqName = s => FILES[sqToC(s)] + (8 - sqToR(s));
-      const opp = c => c === 'w' ? 'b' : 'w';
 
       function initPosition() {
         gameVariant = mode === 'local' ? (document.getElementById('localVariantSelect')?.value || 'standard') : onlineVariant;
