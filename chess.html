@@ -4229,9 +4229,8 @@
       document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && document.body.classList.contains('board-focus')) setBoardFocus(false);
       });
-      // Optional: paste your Firebase config here before hosting online so friends
-      // don't need to enter anything themselves.
-      const DEFAULT_FIREBASE_CONFIG = {
+      // Select the Firebase environment by exact hostname. Unknown hosts fail closed.
+      const PRODUCTION_FIREBASE_CONFIG = {
         apiKey: "AIzaSyBaozk37GRu_NKyrhgObbPqvLy8dJXzzZw",
         authDomain: "studio-4180160961-5aaaa.firebaseapp.com",
         databaseURL: "https://studio-4180160961-5aaaa-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -4240,17 +4239,26 @@
         messagingSenderId: "1042589921677",
         appId: "1:1042589921677:web:712bcd9284071e42960dc4"
       };
-      /* Example:
-      const DEFAULT_FIREBASE_CONFIG = {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_PROJECT.firebaseapp.com",
-        databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-        projectId: "YOUR_PROJECT",
-        storageBucket: "YOUR_PROJECT.firebasestorage.app",
-        messagingSenderId: "1234567890",
-        appId: "1:1234567890:web:abcdef"
+      const STAGING_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBaozk37GRu_NKyrhgObbPqvLy8dJXzzZw",
+        authDomain: "studio-7799254765-6fb17.firebaseapp.com",
+        databaseURL: "https://studio-7799254765-6fb17-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "studio-7799254765-6fb17",
+        storageBucket: "studio-7799254765-6fb17.firebasestorage.app",
+        messagingSenderId: "931642059955",
+        appId: "1:1042589921677:web:712bcd9284071e42960dc4"
       };
-      */
+      const LOCAL_FIREBASE_CONFIG = {
+        apiKey: "demo-key",
+        authDomain: "demo-chess-rules.firebaseapp.com",
+        databaseURL: "https://demo-chess-rules-default-rtdb.firebaseio.com",
+        projectId: "demo-chess-rules"
+      };
+      const firebaseHost = window.location.hostname.toLowerCase();
+      const isLocalFirebase = firebaseHost === 'localhost' || firebaseHost === '127.0.0.1';
+      const DEFAULT_FIREBASE_CONFIG = isLocalFirebase ? LOCAL_FIREBASE_CONFIG :
+        firebaseHost === 'testforuhs.com' || firebaseHost === 'www.testforuhs.com' ? PRODUCTION_FIREBASE_CONFIG :
+        firebaseHost === 'love-staging-5tw.pages.dev' ? STAGING_FIREBASE_CONFIG : null;
 
       // ---- SVG Piece Artwork ----
       const PIECE_SVGS = {
@@ -6254,6 +6262,11 @@
             fbApp = firebase.initializeApp(fbConfig);
           }
           fbDb = fbApp.database();
+          if (isLocalFirebase && !fbApp.__chessEmulatorsConnected) {
+            fbDb.useEmulator('127.0.0.1', 9000);
+            fbApp.auth().useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
+            fbApp.__chessEmulatorsConnected = true;
+          }
           return true;
         } catch (e) {
           showToast('Firebase init error: ' + (e.message || e));
@@ -6264,11 +6277,6 @@
       function loadStoredFirebaseConfig() {
         if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.databaseURL) {
           fbConfig = DEFAULT_FIREBASE_CONFIG;
-        } else {
-          const saved = lsGet(LS_CFG_KEY);
-          if (saved) {
-            try { fbConfig = JSON.parse(saved); } catch { fbConfig = null; }
-          }
         }
         if (fbConfig) {
           document.getElementById('firebaseConfigInput').value = JSON.stringify(fbConfig, null, 2);
@@ -10572,8 +10580,7 @@
         document.getElementById('cfgArrow').textContent = open ? '▴' : '▾';
       });
       document.getElementById('saveConfigBtn').addEventListener('click', () => {
-        const parsed = parseFirebaseConfig(document.getElementById('firebaseConfigInput').value);
-        if (!parsed) { showToast('Invalid config — include apiKey & databaseURL'); return; }
+        showToast('Firebase is not configured for this hostname.'); return;
         fbConfig = parsed;
         lsSet(LS_CFG_KEY, JSON.stringify(parsed));
         updateConfigStatusUI();
