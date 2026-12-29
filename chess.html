@@ -1146,6 +1146,7 @@
       const hillSquares = new Set([27, 28, 35, 36]);
       function giveawayPieceCount(color) { return board.filter(p => p && p[0] === color).length; }
 
+      function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
       function checkCounts() { const counts = { w: 0, b: 0 }; history.forEach((h, i) => { if (/[+#]$/.test(h.san || '')) counts[i % 2 ? 'b' : 'w']++; }); return counts; }
       function variantWinReason(mover, checked) {
         if (gameVariant === 'fogofwar' && findKing(opp(mover))<0) return `${getPlayerDisplayName(mover)} wins by capturing the opposing king!`;
