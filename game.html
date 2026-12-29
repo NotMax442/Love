@@ -963,7 +963,7 @@
         firebaseHost === 'love-staging-5tw.pages.dev' ? STAGING_FIREBASE_CONFIG : null;
 
       const { PIECE_SVGS, FILES, PIECE_VAL, MAT_VAL, PST } = window.ChessConstants;
-      const { parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy } = window.ChessUtils;
+      const { renderClocks: renderClockDisplay, parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy } = window.ChessUtils;
 
       // ---- Audio ----
       let audioCtx = null;
@@ -6211,26 +6211,7 @@
         renderClocks();
       }
       function renderClocks() {
-        const topEl = document.getElementById('topClock');
-        const botEl = document.getElementById('bottomClock');
-        if (!topEl || !botEl) return;
-        if (activeTimeControl === 'none') {
-          topEl.classList.add('hidden');
-          botEl.classList.add('hidden');
-          return;
-        }
-        const topColor = flipped ? 'w' : 'b';
-        const botColor = flipped ? 'b' : 'w';
-        const apply = (el, color) => {
-          el.classList.remove('hidden', 'active', 'low', 'critical');
-          const ms = clocks[color] || 0;
-          el.textContent = formatClock(ms);
-          if (!gameOver && history.length >= 2 && turn === color) el.classList.add('active');
-          if (ms <= 10000) el.classList.add('critical');
-          else if (ms <= 30000) el.classList.add('low');
-        };
-        apply(topEl, topColor);
-        apply(botEl, botColor);
+        return renderClockDisplay({ activeTimeControl, flipped, clocks, gameOver, historyLength: history.length, turn });
       }
       function handleTimeout(loserColor) {
         if (gameOver) return;

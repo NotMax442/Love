@@ -99,5 +99,28 @@
         return `${m}:${String(s).padStart(2, '0')}`;
       }
 
-  window.ChessUtils = { parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
+      function renderClocks({ activeTimeControl, flipped, clocks, gameOver, historyLength, turn }) {
+        const topEl = document.getElementById('topClock');
+        const botEl = document.getElementById('bottomClock');
+        if (!topEl || !botEl) return;
+        if (activeTimeControl === 'none') {
+          topEl.classList.add('hidden');
+          botEl.classList.add('hidden');
+          return;
+        }
+        const topColor = flipped ? 'w' : 'b';
+        const botColor = flipped ? 'b' : 'w';
+        const apply = (el, color) => {
+          el.classList.remove('hidden', 'active', 'low', 'critical');
+          const ms = clocks[color] || 0;
+          el.textContent = formatClock(ms);
+          if (!gameOver && historyLength >= 2 && turn === color) el.classList.add('active');
+          if (ms <= 10000) el.classList.add('critical');
+          else if (ms <= 30000) el.classList.add('low');
+        };
+        apply(topEl, topColor);
+        apply(botEl, botColor);
+      }
+
+  window.ChessUtils = { renderClocks, parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
 })();
