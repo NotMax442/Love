@@ -122,5 +122,10 @@
         apply(botEl, botColor);
       }
 
-  window.ChessUtils = { renderClocks, parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
+      function reviewPositionKey(fen, engineVersion) {
+        const fields = fen.trim().split(/\s+/);
+        return [engineVersion, ...fields.slice(0, 5)].join('|');
+      }
+
+  window.ChessUtils = { reviewPositionKey, renderClocks, parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
 })();

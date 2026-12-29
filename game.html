@@ -963,7 +963,7 @@
         firebaseHost === 'love-staging-5tw.pages.dev' ? STAGING_FIREBASE_CONFIG : null;
 
       const { PIECE_SVGS, FILES, PIECE_VAL, MAT_VAL, PST } = window.ChessConstants;
-      const { renderClocks: renderClockDisplay, parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy } = window.ChessUtils;
+      const { reviewPositionKey: sharedReviewPositionKey, renderClocks: renderClockDisplay, parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy } = window.ChessUtils;
 
       // ---- Audio ----
       let audioCtx = null;
@@ -2078,10 +2078,7 @@
       const REVIEW_DB_LIMIT = 50000;
       let reviewDBPromise;
       let reviewWrites = 0;
-      function reviewPositionKey(fen) {
-        const fields = fen.trim().split(/\s+/);
-        return [sfEngineVersion, ...fields.slice(0, 5)].join('|');
-      }
+      function reviewPositionKey(fen) { return sharedReviewPositionKey(fen, sfEngineVersion); }
 
       function openReviewDB() {
         if (reviewDBPromise) return reviewDBPromise;
