@@ -63,5 +63,19 @@
         const k = findKing(color, b);
         return k !== -1 && isSquareAttacked(k, opp(color), b);
       }
-  window.ChessEngine = { findKing, isSquareAttacked, atomicInCheck, inCheck };
+function isInsufficientMaterial(board, gameVariant, pockets, pocketTypes) {
+        if (gameVariant === 'giveaway') return false;
+        const pieces = [];
+        for (let i = 0; i < 64; i++) if (board[i] && board[i][1] !== 'K') pieces.push({ p: board[i], sq: i });
+        if(gameVariant==='atomic') return pieces.length===0;
+        if(gameVariant==='crazyhouse') return pieces.length===0 && ['w','b'].every(c=>pocketTypes.every(t=>!pockets[c][t]));
+        if (pieces.length === 0) return true;
+        if (pieces.length === 1 && (pieces[0].p[1] === 'N' || pieces[0].p[1] === 'B')) return true;
+        if (pieces.length === 2 && pieces[0].p[1] === 'B' && pieces[1].p[1] === 'B' && pieces[0].p[0] !== pieces[1].p[0]) {
+          return ((sqToR(pieces[0].sq) + sqToC(pieces[0].sq)) & 1) === ((sqToR(pieces[1].sq) + sqToC(pieces[1].sq)) & 1);
+        }
+        return false;
+      }
+
+  window.ChessEngine = { findKing, isSquareAttacked, atomicInCheck, inCheck, isInsufficientMaterial };
 })();
