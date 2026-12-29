@@ -3253,16 +3253,8 @@
           await deleteFirebaseRoom(ref);
           return {deleted:true};
         }
-        if (state.status !== 'waiting') {
-          const now = firebaseNow();
-          const otherAlive = other && leaseAlive(other, now);
-          const otherAlreadyLeft = state.status === 'abandoned' && state.abandonedColor === otherRole;
-          if (!otherAlive || otherAlreadyLeft) {
-            await deleteFirebaseRoom(ref);
-            return {deleted:true};
-          }
-          return {deleted:false};
-        }
+        // Preserve active and completed games for reconnect and result delivery.
+        if (state.status !== 'waiting') return { deleted:false };
         let lastPlayer = false;
         const result = await ref.transaction(current => {
           if (!current) return null;
