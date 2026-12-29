@@ -2649,7 +2649,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 3;
+      const chessStagingPatch = 4;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -6399,8 +6399,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         catch (err) { console.warn('Game preparation failed', err); setStage('Starting game…'); }
         if (token !== preparationToken) return;
         gamePreparing = false; loading.classList.remove('show'); loading.setAttribute('aria-hidden', 'true');
-        el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
-        vsTimer = setTimeout(() => { if (token !== preparationToken) return; el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); if (after) after(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200);
+        if (after) after();
       }
       function onlineVsKey() { return 'online:' + onlineTransport + ':' + roomCode + ':' + onlineEpoch; }
       function updateOnlineDisplayName(rawName) {
