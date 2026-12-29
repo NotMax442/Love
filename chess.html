@@ -49,7 +49,7 @@
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 12;
+      const chessStagingPatch = 13;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -301,6 +301,11 @@
 
         <!-- Lobby view -->
         <div id="lobbyView" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="mode-tabs" role="tablist" aria-label="Room options">
+            <button type="button" id="joinRoomTab" role="tab" aria-selected="true" aria-controls="joinRoomPanel" tabindex="0">Join a room</button>
+            <button type="button" id="createRoomTab" role="tab" aria-selected="false" aria-controls="createRoomPanel" tabindex="-1">Create a room</button>
+          </div>
+          <div id="createRoomPanel" role="tabpanel" aria-labelledby="createRoomTab" style="display:none;flex-direction:column;gap:8px;">
           <div class="field hidden">
             <label for="onlineSideSelect">Your Color (host)</label>
             <select id="onlineSideSelect" class="setup-select" tabindex="-1" aria-hidden="true">
@@ -363,6 +368,8 @@
             Room</button>
           <div id="offlineRoomHint" class="hidden" style="font-size:11px;color:var(--muted);padding:0 2px;">You're
             offline — connect to the internet to create a room.</div>
+          </div>
+          <div id="joinRoomPanel" role="tabpanel" aria-labelledby="joinRoomTab" style="display:flex;flex-direction:column;gap:8px;">
           <div class="join-row">
             <input type="text" id="joinCodeInput" maxlength="8" placeholder="ROOM CODE">
             <button class="primary" id="joinRoomBtn">Join</button>
@@ -374,6 +381,7 @@
             </div>
             <div id="publicRoomsStatus" role="status" style="font-size:12px;color:var(--muted);">Refresh to find waiting rooms.</div>
             <div id="publicRoomsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
           </div>
         </div>
 
@@ -6823,6 +6831,20 @@
         saveHumanResume();
       });
       document.getElementById('tabOnline').addEventListener('click', () => switchMode('online'));
+      const roomTabs = ['joinRoomTab','createRoomTab'].map(id => document.getElementById(id));
+      function selectRoomTab(index, focus = false) {
+        roomTabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
+        document.getElementById('joinRoomPanel').style.display = index === 0 ? 'flex' : 'none';
+        document.getElementById('createRoomPanel').style.display = index === 1 ? 'flex' : 'none';
+        if (focus) roomTabs[index].focus();
+      }
+      roomTabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => selectRoomTab(i));
+        tab.addEventListener('keydown', e => {
+          const next = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : ['ArrowLeft','ArrowRight'].includes(e.key) ? 1-i : null;
+          if (next !== null) { e.preventDefault(); selectRoomTab(next, true); }
+        });
+      });
       document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
       document.getElementById('joinRoomBtn').addEventListener('click', () => joinOnlineRoom());
       document.getElementById('spectatorLeaveBtn').addEventListener('click', () => {
