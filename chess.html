@@ -9026,7 +9026,7 @@
           cancelPromotion();
         }
       });
-      function openPromoModal(candidates, color, onChoose = move => commitMove(move)) {
+      function openPromoModal(candidates, color, onChoose = move => { if (queuedPremove.length) clearPremoves(); commitMove(move); }) {
         pendingPromo = candidates;
         const grid = document.getElementById('promoGrid');
         grid.innerHTML = '';
