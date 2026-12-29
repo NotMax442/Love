@@ -7299,10 +7299,18 @@
         el.innerHTML = out;
       }
       renderThemePreview();
-      document.getElementById('themeSelect').addEventListener('change', e => {
+      const themeSelect = document.getElementById('themeSelect');
+      const boardThemeKey = 'live_chess_board_theme_v1';
+      function applyBoardTheme(value) {
+        const theme = ['classic', 'wood', 'slate'].includes(value) ? value : 'classic';
         document.body.classList.remove('theme-wood', 'theme-slate');
-        if (e.target.value === 'wood') document.body.classList.add('theme-wood');
-        if (e.target.value === 'slate') document.body.classList.add('theme-slate');
+        if (theme !== 'classic') document.body.classList.add('theme-' + theme);
+        themeSelect.value = theme;
+      }
+      applyBoardTheme(lsGet(boardThemeKey) || 'classic');
+      themeSelect.addEventListener('change', e => {
+        applyBoardTheme(e.target.value);
+        lsSet(boardThemeKey, themeSelect.value);
       });
       document.getElementById('flipBtn').addEventListener('click', () => {
         if (mode === 'online' && userColor === 's' && fogActive()) {
