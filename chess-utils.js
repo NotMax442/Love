@@ -64,5 +64,22 @@
 
       function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
 
-  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, promotionTypes };
+      function legacyEvalToAcc(avgLossCp) {
+        // Smooth Chess.com-like accuracy curve from average centipawn loss
+        return Math.max(25, Math.min(99.5, Math.round((103.1668 * Math.exp(-0.004354 * Math.max(0, avgLossCp)) - 3.1669) * 10) / 10));
+      }
+
+      function winChance(cp) { return 100 / (1 + Math.exp(-0.00368208 * Math.max(-2000, Math.min(2000, cp)))); }
+
+      function moveAccuracy(before, after, mover) {
+        const sign = mover === 'w' ? 1 : -1;
+        const loss = Math.max(0, winChance(sign * before) - winChance(sign * after));
+        return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
+      }
+
+      function meanMoveAccuracy(arr) {
+        return arr.length ? Math.round(10 * arr.reduce((a, b) => a + b, 0) / arr.length) / 10 : null;
+      }
+
+  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, promotionTypes, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
 })();
