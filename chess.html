@@ -2973,7 +2973,7 @@
                   id="rosterBlackName">Waiting for player…</span></span>
               <span class="roster-badges" id="rosterBlackBadges"></span>
             </div>
-            <div class="room-spec-row hidden" id="rosterSpecRow">Spectators: <span id="rosterSpecCount">0</span></div>
+            <div class="room-spec-row" id="rosterSpecRow">Spectators: <span id="rosterSpecCount">0</span> / 5</div>
           </div>
           <div class="room-settings-box hidden" id="roomHostControls">
             <div class="field">
@@ -6708,7 +6708,7 @@
 
       // Blind create-only writes: no pre-admission read of private state or slots.
       // The server atomically permits only vacant/stale slots in active non-Fog rooms.
-      async function claimSpectatorSlot(root) {
+      async function claimSpectatorSlot(root, allowWaiting = false) {
         const session = root.push().key;
         const slots = root.child('spectators');
         const uid = getOnlinePlayerId();
@@ -6724,7 +6724,7 @@
           try {
             await sessionRef.onDisconnect().remove();
             const latest = (await root.child('state').once('value')).val();
-            if (!latest || latest.status !== 'active' || latest.variant === 'fogofwar') {
+            if (!latest || (latest.status !== 'active' && !(allowWaiting && latest.status === 'waiting')) || latest.variant === 'fogofwar') {
               throw new Error('This game is no longer available for spectating');
             }
             mySpectatorRef = sessionRef;
@@ -7489,7 +7489,13 @@
             join.type = 'button'; join.textContent = 'Join';
             join.disabled = !!roomCode || !!roomRef || chessRoomOpening;
             join.addEventListener('click', () => joinOnlineRoom(code));
-            row.append(details, join); list.append(row);
+            const watch = document.createElement('button');
+            watch.type = 'button'; watch.textContent = 'Watch';
+            watch.disabled = join.disabled || state.variant === 'fogofwar';
+            watch.addEventListener('click', () => joinOnlineRoom(code, false, true));
+            const actions = document.createElement('span');
+            actions.style.cssText = 'display:flex;gap:4px;';
+            actions.append(join, watch); row.append(details, actions); list.append(row);
           }
         } catch (error) {
           if (refreshId === publicRoomsRefreshId) status.textContent = 'Public rooms unavailable. Check Firebase rules and connection.';
@@ -7581,14 +7587,14 @@
         } finally { chessRoomOpening = false; }
       }
 
-      async function joinOnlineRoom(rawCode, skipNamePrompt = false) {
+      async function joinOnlineRoom(rawCode, skipNamePrompt = false, spectateOnly = false) {
         if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         const code = (rawCode || document.getElementById('joinCodeInput').value).trim().toUpperCase();
         if (!code || code.length < 4) { showToast('Enter a valid room code'); return; }
         const savedLocalName = (lsGet(LS_NAME_KEY) || '').trim();
         const typedName = document.getElementById('playerNameInput').value.trim();
         if (!skipNamePrompt && !savedLocalName && !typedName) {
-          openNamePrompt(() => joinOnlineRoom(code, true), 'Cancel', 'Join Room');
+          openNamePrompt(() => joinOnlineRoom(code, true, spectateOnly), 'Cancel', spectateOnly ? 'Watch Room' : 'Join Room');
           return;
         }
         if (code.startsWith('P2P-')) {
@@ -7622,13 +7628,13 @@
             } catch (error) {
               if (error.code !== 'PERMISSION_DENIED' && error.code !== 'permission-denied') throw error;
               // Private active state is unreadable until the server admits this spectator.
-              data = await claimSpectatorSlot(roomRootRef);
+              data = await claimSpectatorSlot(roomRootRef, spectateOnly);
               spectatorAdmitted = true;
             }
             if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
             let p = data.players || {};
             const alreadyIn = (p.w && p.w.id === getOnlinePlayerId()) || (p.b && p.b.id === getOnlinePlayerId());
-            if (!alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
+            if (!spectateOnly && !alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
               // Claim a seat atomically. Concurrent joiners must never overwrite each other.
               let joinResult = 'missing';
               const result = await roomRef.transaction(room => {
@@ -7674,7 +7680,7 @@
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
             if (userColor === 's') {
-              if (!spectatorAdmitted) data = await claimSpectatorSlot(roomRootRef);
+              if (!spectatorAdmitted) data = await claimSpectatorSlot(roomRootRef, spectateOnly);
               spectatorSide = 'w';
               flipped = false;
             } else {
