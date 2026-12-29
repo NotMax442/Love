@@ -6795,9 +6795,11 @@
         let cleanup = cancelPlayerDisconnect(departingPresence).then(() => ({ deleted: false }));
         if (departingRef && departingWasHost) {
           const departingCode = departingRef.parent.key;
-          cleanup = cleanup.then(() => unlistPublicRoom(departingCode).catch(error => {
-            console.warn('Public room unlisting failed', error);
-          })).then(() => ({ deleted: false }));
+          if (publicRoomListingStates.has(departingCode)) {
+            cleanup = cleanup.then(() => unlistPublicRoom(departingCode).catch(error => {
+              console.warn('Public room unlisting failed', error);
+            })).then(() => ({ deleted: false }));
+          }
         }
         if (departingSpectator) {
           mySpectatorRef = null;
@@ -7417,6 +7419,7 @@
 
       // The directory is discovery-only. Room state remains the source of truth.
       const publicRoomWrites = new Map();
+      const publicRoomListingStates = new Map();
       function queuePublicRoomWrite(code, operation) {
         const previous = publicRoomWrites.get(code) || Promise.resolve();
         const next = previous.catch(() => {}).then(operation);
@@ -7424,17 +7427,27 @@
         next.finally(() => { if (publicRoomWrites.get(code) === next) publicRoomWrites.delete(code); }).catch(() => {});
         return next;
       }
+      function setPublicRoomListing(code, listing) {
+        const signature = JSON.stringify(listing);
+        const cached = publicRoomListingStates.get(code);
+        if (cached?.signature === signature) return cached.promise;
+        const directoryRef = fbDb.ref('publicRooms/' + code);
+        const promise = queuePublicRoomWrite(code, () => listing ? directoryRef.set(listing) : directoryRef.remove());
+        const entry = { signature, promise };
+        publicRoomListingStates.set(code, entry);
+        promise.catch(() => { if (publicRoomListingStates.get(code) === entry) publicRoomListingStates.delete(code); });
+        return promise;
+      }
       function syncPublicRoomListing(code, state) {
         if (!fbDb || state?.visibility !== 'public' || state.hostId !== getOnlinePlayerId()) return Promise.resolve();
-        const directoryRef = fbDb.ref('publicRooms/' + code);
         const joinable = state.status === 'waiting' && !!state.players?.w !== !!state.players?.b;
-        return queuePublicRoomWrite(code, () => joinable
-          ? directoryRef.set({ variant: state.variant, timeControl: state.timeControl, createdAt: state.createdAt })
-          : directoryRef.remove());
+        return setPublicRoomListing(code, joinable
+          ? { variant: state.variant, timeControl: state.timeControl, createdAt: state.createdAt }
+          : null);
       }
       function unlistPublicRoom(code) {
         if (!fbDb || !code || code.startsWith('P2P-')) return Promise.resolve();
-        return queuePublicRoomWrite(code, () => fbDb.ref('publicRooms/' + code).remove());
+        return setPublicRoomListing(code, null);
       }
       let publicRoomsRefreshId = 0;
       async function refreshPublicRooms() {
