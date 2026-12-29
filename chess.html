@@ -426,8 +426,8 @@
     .piece {
       position: relative;
       z-index: 2;
-      width: 80%;
-      height: 80%;
+      width: 88%;
+      height: 88%;
       pointer-events: none;
       display: flex;
       align-items: center;
@@ -493,8 +493,8 @@
     }
 
     .anim-piece svg {
-      width: 80%;
-      height: 80%;
+      width: 88%;
+      height: 88%;
       display: block;
       filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
     }
@@ -2924,6 +2924,14 @@
             </select>
           <p id="onlineVariantSelectDescription" aria-live="polite" style="grid-column:1/-1;margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--muted);"></p>
           </div>
+          <div class="field">
+            <label for="onlineRoomTypeSelect">Room visibility</label>
+            <select id="onlineRoomTypeSelect" style="width:100%;min-height:44px;padding:10px 12px;background:var(--panel-alt);color:var(--text);border:1px solid var(--border);border-radius:8px;" aria-describedby="onlineRoomTypeHelp">
+              <option value="private" selected>Private — join by room code</option>
+              <option value="public">Public — listed in the lobby</option>
+            </select>
+            <div id="onlineRoomTypeHelp" style="font-size:11px;color:var(--muted);padding:4px 2px 0;">Private rooms require a code. Public rooms appear in the lobby and still have a shareable code.</div>
+          </div>
           <button class="blue" id="createRoomBtn" style="width:100%;padding:10px 14px;font-weight:700;">Create
             Room</button>
           <div id="offlineRoomHint" class="hidden" style="font-size:11px;color:var(--muted);padding:0 2px;">You're
@@ -2931,6 +2939,14 @@
           <div class="join-row">
             <input type="text" id="joinCodeInput" maxlength="8" placeholder="ROOM CODE">
             <button class="primary" id="joinRoomBtn">Join</button>
+          </div>
+          <div class="room-card" id="publicRoomsCard">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <strong>Public rooms</strong>
+              <button id="refreshPublicRoomsBtn" type="button">Refresh</button>
+            </div>
+            <div id="publicRoomsStatus" role="status" style="font-size:12px;color:var(--muted);">Refresh to find waiting rooms.</div>
+            <div id="publicRoomsList" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
         </div>
 
@@ -2957,7 +2973,7 @@
                   id="rosterBlackName">Waiting for player…</span></span>
               <span class="roster-badges" id="rosterBlackBadges"></span>
             </div>
-            <div class="room-spec-row hidden" id="rosterSpecRow">Spectators: <span id="rosterSpecCount">0</span></div>
+            <div class="room-spec-row" id="rosterSpecRow">Spectators: <span id="rosterSpecCount">0</span> / 5</div>
           </div>
           <div class="room-settings-box hidden" id="roomHostControls">
             <div class="field">
@@ -4391,6 +4407,18 @@
       const HUMAN_RESUME_KEY = 'uhs_chess_human_resume_v1';
       let humanResume = null;
       try { humanResume = JSON.parse(localStorage.getItem(HUMAN_RESUME_KEY) || 'null'); } catch {}
+      const SPECTATOR_RESUME_KEY = 'uhs_chess_spectator_resume_v1';
+      let spectatorResume = null;
+      try { spectatorResume = JSON.parse(localStorage.getItem(SPECTATOR_RESUME_KEY) || 'null'); } catch {}
+      function clearSpectatorResume() { spectatorResume = null; lsDel(SPECTATOR_RESUME_KEY); }
+      let pageUnloading = false;
+      function saveSpectatorResume(code = roomCode, side = spectatorSide, slotIndex = null) {
+        if (!code || mode !== 'online' || onlineTransport !== 'firebase' || userColor !== 's') return;
+        const prevSlot = Number.isInteger(spectatorResume?.slot) && spectatorResume.room === code ? spectatorResume.slot : null;
+        const slot = Number.isInteger(slotIndex) && slotIndex >= 0 && slotIndex < MAX_ROOM_SPECTATORS ? slotIndex : prevSlot;
+        spectatorResume = { mode: 'online', role: 'spectator', room: code, side: side === 'b' ? 'b' : 'w', ...(slot !== null ? { slot } : {}) };
+        lsSet(SPECTATOR_RESUME_KEY, JSON.stringify(spectatorResume));
+      }
       function clearHumanResume() { lsDel(HUMAN_RESUME_KEY); }
       function saveHumanResume() {
         if (gameOver) { clearHumanResume(); return; }
@@ -6692,11 +6720,18 @@
 
       // Blind create-only writes: no pre-admission read of private state or slots.
       // The server atomically permits only vacant/stale slots in active non-Fog rooms.
-      async function claimSpectatorSlot(root) {
+      async function claimSpectatorSlot(root, allowWaiting = false, preferredSlot = null) {
         const session = root.push().key;
         const slots = root.child('spectators');
         const uid = getOnlinePlayerId();
+        const order = [];
+        if (Number.isInteger(preferredSlot) && preferredSlot >= 0 && preferredSlot < MAX_ROOM_SPECTATORS) {
+          order.push(preferredSlot);
+        }
         for (let i = 0; i < MAX_ROOM_SPECTATORS; i++) {
+          if (!order.includes(i)) order.push(i);
+        }
+        for (const i of order) {
           const slot = slots.child(String(i));
           const sessionRef = slot.child(session);
           try {
@@ -6708,11 +6743,12 @@
           try {
             await sessionRef.onDisconnect().remove();
             const latest = (await root.child('state').once('value')).val();
-            if (!latest || latest.status !== 'active' || latest.variant === 'fogofwar') {
+            if (!latest || (latest.status !== 'active' && !(allowWaiting && latest.status === 'waiting')) || latest.variant === 'fogofwar') {
               throw new Error('This game is no longer available for spectating');
             }
             mySpectatorRef = sessionRef;
             spectatorSessionId = session;
+            mySpectatorRef._slotIndex = i;
             return latest;
           } catch (error) {
             try {
@@ -6777,6 +6813,22 @@
         // Cancel the player hook before releasing its seat. A late disconnect
         // must never refresh a seat that has already been handed to someone else.
         let cleanup = cancelPlayerDisconnect(departingPresence).then(() => ({ deleted: false }));
+        if (departingRef && departingWasHost && cleanPresence) {
+          const departingCode = departingRef.parent.key;
+          // The in-memory listing cache is empty after a reload. Read the authoritative
+          // room state before unlisting so resumed public hosts still clean up on leave.
+          cleanup = cleanup.then(async () => {
+            try {
+              const state = (await departingRef.once('value')).val();
+              if (state?.visibility === 'public' && state.hostId === getOnlinePlayerId()) {
+                await unlistPublicRoom(departingCode);
+              }
+            } catch (error) {
+              console.warn('Public room unlisting failed', error);
+            }
+            return { deleted: false };
+          });
+        }
         if (departingSpectator) {
           mySpectatorRef = null;
           spectatorSessionId = null;
@@ -6793,7 +6845,7 @@
         stopFirebaseMetadata();
         appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
         spectatorCount = 0;
-        if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); }
+        if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); clearSpectatorResume(); }
         if (roomRef) {
           try { const root = roomRoot(roomRef); ['state', 'moves', 'spectators'].forEach(key => root.child(key).off()); } catch { }
           roomRef = null; roomRootRef = null; firebaseMoveRecords = {};
@@ -6843,6 +6895,9 @@
         const syncRoomChildren = () => {
           if (roomRootRef !== subscriptionRoot || !stateReady) return;
           const data = currentState ? { ...currentState, spectatorSlots: currentSpectators } : null;
+          if (data && data.hostId === getOnlinePlayerId() && data.visibility === 'public') {
+            syncPublicRoomListing(code, data).catch(error => console.warn('Public room listing update failed', error));
+          }
           if (!data || data.status === 'closed') {
             const abandoned = false;
             detachRoom(true, !!data).catch(error => console.warn('Room cleanup failed', error));
@@ -7111,17 +7166,32 @@
           if (listenerFailed || roomRootRef !== subscriptionRoot) return;
           listenerFailed = true;
           console.warn('Room listener failed', error);
-          detachRoom(true, false).catch(cleanupError => console.warn('Room cleanup failed', cleanupError));
-          showToast('Unable to read online room. Please try joining again.');
-          renderAll();
+          const preserveSpectatorResume = userColor === 's';
+          detachRoom(!preserveSpectatorResume && !pageUnloading, false).catch(cleanupError => console.warn('Room cleanup failed', cleanupError));
+          if (!pageUnloading) {
+            showToast('Unable to read online room. Please try joining again.');
+            renderAll();
+          }
+        };
+        const movesRef = subscriptionRoot.child('moves');
+        let movesListening = false;
+        const onMoves = snap => {
+          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
+          firebaseMoveRecords = snap.val() || {}; movesReady = true; syncRoomChildren();
         };
         subscriptionRoot.child('state').on('value', snap => {
           if (listenerFailed || roomRootRef !== subscriptionRoot) return;
-          currentState = snap.val(); stateReady = true; syncRoomChildren();
-        }, handleRoomReadError);
-        subscriptionRoot.child('moves').on('value', snap => {
-          if (listenerFailed || roomRootRef !== subscriptionRoot) return;
-          firebaseMoveRecords = snap.val() || {}; movesReady = true; syncRoomChildren();
+          currentState = snap.val(); stateReady = true;
+          // Waiting spectators have no move-read permission. No moves exist yet.
+          const waitingSpectator = userColor === 's' && currentState?.status === 'waiting';
+          if (waitingSpectator) {
+            if (movesListening) { movesRef.off('value', onMoves); movesListening = false; }
+            firebaseMoveRecords = {}; movesReady = true;
+          } else if (!movesListening) {
+            movesReady = false; movesListening = true;
+            movesRef.on('value', onMoves, handleRoomReadError);
+          }
+          syncRoomChildren();
         }, handleRoomReadError);
         subscriptionRoot.child('spectators').on('value', snap => {
           if (listenerFailed || roomRootRef !== subscriptionRoot) return;
@@ -7390,7 +7460,95 @@
         });
       }
 
+      // The directory is discovery-only. Room state remains the source of truth.
+      const publicRoomWrites = new Map();
+      const publicRoomListingStates = new Map();
+      function queuePublicRoomWrite(code, operation) {
+        const previous = publicRoomWrites.get(code) || Promise.resolve();
+        const next = previous.catch(() => {}).then(operation);
+        publicRoomWrites.set(code, next);
+        next.finally(() => { if (publicRoomWrites.get(code) === next) publicRoomWrites.delete(code); }).catch(() => {});
+        return next;
+      }
+      function setPublicRoomListing(code, listing) {
+        const signature = JSON.stringify(listing);
+        const cached = publicRoomListingStates.get(code);
+        if (cached?.signature === signature) return cached.promise;
+        const directoryRef = fbDb.ref('publicRooms/' + code);
+        const promise = queuePublicRoomWrite(code, () => listing ? directoryRef.set(listing) : directoryRef.remove());
+        const entry = { signature, promise };
+        publicRoomListingStates.set(code, entry);
+        promise.catch(() => { if (publicRoomListingStates.get(code) === entry) publicRoomListingStates.delete(code); });
+        return promise;
+      }
+      function syncPublicRoomListing(code, state) {
+        if (!fbDb || state?.visibility !== 'public' || state.hostId !== getOnlinePlayerId()) return Promise.resolve();
+        const joinable = state.status === 'waiting' && !!state.players?.w !== !!state.players?.b;
+        return setPublicRoomListing(code, joinable
+          ? { variant: state.variant, timeControl: state.timeControl, createdAt: state.createdAt }
+          : null);
+      }
+      function unlistPublicRoom(code) {
+        if (!fbDb || !code || code.startsWith('P2P-')) return Promise.resolve();
+        return setPublicRoomListing(code, null);
+      }
+      let publicRoomsRefreshId = 0;
+      async function refreshPublicRooms() {
+        const status = document.getElementById('publicRoomsStatus');
+        const list = document.getElementById('publicRoomsList');
+        const refreshId = ++publicRoomsRefreshId;
+        list.replaceChildren();
+        if (navigator.onLine === false) { status.textContent = 'Connect to the internet to find rooms.'; return; }
+        status.textContent = 'Loading public rooms…';
+        try {
+          await ensureChessRoomAuth();
+          const snapshot = await fbDb.ref('publicRooms').orderByChild('createdAt').limitToLast(20).once('value');
+          const entries = [];
+          snapshot.forEach(child => { entries.push({ code: child.key, ...child.val() }); });
+          entries.reverse();
+          // Directory entries can outlive a disconnected host. Verify each bounded
+          // candidate against the readable waiting state before offering Join.
+          const checked = await Promise.all(entries.map(async entry => {
+            try {
+              const state = (await fbDb.ref('roomsV2/' + entry.code + '/state').once('value')).val();
+              return state?.visibility === 'public' && state.status === 'waiting' &&
+                !!state.players?.w !== !!state.players?.b ? { code: entry.code, state } : null;
+            } catch { return null; }
+          }));
+          if (refreshId !== publicRoomsRefreshId) return;
+          const available = checked.filter(Boolean);
+          status.textContent = available.length ? `${available.length} waiting room${available.length === 1 ? '' : 's'} found.` : 'No public waiting rooms found.';
+          for (const { code, state } of available) {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--border);border-radius:8px;';
+            const details = document.createElement('span');
+            const variant = document.createElement('strong');
+            variant.textContent = code;
+            const metadata = document.createElement('small');
+            metadata.style.cssText = 'display:block;color:var(--muted);';
+            metadata.textContent = `${state.variant} · ${state.timeControl}`;
+            details.append(variant, metadata);
+            const join = document.createElement('button');
+            join.type = 'button'; join.textContent = 'Join';
+            join.disabled = !!roomCode || !!roomRef || chessRoomOpening;
+            join.addEventListener('click', () => joinOnlineRoom(code));
+            const watch = document.createElement('button');
+            watch.type = 'button'; watch.textContent = 'Watch';
+            watch.disabled = join.disabled || state.variant === 'fogofwar';
+            watch.addEventListener('click', () => joinOnlineRoom(code, false, true));
+            const actions = document.createElement('span');
+            actions.style.cssText = 'display:flex;gap:4px;';
+            actions.append(join, watch); row.append(details, actions); list.append(row);
+          }
+        } catch (error) {
+          if (refreshId === publicRoomsRefreshId) status.textContent = 'Public rooms unavailable. Check Firebase rules and connection.';
+          console.warn('Public room discovery failed', error);
+        }
+      }
+      document.getElementById('refreshPublicRoomsBtn').addEventListener('click', refreshPublicRooms);
+
       async function createOnlineRoom() {
+        const visibility = document.getElementById('onlineRoomTypeSelect').value;
         onlineVariant = selectedOnlineVariant();
         online960Index = onlineVariant === 'chess960' ? Math.floor(Math.random()*960) : null;
         if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
@@ -7399,6 +7557,7 @@
           return;
         }
         if (!initFirebase()) {
+          if (visibility === 'public') { showToast('Public rooms require Firebase'); return; }
           if (onlineVariant !== 'standard') { showToast('Online variants require Firebase'); return; }
           createP2PRoom('Firebase offline');
           return;
@@ -7440,7 +7599,7 @@
               // The create-only room write is atomic under the room write rule.
               // Existing private rooms need not be readable to retry a random code.
               try {
-                await ref.set({ state: { ...roomData, ply: 0 } });
+                await ref.set({ state: { ...roomData, ply: 0, ...(visibility === 'public' ? { visibility: 'public' } : {}) } });
                 created = true;
                 break;
               } catch (error) {
@@ -7449,12 +7608,21 @@
               }
             }
             if (!created) throw new Error('Could not reserve a unique room code');
+            if (visibility === 'public') {
+              try {
+                await syncPublicRoomListing(code, { ...roomData, visibility });
+              } catch (error) {
+                try { await ref.remove(); } catch (cleanupError) { console.warn('Unlisted public room cleanup failed', cleanupError); }
+                throw new Error('Public listing failed — verify the public room Firebase rules');
+              }
+            }
             onlineEpoch = 1;
             appliedOnlineMoveCount = 0;
             initPosition();
             subscribeRoom(code);
             showToast(`Room ${code} created — share the link to invite!`);
           } catch (e) {
+            if (visibility === 'public') { showToast('Could not create public room: ' + (e.message || 'check Firebase rules')); return; }
             if (onlineVariant !== 'standard') { showToast('Could not create variant room: ' + (e.message || 'check Firebase rules')); return; }
             createP2PRoom('Server busy');
           }
@@ -7462,14 +7630,14 @@
         } finally { chessRoomOpening = false; }
       }
 
-      async function joinOnlineRoom(rawCode, skipNamePrompt = false) {
+      async function joinOnlineRoom(rawCode, skipNamePrompt = false, spectateOnly = false) {
         if (roomCode || roomRef || chessRoomOpening || chessAccountChanging) { showToast('Leave your current room first or wait for account sign-in'); return; }
         const code = (rawCode || document.getElementById('joinCodeInput').value).trim().toUpperCase();
         if (!code || code.length < 4) { showToast('Enter a valid room code'); return; }
         const savedLocalName = (lsGet(LS_NAME_KEY) || '').trim();
         const typedName = document.getElementById('playerNameInput').value.trim();
         if (!skipNamePrompt && !savedLocalName && !typedName) {
-          openNamePrompt(() => joinOnlineRoom(code, true), 'Cancel', 'Join Room');
+          openNamePrompt(() => joinOnlineRoom(code, true, spectateOnly), 'Cancel', spectateOnly ? 'Watch Room' : 'Join Room');
           return;
         }
         if (code.startsWith('P2P-')) {
@@ -7503,13 +7671,14 @@
             } catch (error) {
               if (error.code !== 'PERMISSION_DENIED' && error.code !== 'permission-denied') throw error;
               // Private active state is unreadable until the server admits this spectator.
-              data = await claimSpectatorSlot(roomRootRef);
+              const prefSlot = spectatorResume?.room === code && Number.isInteger(spectatorResume.slot) ? spectatorResume.slot : null;
+              data = await claimSpectatorSlot(roomRootRef, spectateOnly, prefSlot);
               spectatorAdmitted = true;
             }
-            if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
+            if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); if (spectateOnly || spectatorResume?.room === code) clearSpectatorResume(); showToast('Room closed or not found'); return; }
             let p = data.players || {};
             const alreadyIn = (p.w && p.w.id === getOnlinePlayerId()) || (p.b && p.b.id === getOnlinePlayerId());
-            if (!alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
+            if (!spectateOnly && !alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
               // Claim a seat atomically. Concurrent joiners must never overwrite each other.
               let joinResult = 'missing';
               const result = await roomRef.transaction(room => {
@@ -7555,11 +7724,13 @@
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
             if (userColor === 's') {
-              if (!spectatorAdmitted) data = await claimSpectatorSlot(roomRootRef);
-              spectatorSide = 'w';
-              flipped = false;
+              const prefSlot = spectatorResume?.room === code && Number.isInteger(spectatorResume.slot) ? spectatorResume.slot : null;
+              if (!spectatorAdmitted) data = await claimSpectatorSlot(roomRootRef, spectateOnly, prefSlot);
+              spectatorSide = (spectatorResume?.room === code && spectatorResume.side === 'b') ? 'b' : 'w';
+              flipped = spectatorSide === 'b';
             } else {
               spectatorSide = null;
+              if (spectatorResume?.room === code) clearSpectatorResume();
               if (mySpectatorRef) {
                 await releaseSpectatorSlot(mySpectatorRef, spectatorSessionId);
                 mySpectatorRef = null;
@@ -7574,9 +7745,12 @@
             appliedOnlineMoveCount = 0;
             initPosition();
             subscribeRoom(code);
+            if (userColor === 's') saveSpectatorResume(code, spectatorSide, mySpectatorRef?._slotIndex ?? null);
             playSound('join');
             showToast(`Joined room ${code}`);
           } catch (e) {
+            const definitiveSpectatorFailure = e?.message === 'Room unavailable or spectator capacity reached' || e?.message === 'This game is no longer available for spectating';
+            if (definitiveSpectatorFailure && (spectateOnly || userColor === 's' || spectatorResume?.room === code)) clearSpectatorResume();
             showToast('Join failed: ' + (e.message || 'Check DB rules'));
           }
   
@@ -9893,6 +10067,7 @@
 
       let allowUnload = false;
       window.addEventListener('beforeunload', e => {
+        if (userColor === 's') pageUnloading = true;
         if (allowUnload || !isActiveOnlineGame()) return;
         e.preventDefault();
         e.returnValue = '';
@@ -10832,7 +11007,9 @@
       loadStoredFirebaseConfig();
       initPosition();
       renderAll();
+      window.addEventListener('pageshow', () => { pageUnloading = false; });
       window.addEventListener('pagehide', () => {
+        pageUnloading = true;
         if (mode === 'local' && localGameActive && !gameOver && activeTimeControl !== 'none' && history.length >= 2 && clockLastTick) {
           const elapsed = Math.max(0, Date.now() - clockLastTick);
           clocks[turn] = Math.max(0, clocks[turn] - elapsed);
@@ -11150,6 +11327,10 @@
           switchMode('online');
           document.getElementById('joinCodeInput').value = humanResume.room;
           if (fbConfig) joinOnlineRoom(humanResume.room, true);
+        } else if (spectatorResume?.mode === 'online' && spectatorResume.role === 'spectator' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) {
+          switchMode('online');
+          document.getElementById('joinCodeInput').value = spectatorResume.room;
+          if (fbConfig) joinOnlineRoom(spectatorResume.room, true, true);
         } else if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
           document.getElementById('localVariantSelect').value = Object.hasOwn(variantNames, humanResume.variant) ? humanResume.variant : 'standard';
           resume960Index = humanResume.variant==='chess960' ? humanResume.chess960Index : null;
