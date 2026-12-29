@@ -6595,16 +6595,30 @@
           }
           return {deleted:false};
         }
+        let lastPlayer = false;
         const result = await ref.transaction(current => {
           if (!current) return null;
           if (current.status !== 'waiting' || current.players?.[role]?.id !== departingId) return;
           const players = { ...current.players };
           delete players[role];
           const remaining = Object.values(players).filter(Boolean);
-          if (!remaining.length) return null;
+          if (!remaining.length) {
+            // Never delete only `state`; abort and atomically delete room + chat.
+            lastPlayer = true;
+            return undefined;
+          }
           const hostStillPresent = remaining.some(p => p.id === current.hostId);
           return { ...current, players, hostId: hostStillPresent ? current.hostId : remaining[0].id };
         }, undefined, false);
+        if (lastPlayer) {
+          try {
+            await deleteFirebaseRoom(ref);
+            return { deleted: true };
+          } catch (error) {
+            if (!(await ref.once('value')).exists()) return { deleted: true };
+            throw error;
+          }
+        }
         if (!result.committed && result.snapshot.val()?.status === 'waiting' &&
             result.snapshot.val()?.players?.[role]?.id === departingId) {
           throw new Error('Could not release your player seat');
@@ -9663,7 +9677,7 @@
                 room.chess960Index = nextIdx;
               }
               if (current.swap) room.players = { w: room.players.b, b: room.players.w };
-              delete room.winner; delete room.resignedName; delete room.drawReason; room.head = null; room.ply = 0;
+              delete room.winner; delete room.resignedName; delete room.drawReason; delete room.abandonedColor; delete room.abandonedAt; delete room.endedAt; room.head = null; room.ply = 0;
               delete room.takebackRequest; delete room.drawRequest;
               const base = parseTimeControl(room.timeControl).baseMs;
               room.clock = { w: base, b: base, running: null, anchor: firebaseNow() };
