@@ -4240,13 +4240,13 @@
         appId: "1:1042589921677:web:712bcd9284071e42960dc4"
       };
       const STAGING_FIREBASE_CONFIG = {
-        apiKey: "AIzaSyBaozk37GRu_NKyrhgObbPqvLy8dJXzzZw",
+        apiKey: "AIzaSyBW1JuL30U0hpLuv0EBgxdFiCvGfmvHjJ0",
         authDomain: "studio-7799254765-6fb17.firebaseapp.com",
         databaseURL: "https://studio-7799254765-6fb17-default-rtdb.asia-southeast1.firebasedatabase.app",
         projectId: "studio-7799254765-6fb17",
         storageBucket: "studio-7799254765-6fb17.firebasestorage.app",
         messagingSenderId: "931642059955",
-        appId: "1:1042589921677:web:712bcd9284071e42960dc4"
+        appId: "1:931642059955:web:fba282546aabc422dd54c6"
       };
       const LOCAL_FIREBASE_CONFIG = {
         apiKey: "demo-key",
@@ -10580,15 +10580,7 @@
         document.getElementById('cfgArrow').textContent = open ? '▴' : '▾';
       });
       document.getElementById('saveConfigBtn').addEventListener('click', () => {
-        showToast('Firebase is not configured for this hostname.'); return;
-        fbConfig = parsed;
-        lsSet(LS_CFG_KEY, JSON.stringify(parsed));
-        updateConfigStatusUI();
-        if (initFirebase()) {
-          document.getElementById('setupBox').classList.remove('open');
-          document.getElementById('cfgArrow').textContent = '▾';
-          showToast('Firebase config saved!');
-        }
+        showToast('Firebase is not configured for this hostname.');
       });
       document.getElementById('clearConfigBtn').addEventListener('click', () => {
         fbConfig = null;
