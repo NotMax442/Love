@@ -62,7 +62,6 @@
         return rank.join('').toLowerCase()+'/pppppppp/8/8/8/8/PPPPPPPP/'+rank.join('')+' w '+rights+' - 0 1';
       }
 
-      function promotionTypes() { return gameVariant === 'giveaway' ? ['Q', 'R', 'B', 'N', 'K'] : ['Q', 'R', 'B', 'N']; }
 
       function legacyEvalToAcc(avgLossCp) {
         // Smooth Chess.com-like accuracy curve from average centipawn loss
@@ -81,5 +80,5 @@
         return arr.length ? Math.round(10 * arr.reduce((a, b) => a + b, 0) / arr.length) / 10 : null;
       }
 
-  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, promotionTypes, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
+  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
 })();
