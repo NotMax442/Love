@@ -2256,9 +2256,7 @@
       display: block;
       flex: none;
       overflow: visible;
-      animation: preparingArcSpin .9s linear infinite;
-      transform-box: view-box;
-      transform-origin: 28px 28px;
+      /* Rotation is driven by the SVG animation below. */
     }
 
     #gameLoading .loading-ring-track {
@@ -2622,8 +2620,11 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
   <div id="gameLoading" role="status" aria-label="Preparing game" aria-hidden="true">
     <div class="loading-content"><svg class="loading-ring" viewBox="0 0 56 56" aria-hidden="true">
         <circle class="loading-ring-track" cx="28" cy="28" r="21" />
-        <circle class="loading-ring-arc" cx="28" cy="28" r="21" />
-        <circle class="loading-dot" cx="28" cy="7" r="2.5" />
+        <g>
+          <circle class="loading-ring-arc" cx="28" cy="28" r="21" />
+          <circle class="loading-dot" cx="28" cy="7" r="2.5" />
+          <animateTransform id="loadingSpinAnimation" attributeName="transform" type="rotate" from="0 28 28" to="360 28 28" dur=".9s" repeatCount="indefinite" begin="indefinite" />
+        </g>
       </svg>
       <div style="color:white;font-weight:600">Preparing game…</div>
       <div id="gameLoadingStage" style="color:#cbd5e1;font-size:13px;min-height:18px" aria-live="polite">Starting…</div>
@@ -2650,7 +2651,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 5;
+      const chessStagingPatch = 6;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -6375,6 +6376,8 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
         document.getElementById('vsWhite').textContent = getPlayerDisplayName('w');
         document.getElementById('vsBlack').textContent = getPlayerDisplayName('b');
         gamePreparing = true; loading.classList.add('show'); loading.setAttribute('aria-hidden', 'false');
+        const spin = document.getElementById('loadingSpinAnimation');
+        if (spin && !matchMedia('(prefers-reduced-motion: reduce)').matches) spin.beginElement();
         // One compositor-friendly CSS animation; no competing WAAPI animation.
         const stage = document.getElementById('gameLoadingStage');
         const setStage = text => { if (token === preparationToken && stage) stage.textContent = text; };
@@ -6405,6 +6408,7 @@ html[data-chess-page="game"] #modeTabs, html[data-chess-page="game"] #aiControls
           await wait(Math.max(0, 700 - (performance.now() - loadingStartedAt)));
         }
         if (token !== preparationToken) return;
+        if (spin) spin.endElement();
         gamePreparing = false; loading.classList.remove('show'); loading.setAttribute('aria-hidden', 'true');
         if (after) after();
       }
