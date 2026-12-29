@@ -12,6 +12,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <link rel="stylesheet" href="./chess-shared.css">
+  <script src="./chess-storage.js"></script>
 
   
   <script async src="/assets/lucide.js"></script>
@@ -1078,9 +1079,7 @@
       const statsKey = () => currentAuthUser && !currentAuthUser.isAnonymous ? LS_STATS_KEY + '_' + currentAuthUser.uid : LS_STATS_KEY;
       const LS_AUTO_SWITCH_KEY = 'live_chess_auto_switch_v1';
 
-      function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
-      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch { } }
-      function lsDel(k) { try { localStorage.removeItem(k); } catch { } }
+
 
       function getClientId() {
         let id = lsGet(LS_PID_KEY);
