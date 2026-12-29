@@ -82,6 +82,7 @@
     <!-- 1. Hero Landing Section -->
     <div id="landing-screen" class="screen">
       <h1 data-i18n="landing_title">Medical Study Platform</h1>
+      <small id="siteOnlineCount" role="status" style="display:block;margin-top:8px;font-size:12px;opacity:.75">Online count unavailable</small>
       <p data-i18n="landing_sub">Select your major, year, subject, and professor to start studying.</p>
 
       <!-- Action Button Row -->
@@ -280,6 +281,9 @@
   <script src="translations.js"></script>
   <script src="shared.js?v=1.2.2"></script>
   <script src="home.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-database-compat.js"></script>
+  <script src="site-online-count.js"></script>
   <script>
     if (window.lucide) {
       lucide.createIcons();
