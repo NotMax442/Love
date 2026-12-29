@@ -4407,6 +4407,17 @@
       const HUMAN_RESUME_KEY = 'uhs_chess_human_resume_v1';
       let humanResume = null;
       try { humanResume = JSON.parse(localStorage.getItem(HUMAN_RESUME_KEY) || 'null'); } catch {}
+      const SPECTATOR_RESUME_KEY = 'uhs_chess_spectator_resume_v1';
+      let spectatorResume = null;
+      try { spectatorResume = JSON.parse(localStorage.getItem(SPECTATOR_RESUME_KEY) || 'null'); } catch {}
+      function clearSpectatorResume() { spectatorResume = null; lsDel(SPECTATOR_RESUME_KEY); }
+      function saveSpectatorResume(code = roomCode, side = spectatorSide, slotIndex = null) {
+        if (!code || mode !== 'online' || onlineTransport !== 'firebase' || userColor !== 's') return;
+        const prevSlot = Number.isInteger(spectatorResume?.slot) && spectatorResume.room === code ? spectatorResume.slot : null;
+        const slot = Number.isInteger(slotIndex) && slotIndex >= 0 && slotIndex < MAX_ROOM_SPECTATORS ? slotIndex : prevSlot;
+        spectatorResume = { mode: 'online', role: 'spectator', room: code, side: side === 'b' ? 'b' : 'w', ...(slot !== null ? { slot } : {}) };
+        lsSet(SPECTATOR_RESUME_KEY, JSON.stringify(spectatorResume));
+      }
       function clearHumanResume() { lsDel(HUMAN_RESUME_KEY); }
       function saveHumanResume() {
         if (gameOver) { clearHumanResume(); return; }
@@ -6708,11 +6719,18 @@
 
       // Blind create-only writes: no pre-admission read of private state or slots.
       // The server atomically permits only vacant/stale slots in active non-Fog rooms.
-      async function claimSpectatorSlot(root, allowWaiting = false) {
+      async function claimSpectatorSlot(root, allowWaiting = false, preferredSlot = null) {
         const session = root.push().key;
         const slots = root.child('spectators');
         const uid = getOnlinePlayerId();
+        const order = [];
+        if (Number.isInteger(preferredSlot) && preferredSlot >= 0 && preferredSlot < MAX_ROOM_SPECTATORS) {
+          order.push(preferredSlot);
+        }
         for (let i = 0; i < MAX_ROOM_SPECTATORS; i++) {
+          if (!order.includes(i)) order.push(i);
+        }
+        for (const i of order) {
           const slot = slots.child(String(i));
           const sessionRef = slot.child(session);
           try {
@@ -6729,6 +6747,7 @@
             }
             mySpectatorRef = sessionRef;
             spectatorSessionId = session;
+            mySpectatorRef._slotIndex = i;
             return latest;
           } catch (error) {
             try {
@@ -6825,7 +6844,7 @@
         stopFirebaseMetadata();
         appliedOnlineKeys = []; onlineClockState = null; firebaseMovePending = false; previousFirebaseRole = null;
         spectatorCount = 0;
-        if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); }
+        if (clearSaved) { lsDel(LS_ROOM_KEY); clearHumanResume(); clearSpectatorResume(); }
         if (roomRef) {
           try { const root = roomRoot(roomRef); ['state', 'moves', 'spectators'].forEach(key => root.child(key).off()); } catch { }
           roomRef = null; roomRootRef = null; firebaseMoveRecords = {};
@@ -7648,10 +7667,11 @@
             } catch (error) {
               if (error.code !== 'PERMISSION_DENIED' && error.code !== 'permission-denied') throw error;
               // Private active state is unreadable until the server admits this spectator.
-              data = await claimSpectatorSlot(roomRootRef, spectateOnly);
+              const prefSlot = spectatorResume?.room === code && Number.isInteger(spectatorResume.slot) ? spectatorResume.slot : null;
+              data = await claimSpectatorSlot(roomRootRef, spectateOnly, prefSlot);
               spectatorAdmitted = true;
             }
-            if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); showToast('Room closed or not found'); return; }
+            if (!data || data.status === 'closed' || !Object.values(data.players || {}).some(Boolean)) { lsDel(LS_ROOM_KEY); clearHumanResume(); if (spectateOnly || spectatorResume?.room === code) clearSpectatorResume(); showToast('Room closed or not found'); return; }
             let p = data.players || {};
             const alreadyIn = (p.w && p.w.id === getOnlinePlayerId()) || (p.b && p.b.id === getOnlinePlayerId());
             if (!spectateOnly && !alreadyIn && data.status === 'waiting' && (!p.w || !p.b)) {
@@ -7700,11 +7720,13 @@
             else if (p.b?.id === getOnlinePlayerId()) userColor = 'b';
             else userColor = 's';
             if (userColor === 's') {
-              if (!spectatorAdmitted) data = await claimSpectatorSlot(roomRootRef, spectateOnly);
-              spectatorSide = 'w';
-              flipped = false;
+              const prefSlot = spectatorResume?.room === code && Number.isInteger(spectatorResume.slot) ? spectatorResume.slot : null;
+              if (!spectatorAdmitted) data = await claimSpectatorSlot(roomRootRef, spectateOnly, prefSlot);
+              spectatorSide = (spectatorResume?.room === code && spectatorResume.side === 'b') ? 'b' : 'w';
+              flipped = spectatorSide === 'b';
             } else {
               spectatorSide = null;
+              if (spectatorResume?.room === code) clearSpectatorResume();
               if (mySpectatorRef) {
                 await releaseSpectatorSlot(mySpectatorRef, spectatorSessionId);
                 mySpectatorRef = null;
@@ -7719,9 +7741,11 @@
             appliedOnlineMoveCount = 0;
             initPosition();
             subscribeRoom(code);
+            if (userColor === 's') saveSpectatorResume(code, spectatorSide, mySpectatorRef?._slotIndex ?? null);
             playSound('join');
             showToast(`Joined room ${code}`);
           } catch (e) {
+            if (spectateOnly || userColor === 's' || spectatorResume?.room === code) clearSpectatorResume();
             showToast('Join failed: ' + (e.message || 'Check DB rules'));
           }
   
@@ -11295,6 +11319,10 @@
           switchMode('online');
           document.getElementById('joinCodeInput').value = humanResume.room;
           if (fbConfig) joinOnlineRoom(humanResume.room, true);
+        } else if (spectatorResume?.mode === 'online' && spectatorResume.role === 'spectator' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) {
+          switchMode('online');
+          document.getElementById('joinCodeInput').value = spectatorResume.room;
+          if (fbConfig) joinOnlineRoom(spectatorResume.room, true, true);
         } else if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
           document.getElementById('localVariantSelect').value = Object.hasOwn(variantNames, humanResume.variant) ? humanResume.variant : 'standard';
           resume960Index = humanResume.variant==='chess960' ? humanResume.chess960Index : null;
