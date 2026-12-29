@@ -80,5 +80,24 @@
         return arr.length ? Math.round(10 * arr.reduce((a, b) => a + b, 0) / arr.length) / 10 : null;
       }
 
-  window.ChessUtils = { moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
+      function parseTimeControl(tc) {
+        if (!tc || tc === 'none') return { baseMs: 0, incMs: 0 };
+        const [b, inc] = String(tc).split('+').map(Number);
+        if (!Number.isFinite(b) || b <= 0) return { baseMs: 0, incMs: 0 };
+        return { baseMs: b * 1000, incMs: (Number.isFinite(inc) && inc > 0 ? inc : 0) * 1000 };
+      }
+      function formatClock(ms) {
+        const safe = Math.max(0, ms);
+        if (safe < 20000) {
+          const s = Math.floor(safe / 1000);
+          const tenths = Math.floor((safe % 1000) / 100);
+          return `0:${String(s).padStart(2, '0')}.${tenths}`;
+        }
+        const clamped = Math.ceil(safe / 1000);
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+  window.ChessUtils = { parseTimeControl, formatClock, moveMatches, sortedRoomMoves, roomClockAt, sfDepthForSkill, formatTimeControlLabel, rcToSq, sqToR, sqToC, sqName, opp, chess960BackRank, initialBackRank, chess960FEN, legacyEvalToAcc, winChance, moveAccuracy, meanMoveAccuracy };
 })();
