@@ -12,7 +12,7 @@
     try { sessionStorage.setItem(key, session); } catch {}
   }
   let last = null, timer, beat, stopped = false;
-  const delay = () => last !== null && last >= 50 ? 60000 : 300000;
+  const delay = () => 30 * 60 * 1000;
   function show(count) {
     last = count;
     if (el) el.textContent = count + ' online';
@@ -35,7 +35,7 @@
   }
   heartbeat();
   if (el) read();
-  beat = setInterval(heartbeat, 60000);
+  beat = setInterval(heartbeat, 6 * 60 * 1000);
   document.addEventListener('visibilitychange', heartbeat);
   window.addEventListener('pagehide', () => { stopped = true; clearInterval(beat); clearTimeout(timer); });
   window.addEventListener('pageshow', e => {
