@@ -17,7 +17,7 @@
   const FOCUS_COOLDOWN = 5000;
   const heartbeatDelay = () => presenceCount >= 300 ? 600000 : presenceCount >= 150 ? 300000 : presenceCount >= 50 ? 120000 : 30000;
   let last = null, presenceCount = null, timer, beat, stopped = false, lastBeat = 0, reading = false;
-  const delay = () => last >= 50 ? 60 * 1000 : 5 * 60 * 1000;
+  const delay = () => 5 * 60 * 1000;
   function show(count) {
     last = count;
     presenceCount = count;
