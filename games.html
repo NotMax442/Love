@@ -19,8 +19,11 @@
     .game-card a { margin-top: 12px; width: fit-content; }
     .game-icon { font-size: 56px; line-height: 1; color: var(--text-heading); }
     .games-footer { margin-top: 40px; }
+    .games-footer a { color: var(--text-sub); }
+    .games-footer a:hover, .games-footer a:focus-visible { color: var(--text-heading); }
     [data-design="new-dashboard"] .game-card { background: var(--nd-bg-subcard); border-color: var(--nd-border); }
-    [data-design="new-dashboard"] .games-header p, [data-design="new-dashboard"] .game-card p { color: var(--nd-text-sub); }
+    [data-design="new-dashboard"] .games-header p, [data-design="new-dashboard"] .game-card p, [data-design="new-dashboard"] .games-footer a { color: var(--nd-text-sub); }
+    [data-design="new-dashboard"] .games-footer a:hover, [data-design="new-dashboard"] .games-footer a:focus-visible { color: var(--nd-text-heading); }
   </style>
 </head>
 <body>
@@ -35,7 +38,7 @@
         <span class="game-icon" aria-hidden="true">♟</span>
         <h2>Chess</h2>
         <p>Play against bots, friends, or online opponents.</p>
-        <a class="btn primary-btn" href="chess.html">Play chess</a>
+        <a class="btn primary-btn" href="chess">Play chess</a>
       </article>
     </section>
     <footer class="games-footer"><a href="./">TestforUHS home</a></footer>
