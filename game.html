@@ -7654,7 +7654,12 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       loadStoredFirebaseConfig();
       initPosition();
       renderAll();
-      window.addEventListener('pageshow', () => { pageUnloading = false; });
+      window.addEventListener('pageshow', event => {
+        pageUnloading = false;
+        if (event.persisted && chessGamePage && mode === 'ai' && hasSavedBotGame()) {
+          window.location.replace('chess.html');
+        }
+      });
       window.addEventListener('pagehide', () => {
         pageUnloading = true;
         if (allowUnload) return;
@@ -8005,9 +8010,20 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             window.history.replaceState(window.history.state, '', cleanUrl.href);
           }
         } else if (action === 'create') { switchMode('online'); createOnlineRoom(); }
-        else if (action === 'bot') { switchMode('ai'); startBotMatch(); }
+        else if (action === 'bot') {
+          switchMode('ai'); startBotMatch();
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('action');
+          window.history.replaceState(window.history.state, '', cleanUrl.href);
+        }
         else if (action === 'local') { switchMode('local'); document.getElementById('startLocalBtn').click(); }
-        else if (action === 'resumeBot') { switchMode('ai'); continueBotGame(); }
+        else if (action === 'resumeBot') {
+          switchMode('ai');
+          if (!continueBotGame()) { window.location.replace('chess.html'); return; }
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('action');
+          window.history.replaceState(window.history.state, '', cleanUrl.href);
+        }
         else if (action === 'resume') { /* existing restoration below */ }
         else if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) { switchMode('online'); joinOnlineRoom(humanResume.room, true); }
         else if (spectatorResume?.mode === 'online' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) { switchMode('online'); joinOnlineRoom(spectatorResume.room, true, true); }
@@ -8054,8 +8070,6 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             renderAll(); renderClocks();
             saveHumanResume();
           } else clearHumanResume();
-        } else if (mode === 'ai' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && hasSavedBotGame()) {
-          continueBotGame();
         }
       } catch { }
     })();
