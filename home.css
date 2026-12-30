@@ -787,7 +787,8 @@ html[lang="km"] .home-page .btn {
     border-radius: var(--tf-radius-pill);
     color: #fff;
     font-weight: 700;
-    transition: background-color var(--tf-transition-fast), border-color var(--tf-transition-fast), color var(--tf-transition-fast);
+    /* Avoid animating from legacy colors on first render. */
+    transition: box-shadow var(--tf-transition-fast);
 }
 
 .home-page #professor-list .prof-card .study-btn { background-color: var(--home-study); }
