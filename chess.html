@@ -76,7 +76,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 23;
+      const chessStagingPatch = 24;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -8015,8 +8015,12 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
 
       // PeerJS cannot survive navigation; discard stale direct-connection resumes.
       if (!chessGamePage) {
-        if (humanResume?.room?.startsWith('P2P-')) { clearHumanResume(); humanResume = null; }
-        if (spectatorResume?.room?.startsWith('P2P-')) clearSpectatorResume();
+        const staleP2P = humanResume?.room?.startsWith('P2P-') || spectatorResume?.room?.startsWith('P2P-');
+        if (staleP2P) {
+          clearHumanResume(); humanResume = null;
+          clearSpectatorResume();
+          lsDel(LS_ROOM_KEY);
+        }
       }
       const chessRouteParams = new URLSearchParams(window.location.search);
       const chessSetupIds = ['levelSelect','sideSelect','localVariantSelect','localTimeSelect','onlineSideSelect','onlineTimeSelect','onlineVariantSelect','onlineRoomTypeSelect','playerNameInput'];
