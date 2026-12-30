@@ -35,7 +35,7 @@
   }
   heartbeat();
   if (el) read();
-  beat = setInterval(heartbeat, 6 * 60 * 1000);
+  beat = setInterval(heartbeat, 10 * 60 * 1000);
   document.addEventListener('visibilitychange', heartbeat);
   window.addEventListener('pagehide', () => { stopped = true; clearInterval(beat); clearTimeout(timer); });
   window.addEventListener('pageshow', e => {
