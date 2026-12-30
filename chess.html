@@ -76,7 +76,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 28;
+      const chessStagingPatch = 29;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -6366,11 +6366,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         try { const d = JSON.parse(lsGet(LS_BOT_SAVE_KEY) || 'null'); return !!d && Array.isArray(d.moves); } catch { return false; }
       }
       function saveBotGame() {
-        if (mode !== 'ai' || restoringBot) return;
-        if (!botGameActive || gameOver) {
-          lsDel(LS_BOT_SAVE_KEY);
-          return;
-        }
+        if (!chessGamePage || mode !== 'ai' || restoringBot || !botGameActive || gameOver) return;
         const payload = {
           userColor,
           colorPreference: botColorPreference,
@@ -7665,7 +7661,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           clocks[turn] = Math.max(0, clocks[turn] - elapsed);
           clockLastTick = Date.now();
         }
-        saveHumanResume(); saveBotGame();
+        saveHumanResume(); if (chessGamePage && mode === 'ai' && botGameActive && !gameOver) saveBotGame();
       });
       function syncOnlineAvailability() {
         const isOnline = navigator.onLine !== false;
