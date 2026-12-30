@@ -180,6 +180,7 @@
 
 
 
+      <div id="chessModePanels">
       <!-- AI Settings -->
       <div class="settings-grid" id="aiControls">
         <div class="field bot-field">
@@ -487,6 +488,7 @@
         </div>
       </div>
 
+      </div>
       <div class="review-panel" id="reviewPanel">
         <div class="review-title"><span>Game Review</span><small>Stockfish analysis</small></div>
         <div class="review-accuracy-warning" id="reviewAccuracyWarning" role="status">This is a lightweight review, so
@@ -837,15 +839,37 @@
   </div>
 
   <script>
+    // Shared direction-aware transitions for the chess mode and secondary tabs.
+    function animateChessTabChange(panels, index, previous, update, resizeHost = null) {
+      if (index === previous || matchMedia('(prefers-reduced-motion: reduce)').matches) { update(); return; }
+      const direction = index > previous ? 1 : -1;
+      const oldHeight = resizeHost?.getBoundingClientRect().height;
+      panels.forEach(panel => panel.getAnimations().forEach(animation => animation.cancel()));
+      resizeHost?.getAnimations().forEach(animation => animation.cancel());
+      update();
+      const panel = panels[index];
+      if (!panel) return;
+      panel.animate([{opacity:0,transform:`translateX(${direction * 12}px)`},{opacity:1,transform:'translateX(0)'}],{duration:210,easing:'ease-out'});
+      if (resizeHost) {
+        const newHeight = resizeHost.getBoundingClientRect().height;
+        if (oldHeight !== newHeight) resizeHost.animate([{height:oldHeight+'px',overflow:'hidden'},{height:newHeight+'px',overflow:'hidden'}],{duration:250,easing:'ease-out'});
+      }
+    }
+  </script>
+  <script>
     (() => {
       const overlay = document.getElementById('statsOverlay');
       const tabs = [...overlay.querySelectorAll('[role="tab"]')];
       const select = (tab, focus = false) => {
+        const previous = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+        const index = tabs.indexOf(tab);
+        animateChessTabChange(tabs.map(t => document.getElementById(t.getAttribute('aria-controls'))), index, previous, () => {
         tabs.forEach(t => {
           const active = t === tab;
           t.setAttribute('aria-selected', String(active));
           t.tabIndex = active ? 0 : -1;
           document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+        });
         });
         if (focus) tab.focus();
       };
@@ -6625,15 +6649,18 @@
           showToast('Bot game saved — switch back anytime');
         }
         if (mode === 'local' && next !== 'local') clearHumanResume();
+        const previousModeIndex = ['ai','local','online'].indexOf(mode);
         mode = next;
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
         aiThinking = false;
         document.getElementById('tabAI').classList.toggle('active', mode === 'ai');
         document.getElementById('tabLocal').classList.toggle('active', mode === 'local');
         document.getElementById('tabOnline').classList.toggle('active', mode === 'online');
+        animateChessTabChange(['aiControls','localControls','onlineControls'].map(id => document.getElementById(id)), ['ai','local','online'].indexOf(mode), previousModeIndex, () => {
         document.getElementById('aiControls').classList.toggle('hidden', mode !== 'ai');
         document.getElementById('localControls').classList.toggle('hidden', mode !== 'local');
         document.getElementById('onlineControls').classList.toggle('active', mode === 'online');
+        }, document.getElementById('chessModePanels'));
         syncPublicRoomsRefresh();
         document.getElementById('gameOverOverlay').classList.remove('open');
         if (mode === 'ai') {
