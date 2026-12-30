@@ -74,7 +74,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 22;
+      const chessStagingPatch = 23;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -7958,6 +7958,11 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       initStockfish();
 
 
+      // PeerJS cannot survive navigation; discard stale direct-connection resumes.
+      if (!chessGamePage) {
+        if (humanResume?.room?.startsWith('P2P-')) { clearHumanResume(); humanResume = null; }
+        if (spectatorResume?.room?.startsWith('P2P-')) clearSpectatorResume();
+      }
       const chessRouteParams = new URLSearchParams(window.location.search);
       const chessSetupIds = ['levelSelect','sideSelect','localVariantSelect','localTimeSelect','onlineSideSelect','onlineTimeSelect','onlineVariantSelect','onlineRoomTypeSelect','playerNameInput'];
       function openChessGame(action, extra = {}) {
@@ -7986,13 +7991,13 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         else if (action === 'local') { switchMode('local'); document.getElementById('startLocalBtn').click(); }
         else if (action === 'resumeBot') { switchMode('ai'); continueBotGame(); }
         else if (action === 'resume') { /* existing restoration below */ }
-        else if (humanResume?.mode === 'online' && humanResume.room) { switchMode('online'); joinOnlineRoom(humanResume.room, true); }
-        else if (spectatorResume?.mode === 'online' && spectatorResume.room) { switchMode('online'); joinOnlineRoom(spectatorResume.room, true, true); }
+        else if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) { switchMode('online'); joinOnlineRoom(humanResume.room, true); }
+        else if (spectatorResume?.mode === 'online' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) { switchMode('online'); joinOnlineRoom(spectatorResume.room, true, true); }
         else if (!action) { window.location.replace('chess.html'); return; }
         if (action !== 'resume') return;
       } else {
-        if (humanResume?.mode === 'online' && humanResume.room) { openChessGame('join', {room:humanResume.room}); return; }
-        if (spectatorResume?.mode === 'online' && spectatorResume.room) { openChessGame('join', {room:spectatorResume.room,watch:'1'}); return; }
+        if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) { openChessGame('join', {room:humanResume.room}); return; }
+        if (spectatorResume?.mode === 'online' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) { openChessGame('join', {room:spectatorResume.room,watch:'1'}); return; }
         if (humanResume?.mode === 'local') { openChessGame('resume'); return; }
         return;
       }
