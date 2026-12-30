@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.4';
+const CACHE_VERSION = 'v1.4.5';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -90,18 +90,21 @@ async function cacheResponse(request, response) {
         return;
     }
 
-    const cache = await caches.open(CACHE_NAME);
-    await cache.put(request, response.clone());
+    try {
+        const cache = await caches.open(CACHE_NAME).catch(() => null);
+        await cache.put(request, response.clone());
+    } catch (_) { /* Cache storage is optional. */ }
 }
 
-async function getFallbackResponse(url) {
-    const cache = await caches.open(CACHE_NAME);
+async function getFallbackResponse(url, cache) {
+    if (!cache) return null;
     const routePath = url.pathname.replace(/\/+$/, '') || '/';
     const extensionless = routePath.endsWith('.html') ? routePath.slice(0, -5) : routePath;
     const fallbackFile = ROUTE_FILES[routePath] || ROUTE_FILES[extensionless];
     // Never serve an unrelated page (e.g. the homepage for a chess route).
     if (!fallbackFile) return null;
-    return (await cache.match(new URL(fallbackFile, self.registration.scope).href)) || null;
+    try { return (await cache.match(new URL(fallbackFile, self.registration.scope).href)) || null; }
+    catch (_) { return null; }
 }
 
 // Install and download all essential offline files
@@ -162,7 +165,7 @@ self.addEventListener('fetch', event => {
                 return response;
             }
 
-            const cached = (await cache.match(event.request)) || (await getFallbackResponse(url));
+            const cached = await cache?.match(event.request).catch(() => null) || await getFallbackResponse(url, cache);
             return cached || response || Response.error();
         }
 
@@ -180,7 +183,7 @@ self.addEventListener('fetch', event => {
             }
 
             return (
-                (await cache.match(event.request)) ||
+                (await cache?.match(event.request).catch(() => null)) ||
                 Response.error()
             );
         }
@@ -191,7 +194,7 @@ self.addEventListener('fetch', event => {
             isAppAsset(url) ||
             url.pathname.includes('/assets/')
         ) {
-            const cached = await cache.match(event.request);
+            const cached = await cache?.match(event.request).catch(() => null);
             if (cached) return cached;
 
             try {
