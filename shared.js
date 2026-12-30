@@ -151,8 +151,13 @@ function setupDashboardNavigation() {
           : link.dataset.i18n === 'nav_games' ? 'Games'
           : link.dataset.i18n === 'nav_account' ? 'My Account'
             : 'Support Us';
-    link.setAttribute('aria-label', label);
-    link.title = label;
+    if (link.dataset.i18n === 'nav_games') {
+      link.removeAttribute('aria-label');
+      link.removeAttribute('title');
+    } else {
+      link.setAttribute('aria-label', label);
+      link.title = label;
+    }
     if (!isNewDashboard) {
       [...link.childNodes].forEach(node => {
         if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
