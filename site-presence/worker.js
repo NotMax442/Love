@@ -1,7 +1,8 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const PATH = '/api/site-online-count';
-const TTL = 25 * 60 * 1000;
+// Three missed 30-second heartbeats expire a session.
+const TTL = 90 * 1000;
 const MAX_SESSIONS = 10000;
 const SESSION = /^[0-9a-f]{32}$/;
 

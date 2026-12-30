@@ -14,9 +14,15 @@
     session = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
     try { sessionStorage.setItem(key, session); } catch {}
   }
-  const HEARTBEAT = 10 * 60 * 1000, FOCUS_COOLDOWN = 60 * 1000;
+  const HEARTBEAT = 30 * 1000, FOCUS_COOLDOWN = 5 * 1000;
   let last = null, timer, beat, stopped = false, lastBeat = 0, reading = false;
-  const delay = () => 30 * 60 * 1000;
+  let requestId = 0, appliedId = 0;
+  const delay = () => last >= 50 ? 60 * 1000 : 5 * 60 * 1000;
+  function applyCount(data, id) {
+    if (id < appliedId || !Number.isSafeInteger(data.count) || data.count < 0) return;
+    appliedId = id;
+    show(data.count);
+  }
   function show(count) {
     last = count;
     if (el) el.textContent = count + ' online';
@@ -24,14 +30,15 @@
   async function read() {
     if (stopped || reading) return;
     reading = true;
+    const id = ++requestId;
     clearTimeout(timer);
     try {
       const res = await fetch(endpoint, {cache:'no-store', credentials:'omit'});
       if (!res.ok) throw Error('Count unavailable');
       const data = await res.json();
       if (!Number.isSafeInteger(data.count) || data.count < 0) throw Error('Invalid count');
-      show(data.count);
-    } catch { if (el) el.textContent = last === null ? 'Online count unavailable' : last + ' online (last update)'; }
+      applyCount(data, id);
+    } catch { if (el && id >= appliedId) el.textContent = last === null ? 'Online count unavailable' : last + ' online (last update)'; }
     reading = false;
     if (!stopped) timer = setTimeout(read, delay());
   }
@@ -40,12 +47,19 @@
     lastBeat = Date.now();
     const url = new URL(endpoint);
     url.searchParams.set('session', session);
-    fetch(url, {method:'POST', cache:'no-store', credentials:'omit'}).catch(() => {});
+    const id = ++requestId;
+    fetch(url, {method:'POST', cache:'no-store', credentials:'omit'})
+      .then(res => { if (!res.ok) throw Error('Heartbeat unavailable'); return res.json(); })
+      .then(data => {
+        const previous = delay();
+        applyCount(data, id);
+        if (el && delay() !== previous && !stopped) { clearTimeout(timer); timer = setTimeout(read, delay()); }
+      }).catch(() => {});
   }
   heartbeat();
   if (el) read();
   beat = setInterval(() => heartbeat(), HEARTBEAT);
-  document.addEventListener('visibilitychange', () => heartbeat());
+  document.addEventListener('visibilitychange', () => heartbeat(true));
   window.addEventListener('pagehide', () => { stopped = true; clearInterval(beat); clearTimeout(timer); });
   window.addEventListener('pageshow', e => {
     if (!e.persisted) return;
