@@ -6896,6 +6896,9 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         renderAll();
         showVsIntro(null);
         saveHumanResume();
+        const resumeUrl = new URL(window.location.href);
+        resumeUrl.searchParams.set('action', 'resume');
+        window.history.replaceState(window.history.state, '', resumeUrl.href);
       });
       document.getElementById('tabOnline').addEventListener('click', () => switchMode('online'));
       document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
