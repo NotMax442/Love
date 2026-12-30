@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const PATH = '/api/site-online-count';
-const TTL = 180000;
+const TTL = 15 * 60 * 1000;
 const MAX_SESSIONS = 10000;
 const SESSION = /^[0-9a-f]{32}$/;
 
@@ -11,19 +11,33 @@ export class SitePresence extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, seen INTEGER NOT NULL)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS sessions_seen ON sessions(seen)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS totals (id INTEGER PRIMARY KEY CHECK(id = 1), count INTEGER NOT NULL, next_expiry INTEGER)');
+    // Reconcile existing sessions once when upgrading an existing object.
+    this.sql.exec('INSERT OR IGNORE INTO totals(id, count, next_expiry) SELECT 1, COUNT(*), MIN(seen) + ? FROM sessions', TTL);
   }
   fetch(request) {
     const now = Date.now();
-    this.sql.exec('DELETE FROM sessions WHERE seen < ?', now - TTL);
+    let {count, next_expiry: next} = this.sql.exec('SELECT count, next_expiry FROM totals WHERE id = 1').one();
+    if (next !== null && next <= now) {
+      const removed = this.sql.exec('DELETE FROM sessions WHERE seen <= ? RETURNING id', now - TTL).toArray().length;
+      count -= removed;
+      next = this.sql.exec('SELECT MIN(seen) + ? AS expiry FROM sessions', TTL).one().expiry;
+    }
     if (request.method === 'POST') {
       const id = new URL(request.url).searchParams.get('session');
       if (!SESSION.test(id || '')) return new Response('Invalid session', {status:400});
-      const count = this.sql.exec('SELECT COUNT(*) AS n FROM sessions').one().n;
-      const exists = this.sql.exec('SELECT 1 FROM sessions WHERE id = ?', id).toArray().length;
-      if (!exists && count >= MAX_SESSIONS) return new Response('Capacity reached', {status:503});
-      this.sql.exec('INSERT INTO sessions(id, seen) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET seen = excluded.seen', id, now);
+      const existing = this.sql.exec('UPDATE sessions SET seen = ? WHERE id = ? RETURNING id', now, id).toArray().length;
+      if (!existing) {
+        if (count >= MAX_SESSIONS) {
+          this.sql.exec('UPDATE totals SET count = ?, next_expiry = ? WHERE id = 1', count, next);
+          return new Response('Capacity reached', {status:503});
+        }
+        this.sql.exec('INSERT INTO sessions(id, seen) VALUES (?, ?)', id, now);
+        count++;
+        if (next === null) next = now + TTL;
+      }
     }
-    const count = this.sql.exec('SELECT COUNT(*) AS n FROM sessions').one().n;
+    this.sql.exec('UPDATE totals SET count = ?, next_expiry = ? WHERE id = 1', count, next);
     return Response.json({count}, {headers:{'Cache-Control':'no-store'}});
   }
 }
