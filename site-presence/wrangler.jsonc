@@ -1,0 +1,8 @@
+{
+  "name": "testforuhs-site-presence",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "SITE_PRESENCE", "class_name": "SitePresence" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SitePresence"] }],
+  "vars": { "ALLOWED_ORIGINS": "https://testforuhs.com,https://www.testforuhs.com,https://love-staging-5tw.pages.dev,http://localhost:8000,http://127.0.0.1:8000" }
+}
