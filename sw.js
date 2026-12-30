@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.6';
+const CACHE_VERSION = 'v1.4.7';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -158,7 +158,7 @@ self.addEventListener('fetch', event => {
                 // A cache write failure must never turn a successful navigation into ERR_FAILED.
                 try {
                     const cacheCopy = response.clone();
-                    event.waitUntil(cacheResponse(event.request, cacheCopy).catch(() => {}));
+                    await cacheResponse(event.request, cacheCopy).catch(() => {});
                 } catch (error) {
                     // Caching is optional; keep the live response usable.
                 }
