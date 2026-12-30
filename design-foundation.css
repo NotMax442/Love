@@ -465,7 +465,8 @@ html[lang="km"] .main-navbar .theme-btn {
         display: flex;
         order: 3;
         width: 100%;
-        flex: 1 0 100%;
+        flex: 1 1 100%;
+        min-width: 0;
         flex-direction: column;
         align-items: stretch;
         gap: 0.3rem;
@@ -484,7 +485,10 @@ html[lang="km"] .main-navbar .theme-btn {
     [data-design="current"] .main-navbar .nav-links .nav-item,
     [data-design="new-dashboard"] .main-navbar .nav-links .nav-item {
         justify-content: flex-start;
+        box-sizing: border-box;
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
         height: auto;
         min-height: 2.6rem;
         padding: 0.55rem 0.85rem;
