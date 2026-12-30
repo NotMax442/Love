@@ -798,12 +798,9 @@ html[lang="km"] .home-page .btn {
 .home-page #professor-list .prof-card .offline-download-btn { background-color: var(--home-download); }
 .home-page #professor-list .prof-card .clear-btn { background-color: var(--home-clear); }
 
-.home-page #professor-list .prof-card .study-btn:not(:disabled):hover { background-color: var(--home-study-hover); }
-.home-page #professor-list .prof-card .quiz-btn:not(:disabled):hover { background-color: var(--home-quiz-hover); }
-.home-page #professor-list .prof-card .continue-btn:not(:disabled):hover { background-color: var(--home-continue-hover); }
-.home-page #professor-list .prof-card .study-missed-btn:not(:disabled):hover { background-color: var(--home-review-hover); }
-.home-page #professor-list .prof-card .offline-download-btn:not(:disabled):hover { background-color: var(--home-download-hover); }
-.home-page #professor-list .prof-card .clear-btn:not(:disabled):hover { background-color: var(--home-clear-hover); }
+.home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn):not(:disabled):hover {
+    box-shadow: inset 0 0 0 2px #fff;
+}
 
 .home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn):focus-visible {
     outline: 2px solid var(--tf-accent);
