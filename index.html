@@ -29,12 +29,14 @@
   <meta property="twitter:image" content="https://testforuhs.com/assets/logo.png">
 
   <!-- Icons & CSS -->
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/logo.png">
-  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/logo-192.png">
+  <link rel="apple-touch-icon" href="assets/logo-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <script src="design-bootstrap.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="new-dashboard.css">
+  <link rel="stylesheet" href="design-foundation.css">
+  <link rel="stylesheet" href="home.css">
 
   <!-- Lucide Icons CDN -->
   <script src="assets/lucide.js"></script>
@@ -51,7 +53,7 @@
 
 </head>
 
-<body>
+<body class="home-page">
   <div class="app-container">
 
     <!-- Top Navigation Bar -->
@@ -63,6 +65,7 @@
         <a href="./" class="nav-item" data-i18n="nav_home">HOME</a>
         <a href="about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
+        <a href="games" class="nav-item" data-i18n="nav_games">GAMES</a>
         <a href="account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
         <button id="nav-donate-btn" class="nav-item nav-donate-btn" data-i18n="nav_donate">
           <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
@@ -82,6 +85,10 @@
     <!-- 1. Hero Landing Section -->
     <div id="landing-screen" class="screen">
       <h1 data-i18n="landing_title">Medical Study Platform</h1>
+      <div class="site-online-badge" role="status">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span id="siteOnlineCount">Online count unavailable</span>
+      </div>
       <p data-i18n="landing_sub">Select your major, year, subject, and professor to start studying.</p>
 
       <!-- Action Button Row -->
@@ -128,7 +135,30 @@
         <p class="home-content-source" data-i18n="home_content_source">The question sets are shared for student revision
           in the UHS learning context. TestforUHS provides the study interface, progress tools, review features, and
           a way for students to report questions that need attention.</p>
-        <p><a href="/study-guides/" data-i18n="home_study_guides_link">Browse bilingual subject study guides</a></p>
+      </section>
+
+      <section class="home-resources-section" aria-labelledby="home-resources-title">
+        <h2 id="home-resources-title" data-i18n="home_resources_title">Study guides &amp; break time</h2>
+        <div class="home-resources-grid">
+          <a href="/study-guides/" class="home-resource-card">
+            <span class="home-resource-icon" aria-hidden="true">
+              <i data-lucide="book-open-check" style="width: 20px; height: 20px;"></i>
+            </span>
+            <span class="home-resource-body">
+              <h3 data-i18n="home_study_guides_link">Browse bilingual subject study guides</h3>
+              <p data-i18n="home_guides_card_desc">Review bilingual UHS subject outlines, revision plans, and Anki export tips.</p>
+            </span>
+          </a>
+          <a href="games" class="home-resource-card">
+            <span class="home-resource-icon" aria-hidden="true">
+              <i data-lucide="gamepad-2" style="width: 20px; height: 20px;"></i>
+            </span>
+            <span class="home-resource-body">
+              <h3 data-i18n="home_games_card_title">Games &amp; Break Time</h3>
+              <p data-i18n="home_games_card_desc">Take a quick mental reset with Chess offline or online between review sessions.</p>
+            </span>
+          </a>
+        </div>
       </section>
     </div>
 
@@ -162,8 +192,10 @@
       </button>
       <h2 data-i18n="title_select_major">Select Major</h2>
       <div id="major-grid" class="year-grid">
-        <div class="year-card" data-major="MED" data-i18n="major_med">
-          Medicine (MED)
+        <div class="year-card major-tile" data-major="MED">
+          <span class="major-tile-art" aria-hidden="true"><svg viewBox="0 0 100 80" fill="none"><circle cx="50" cy="40" r="32" fill="currentColor" opacity=".13"/><path d="M50 18v44M28 40h44" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M50 26v28M36 40h28" stroke="var(--tf-surface)" stroke-width="6" stroke-linecap="round"/></svg></span>
+          <span data-i18n="major_med">Medicine (MED)</span>
+          <i data-lucide="arrow-right" class="major-tile-arrow" aria-hidden="true"></i>
         </div>
       </div>
     </div>
@@ -193,8 +225,8 @@
       </button>
       <h2 id="selected-year-title">Select Semester</h2>
       <div class="year-grid">
-        <div class="year-card" data-semester="1" data-i18n="semester_1">Semester 1</div>
-        <div class="year-card" data-semester="2" data-i18n="semester_2">Semester 2</div>
+        <div class="year-card semester-tile" data-semester="1"><i data-lucide="calendar-days" class="semester-tile-icon" aria-hidden="true"></i><span data-i18n="semester_1">Semester 1</span></div>
+        <div class="year-card semester-tile" data-semester="2"><i data-lucide="calendar-range" class="semester-tile-icon" aria-hidden="true"></i><span data-i18n="semester_2">Semester 2</span></div>
       </div>
     </div>
 
@@ -222,7 +254,7 @@
     <footer class="main-footer main-footer-box">
       <p>© 2026 TestforUHS. All rights reserved.</p>
       <div class="footer-links-row">
-        <a href="chess" style="color: var(--text-sub);">Chess</a>
+        <a href="games" style="color: var(--text-sub);">Games</a> |
         <a href="about" style="color: var(--text-sub);">About Us</a> |
         <a href="contact" style="color: var(--text-sub);">Contact Us</a> |
         <a href="privacy" id="open-privacy-btn" style="color: var(--text-heading); text-decoration: underline;">Privacy
@@ -280,6 +312,9 @@
   <script src="translations.js"></script>
   <script src="shared.js?v=1.2.2"></script>
   <script src="home.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-database-compat.js"></script>
+  <script src="site-online-count.js"></script>
   <script>
     if (window.lucide) {
       lucide.createIcons();

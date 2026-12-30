@@ -297,9 +297,20 @@ function showSubjects(major, year, semester, direction = 'forward') {
   subjects.forEach(subject => {
     const card = document.createElement('div');
     card.classList.add('subject-card');
+    const subjectKey = subject.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    const iconMap = {
+      'ANATOMIE': 'bone', 'PHYSIOLOGIE': 'heart-pulse',
+      'HISTOLOGIE': 'microscope', 'BIOCHIMIE': 'flask-conical',
+      'BIOPHYSIQUE': 'activity', 'SEMIOLOGIE': 'stethoscope',
+      'SANTE-PUBLIQUE': 'users', 'IMMUNOLOGIE': 'shield',
+      'MICROBIOLOGIE': 'bug', 'PHYSIOPATHOLOGIE': 'heart-pulse',
+      'PATHOLOGIE-CHIRURGIE': 'scissors', 'ANAPATHOLOGIE': 'microscope'
+    };
+    const iconName = iconMap[subjectKey.replace(/^TP-/, '')] || 'book-open';
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     card.innerHTML = `
+      <i class="subject-module-icon" data-lucide="${iconName}" aria-hidden="true"></i>
       <h3>${subject}</h3>
       <p style="color:var(--text-sub); font-size:0.85rem; margin-bottom: 0;">${getTranslation('click_select_prof')}</p>
       <a class="subject-guide-link" href="${getSubjectGuideHref(major, year, subject)}">${getTranslation('subject_guide_link')}</a>
@@ -364,7 +375,7 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     const studyAllIcon = canContinueSubjectStudy ? 'rotate-ccw' : 'book-open';
 
     const subjectBanner = document.createElement('div');
-    subjectBanner.classList.add('subject-card', 'prof-card');
+    subjectBanner.classList.add('subject-card', 'prof-card', 'subject-wide-card');
     subjectBanner.style.cssText = 'margin-bottom: 1rem; border-left: 4px solid var(--accent, #38bdf8); background: var(--bg-subcard, #1e293b); padding: 1.25rem; border-radius: 10px;';
     subjectBanner.innerHTML = `
       <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--text-main);">
@@ -374,10 +385,10 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
         ${getTranslation('subject_assessments_desc')}
       </p>
       <div class="btn-row-dual" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <button class="btn quiz-btn" style="flex: 1; min-width: 180px; background: #10b981; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSubjectSession('quiz')">
+        <button class="btn quiz-btn" style="flex: 1; min-width: 180px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSubjectSession('quiz')">
           <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i> ${getTranslation('btn_subject_quiz')}
         </button>
-        <button class="btn study-btn subject-wide-study-btn" style="flex: 1; min-width: 180px; background: #8b5cf6; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSubjectSession('study')">
+        <button class="btn study-btn subject-wide-study-btn" style="flex: 1; min-width: 180px; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSubjectSession('study')">
           <i data-lucide="${studyAllIcon}" style="width: 16px; height: 16px;"></i> ${studyAllLabel}
         </button>
       </div>
@@ -435,16 +446,16 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     const drawerId = `drawer-${profSlug}`;
 
     const card = document.createElement('div');
-    card.classList.add('subject-card', 'prof-card');
+    card.classList.add('subject-card', 'prof-card', 'professor-tile');
 
     let primaryActionsHTML = '';
     if (isSingleProf) {
       primaryActionsHTML = `
         <div class="subject-actions" style="display: flex; gap: 0.5rem; width: 100%;">
-          <button class="btn quiz-btn" style="flex: 1; background: #10b981; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'quiz')">
+          <button class="btn quiz-btn" style="flex: 1; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'quiz')">
             <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i> ${getTranslation('btn_subject_quiz')}
           </button>
-          <button class="btn study-btn" style="flex: 1; background: #0284c7; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'study')">
+          <button class="btn study-btn" style="flex: 1; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'study')">
             <i data-lucide="${studyIcon}" style="width: 16px; height: 16px;"></i> ${studyBtnLabel}
           </button>
         </div>
@@ -452,7 +463,7 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     } else {
       primaryActionsHTML = `
         <div class="subject-actions" style="width: 100%;">
-          <button class="btn study-btn" style="width: 100%; background: #0284c7; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'study')">
+          <button class="btn study-btn" style="width: 100%; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'study')">
             <i data-lucide="${studyIcon}" style="width: 16px; height: 16px;"></i> ${studyBtnLabel}
           </button>
         </div>
@@ -479,7 +490,7 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
         <div id="${drawerId}" class="prof-drawer hidden">
           ${continueBtnHTML}
           ${canDownloadOffline ? `
-            <button class="btn secondary-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; margin-top: 0.35rem;" onclick="downloadProfessorOfflinePackage('${profName}')">
+            <button class="btn secondary-btn offline-download-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; margin-top: 0.35rem;" onclick="downloadProfessorOfflinePackage('${profName}')">
               <i data-lucide="download" style="width: 16px; height: 16px;"></i> ${getTranslation('offline_download')}
             </button>
           ` : ''}
@@ -497,6 +508,16 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
       ` : ''}
     `;
 
+    const avatar = document.createElement('span');
+    avatar.className = 'professor-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    const avatarColors = ['#2563eb', '#7c3aed', '#0d9488', '#db2777', '#d97706', '#059669'];
+    const avatarHash = Array.from(profName).reduce((hash, char) => (Math.imul(hash, 31) + char.codePointAt(0)) >>> 0, 0);
+    avatar.style.setProperty('--professor-tint', avatarColors[avatarHash % avatarColors.length]);
+    const displayName = profName.trim().replace(/^(?:(?:Pr|Prof|Dr|Ast|Asst)(?:\.\s*|\s+))+/iu, '');
+    const initials = displayName.split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toLocaleUpperCase();
+    avatar.textContent = initials || '?';
+    card.querySelector('.prof-card-top').prepend(avatar);
     profList.appendChild(card);
     if (window.lucide) {
       lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });

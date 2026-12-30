@@ -1,0 +1,823 @@
+/* ==========================================================================
+   TESTFORUHS — HOMEPAGE UNIFIED DESIGN (Phase 3)
+   Uses --tf-* tokens from design-foundation.css and mirrors the Games Hub
+   visual baseline across both light and dark themes and both data-design modes.
+   ========================================================================== */
+
+body.home-page,
+[data-design="new-dashboard"] body.home-page {
+    background: var(--tf-bg);
+    color: var(--tf-text);
+    font-family: var(--tf-font-sans);
+    min-height: 100vh;
+}
+
+.home-page .app-container,
+[data-design="new-dashboard"] .home-page .app-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1rem clamp(1rem, 3vw, 2rem) 2.5rem;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+/* ==========================================================================
+   HERO HEADER
+   ========================================================================== */
+
+.home-page #landing-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.75rem;
+    padding: 0.75rem 0 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.home-page #landing-screen > h1,
+[data-design="new-dashboard"] .home-page #landing-screen > h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--tf-text);
+}
+
+.home-page .site-online-badge,
+[data-design="new-dashboard"] .home-page .site-online-badge {
+    margin-top: 0;
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-text-muted);
+    box-shadow: var(--tf-shadow-sm);
+}
+
+.home-page .site-online-badge svg,
+[data-design="new-dashboard"] .home-page .site-online-badge svg {
+    color: var(--tf-success);
+}
+
+.home-page #landing-screen > p,
+[data-design="new-dashboard"] .home-page #landing-screen > p {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--tf-text-muted);
+}
+
+.home-page .hero-btn-group {
+    justify-content: flex-start;
+    gap: 0.7rem;
+    margin-top: 0.5rem;
+}
+
+.home-page .hero-btn-group .btn,
+[data-design="new-dashboard"] .home-page .hero-btn-group .btn {
+    border-radius: var(--tf-radius-pill);
+    padding: 0.68rem 1.3rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    box-shadow: var(--tf-shadow-sm);
+    transition: background var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        color var(--tf-transition-fast),
+        transform var(--tf-transition-fast);
+}
+
+.home-page #enter-study-btn,
+[data-design="new-dashboard"] .home-page #enter-study-btn {
+    background: var(--tf-accent);
+    border: 1px solid transparent;
+    color: var(--tf-accent-text);
+}
+
+.home-page #enter-study-btn:hover,
+[data-design="new-dashboard"] .home-page #enter-study-btn:hover {
+    background: var(--tf-accent-hover);
+    color: var(--tf-accent-text);
+    transform: translateY(-1px);
+}
+
+.home-page #update-info-btn,
+[data-design="new-dashboard"] .home-page #update-info-btn {
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border-strong);
+    color: var(--tf-text);
+}
+
+.home-page #update-info-btn:hover,
+[data-design="new-dashboard"] .home-page #update-info-btn:hover {
+    background: var(--tf-surface-subtle);
+    border-color: var(--tf-border-strong);
+    color: var(--tf-text);
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   STUDY OVERVIEW SECTION & CARDS
+   ========================================================================== */
+
+.home-page .home-content-section,
+[data-design="new-dashboard"] .home-page .home-content-section {
+    width: 100%;
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--tf-border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.home-page .home-content-intro {
+    max-width: 68ch;
+    margin: 0;
+}
+
+.home-page .home-content-kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    margin: 0 0 0.6rem;
+    border-radius: var(--tf-radius-pill);
+    background: var(--tf-accent-soft);
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    color: var(--tf-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+[data-theme="light"] .home-page .home-content-kicker {
+    border-color: rgba(37, 99, 235, 0.20);
+}
+
+.home-page .home-content-intro h2,
+[data-design="new-dashboard"] .home-page .home-content-intro h2 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--tf-text);
+}
+
+.home-page .home-content-intro p:last-child,
+[data-design="new-dashboard"] .home-page .home-content-intro p:last-child {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--tf-text-muted);
+}
+
+.home-page .home-content-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+}
+
+.home-page .home-content-card,
+[data-design="new-dashboard"] .home-page .home-content-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.25rem;
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+    text-align: left;
+}
+
+.home-page .home-content-card svg.lucide {
+    width: 22px;
+    height: 22px;
+    padding: 0.55rem;
+    box-sizing: content-box;
+    border-radius: 12px;
+    background: var(--tf-surface-subtle);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-accent);
+    margin-bottom: 0.2rem;
+}
+
+.home-page .home-content-card h3,
+[data-design="new-dashboard"] .home-page .home-content-card h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--tf-text);
+}
+
+.home-page .home-content-card p,
+[data-design="new-dashboard"] .home-page .home-content-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--tf-text-muted);
+}
+
+.home-page .home-content-source,
+[data-design="new-dashboard"] .home-page .home-content-source {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--tf-text-subtle);
+    max-width: 72ch;
+}
+
+/* ==========================================================================
+   QUICK ACCESS CARDS — STUDY GUIDES & GAMES
+   ========================================================================== */
+
+.home-resources-section {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--tf-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.home-resources-section h2,
+[data-design="new-dashboard"] .home-resources-section h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--tf-text);
+}
+
+.home-resources-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.home-resource-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+    text-decoration: none;
+    color: var(--tf-text);
+    transition: transform var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        box-shadow var(--tf-transition-fast);
+}
+
+.home-resource-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--tf-border-strong);
+    box-shadow: var(--tf-shadow-card);
+}
+
+.home-resource-card:focus-visible,
+.home-page .btn:focus-visible,
+.home-page .year-card:focus-visible,
+.home-page .subject-card:focus-visible,
+.home-page .main-footer-box a:focus-visible {
+    outline: 2px solid var(--tf-focus);
+    outline-offset: 2px;
+}
+
+.home-resource-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 12px;
+    background: var(--tf-accent-soft);
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    color: var(--tf-accent);
+}
+
+[data-theme="light"] .home-resource-icon {
+    border-color: rgba(37, 99, 235, 0.20);
+}
+
+.home-resource-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.home-resource-body h3,
+[data-design="new-dashboard"] .home-resource-body h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--tf-text);
+}
+
+.home-resource-body p,
+[data-design="new-dashboard"] .home-resource-body p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--tf-text-muted);
+}
+
+/* ==========================================================================
+   SELECTION SCREENS (MAJOR, YEAR, SEMESTER, SUBJECT, PROFESSOR)
+   ========================================================================== */
+
+.home-page .screen h2,
+[data-design="new-dashboard"] .home-page .screen h2 {
+    color: var(--tf-text);
+}
+
+.home-page .back-btn,
+[data-design="new-dashboard"] .home-page .back-btn {
+    border-radius: var(--tf-radius-pill);
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-text);
+}
+
+.home-page .back-btn:hover,
+[data-design="new-dashboard"] .home-page .back-btn:hover {
+    background: var(--tf-surface-subtle);
+    border-color: var(--tf-border-strong);
+}
+
+.home-page .year-card,
+.home-page .subject-card:not(.prof-card),
+.home-page .subject-card.prof-card,
+[data-design="new-dashboard"] .home-page .year-card,
+[data-design="new-dashboard"] .home-page .subject-card:not(.prof-card),
+[data-design="new-dashboard"] .home-page .subject-card.prof-card {
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+    color: var(--tf-text);
+    transition: transform var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        background var(--tf-transition-fast),
+        box-shadow var(--tf-transition-fast);
+}
+
+.home-page .year-card:hover,
+.home-page .subject-card:not(.prof-card):hover,
+[data-design="new-dashboard"] .home-page .year-card:hover,
+[data-design="new-dashboard"] .home-page .subject-card:not(.prof-card):hover {
+    background: var(--tf-surface-subtle);
+    border-color: var(--tf-accent);
+    box-shadow: var(--tf-shadow-card);
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+
+.home-page .main-footer-box,
+[data-design="new-dashboard"] .home-page .main-footer-box {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--tf-border);
+    color: var(--tf-text-subtle);
+}
+
+.home-page .footer-links-row a {
+    color: var(--tf-text-muted) !important;
+    text-decoration: none !important;
+    font-weight: 600;
+}
+
+.home-page .footer-links-row a:hover {
+    color: var(--tf-accent) !important;
+    text-decoration: underline !important;
+}
+
+/* Khmer Typography Safety */
+html[lang="km"] .home-page h1,
+html[lang="km"] .home-page h2,
+html[lang="km"] .home-page h3,
+html[lang="km"] .home-page p,
+html[lang="km"] .home-page .btn {
+    line-height: 1.55;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+@media (max-width: 900px) {
+    .home-page .home-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-resources-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 540px) {
+    .home-page .hero-btn-group {
+        width: 100%;
+    }
+
+    .home-page .hero-btn-group .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page .hero-btn-group .btn,
+    .home-resource-card,
+    .home-page .year-card,
+    .home-page .subject-card {
+        transition: none;
+    }
+}
+
+
+/* Keep the language label readable in the compact mobile navigation. */
+@media (max-width: 960px) {
+    .home-page .main-navbar .lang-select {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: max-content;
+        max-width: none;
+        padding-right: 1.75rem;
+    }
+}
+
+/* Study selection: year tiles and compact subject modules. */
+.home-page #year-screen .year-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.home-page .year-card[data-year] {
+    --year-tint: #64748b;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 116px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 1.25rem;
+    text-align: left;
+    border: 1px solid var(--tf-border);
+    background: var(--tf-surface);
+}
+
+.home-page .year-card[data-year]::before {
+    content: attr(data-year);
+    position: absolute;
+    z-index: -1;
+    right: 1rem;
+    top: 0.05rem;
+    font-size: 6.25rem;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--year-tint);
+    opacity: 0.12;
+    pointer-events: none;
+}
+
+.home-page .year-card[data-year]::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, var(--year-tint));
+    opacity: 0.08;
+    pointer-events: none;
+}
+
+.home-page .year-card[data-year="1"] { --year-tint: #0d9488; }
+.home-page .year-card[data-year="2"] { --year-tint: #2563eb; }
+.home-page .year-card[data-year="3"] { --year-tint: #7c3aed; }
+.home-page .year-card[data-year="4"] { --year-tint: #d97706; }
+.home-page .year-card[data-year="5"] { --year-tint: #db2777; }
+.home-page .year-card[data-year="6"] { --year-tint: #059669; }
+
+.home-page .year-card[data-year]:hover {
+    border-color: var(--year-tint);
+}
+
+.home-page #subject-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1rem;
+}
+
+.home-page #subject-list .subject-card:not(.prof-card) {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.85rem;
+    row-gap: 0.25rem;
+    padding: 1rem 1.15rem;
+}
+
+.home-page #subject-list .subject-card:not(.prof-card)::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--tf-surface-subtle);
+    border: 1px solid var(--tf-border);
+}
+
+.home-page #subject-list .subject-card:not(.prof-card) > .subject-module-icon {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    place-self: center;
+    width: 23px;
+    height: 23px;
+    color: var(--tf-accent);
+    pointer-events: none;
+}
+
+.home-page #subject-list .subject-card:not(.prof-card) h3,
+.home-page #subject-list .subject-card:not(.prof-card) > p {
+    grid-column: 2;
+    min-width: 0;
+    margin: 0;
+}
+
+.home-page #subject-list .subject-guide-link {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0.25rem;
+    color: var(--tf-accent);
+}
+
+@media (max-width: 700px) {
+    .home-page #year-screen .year-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+    .home-page #year-screen .year-card[data-year]:nth-child(odd of :not(.hidden)):nth-last-child(1 of :not(.hidden)) {
+        grid-column: 1 / -1;
+    }
+    .home-page .year-card[data-year] {
+        min-height: 96px;
+        padding: 0.85rem;
+    }
+    .home-page .year-card[data-year]::before {
+        font-size: 4.75rem;
+        right: 0.65rem;
+    }
+    .home-page #subject-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 350px) {
+    .home-page #subject-list .subject-card:not(.prof-card) {
+        grid-template-columns: 36px minmax(0, 1fr);
+        column-gap: 0.65rem;
+        padding: 0.85rem;
+    }
+    .home-page #subject-list .subject-card:not(.prof-card)::before {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+
+/* Distinct study selection tiles: Major, Semester and Professor. */
+.home-page #major-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+.home-page #major-grid .major-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .85rem;
+    min-width: 0;
+    padding: 1.25rem;
+    text-align: left;
+    color: var(--tf-text);
+    border: 1px solid var(--tf-border);
+}
+.home-page #major-grid .major-tile:only-child {
+    grid-column: 2;
+}
+.home-page .major-tile-art {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    height: 116px;
+    border-radius: var(--tf-radius-card);
+    background: var(--tf-accent-soft);
+    color: var(--tf-accent);
+}
+.home-page .major-tile-art svg { width: 100%; height: 100%; max-width: 120px; }
+.home-page .major-tile > span[data-i18n] { min-width: 0; overflow-wrap: anywhere; }
+.home-page .major-tile-arrow { width: 20px; height: 20px; align-self: flex-end; color: var(--tf-accent); }
+
+.home-page #semester-screen .year-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.home-page #semester-screen .semester-tile {
+    --semester-tint: #2563eb;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: .75rem;
+    min-width: 0;
+    min-height: 155px;
+    padding: 1.25rem;
+    text-align: left;
+    border: 1px solid var(--tf-border);
+}
+.home-page #semester-screen .semester-tile[data-semester="2"] { --semester-tint: #7c3aed; }
+.home-page #semester-screen .semester-tile::before {
+    content: attr(data-semester);
+    position: absolute;
+    z-index: -1;
+    top: .1rem;
+    right: .85rem;
+    color: var(--semester-tint);
+    font-size: 6rem;
+    line-height: 1;
+    font-weight: 800;
+    opacity: .12;
+    pointer-events: none;
+}
+.home-page #semester-screen .semester-tile::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, var(--semester-tint));
+    opacity: .08;
+    pointer-events: none;
+}
+.home-page #semester-screen .semester-tile-icon {
+    box-sizing: content-box;
+    width: 24px;
+    height: 24px;
+    padding: .55rem;
+    border-radius: 12px;
+    background: var(--tf-surface-subtle);
+    color: var(--semester-tint);
+}
+.home-page #semester-screen .semester-tile > span { min-width: 0; overflow-wrap: anywhere; }
+.home-page #semester-screen .semester-tile:hover { border-color: var(--semester-tint); }
+.home-page #semester-screen .semester-tile:only-child { grid-column: 1 / -1; }
+
+.home-page #professor-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+.home-page #professor-list .subject-wide-card { grid-column: 1 / -1; }
+.home-page #professor-list .professor-tile {
+    min-width: 0;
+    padding: 1.15rem;
+    border: 1px solid var(--tf-border);
+    background: var(--tf-surface);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+}
+.home-page #professor-list .professor-tile:hover {
+    border-color: var(--tf-border-strong);
+    box-shadow: var(--tf-shadow-card);
+}
+.home-page #professor-list .professor-tile .prof-card-top {
+    display: grid !important;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center !important;
+    column-gap: .75rem;
+    row-gap: .35rem;
+}
+.home-page #professor-list .professor-avatar {
+    display: grid;
+    place-items: center;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--tf-surface-subtle);
+    color: var(--professor-tint);
+    border: 1px solid var(--tf-border);
+    font-weight: 800;
+    font-size: .95rem;
+    overflow: hidden;
+}
+.home-page #professor-list .professor-tile .prof-card-top > div {
+    min-width: 0;
+    grid-column: 2;
+}
+.home-page #professor-list .professor-tile h3 {
+    margin: 0;
+    color: var(--tf-text);
+    overflow-wrap: anywhere;
+}
+.home-page #professor-list .professor-tile .prof-q-badge {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+    color: var(--tf-text-muted);
+    border-color: var(--tf-border);
+    background: var(--tf-surface-subtle);
+    white-space: normal;
+}
+.home-page #professor-list .professor-tile .subject-actions,
+.home-page #professor-list .professor-tile .btn-row-dual { min-width: 0; }
+.home-page #professor-list .professor-tile .btn { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+    .home-page #major-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .home-page #major-grid .major-tile:only-child { grid-column: 1 / -1; }
+    .home-page #semester-screen .year-grid { gap: .75rem; }
+    .home-page #semester-screen .semester-tile { min-height: 125px; padding: .85rem; }
+    .home-page #semester-screen .semester-tile::before { font-size: 4.5rem; right: .5rem; }
+    .home-page #professor-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-page #major-grid .major-tile,
+    .home-page #semester-screen .semester-tile,
+    .home-page #professor-list .professor-tile { transition: none; }
+}
+
+
+/* Professor and subject assessment actions: consistent colors by purpose. */
+.home-page #professor-list {
+    --home-study: #0f766e;
+    --home-study-hover: #115e59;
+    --home-quiz: #6d28d9;
+    --home-quiz-hover: #5b21b6;
+    --home-continue: #92400e;
+    --home-continue-hover: #78350f;
+    --home-review: #4338ca;
+    --home-review-hover: #3730a3;
+    --home-download: #475569;
+    --home-download-hover: #334155;
+    --home-clear: #b91c1c;
+    --home-clear-hover: #991b1b;
+}
+
+.home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn) {
+    border: 1px solid transparent;
+    border-radius: var(--tf-radius-pill);
+    color: #fff;
+    font-weight: 700;
+    /* Avoid animating from legacy colors on first render. */
+    transition: box-shadow var(--tf-transition-fast);
+}
+
+.home-page #professor-list .prof-card .study-btn { background-color: var(--home-study); }
+.home-page #professor-list .prof-card .quiz-btn { background-color: var(--home-quiz); }
+.home-page #professor-list .prof-card .continue-btn { background-color: var(--home-continue); }
+.home-page #professor-list .prof-card .study-missed-btn { background-color: var(--home-review); }
+.home-page #professor-list .prof-card .offline-download-btn { background-color: var(--home-download); }
+.home-page #professor-list .prof-card .clear-btn { background-color: var(--home-clear); }
+
+/* Preserve action colors against legacy important hover rules. */
+.home-page #professor-list .prof-card .study-btn:not(:disabled):hover { background-color: var(--home-study) !important; }
+.home-page #professor-list .prof-card .quiz-btn:not(:disabled):hover { background-color: var(--home-quiz) !important; }
+.home-page #professor-list .prof-card .continue-btn:not(:disabled):hover { background-color: var(--home-continue) !important; }
+.home-page #professor-list .prof-card .study-missed-btn:not(:disabled):hover { background-color: var(--home-review) !important; }
+.home-page #professor-list .prof-card .offline-download-btn:not(:disabled):hover { background-color: var(--home-download) !important; }
+.home-page #professor-list .prof-card .clear-btn:not(:disabled):hover { background-color: var(--home-clear) !important; }
+
+.home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn):not(:disabled):hover {
+    box-shadow: inset 0 0 0 2px #fff;
+}
+
+.home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn):focus-visible {
+    outline: 2px solid var(--tf-accent);
+    outline-offset: 3px;
+}
+
+.home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn):disabled {
+    background-color: var(--tf-surface-subtle);
+    border-color: var(--tf-border);
+    color: var(--tf-text-muted);
+    cursor: not-allowed;
+}

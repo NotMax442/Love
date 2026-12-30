@@ -1,0 +1,57 @@
+{
+  "name": "testforuhs-site-presence-local",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SITE_PRESENCE",
+        "class_name": "SitePresence"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "SitePresence"
+      ]
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "local",
+    "ALLOWED_ORIGINS": "http://localhost:8000,http://127.0.0.1:8000"
+  },
+  "env": {
+    "staging": {
+      "name": "testforuhs-site-presence-staging",
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "SITE_PRESENCE",
+            "class_name": "SitePresence"
+          }
+        ]
+      },
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "ALLOWED_ORIGINS": "https://love-staging-5tw.pages.dev"
+      }
+    },
+    "production": {
+      "name": "testforuhs-site-presence-production",
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "SITE_PRESENCE",
+            "class_name": "SitePresence"
+          }
+        ]
+      },
+      "vars": {
+        "ENVIRONMENT": "production",
+        "ALLOWED_ORIGINS": "https://testforuhs.com,https://www.testforuhs.com"
+      }
+    }
+  }
+}

@@ -46,6 +46,7 @@ function applyStaticTranslations() {
 
     if (translatedText) {
       const cleanText = translatedText.replace(/<[^>]*>?/gm, '');
+      if (key === 'nav_games') el.setAttribute('aria-label', cleanText);
       const icon = el.querySelector('i[data-lucide], svg.lucide');
 
       if (icon) {
@@ -122,13 +123,13 @@ function setupDashboardNavigation() {
   if (!nav) return;
 
   const isNewDashboard = document.documentElement.getAttribute('data-design') === 'new-dashboard';
-  if (isNewDashboard && (!toggle || toggle.dataset.ready === 'true')) return;
-  if (!isNewDashboard && nav.dataset.currentIconsReady === 'true') return;
+  if (toggle && toggle.dataset.ready === 'true' && nav.dataset.navIconsReady === 'true') return;
 
   const iconMap = {
     nav_home: 'house',
     nav_about: 'circle-help',
     nav_contact: 'message-square',
+    nav_games: 'gamepad-2',
     nav_account: 'user-round',
     nav_donate: 'heart-handshake'
   };
@@ -147,10 +148,15 @@ function setupDashboardNavigation() {
     const label = link.dataset.i18n === 'nav_home' ? 'Home'
       : link.dataset.i18n === 'nav_about' ? 'About'
         : link.dataset.i18n === 'nav_contact' ? 'Contact Us'
+          : link.dataset.i18n === 'nav_games' ? 'Games'
           : link.dataset.i18n === 'nav_account' ? 'My Account'
             : 'Support Us';
-    link.setAttribute('aria-label', label);
-    link.title = label;
+    if (link.dataset.i18n === 'nav_games') {
+      link.removeAttribute('title');
+    } else {
+      link.setAttribute('aria-label', label);
+      link.title = label;
+    }
     if (!isNewDashboard) {
       [...link.childNodes].forEach(node => {
         if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
@@ -163,8 +169,25 @@ function setupDashboardNavigation() {
     }
   });
 
-  if (!isNewDashboard) {
-    nav.dataset.currentIconsReady = 'true';
+  nav.dataset.navIconsReady = 'true';
+
+  // Mark active route for assistive tech & subtle pill highlight
+  try {
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    nav.querySelectorAll('.nav-links a.nav-item').forEach(link => {
+      const target = new URL(link.getAttribute('href') || './', window.location.href);
+      const targetPath = target.pathname.replace(/\/+$/, '') || '/';
+      const isHome = (currentPath === '/' || currentPath === '/index.html' || currentPath === '/home') &&
+        (targetPath === '/' || targetPath === '/index.html' || targetPath === '/home');
+      if (isHome || targetPath === currentPath || `${targetPath}.html` === currentPath) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  } catch (_) {}
+
+  if (!toggle || toggle.dataset.ready === 'true') {
     if (window.lucide) lucide.createIcons();
     return;
   }
@@ -187,10 +210,20 @@ function setupDashboardNavigation() {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setMenuState(false);
+    if (event.key === 'Escape' && nav.classList.contains('is-menu-open')) {
+      setMenuState(false);
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (nav.classList.contains('is-menu-open') && !nav.contains(event.target)) {
+      setMenuState(false);
+    }
   });
 
   toggle.dataset.ready = 'true';
+  nav.classList.add('is-js-ready');
   if (window.lucide) lucide.createIcons();
 }
 
@@ -323,8 +356,8 @@ async function registerServiceWorker() {
   }
 
   try {
-    const registration = await navigator.serviceWorker.register('./sw.js', {
-      scope: './',
+    const registration = await navigator.serviceWorker.register('/sw.js', {
+      scope: '/',
       updateViaCache: 'none'
     });
     await registration.update();
