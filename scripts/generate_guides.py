@@ -139,6 +139,7 @@ def page_html(title, description, canonical_path, content):
         <a href="/" class="nav-item" data-i18n="nav_home">HOME</a>
         <a href="/about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="/contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
+        <a href="/games" class="nav-item" data-i18n="nav_games">GAMES</a>
         <a href="/account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
         <button id="nav-donate-btn" class="nav-item" data-i18n="nav_donate"
           style="color: #f59e0b; font-weight: 700; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
