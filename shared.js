@@ -397,6 +397,8 @@ async function updateServiceWorkerForOfflineMode(enabled) {
 
 // --- Theme Manager ---
 function applyTheme(theme) {
+  document.documentElement.style.backgroundColor = theme === 'light' ? '#f4f5f7' : '#0f172a';
+  document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
   const themeToggleBtn = document.getElementById('theme-toggle-btn');
   if (theme === 'light') {
     document.documentElement.setAttribute('data-theme', 'light');
