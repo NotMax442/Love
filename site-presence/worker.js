@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const PATH = '/api/site-online-count';
-const TTL = 15 * 60 * 1000;
+const TTL = 25 * 60 * 1000;
 const MAX_SESSIONS = 10000;
 const SESSION = /^[0-9a-f]{32}$/;
 
@@ -18,6 +18,7 @@ export class SitePresence extends DurableObject {
   fetch(request) {
     const now = Date.now();
     let {count, next_expiry: next} = this.sql.exec('SELECT count, next_expiry FROM totals WHERE id = 1').one();
+    const originalCount = count, originalNext = next;
     if (next !== null && next <= now) {
       const removed = this.sql.exec('DELETE FROM sessions WHERE seen <= ? RETURNING id', now - TTL).toArray().length;
       count -= removed;
@@ -37,7 +38,7 @@ export class SitePresence extends DurableObject {
         if (next === null) next = now + TTL;
       }
     }
-    this.sql.exec('UPDATE totals SET count = ?, next_expiry = ? WHERE id = 1', count, next);
+    if (count !== originalCount || next !== originalNext) this.sql.exec('UPDATE totals SET count = ?, next_expiry = ? WHERE id = 1', count, next);
     return Response.json({count}, {headers:{'Cache-Control':'no-store'}});
   }
 }
