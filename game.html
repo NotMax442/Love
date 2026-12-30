@@ -6280,6 +6280,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       function startClockLoop() {
         if (clockInterval) clearInterval(clockInterval);
         clockLastTick = Date.now();
+        let lastLocalClockSave = clockLastTick;
         clockInterval = setInterval(() => {
           const now = Date.now();
           const dt = Math.max(0, now - clockLastTick);
@@ -6299,6 +6300,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           clocks[turn] = Math.max(0, clocks[turn] - dt);
           renderClocks();
           if (clocks[turn] === 0) handleTimeout(turn);
+          else if (mode === 'local' && now - lastLocalClockSave >= 1000) { saveHumanResume(); lastLocalClockSave = now; }
         }, 100);
       }
 
@@ -6737,7 +6739,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           const active = !gameOver && (botGameActive || localGameActive || Boolean(roomCode));
           if (mode === 'ai' && active) saveBotGame();
           if (!active) { window.location.replace('chess.html'); return; }
-          const onlinePlayer = mode === 'online' && (userColor === 'w' || userColor === 'b');
+          const onlinePlayer = mode === 'online' && onlineRoomStatus === 'active' && !gameOver && (userColor === 'w' || userColor === 'b');
           const msg = onlinePlayer
             ? 'Leaving this active game counts as resignation. Your opponent will win.'
             : mode === 'online' ? 'Leave this room and return to the chess lobby?'
