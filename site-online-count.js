@@ -2,8 +2,11 @@
   'use strict';
   if (!['https:','http:'].includes(location.protocol) || !crypto.getRandomValues) return;
   const el = document.getElementById('siteOnlineCount');
-  // Configure a separate Worker URL after deployment; same-origin route is the default.
-  const endpoint = new URL(window.SITE_PRESENCE_ENDPOINT || '/api/site-online-count', location.origin);
+  // Staging Worker URL is provisional until its deployment is verified.
+  // Other hosts retain the same-origin endpoint unless explicitly configured.
+  const stagingEndpoint = 'https://testforuhs-site-presence-staging.pensamkhan9.workers.dev/api/site-online-count';
+  const defaultEndpoint = location.hostname === 'love-staging-5tw.pages.dev' ? stagingEndpoint : '/api/site-online-count';
+  const endpoint = new URL(window.SITE_PRESENCE_ENDPOINT || defaultEndpoint, location.origin);
   const key = 'site_presence_tab';
   let session;
   try { session = sessionStorage.getItem(key); } catch {}
