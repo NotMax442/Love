@@ -46,6 +46,7 @@ function applyStaticTranslations() {
 
     if (translatedText) {
       const cleanText = translatedText.replace(/<[^>]*>?/gm, '');
+      if (key === 'nav_games') el.setAttribute('aria-label', cleanText);
       const icon = el.querySelector('i[data-lucide], svg.lucide');
 
       if (icon) {
@@ -152,7 +153,6 @@ function setupDashboardNavigation() {
           : link.dataset.i18n === 'nav_account' ? 'My Account'
             : 'Support Us';
     if (link.dataset.i18n === 'nav_games') {
-      link.removeAttribute('aria-label');
       link.removeAttribute('title');
     } else {
       link.setAttribute('aria-label', label);
