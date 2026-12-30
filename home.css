@@ -448,6 +448,17 @@ html[lang="km"] .home-page .btn {
 }
 
 
+/* Keep the language label readable in the compact mobile navigation. */
+@media (max-width: 960px) {
+    .home-page .main-navbar .lang-select {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: max-content;
+        max-width: none;
+        padding-right: 1.75rem;
+    }
+}
+
 /* Study selection: year tiles and compact subject modules. */
 .home-page #year-screen .year-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -474,8 +485,8 @@ html[lang="km"] .home-page .btn {
     position: absolute;
     z-index: -1;
     right: 1rem;
-    top: -0.65rem;
-    font-size: 7rem;
+    top: 0.05rem;
+    font-size: 6.25rem;
     line-height: 1;
     font-weight: 800;
     color: var(--year-tint);
@@ -502,6 +513,12 @@ html[lang="km"] .home-page .btn {
 
 .home-page .year-card[data-year]:hover {
     border-color: var(--year-tint);
+}
+
+.home-page #subject-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1rem;
 }
 
 .home-page #subject-list .subject-card:not(.prof-card) {
@@ -545,6 +562,7 @@ html[lang="km"] .home-page .btn {
     grid-column: 2;
     justify-self: start;
     margin-top: 0.25rem;
+    color: var(--tf-accent);
 }
 
 @media (max-width: 700px) {
@@ -552,13 +570,19 @@ html[lang="km"] .home-page .btn {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.75rem;
     }
+    .home-page #year-screen .year-card[data-year]:nth-child(odd of :not(.hidden)):nth-last-child(1 of :not(.hidden)) {
+        grid-column: 1 / -1;
+    }
     .home-page .year-card[data-year] {
         min-height: 96px;
         padding: 0.85rem;
     }
     .home-page .year-card[data-year]::before {
-        font-size: 5.5rem;
+        font-size: 4.75rem;
         right: 0.65rem;
+    }
+    .home-page #subject-list {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
