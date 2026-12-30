@@ -74,7 +74,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 23;
+      const chessStagingPatch = 24;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -6615,7 +6615,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           if (aiTimer) clearTimeout(aiTimer);
           aiTimer = null; aiThinking = false;
           allowUnload = true;
-          window.location.href = 'chess.html';
+          window.location.replace('chess.html');
           return;
         }
         if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
@@ -6736,13 +6736,13 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           e.preventDefault();
           const active = !gameOver && (botGameActive || localGameActive || Boolean(roomCode));
           if (mode === 'ai' && active) saveBotGame();
-          if (!active) { window.location.href = 'chess.html'; return; }
+          if (!active) { window.location.replace('chess.html'); return; }
           const onlinePlayer = mode === 'online' && (userColor === 'w' || userColor === 'b');
           const msg = onlinePlayer
             ? 'Leaving this active game counts as resignation. Your opponent will win.'
             : mode === 'online' ? 'Leave this room and return to the chess lobby?'
             : mode === 'ai' ? 'Return to bot setup? Your unfinished game will be saved and can be continued later.' : 'Leave this game and return to the setup screen? Your current game will be reset.';
-          showConfirm(onlinePlayer ? 'Resign and leave?' : 'Back to Chess Lobby?', msg, onlinePlayer ? 'Resign and leave' : 'Leave Game', async () => { if (onlinePlayer) { document.getElementById('leaveRoomBtn').click(); return; } if (mode === 'ai') { saveBotGame(); botGameActive = false; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; aiThinking = false; } else if (mode === 'online') { try { await detachRoom(true, true); } catch (error) { showToast('Room cleanup failed: ' + (error.message || 'try again')); return; } } else { clearHumanResume(); } allowUnload = true; window.location.href = 'chess.html'; });
+          showConfirm(onlinePlayer ? 'Resign and leave?' : 'Back to Chess Lobby?', msg, onlinePlayer ? 'Resign and leave' : 'Leave Game', async () => { if (onlinePlayer) { document.getElementById('leaveRoomBtn').click(); return; } if (mode === 'ai') { saveBotGame(); botGameActive = false; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; aiThinking = false; } else if (mode === 'online') { try { await detachRoom(true, true); } catch (error) { showToast('Room cleanup failed: ' + (error.message || 'try again')); return; } } else { clearHumanResume(); } allowUnload = true; window.location.replace('chess.html'); });
         });
       }
 
@@ -6929,7 +6929,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
         } finally {
           btn.disabled = false;
-          if (!roomRef) { initPosition(); if (chessGamePage) { allowUnload = true; window.location.href = 'chess.html'; } }
+          if (!roomRef) { initPosition(); if (chessGamePage) { allowUnload = true; window.location.replace('chess.html'); } }
           renderAll();
         }
       });
@@ -7960,8 +7960,12 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
 
       // PeerJS cannot survive navigation; discard stale direct-connection resumes.
       if (!chessGamePage) {
-        if (humanResume?.room?.startsWith('P2P-')) { clearHumanResume(); humanResume = null; }
-        if (spectatorResume?.room?.startsWith('P2P-')) clearSpectatorResume();
+        const staleP2P = humanResume?.room?.startsWith('P2P-') || spectatorResume?.room?.startsWith('P2P-');
+        if (staleP2P) {
+          clearHumanResume(); humanResume = null;
+          clearSpectatorResume();
+          lsDel(LS_ROOM_KEY);
+        }
       }
       const chessRouteParams = new URLSearchParams(window.location.search);
       const chessSetupIds = ['levelSelect','sideSelect','localVariantSelect','localTimeSelect','onlineSideSelect','onlineTimeSelect','onlineVariantSelect','onlineRoomTypeSelect','playerNameInput'];
@@ -7986,6 +7990,14 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           const resume = humanResume?.mode === 'online' && humanResume.room === urlRoom.toUpperCase();
           const watching = chessRouteParams.get('watch') === '1' || spectatorResume?.room === urlRoom.toUpperCase();
           joinOnlineRoom(urlRoom, resume || watching, watching);
+          // A direct invitation is single-use: do not leave it in browser history,
+          // where Back or a later visit would start another PeerJS connection.
+          if (urlRoom.toUpperCase().startsWith('P2P-')) {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('room');
+            cleanUrl.searchParams.delete('watch');
+            history.replaceState(history.state, '', cleanUrl.href);
+          }
         } else if (action === 'create') { switchMode('online'); createOnlineRoom(); }
         else if (action === 'bot') { switchMode('ai'); startBotMatch(); }
         else if (action === 'local') { switchMode('local'); document.getElementById('startLocalBtn').click(); }
