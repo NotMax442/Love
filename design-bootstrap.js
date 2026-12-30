@@ -6,7 +6,10 @@
             'data-design',
             savedDesign === 'new-dashboard' ? 'new-dashboard' : 'current'
         );
-        if (savedTheme === 'light') {
+        const theme = savedTheme === 'light' ? 'light' : 'dark';
+        document.documentElement.style.backgroundColor = theme === 'light' ? '#f4f5f7' : '#0f172a';
+        document.documentElement.style.colorScheme = theme;
+        if (theme === 'light') {
             document.documentElement.setAttribute('data-theme', 'light');
         }
     } catch (error) {
