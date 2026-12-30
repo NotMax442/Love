@@ -223,6 +223,7 @@ function setupDashboardNavigation() {
   });
 
   toggle.dataset.ready = 'true';
+  nav.classList.add('is-js-ready');
   if (window.lucide) lucide.createIcons();
 }
 
