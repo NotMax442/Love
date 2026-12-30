@@ -4,8 +4,14 @@
   const el = document.getElementById('siteOnlineCount');
   // Configure a separate Worker URL after deployment; same-origin route is the default.
   const endpoint = new URL(window.SITE_PRESENCE_ENDPOINT || '/api/site-online-count', location.origin);
-  const session = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
-  let last = null, timer, stopped = false, nextDisplay = 0;
+  const key = 'site_presence_tab';
+  let session;
+  try { session = sessionStorage.getItem(key); } catch {}
+  if (!/^[0-9a-f]{32}$/.test(session || '')) {
+    session = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+    try { sessionStorage.setItem(key, session); } catch {}
+  }
+  let last = null, timer, beat, stopped = false;
   const delay = () => last !== null && last >= 50 ? 60000 : 300000;
   function show(count) {
     last = count;
@@ -29,7 +35,14 @@
   }
   heartbeat();
   if (el) read();
-  const beat = setInterval(heartbeat, 60000);
+  beat = setInterval(heartbeat, 60000);
   document.addEventListener('visibilitychange', heartbeat);
   window.addEventListener('pagehide', () => { stopped = true; clearInterval(beat); clearTimeout(timer); });
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    stopped = false;
+    heartbeat();
+    beat = setInterval(heartbeat, 60000);
+    if (el) read();
+  });
 })();
