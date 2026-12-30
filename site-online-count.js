@@ -5,7 +5,9 @@
   // Staging Worker URL is provisional until its deployment is verified.
   // Other hosts retain the same-origin endpoint unless explicitly configured.
   const stagingEndpoint = 'https://testforuhs-site-presence-staging.pensamkhan9.workers.dev/api/site-online-count';
-  const defaultEndpoint = location.hostname === 'love-staging-5tw.pages.dev' ? stagingEndpoint : '/api/site-online-count';
+  const productionEndpoint = 'https://testforuhs-site-presence-production.pensamkhan9.workers.dev/api/site-online-count';
+  const productionHost = ['testforuhs.com', 'www.testforuhs.com'].includes(location.hostname);
+  const defaultEndpoint = location.hostname === 'love-staging-5tw.pages.dev' ? stagingEndpoint : productionHost ? productionEndpoint : '/api/site-online-count';
   const endpoint = new URL(window.SITE_PRESENCE_ENDPOINT || defaultEndpoint, location.origin);
   const key = 'site_presence_tab';
   let session;
