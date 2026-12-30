@@ -135,7 +135,7 @@ h3,
     overflow-x: clip;
 }
 
-[data-design="new-dashboard"] .app-container {
+[data-design="new-dashboard"] body:not(.quiz-body) .app-container {
     padding-top: 1rem;
 }
 
@@ -146,15 +146,13 @@ h3,
 
 .main-navbar,
 [data-design="new-dashboard"] .main-navbar,
-[data-design="new-dashboard"] .main-navbar.is-menu-open,
-.quiz-body .main-navbar,
-[data-design="new-dashboard"] .quiz-body .main-navbar {
+[data-design="new-dashboard"] .main-navbar.is-menu-open {
     position: sticky;
     top: 0.75rem;
     left: auto;
     right: auto;
     z-index: 1200;
-    display: flex !important;
+    display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
@@ -418,9 +416,7 @@ html[lang="km"] .main-navbar .theme-btn {
 
     .main-navbar,
     [data-design="new-dashboard"] .main-navbar,
-    [data-design="new-dashboard"] .main-navbar.is-menu-open,
-    .quiz-body .main-navbar,
-    [data-design="new-dashboard"] .quiz-body .main-navbar {
+    [data-design="new-dashboard"] .main-navbar.is-menu-open {
         top: 0.5rem;
         border-radius: var(--tf-radius-nav);
         flex-wrap: wrap;
@@ -493,7 +489,7 @@ html[lang="km"] .main-navbar .theme-btn {
     }
 
     /* Keep horizontal overflow safety on very narrow phones */
-    [data-design="new-dashboard"] .app-container {
+    [data-design="new-dashboard"] body:not(.quiz-body) .app-container {
         padding-top: 0.75rem;
     }
 }
