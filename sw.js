@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.3';
+const CACHE_VERSION = 'v1.4.4';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -100,7 +100,7 @@ async function getFallbackResponse(url) {
     const extensionless = routePath.endsWith('.html') ? routePath.slice(0, -5) : routePath;
     const fallbackFile = ROUTE_FILES[routePath] || ROUTE_FILES[extensionless];
     // Never serve an unrelated page (e.g. the homepage for a chess route).
-    if (!fallbackFile) return Response.error();
+    if (!fallbackFile) return null;
     return (await cache.match(new URL(fallbackFile, self.registration.scope).href)) || null;
 }
 
@@ -153,7 +153,12 @@ self.addEventListener('fetch', event => {
 
             if (response?.ok) {
                 // A cache write failure must never turn a successful navigation into ERR_FAILED.
-                event.waitUntil(cacheResponse(event.request, response).catch(() => {}));
+                try {
+                    const cacheCopy = response.clone();
+                    event.waitUntil(cacheResponse(event.request, cacheCopy).catch(() => {}));
+                } catch (error) {
+                    // Caching is optional; keep the live response usable.
+                }
                 return response;
             }
 
