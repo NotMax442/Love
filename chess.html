@@ -12,6 +12,17 @@
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <link rel="stylesheet" href="./chess-shared.css">
+  <div id="friendsOverlay" class="friends-overlay" hidden><section hidden id="friendsPanel" role="dialog" aria-modal="true" aria-labelledby="friendsTitle" style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong id="friendsTitle">Friends</strong><span id="friendCount" style="font-size:11px;color:var(--muted)"></span><button id="closeFriends" type="button" aria-label="Close friends">×</button></div>
+          <div id="friendsSignedOut" style="font-size:12px;color:var(--muted);margin-top:6px;">Sign in with Google to add friends across devices.</div>
+          <div id="friendsSignedIn" class="hidden" style="margin-top:8px;">
+            <div style="font-size:11px;color:var(--muted)">Your friend code</div>
+            <div style="display:flex;gap:6px;margin:4px 0 10px;"><input id="myFriendCode" readonly aria-label="Your friend code" style="min-width:0;flex:1;"><button id="copyFriendCode" type="button">Copy</button></div>
+            <div style="display:flex;gap:6px;"><input id="addFriendCode" maxlength="18" placeholder="Friend code" aria-label="Friend code" style="min-width:0;flex:1;"><button id="sendFriendRequest" type="button">Add</button></div>
+            <div id="friendMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:5px;"></div>
+            <div id="friendRequestsList" style="margin-top:8px;"></div><div id="friendsList" style="max-height:180px;overflow:auto;"></div>
+          </div>
+        </section></div>
   <script src="./chess-storage.js"></script>
   <script src="./chess-constants.js"></script>
   <script src="./chess-utils.js"></script>
@@ -65,7 +76,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 22;
+      const chessStagingPatch = 23;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -306,17 +317,6 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           <div style="display:flex;align-items:center;gap:8px;"><input type="text" id="playerNameInput" maxlength="20" value="" placeholder="Enter your nickname" style="flex:1;min-width:0;"></div>
         </div>
 
-        <div id="friendsOverlay" class="friends-overlay" hidden><section hidden id="friendsPanel" role="dialog" aria-modal="true" aria-labelledby="friendsTitle" style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong id="friendsTitle">Friends</strong><span id="friendCount" style="font-size:11px;color:var(--muted)"></span><button id="closeFriends" type="button" aria-label="Close friends">×</button></div>
-          <div id="friendsSignedOut" style="font-size:12px;color:var(--muted);margin-top:6px;">Sign in with Google to add friends across devices.</div>
-          <div id="friendsSignedIn" class="hidden" style="margin-top:8px;">
-            <div style="font-size:11px;color:var(--muted)">Your friend code</div>
-            <div style="display:flex;gap:6px;margin:4px 0 10px;"><input id="myFriendCode" readonly aria-label="Your friend code" style="min-width:0;flex:1;"><button id="copyFriendCode" type="button">Copy</button></div>
-            <div style="display:flex;gap:6px;"><input id="addFriendCode" maxlength="18" placeholder="Friend code" aria-label="Friend code" style="min-width:0;flex:1;"><button id="sendFriendRequest" type="button">Add</button></div>
-            <div id="friendMessage" role="status" style="font-size:11px;color:var(--muted);margin-top:5px;"></div>
-            <div id="friendRequestsList" style="margin-top:8px;"></div><div id="friendsList" style="max-height:180px;overflow:auto;"></div>
-          </div>
-        </section></div>
         <!-- Lobby view -->
         <div id="lobbyView" style="display:flex;flex-direction:column;gap:8px;">
           <div class="room-option-tabs" role="tablist" aria-label="Room options">
@@ -8013,6 +8013,11 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       initStockfish();
 
 
+      // PeerJS cannot survive navigation; discard stale direct-connection resumes.
+      if (!chessGamePage) {
+        if (humanResume?.room?.startsWith('P2P-')) { clearHumanResume(); humanResume = null; }
+        if (spectatorResume?.room?.startsWith('P2P-')) clearSpectatorResume();
+      }
       const chessRouteParams = new URLSearchParams(window.location.search);
       const chessSetupIds = ['levelSelect','sideSelect','localVariantSelect','localTimeSelect','onlineSideSelect','onlineTimeSelect','onlineVariantSelect','onlineRoomTypeSelect','playerNameInput'];
       function openChessGame(action, extra = {}) {
@@ -8041,13 +8046,13 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         else if (action === 'local') { switchMode('local'); document.getElementById('startLocalBtn').click(); }
         else if (action === 'resumeBot') { switchMode('ai'); continueBotGame(); }
         else if (action === 'resume') { /* existing restoration below */ }
-        else if (humanResume?.mode === 'online' && humanResume.room) { switchMode('online'); joinOnlineRoom(humanResume.room, true); }
-        else if (spectatorResume?.mode === 'online' && spectatorResume.room) { switchMode('online'); joinOnlineRoom(spectatorResume.room, true, true); }
+        else if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) { switchMode('online'); joinOnlineRoom(humanResume.room, true); }
+        else if (spectatorResume?.mode === 'online' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) { switchMode('online'); joinOnlineRoom(spectatorResume.room, true, true); }
         else if (!action) { window.location.replace('chess.html'); return; }
         if (action !== 'resume') return;
       } else {
-        if (humanResume?.mode === 'online' && humanResume.room) { openChessGame('join', {room:humanResume.room}); return; }
-        if (spectatorResume?.mode === 'online' && spectatorResume.room) { openChessGame('join', {room:spectatorResume.room,watch:'1'}); return; }
+        if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) { openChessGame('join', {room:humanResume.room}); return; }
+        if (spectatorResume?.mode === 'online' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) { openChessGame('join', {room:spectatorResume.room,watch:'1'}); return; }
         if (humanResume?.mode === 'local') { openChessGame('resume'); return; }
         return;
       }
