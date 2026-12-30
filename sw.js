@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.2';
+const CACHE_VERSION = 'v1.4.3';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -101,7 +101,7 @@ async function getFallbackResponse(url) {
     const fallbackFile = ROUTE_FILES[routePath] || ROUTE_FILES[extensionless];
     // Never serve an unrelated page (e.g. the homepage for a chess route).
     if (!fallbackFile) return Response.error();
-    return (await cache.match(fallbackFile)) || Response.error();
+    return (await cache.match(new URL(fallbackFile, self.registration.scope).href)) || null;
 }
 
 // Install and download all essential offline files
@@ -144,19 +144,21 @@ self.addEventListener('fetch', event => {
 
         // HTML pages: network first
         if (event.request.mode === 'navigate' || isHtmlRequest(url)) {
+            let response;
             try {
-                const response = await fetch(event.request);
-
-                if (response.ok) {
-                    await cacheResponse(event.request, response);
-                    return response;
-                }
+                response = await fetch(event.request);
             } catch (error) {
-                // Continue to offline cache
+                // Network failed; try the cached page.
             }
 
-            const cached = await cache.match(event.request);
-            return cached || getFallbackResponse(url);
+            if (response?.ok) {
+                // A cache write failure must never turn a successful navigation into ERR_FAILED.
+                event.waitUntil(cacheResponse(event.request, response).catch(() => {}));
+                return response;
+            }
+
+            const cached = (await cache.match(event.request)) || (await getFallbackResponse(url));
+            return cached || response || Response.error();
         }
 
         // Data files: network first
