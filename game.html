@@ -6906,6 +6906,21 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       document.getElementById('leaveRoomBtn').addEventListener('click', async () => {
         const btn = document.getElementById('leaveRoomBtn');
         btn.disabled = true;
+        // Give immediate, blocking feedback while the authoritative room departure completes.
+        // Do not unload the page until resignation/presence cleanup has settled.
+        const leavingOverlay = document.createElement('div');
+        leavingOverlay.setAttribute('role', 'status');
+        leavingOverlay.setAttribute('aria-live', 'polite');
+        Object.assign(leavingOverlay.style, {
+          position: 'fixed', inset: '0', zIndex: '10000',
+          display: 'grid', placeItems: 'center',
+          background: 'rgba(0,0,0,.72)', color: 'white',
+          textAlign: 'center', padding: '24px'
+        });
+        const leavingMessage = document.createElement('p');
+        leavingMessage.textContent = 'Leaving room… Returning to the chess lobby.';
+        leavingOverlay.appendChild(leavingMessage);
+        document.body.appendChild(leavingOverlay);
         try {
           if (onlineTransport === 'firebase' && roomRef && (userColor === 'w' || userColor === 'b') && !gameOver) {
             const role = userColor;
@@ -6930,7 +6945,12 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           showToast('Room cleanup failed: ' + (error.message || 'check Firebase write rules'));
         } finally {
           btn.disabled = false;
-          if (!roomRef) { initPosition(); if (chessGamePage) { allowUnload = true; window.location.replace('chess.html'); } }
+          if (!roomRef) {
+            initPosition();
+            if (chessGamePage) { allowUnload = true; window.location.replace('chess.html'); }
+          } else {
+            leavingOverlay.remove();
+          }
           renderAll();
         }
       });
