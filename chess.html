@@ -8057,27 +8057,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       } else {
         if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) { openChessGame('join', {room:humanResume.room}); return; }
         if (spectatorResume?.mode === 'online' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) { openChessGame('join', {room:spectatorResume.room,watch:'1'}); return; }
-        if (humanResume?.mode === 'local') { openChessGame('resume'); return; }
-        return;
-      }
-
-      // Explicit invitation wins; otherwise only an unfinished human match is resumed.
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const urlRoom = params.get('room');
-        if (urlRoom) {
-          switchMode('online');
-          document.getElementById('joinCodeInput').value = urlRoom.toUpperCase();
-          if (urlRoom.toUpperCase().startsWith('P2P-') || fbConfig) joinOnlineRoom(urlRoom);
-        } else if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) {
-          switchMode('online');
-          document.getElementById('joinCodeInput').value = humanResume.room;
-          if (fbConfig) joinOnlineRoom(humanResume.room, true);
-        } else if (spectatorResume?.mode === 'online' && spectatorResume.role === 'spectator' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) {
-          switchMode('online');
-          document.getElementById('joinCodeInput').value = spectatorResume.room;
-          if (fbConfig) joinOnlineRoom(spectatorResume.room, true, true);
-        } else if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
+        if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
           // Keep the lobby usable after browser Back or a later revisit.
           // The saved game is restored only after an explicit user action.
           const banner = document.createElement('div');
@@ -8107,6 +8087,27 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
               clearHumanResume(); humanResume = null; banner.remove();
             }
           });
+
+        }
+        return;
+      }
+
+      // Explicit invitation wins; otherwise only an unfinished human match is resumed.
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = params.get('room');
+        if (urlRoom) {
+          switchMode('online');
+          document.getElementById('joinCodeInput').value = urlRoom.toUpperCase();
+          if (urlRoom.toUpperCase().startsWith('P2P-') || fbConfig) joinOnlineRoom(urlRoom);
+        } else if (humanResume?.mode === 'online' && humanResume.room && !humanResume.room.startsWith('P2P-')) {
+          switchMode('online');
+          document.getElementById('joinCodeInput').value = humanResume.room;
+          if (fbConfig) joinOnlineRoom(humanResume.room, true);
+        } else if (spectatorResume?.mode === 'online' && spectatorResume.role === 'spectator' && spectatorResume.room && !spectatorResume.room.startsWith('P2P-')) {
+          switchMode('online');
+          document.getElementById('joinCodeInput').value = spectatorResume.room;
+          if (fbConfig) joinOnlineRoom(spectatorResume.room, true, true);
         } else if (mode === 'ai' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && hasSavedBotGame()) {
           continueBotGame();
         }
