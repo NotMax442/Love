@@ -20,6 +20,21 @@
   
   <script async src="/assets/lucide.js"></script>
 
+<style>
+/* Keep the mode card anchored: all panels share one grid cell, so the tallest
+   mode reserves space even when it is not selected. */
+body:not(.match-in-progress) #chessModePanels { display:grid; grid-template-columns:minmax(0,1fr); }
+body:not(.match-in-progress) #chessModePanels > #aiControls,
+body:not(.match-in-progress) #chessModePanels > #localControls,
+body:not(.match-in-progress) #chessModePanels > #onlineControls { grid-area:1 / 1; align-self:start; min-width:0; }
+body:not(.match-in-progress) #chessModePanels > #aiControls,
+body:not(.match-in-progress) #chessModePanels > #localControls { display:grid; }
+body:not(.match-in-progress) #chessModePanels > #onlineControls { display:flex; }
+body:not(.match-in-progress) #chessModePanels > .hidden,
+body:not(.match-in-progress) #chessModePanels > #onlineControls:not(.active) { visibility:hidden; pointer-events:none; animation:none !important; transition:none !important; }
+body:not(.match-in-progress) #chessModePanels > :not(.hidden):not(#onlineControls),
+body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibility:visible; }
+</style>
 </head>
 
 <body>
@@ -59,7 +74,7 @@
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 21;
+      const chessStagingPatch = 22;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -6660,7 +6675,11 @@
         document.getElementById('aiControls').classList.toggle('hidden', mode !== 'ai');
         document.getElementById('localControls').classList.toggle('hidden', mode !== 'local');
         document.getElementById('onlineControls').classList.toggle('active', mode === 'online');
-        }, document.getElementById('chessModePanels'));
+        });
+        ['aiControls','localControls','onlineControls'].forEach(id => {
+          const panel = document.getElementById(id);
+          panel.inert = id !== ({ai:'aiControls',local:'localControls',online:'onlineControls'})[mode];
+        });
         syncPublicRoomsRefresh();
         document.getElementById('gameOverOverlay').classList.remove('open');
         if (mode === 'ai') {
