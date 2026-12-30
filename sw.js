@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.5.2';
+const CACHE_VERSION = 'v1.5.3';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -17,6 +17,8 @@ const APP_SHELL = [
     './new-dashboard.css',
     './design-foundation.css',
     './home.css',
+    './guides.css',
+    './result.css',
     './design-bootstrap.js',
     './shared.js',
     './storage.js',

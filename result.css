@@ -1,0 +1,146 @@
+/* ==========================================================================
+   TESTFORUHS — RESULTS PAGE UNIFIED STYLES (Phase 4)
+   Uses --tf-* tokens from design-foundation.css across all 4 theme combos.
+   ========================================================================== */
+
+body.result-page,
+[data-design="new-dashboard"] body.result-page {
+    background: var(--tf-bg);
+    color: var(--tf-text);
+    font-family: var(--tf-font-sans);
+    min-height: 100vh;
+}
+
+.result-page .app-container,
+[data-design="new-dashboard"] .result-page .app-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1rem clamp(1rem, 3vw, 2rem) 2.5rem;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.result-page #result-screen > h2,
+[data-design="new-dashboard"] .result-page #result-screen > h2 {
+    color: var(--tf-text);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+}
+
+.result-page .score-card,
+[data-design="new-dashboard"] .result-page .score-card {
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+    color: var(--tf-text);
+    padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.result-page .score-card h2,
+.result-page .score-card h3,
+[data-design="new-dashboard"] .result-page .score-card h2,
+[data-design="new-dashboard"] .result-page .score-card h3 {
+    color: var(--tf-text);
+}
+
+.result-page .stat-card,
+[data-design="new-dashboard"] .result-page .stat-card {
+    background: var(--tf-surface-subtle);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-md);
+}
+
+.result-page .review-item,
+.result-page .missed-item,
+.result-page .result-review-card,
+[data-design="new-dashboard"] .result-page .review-item,
+[data-design="new-dashboard"] .result-page .missed-item,
+[data-design="new-dashboard"] .result-page .result-review-card {
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+    color: var(--tf-text);
+}
+
+.result-page .btn,
+[data-design="new-dashboard"] .result-page .btn {
+    border-radius: var(--tf-radius-pill);
+    transition: background var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        color var(--tf-transition-fast),
+        transform var(--tf-transition-fast);
+}
+
+.result-page .primary-btn,
+[data-design="new-dashboard"] .result-page .primary-btn {
+    background: var(--tf-accent);
+    color: var(--tf-accent-text);
+    border: 1px solid transparent;
+}
+
+.result-page .primary-btn:hover,
+[data-design="new-dashboard"] .result-page .primary-btn:hover {
+    background: var(--tf-accent-hover);
+    color: var(--tf-accent-text);
+    transform: translateY(-1px);
+}
+
+.result-page .secondary-btn,
+[data-design="new-dashboard"] .result-page .secondary-btn {
+    background: var(--tf-surface-subtle);
+    border: 1px solid var(--tf-border-strong);
+    color: var(--tf-text);
+}
+
+.result-page .secondary-btn:hover,
+[data-design="new-dashboard"] .result-page .secondary-btn:hover {
+    background: var(--tf-surface-hover);
+}
+
+.result-page .btn:focus-visible,
+.result-page .main-footer-box a:focus-visible {
+    outline: 2px solid var(--tf-focus);
+    outline-offset: 2px;
+}
+
+.result-page .main-footer-box,
+[data-design="new-dashboard"] .result-page .main-footer-box {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--tf-border);
+    color: var(--tf-text-subtle);
+}
+
+html[lang="km"] .result-page h2,
+html[lang="km"] .result-page h3,
+html[lang="km"] .result-page p,
+html[lang="km"] .result-page .btn {
+    line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .result-page .btn {
+        transition: none;
+    }
+}
+
+/* Ensure pie chart center percentage & ring remain high-contrast in all 4 themes */
+.result-page #center-percent,
+.result-page .pie-center-text span,
+[data-design="new-dashboard"] .result-page #center-percent {
+    color: var(--tf-text) !important;
+}
+
+.result-page .center-label,
+[data-design="new-dashboard"] .result-page .center-label {
+    color: var(--tf-text-subtle) !important;
+}
+
+.result-page .pie-ring.bg-ring {
+    stroke: var(--tf-surface-subtle);
+}
