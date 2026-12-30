@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.5';
+const CACHE_VERSION = 'v1.4.6';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -143,7 +143,7 @@ self.addEventListener('fetch', event => {
     if (url.pathname === '/api/site-online-count') return;
 
     event.respondWith((async () => {
-        const cache = await caches.open(CACHE_NAME);
+        const cache = await caches.open(CACHE_NAME).catch(() => null);
 
         // HTML pages: network first
         if (event.request.mode === 'navigate' || isHtmlRequest(url)) {
