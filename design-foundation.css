@@ -188,6 +188,8 @@ h3,
     min-width: 0;
     width: auto;
     flex: 1 1 auto;
+    /* Reserve room for hover pills raised inside the horizontal scroll area. */
+    padding-block: 3px;
     overflow-x: auto;
     scrollbar-width: none;
 }
