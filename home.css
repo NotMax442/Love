@@ -597,3 +597,170 @@ html[lang="km"] .home-page .btn {
         height: 36px;
     }
 }
+
+
+/* Distinct study selection tiles: Major, Semester and Professor. */
+.home-page #major-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+.home-page #major-grid .major-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .85rem;
+    min-width: 0;
+    padding: 1.25rem;
+    text-align: left;
+    color: var(--tf-text);
+    border: 1px solid var(--tf-border);
+}
+.home-page #major-grid .major-tile:only-child {
+    grid-column: 2;
+}
+.home-page .major-tile-art {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    height: 116px;
+    border-radius: var(--tf-radius-card);
+    background: var(--tf-accent-soft);
+    color: var(--tf-accent);
+}
+.home-page .major-tile-art svg { width: 100%; height: 100%; max-width: 120px; }
+.home-page .major-tile > span[data-i18n] { min-width: 0; overflow-wrap: anywhere; }
+.home-page .major-tile-arrow { width: 20px; height: 20px; align-self: flex-end; color: var(--tf-accent); }
+
+.home-page #semester-screen .year-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.home-page #semester-screen .semester-tile {
+    --semester-tint: #2563eb;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: .75rem;
+    min-width: 0;
+    min-height: 155px;
+    padding: 1.25rem;
+    text-align: left;
+    border: 1px solid var(--tf-border);
+}
+.home-page #semester-screen .semester-tile[data-semester="2"] { --semester-tint: #7c3aed; }
+.home-page #semester-screen .semester-tile::before {
+    content: attr(data-semester);
+    position: absolute;
+    z-index: -1;
+    top: .1rem;
+    right: .85rem;
+    color: var(--semester-tint);
+    font-size: 6rem;
+    line-height: 1;
+    font-weight: 800;
+    opacity: .12;
+    pointer-events: none;
+}
+.home-page #semester-screen .semester-tile::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, var(--semester-tint));
+    opacity: .08;
+    pointer-events: none;
+}
+.home-page #semester-screen .semester-tile-icon {
+    box-sizing: content-box;
+    width: 24px;
+    height: 24px;
+    padding: .55rem;
+    border-radius: 12px;
+    background: var(--tf-surface-subtle);
+    color: var(--semester-tint);
+}
+.home-page #semester-screen .semester-tile > span { min-width: 0; overflow-wrap: anywhere; }
+.home-page #semester-screen .semester-tile:hover { border-color: var(--semester-tint); }
+.home-page #semester-screen .semester-tile:only-child { grid-column: 1 / -1; }
+
+.home-page #professor-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+.home-page #professor-list .subject-wide-card { grid-column: 1 / -1; }
+.home-page #professor-list .professor-tile {
+    min-width: 0;
+    padding: 1.15rem;
+    border: 1px solid var(--tf-border);
+    background: var(--tf-surface);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+}
+.home-page #professor-list .professor-tile:hover {
+    border-color: var(--tf-border-strong);
+    box-shadow: var(--tf-shadow-card);
+}
+.home-page #professor-list .professor-tile .prof-card-top {
+    display: grid !important;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center !important;
+    column-gap: .75rem;
+    row-gap: .35rem;
+}
+.home-page #professor-list .professor-avatar {
+    display: grid;
+    place-items: center;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--tf-surface-subtle);
+    color: var(--professor-tint);
+    border: 1px solid var(--tf-border);
+    font-weight: 800;
+    font-size: .95rem;
+    overflow: hidden;
+}
+.home-page #professor-list .professor-tile .prof-card-top > div {
+    min-width: 0;
+    grid-column: 2;
+}
+.home-page #professor-list .professor-tile h3 {
+    margin: 0;
+    color: var(--tf-text);
+    overflow-wrap: anywhere;
+}
+.home-page #professor-list .professor-tile .prof-q-badge {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+    color: var(--tf-text-muted);
+    border-color: var(--tf-border);
+    background: var(--tf-surface-subtle);
+    white-space: normal;
+}
+.home-page #professor-list .professor-tile .subject-actions,
+.home-page #professor-list .professor-tile .btn-row-dual { min-width: 0; }
+.home-page #professor-list .professor-tile .btn { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+    .home-page #major-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .home-page #major-grid .major-tile:only-child { grid-column: 1 / -1; }
+    .home-page #semester-screen .year-grid { gap: .75rem; }
+    .home-page #semester-screen .semester-tile { min-height: 125px; padding: .85rem; }
+    .home-page #semester-screen .semester-tile::before { font-size: 4.5rem; right: .5rem; }
+    .home-page #professor-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-page #major-grid .major-tile,
+    .home-page #semester-screen .semester-tile,
+    .home-page #professor-list .professor-tile { transition: none; }
+}

@@ -375,7 +375,7 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     const studyAllIcon = canContinueSubjectStudy ? 'rotate-ccw' : 'book-open';
 
     const subjectBanner = document.createElement('div');
-    subjectBanner.classList.add('subject-card', 'prof-card');
+    subjectBanner.classList.add('subject-card', 'prof-card', 'subject-wide-card');
     subjectBanner.style.cssText = 'margin-bottom: 1rem; border-left: 4px solid var(--accent, #38bdf8); background: var(--bg-subcard, #1e293b); padding: 1.25rem; border-radius: 10px;';
     subjectBanner.innerHTML = `
       <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--text-main);">
@@ -446,7 +446,7 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     const drawerId = `drawer-${profSlug}`;
 
     const card = document.createElement('div');
-    card.classList.add('subject-card', 'prof-card');
+    card.classList.add('subject-card', 'prof-card', 'professor-tile');
 
     let primaryActionsHTML = '';
     if (isSingleProf) {
@@ -508,6 +508,15 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
       ` : ''}
     `;
 
+    const avatar = document.createElement('span');
+    avatar.className = 'professor-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    const avatarColors = ['#2563eb', '#7c3aed', '#0d9488', '#db2777', '#d97706', '#059669'];
+    const avatarHash = Array.from(profName).reduce((hash, char) => (Math.imul(hash, 31) + char.codePointAt(0)) >>> 0, 0);
+    avatar.style.setProperty('--professor-tint', avatarColors[avatarHash % avatarColors.length]);
+    const initials = profName.trim().split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toLocaleUpperCase();
+    avatar.textContent = initials || '?';
+    card.querySelector('.prof-card-top').prepend(avatar);
     profList.appendChild(card);
     if (window.lucide) {
       lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });

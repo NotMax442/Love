@@ -192,8 +192,10 @@
       </button>
       <h2 data-i18n="title_select_major">Select Major</h2>
       <div id="major-grid" class="year-grid">
-        <div class="year-card" data-major="MED" data-i18n="major_med">
-          Medicine (MED)
+        <div class="year-card major-tile" data-major="MED">
+          <span class="major-tile-art" aria-hidden="true"><svg viewBox="0 0 100 80" fill="none"><circle cx="50" cy="40" r="32" fill="currentColor" opacity=".13"/><path d="M50 18v44M28 40h44" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M50 26v28M36 40h28" stroke="var(--tf-surface)" stroke-width="6" stroke-linecap="round"/></svg></span>
+          <span data-i18n="major_med">Medicine (MED)</span>
+          <i data-lucide="arrow-right" class="major-tile-arrow" aria-hidden="true"></i>
         </div>
       </div>
     </div>
@@ -223,8 +225,8 @@
       </button>
       <h2 id="selected-year-title">Select Semester</h2>
       <div class="year-grid">
-        <div class="year-card" data-semester="1" data-i18n="semester_1">Semester 1</div>
-        <div class="year-card" data-semester="2" data-i18n="semester_2">Semester 2</div>
+        <div class="year-card semester-tile" data-semester="1"><i data-lucide="calendar-days" class="semester-tile-icon" aria-hidden="true"></i><span data-i18n="semester_1">Semester 1</span></div>
+        <div class="year-card semester-tile" data-semester="2"><i data-lucide="calendar-range" class="semester-tile-icon" aria-hidden="true"></i><span data-i18n="semester_2">Semester 2</span></div>
       </div>
     </div>
 
