@@ -154,7 +154,7 @@ h3,
     left: auto;
     right: auto;
     z-index: 1200;
-    display: flex;
+    display: flex !important;
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
