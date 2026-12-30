@@ -8078,20 +8078,35 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           document.getElementById('joinCodeInput').value = spectatorResume.room;
           if (fbConfig) joinOnlineRoom(spectatorResume.room, true, true);
         } else if (humanResume?.mode === 'local' && Array.isArray(humanResume.moves)) {
-          document.getElementById('localVariantSelect').value = Object.hasOwn(variantNames, humanResume.variant) ? humanResume.variant : 'standard';
-          resume960Index = humanResume.variant==='chess960' ? humanResume.chess960Index : null;
-          mode = 'local'; doSwitchMode('local');
-          localGameActive = true;
-          for (const rm of humanResume.moves) {
-            const m = genLegalMoves(turn).find(x => moveMatches(x,rm));
-            if (!m) { clearHumanResume(); break; }
-            commitMove(m, {fromRemote:true,silent:true,skipRender:true,skipModal:true});
-          }
-          if (!gameOver && humanResume.clocks) {
-            resetClocksFromControl(humanResume.timeControl || 'none');
-            clocks = { ...humanResume.clocks }; flipped = !!humanResume.flipped;
-            clockLastTick = Date.now(); renderAll(); renderClocks();
-          } else clearHumanResume();
+          // Keep the lobby usable after browser Back or a later revisit.
+          // The saved game is restored only after an explicit user action.
+          const banner = document.createElement('div');
+          banner.id = 'localResumeBanner';
+          banner.setAttribute('role', 'status');
+          banner.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;margin:12px 0;border:1px solid var(--border,#888);border-radius:10px;';
+          const message = document.createElement('span');
+          message.textContent = 'Unfinished 2 Players game';
+          const resume = document.createElement('button');
+          resume.type = 'button';
+          resume.id = 'resumeLocalGameBtn';
+          resume.textContent = 'Resume Game';
+          resume.addEventListener('click', () => openChessGame('resume'));
+          const discard = document.createElement('button');
+          discard.type = 'button';
+          discard.id = 'discardLocalGameBtn';
+          discard.textContent = 'Discard';
+          discard.addEventListener('click', () => {
+            clearHumanResume(); humanResume = null; banner.remove();
+          });
+          banner.append(message, resume, discard);
+          const host = document.getElementById('chessModePanels');
+          host.before(banner);
+          // Starting a new game explicitly replaces the old local save.
+          document.getElementById('startLocalBtn').addEventListener('click', () => {
+            if (humanResume?.mode === 'local') {
+              clearHumanResume(); humanResume = null; banner.remove();
+            }
+          });
         } else if (mode === 'ai' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && hasSavedBotGame()) {
           continueBotGame();
         }
