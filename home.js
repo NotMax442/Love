@@ -297,9 +297,20 @@ function showSubjects(major, year, semester, direction = 'forward') {
   subjects.forEach(subject => {
     const card = document.createElement('div');
     card.classList.add('subject-card');
+    const subjectKey = subject.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    const iconMap = {
+      'ANATOMIE': 'bone', 'PHYSIOLOGIE': 'heart-pulse',
+      'HISTOLOGIE': 'microscope', 'BIOCHIMIE': 'flask-conical',
+      'BIOPHYSIQUE': 'activity', 'SEMIOLOGIE': 'stethoscope',
+      'SANTE-PUBLIQUE': 'users', 'IMMUNOLOGIE': 'shield',
+      'MICROBIOLOGIE': 'bug', 'PHYSIOPATHOLOGIE': 'heart-pulse',
+      'PATHOLOGIE-CHIRURGIE': 'scissors', 'ANAPATHOLOGIE': 'microscope'
+    };
+    const iconName = iconMap[subjectKey.replace(/^TP-/, '')] || 'book-open';
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     card.innerHTML = `
+      <i class="subject-module-icon" data-lucide="${iconName}" aria-hidden="true"></i>
       <h3>${subject}</h3>
       <p style="color:var(--text-sub); font-size:0.85rem; margin-bottom: 0;">${getTranslation('click_select_prof')}</p>
       <a class="subject-guide-link" href="${getSubjectGuideHref(major, year, subject)}">${getTranslation('subject_guide_link')}</a>
