@@ -15,11 +15,12 @@
     try { sessionStorage.setItem(key, session); } catch {}
   }
   const FOCUS_COOLDOWN = 5000;
-  const heartbeatDelay = () => last >= 300 ? 600000 : last >= 150 ? 300000 : last >= 50 ? 120000 : 30000;
-  let last = null, timer, beat, stopped = false, lastBeat = 0, reading = false;
+  const heartbeatDelay = () => presenceCount >= 300 ? 600000 : presenceCount >= 150 ? 300000 : presenceCount >= 50 ? 120000 : 30000;
+  let last = null, presenceCount = null, timer, beat, stopped = false, lastBeat = 0, reading = false;
   const delay = () => last >= 50 ? 60 * 1000 : 5 * 60 * 1000;
   function show(count) {
     last = count;
+    presenceCount = count;
     if (el) el.textContent = count + ' online';
   }
   async function read() {
@@ -41,7 +42,14 @@
     lastBeat = Date.now();
     const url = new URL(endpoint);
     url.searchParams.set('session', session);
-    fetch(url, {method:'POST', cache:'no-store', credentials:'omit'}).catch(() => {});
+    fetch(url, {method:'POST', cache:'no-store', credentials:'omit'})
+      .then(res => { if (!res.ok) throw Error('Heartbeat unavailable'); return res.json(); })
+      .then(data => {
+        if (!Number.isSafeInteger(data.count) || data.count < 0) return;
+        const previous = heartbeatDelay();
+        presenceCount = data.count;
+        if (heartbeatDelay() !== previous && !stopped) scheduleBeat();
+      }).catch(() => {});
   }
   function scheduleBeat() {
     clearTimeout(beat);
@@ -59,11 +67,11 @@
   });
   window.addEventListener('pageshow', e => {
     if (!e.persisted) return;
-    clearInterval(beat);
+    clearTimeout(beat);
     clearTimeout(timer);
     stopped = false;
     heartbeat();
-    beat = setInterval(() => heartbeat(), HEARTBEAT);
+    scheduleBeat();
     if (el) read();
   });
 })();
