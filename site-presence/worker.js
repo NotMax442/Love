@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 const PATH = '/api/site-online-count';
 // Three missed 30-second heartbeats expire a session.
-const TTL = 90 * 1000;
+const TTL = 22 * 60 * 1000;
 const MAX_SESSIONS = 10000;
 const SESSION = /^[0-9a-f]{32}$/;
 
@@ -26,8 +26,15 @@ export class SitePresence extends DurableObject {
       next = this.sql.exec('SELECT MIN(seen) + ? AS expiry FROM sessions', TTL).one().expiry;
     }
     if (request.method === 'POST') {
-      const id = new URL(request.url).searchParams.get('session');
+      const params = new URL(request.url).searchParams;
+      const id = params.get('session');
+      const action = params.get('action');
+      if (action && action !== 'leave') return new Response('Invalid action', {status:400});
       if (!SESSION.test(id || '')) return new Response('Invalid session', {status:400});
+      if (action === 'leave') {
+        count -= this.sql.exec('DELETE FROM sessions WHERE id = ? RETURNING id', id).toArray().length;
+        next = this.sql.exec('SELECT MIN(seen) + ? AS expiry FROM sessions', TTL).one().expiry;
+      } else {
       const existing = this.sql.exec('UPDATE sessions SET seen = ? WHERE id = ? RETURNING id', now, id).toArray().length;
       if (!existing) {
         if (count >= MAX_SESSIONS) {
@@ -37,6 +44,7 @@ export class SitePresence extends DurableObject {
         this.sql.exec('INSERT INTO sessions(id, seen) VALUES (?, ?)', id, now);
         count++;
         if (next === null) next = now + TTL;
+      }
       }
     }
     if (count !== originalCount || next !== originalNext) this.sql.exec('UPDATE totals SET count = ?, next_expiry = ? WHERE id = 1', count, next);
