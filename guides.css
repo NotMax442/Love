@@ -1,75 +1,127 @@
-.guide-page {
-  grid-column: 1;
-  grid-row: 2;
-  width: min(100%, 800px);
-  margin: 0 auto;
-  color: var(--text-main);
-  line-height: 1.6;
+/* ==========================================================================
+   TESTFORUHS — STUDY GUIDES UNIFIED STYLES (Phase 4)
+   Uses --tf-* tokens from design-foundation.css across all 4 theme combos.
+   ========================================================================== */
+
+body:has(.guide-page),
+[data-design="new-dashboard"] body:has(.guide-page) {
+  background: var(--tf-bg);
+  color: var(--tf-text);
+  font-family: var(--tf-font-sans);
+  min-height: 100vh;
 }
 
-.guide-page h1 {
-  margin-bottom: 0.5rem;
+body:has(.guide-page) .app-container,
+[data-design="new-dashboard"] body:has(.guide-page) .app-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 3vw, 2rem) 2.5rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.guide-page,
+[data-design="new-dashboard"] .guide-page {
+  width: min(100%, 860px);
+  margin: 0 auto;
+  color: var(--tf-text);
+  line-height: 1.65;
+}
+
+.guide-page h1,
+[data-design="new-dashboard"] .guide-page h1 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: clamp(1.7rem, 3.4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tf-text);
 }
 
 .guide-page [lang="km"] {
-  font-family: "Noto Sans Khmer", "KhmerOS", "Khmer OS System", system-ui, sans-serif;
+  font-family: "KhmerOS", "Noto Sans Khmer", "Khmer OS System", system-ui, sans-serif;
   line-height: 1.9;
 }
 
-.guide-subtitle {
-  margin-bottom: 1.5rem;
-  color: var(--text-sub);
+.guide-subtitle,
+[data-design="new-dashboard"] .guide-subtitle {
+  margin: 0 0 1.25rem;
+  font-size: 0.98rem;
+  color: var(--tf-text-muted);
 }
 
 .guide-language-toggle {
   display: flex;
   justify-content: flex-end;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
 }
 
-.guide-language-toggle button {
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--border-sub);
-  border-radius: var(--radius-md);
-  background: var(--bg-subcard);
-  color: var(--text-main);
+.guide-language-toggle button,
+[data-design="new-dashboard"] .guide-language-toggle button {
+  padding: 0.48rem 0.95rem;
+  border: 1px solid var(--tf-border-strong);
+  border-radius: var(--tf-radius-pill);
+  background: var(--tf-surface);
+  color: var(--tf-text);
   font: inherit;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
+  transition: background var(--tf-transition-fast),
+    border-color var(--tf-transition-fast),
+    color var(--tf-transition-fast);
 }
 
-.guide-language-toggle button[aria-pressed="true"] {
-  border-color: var(--text-heading);
-  background: var(--text-heading);
-  color: #fff;
+.guide-language-toggle button:hover,
+[data-design="new-dashboard"] .guide-language-toggle button:hover {
+  background: var(--tf-surface-subtle);
+}
+
+.guide-language-toggle button[aria-pressed="true"],
+[data-design="new-dashboard"] .guide-language-toggle button[aria-pressed="true"] {
+  border-color: var(--tf-accent);
+  background: var(--tf-accent);
+  color: var(--tf-accent-text);
 }
 
 .guide-language-toggle button:focus-visible,
-.guide-page a:focus-visible {
-  outline: 3px solid var(--text-heading);
-  outline-offset: 3px;
+.guide-page a:focus-visible,
+.guide-site-footer a:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 2px;
 }
 
-.guide-content-card {
-  margin-bottom: 1.5rem;
-  padding: 1.5rem;
-  border: 1px solid var(--border-sub);
-  border-radius: 8px;
-  background: var(--bg-subcard);
+.guide-content-card,
+[data-design="new-dashboard"] .guide-content-card {
+  margin-bottom: 1.25rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-card);
+  background: var(--tf-surface);
+  box-shadow: var(--tf-shadow-sm);
 }
 
-.guide-content-card h3 {
+.guide-content-card h2,
+.guide-content-card h3,
+[data-design="new-dashboard"] .guide-content-card h2,
+[data-design="new-dashboard"] .guide-content-card h3 {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 0.75rem;
-  color: var(--text-main);
+  color: var(--tf-text);
+  font-weight: 700;
 }
 
 .guide-content-card p,
-.guide-content-card li {
-  color: var(--text-sub);
+.guide-content-card li,
+[data-design="new-dashboard"] .guide-content-card p,
+[data-design="new-dashboard"] .guide-content-card li {
+  color: var(--tf-text-muted);
 }
 
 .guide-content-card p:last-child {
@@ -77,57 +129,63 @@
 }
 
 .guide-content-card ul {
-  padding-left: 1.5rem;
+  padding-left: 1.4rem;
 }
 
-.guide-content-card a {
-  color: var(--text-heading);
+.guide-content-card a,
+[data-design="new-dashboard"] .guide-content-card a {
+  color: var(--tf-accent);
+  font-weight: 600;
   text-underline-offset: 0.2em;
 }
 
-.guide-disclaimer {
-  margin: 0 0 1.5rem;
-  color: var(--text-sub);
-  font-size: 0.9rem;
+.guide-content-card a:hover,
+[data-design="new-dashboard"] .guide-content-card a:hover {
+  color: var(--tf-accent-hover);
 }
 
-.guide-footer-links a {
-  color: var(--text-sub);
+.guide-disclaimer,
+[data-design="new-dashboard"] .guide-disclaimer {
+  margin: 0 0 1.25rem;
+  color: var(--tf-text-subtle);
+  font-size: 0.88rem;
+  line-height: 1.55;
 }
 
-[data-design="new-dashboard"] .guide-content-card a,
+.guide-site-footer,
+[data-design="new-dashboard"] .guide-site-footer {
+  width: min(100%, 860px);
+  margin: 1.5rem auto 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--tf-border);
+  color: var(--tf-text-subtle);
+}
+
+.guide-footer-links a,
 [data-design="new-dashboard"] .guide-footer-links a {
-  color: var(--nd-accent);
+  color: var(--tf-text-muted);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-[data-design="new-dashboard"] .guide-language-toggle button {
-  border-color: var(--nd-border-strong);
-  background: var(--nd-bg-card);
-  color: var(--nd-text-main);
-}
-
-[data-design="new-dashboard"] .guide-language-toggle button[aria-pressed="true"] {
-  border-color: var(--nd-accent-strong);
-  background: var(--nd-accent-strong);
-  color: #fff;
-}
-
-@media (min-width: 900px) {
-  [data-design="new-dashboard"] .guide-page {
-    grid-column: 2;
-    grid-row: 1;
-    width: min(100%, 1120px);
-  }
-
-  [data-design="new-dashboard"] .guide-site-footer {
-    grid-column: 2;
-    grid-row: 2;
-    margin-top: 0 !important;
-  }
+.guide-footer-links a:hover,
+[data-design="new-dashboard"] .guide-footer-links a:hover {
+  color: var(--tf-accent);
+  text-decoration: underline;
 }
 
 @media (max-width: 640px) {
   .guide-content-card {
-    padding: 1.25rem;
+    padding: 1.15rem;
+  }
+
+  .guide-language-toggle {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-language-toggle button {
+    transition: none;
   }
 }

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.8';
+const CACHE_VERSION = 'v1.5.4';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -10,10 +10,16 @@ const APP_SHELL = [
     './account.html',
     './about.html',
     './contact.html',
+    './games.html',
     './privacy.html',
     './terms.html',
     './style.css',
     './new-dashboard.css',
+    './design-foundation.css',
+    './home.css',
+    './guides.css',
+    './result.css',
+    './info-pages.css',
     './design-bootstrap.js',
     './shared.js',
     './storage.js',
@@ -27,6 +33,11 @@ const APP_SHELL = [
     './contact.js',
     './manifest.webmanifest',
     './assets/logo.png',
+    './assets/logo-64.webp',
+    './assets/logo-192.png',
+    './assets/logo-192.webp',
+    './assets/logo-512.png',
+    './assets/fonts/KhmerOSsys.ttf',
     './assets/khqr.png',
     './assets/lucide.js',
     './data/manifest.json',
@@ -54,6 +65,7 @@ const ROUTE_FILES = {
     '/contact': './contact.html',
     '/privacy': './privacy.html',
     '/terms': './terms.html',
+    '/games': './games.html',
     '/chess': './chess.html',
     '/game': './game.html'
 };

@@ -5,45 +5,45 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4210272281940886" crossorigin="anonymous"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Privacy Policy - TestforUHS</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/logo.png">
-    <link rel="apple-touch-icon" href="assets/logo.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/logo-192.png">
+    <link rel="apple-touch-icon" href="assets/logo-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script src="design-bootstrap.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="new-dashboard.css">
+    <link rel="stylesheet" href="design-foundation.css">
+    <link rel="stylesheet" href="info-pages.css">
     <script src="assets/lucide.js"></script>
-    <style>
-        :root { --bg-main:#0f172a; --bg-card:#1e293b; --border-color:#334155; --text-heading:#f8fafc; --text-main:#cbd5e1; --text-sub:#94a3b8; --accent:#38bdf8; --accent-hover:#0284c7; }
-        [data-theme="light"] { --bg-main:#cbd5e1; --bg-card:#e2e8f0; --border-color:#cbd5e1; --text-heading:#0f172a; --text-main:#0f172a; --text-sub:#334155; --accent:#0284c7; --accent-hover:#0369a1; }
-        * { box-sizing:border-box; margin:0; padding:0; }
-        body { font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg-main); color:var(--text-main); line-height:1.6; padding:1.5rem 1rem; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
-        .container { max-width:800px; width:100%; margin:0 auto; }
-        header { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; padding-bottom:1rem; border-bottom:1px solid var(--border-color); }
-        .brand { font-size:1.25rem; font-weight:700; color:var(--text-heading); text-decoration:none; display:flex; align-items:center; gap:.5rem; }
-        .back-btn { display:inline-flex; align-items:center; gap:.4rem; color:var(--accent); text-decoration:none; font-size:.9rem; font-weight:500; transition:color .2s ease; }
-        .back-btn:hover { color:var(--accent-hover); }
-        .card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:2rem; box-shadow:0 4px 20px rgba(0,0,0,.25); }
-        h1 { color:var(--text-heading); font-size:1.8rem; margin-bottom:.5rem; }
-        .last-updated { color:var(--text-sub); font-size:.85rem; margin-bottom:2rem; }
-        h2 { color:var(--text-heading); font-size:1.2rem; margin-top:1.75rem; margin-bottom:.75rem; display:flex; align-items:center; gap:.5rem; }
-        p { margin-bottom:1rem; font-size:.95rem; }
-        ul { margin-bottom:1rem; padding-left:1.25rem; }
-        li { margin-bottom:.5rem; font-size:.95rem; }
-        strong { color:var(--text-heading); }
-        a { color:var(--accent); }
-        footer { margin-top:auto; padding-top:2rem; text-align:center; color:var(--text-sub); font-size:.85rem; }
-        @media(max-width:640px) { .card { padding:1.25rem; } h1 { font-size:1.5rem; } }
-    </style>
 </head>
-<body>
-<div class="container">
-    <header>
-        <a href="./" class="brand"><i data-lucide="book-open-check"></i><span>TestforUHS</span></a>
-        <div style="display:flex;align-items:center;gap:.75rem;">
-            <button id="theme-toggle-btn" class="back-btn theme-btn" type="button" style="background:none;border:none;cursor:pointer;"><i data-lucide="moon" style="width:16px;height:16px;"></i> Dark</button>
-            <a href="./" class="back-btn"><i data-lucide="arrow-left" style="width:16px;height:16px;"></i><span>Back to Home</span></a>
-        </div>
-    </header>
-    <main class="card">
+<body class="info-page">
+  <div class="app-container">
+    <!-- Unified Floating Sticky Navigation -->
+    <nav class="main-navbar" aria-label="Primary navigation">
+      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
+        <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+      </button>
+      <div class="nav-links">
+        <a href="./" class="nav-item" data-i18n="nav_home">HOME</a>
+        <a href="about" class="nav-item" data-i18n="nav_about">ABOUT</a>
+        <a href="contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
+        <a href="games" class="nav-item" data-i18n="nav_games">GAMES</a>
+        <a href="account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
+        <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate">
+          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
+        </button>
+      </div>
+      <div class="nav-controls">
+        <select id="language-select" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="km">ភាសាខ្មែរ</option>
+        </select>
+        <button id="theme-toggle-btn" class="theme-btn" type="button">
+          <i data-lucide="moon" style="width: 16px; height: 16px;"></i> Dark
+        </button>
+      </div>
+    </nav>
+    <main class="legal-main">
+      <article class="legal-card">
         <h1>Privacy Policy</h1>
         <p class="last-updated">Last Updated: December 27, 2026</p>
         
@@ -78,18 +78,52 @@
 <h2><i data-lucide="refresh-cw"></i> 7. Changes to This Policy</h2>
 <p>We may update this policy as TestforUHS and its features change. When we make changes, we will update the date at the top of this page. You can contact us through the <a href="contact">Contact page</a> with questions about this policy.</p>
 
+    </article>
     </main>
-    <footer>
-        <p>&copy; 2026 TestforUHS. All rights reserved.</p>
-        <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-top:.5rem;">
-            <a href="about">About Us</a> | <a href="contact">Contact Us</a> | <a href="privacy">Privacy Policy</a> | <a href="terms">Terms of Service</a>
-        </div>
+    <footer class="main-footer main-footer-box">
+      <p>&copy; 2026 TestforUHS. All rights reserved.</p>
+      <div class="footer-links-row">
+        <a href="games">Games</a> |
+        <a href="about">About Us</a> |
+        <a href="contact">Contact Us</a> |
+        <a href="privacy">Privacy Policy</a> |
+        <a href="terms">Terms of Service</a>
+      </div>
     </footer>
-</div>
-<script src="storage.js"></script>
-<script src="translations.js"></script>
-<script src="shared.js?v=1.2.2"></script>
-<script>if (window.lucide) { lucide.createIcons(); }</script>
-<script src="site-online-count.js"></script>
+  </div>
+  <div id="donate-modal" class="modal-overlay hidden" role="presentation">
+    <div class="modal-card donate-card-wide" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title"
+      aria-describedby="donate-modal-desc">
+      <button id="close-donate-btn" class="modal-close-icon" type="button"
+        aria-label="Close support dialog">&times;</button>
+      <div class="donate-header">
+        <div class="donate-icon" aria-hidden="true"><i data-lucide="heart-handshake"></i></div>
+        <div>
+          <h2 id="donate-modal-title" data-i18n="donate_modal_title">Support testforuhs.com</h2>
+          <p id="donate-modal-desc" data-i18n="donate_modal_desc">Your donations help keep the platform free, maintain
+            servers, and add new study features!</p>
+        </div>
+      </div>
+      <div class="donate-grid">
+        <div class="donate-info">
+          <p class="donate-tagline" data-i18n="donate_tagline">
+            Every little bit is greatly appreciated! Thank you for your support
+            <i data-lucide="smile" aria-hidden="true"></i>
+          </p>
+          <h3 class="donate-cta" data-i18n="donate_cta">You may donate through our KHQR here.</h3>
+        </div>
+        <div class="donate-qr-wrapper"><img src="assets/khqr.png" alt="KHQR donation code" class="khqr-card-img"></div>
+      </div>
+      <div class="donate-footer">
+        <button id="bottom-close-donate-btn" class="btn secondary-btn donate-close-btn" type="button"
+          data-i18n="btn_close">Close</button>
+      </div>
+    </div>
+  </div>
+  <script src="storage.js"></script>
+  <script src="translations.js"></script>
+  <script src="shared.js?v=1.2.2"></script>
+  <script src="site-online-count.js"></script>
+  <script>if (window.lucide) { lucide.createIcons(); }</script>
 </body>
 </html>

@@ -2,6 +2,7 @@ const translations = {
     en: {
         // Navigation & Modals
         nav_home: "HOME",
+        nav_games: "GAMES",
         nav_about: "ABOUT",
         nav_contact: "CONTACT US",
         nav_account: "MY ACCOUNT",
@@ -203,11 +204,32 @@ const translations = {
         btn_continue_study: "Continue ({answered}/{total})",
         btn_continue_study_all: "Continue Study All ({answered}/{total})",
         btn_restart_study: "Restart Study All",
+        home_resources_title: "Study guides & break time",
+        home_guides_card_desc: "Review bilingual UHS subject outlines, revision plans, and Anki export tips.",
+        home_games_card_title: "Games & Break Time",
+        home_games_card_desc: "Take a quick mental reset with Chess offline or online between review sessions.",
+
+        // Games Hub
+        games_kicker: "Break Time",
+        games_title: "Games & Break Time",
+        games_subtitle: "Take a quick mental reset between study sessions — free and ready in your browser.",
+        games_section_label: "Available games",
+        games_chess_title: "Chess",
+        games_chess_desc: "Play against Stockfish bots, pass & play locally, or challenge friends and online opponents.",
+        games_tag_strategy: "Strategy",
+        games_tag_modes: "Offline & Online",
+        games_tag_free: "Free",
+        games_play_chess: "Play Chess",
+        games_more_title: "More study breaks soon",
+        games_more_desc: "Lightweight browser games designed for quick pauses between medical exam reviews.",
+        games_back_home: "Back to studying",
+
 
     },
     km: {
         // Navigation & Modals
         nav_home: "ទំព័រដើម",
+        nav_games: "ហ្គេម",
         nav_about: "អំពីពួកយើង",
         nav_contact: "ទំនាក់ទំនង",
         nav_account: "គណនីខ្ញុំ",
@@ -409,6 +431,26 @@ const translations = {
         btn_continue_study: "បន្ត ({answered}/{total})",
         btn_continue_study_all: "បន្តការសិក្សាទាំងអស់ ({answered}/{total})",
         btn_restart_study: "ចាប់ផ្តើមសិក្សាឡើងវិញ",
+
+        home_resources_title: "មគ្គុទ្ទេសក៍សិក្សា និងពេលសម្រាក",
+        home_guides_card_desc: "ពិនិត្យមើលសេចក្តីសង្ខេបមុខវិជ្ជា UHS ពីរភាសា ផែនការរំលឹកមេរៀន និងគន្លឹះ Anki។",
+        home_games_card_title: "ហ្គេម និងពេលសម្រាក",
+        home_games_card_desc: "សម្រាកខួរក្បាលមួយភ្លែតជាមួយហ្គេមអុក ក្រៅបណ្ដាញ ឬអនឡាញ រវាងមេរៀន។",
+
+        // Games Hub
+        games_kicker: "ពេលសម្រាក",
+        games_title: "ហ្គេម និងពេលសម្រាក",
+        games_subtitle: "សម្រាកខួរក្បាលមួយភ្លែតរវាងមេរៀន — ឥតគិតថ្លៃ និងលេងបានភ្លាមក្នុងកម្មវិធីរុករក។",
+        games_section_label: "ហ្គេមដែលមាន",
+        games_chess_title: "អុក (Chess)",
+        games_chess_desc: "លេងជាមួយបូត Stockfish លេងឆ្លាស់គ្នាលើឧបករណ៍តែមួយ ឬប្រកួតជាមួយមិត្តភក្តិ និងអ្នកលេងអនឡាញ។",
+        games_tag_strategy: "យុទ្ធសាស្ត្រ",
+        games_tag_modes: "ក្រៅបណ្ដាញ និងអនឡាញ",
+        games_tag_free: "ឥតគិតថ្លៃ",
+        games_play_chess: "លេងអុក",
+        games_more_title: "ហ្គេមសម្រាកបន្ថែមនឹងមកដល់ឆាប់ៗ",
+        games_more_desc: "ហ្គេមស្រាលៗសម្រាប់សម្រាកខ្លីៗរវាងការរំលឹកមេរៀនប្រឡងពេទ្យ។",
+        games_back_home: "ត្រឡប់ទៅការសិក្សា",
 
     }
 };

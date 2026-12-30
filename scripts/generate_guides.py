@@ -121,10 +121,11 @@ def page_html(title, description, canonical_path, content):
   <title>{title}</title>
   <meta name="description" content="{description}">
   <link rel="canonical" href="{canonical_url}">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/logo.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
   <script src="/design-bootstrap.js"></script>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/new-dashboard.css">
+  <link rel="stylesheet" href="/design-foundation.css">
   <link rel="stylesheet" href="/guides.css">
   <script src="/assets/lucide.js"></script>
 </head>

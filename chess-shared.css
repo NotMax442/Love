@@ -569,6 +569,7 @@
 
     /* Mode tabs */
     .mode-tabs {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       background: #1b1a18;
@@ -579,6 +580,8 @@
     }
 
     .mode-tab {
+      position: relative;
+      z-index: 1;
       background: transparent;
       border: none;
       color: var(--muted);
@@ -596,14 +599,30 @@
     }
 
     .mode-tab.active:hover {
-      background: var(--panel-alt);
+      background: transparent;
       color: var(--text);
     }
 
     .mode-tab.active {
-      background: var(--panel-alt);
+      background: transparent;
       color: var(--text);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      box-shadow: none;
+    }
+    .mode-tab-indicator {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: var(--panel-alt);
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.3);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .mode-tab-indicator.ready {
+      transition: transform 240ms cubic-bezier(.2,.75,.3,1), width 240ms ease, height 240ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mode-tab-indicator.ready { transition: none; }
     }
 
     .status-banner {

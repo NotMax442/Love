@@ -1,0 +1,523 @@
+/* ==========================================================================
+   TESTFORUHS — UNIFIED DESIGN FOUNDATION (Phase 1)
+   Fresh neutral palette, semantic tokens, and floating sticky top navigation.
+   Preserves both existing data-design modes ("current" and "new-dashboard")
+   until Phase 8 cleanup.
+   ========================================================================== */
+
+:root {
+    /* Typography */
+    --tf-font-sans: 'Plus Jakarta Sans', 'KhmerOS', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* Neutral Dark Slate Palette (default) */
+    --tf-bg: #0f172a;
+    --tf-surface: #1e293b;
+    --tf-surface-subtle: #273449;
+    --tf-surface-hover: #334155;
+    --tf-nav-bg: rgba(30, 41, 59, 0.86);
+    --tf-border: rgba(148, 163, 184, 0.22);
+    --tf-border-strong: rgba(148, 163, 184, 0.36);
+
+    --tf-text: #f8fafc;
+    --tf-text-muted: #cbd5e1;
+    --tf-text-subtle: #94a3b8;
+
+    --tf-accent: #60a5fa;
+    --tf-accent-hover: #93c5fd;
+    --tf-accent-soft: rgba(96, 165, 250, 0.14);
+    --tf-accent-text: #0f172a;
+    --tf-focus: #93c5fd;
+
+    --tf-success: #34d399;
+    --tf-warning: #fbbf24;
+    --tf-danger: #f87171;
+
+    /* Spacing Scale */
+    --tf-space-1: 0.25rem;
+    --tf-space-2: 0.5rem;
+    --tf-space-3: 0.75rem;
+    --tf-space-4: 1rem;
+    --tf-space-5: 1.25rem;
+    --tf-space-6: 1.5rem;
+    --tf-space-8: 2rem;
+
+    /* Radii */
+    --tf-radius-sm: 8px;
+    --tf-radius-md: 12px;
+    --tf-radius-card: 16px;
+    --tf-radius-nav: 22px;
+    --tf-radius-pill: 9999px;
+
+    /* Shadows */
+    --tf-shadow-sm: 0 2px 8px rgba(2, 6, 23, 0.24);
+    --tf-shadow-card: 0 10px 28px rgba(2, 6, 23, 0.28);
+    --tf-shadow-nav: 0 12px 30px rgba(2, 6, 23, 0.38), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+
+    /* Transitions */
+    --tf-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --tf-transition-normal: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Sticky Navbar Layout Metrics */
+    --tf-nav-offset: 5.5rem;
+}
+
+[data-theme="light"] {
+    /* Neutral White & Soft-Gray Palette */
+    --tf-bg: #f4f5f7;
+    --tf-surface: #ffffff;
+    --tf-surface-subtle: #f1f3f6;
+    --tf-surface-hover: #e5e8ef;
+    --tf-nav-bg: rgba(255, 255, 255, 0.88);
+    --tf-border: #e2e6ed;
+    --tf-border-strong: #c9d0dc;
+
+    --tf-text: #111827;
+    --tf-text-muted: #374151;
+    --tf-text-subtle: #5b6472;
+
+    --tf-accent: #2563eb;
+    --tf-accent-hover: #1d4ed8;
+    --tf-accent-soft: rgba(37, 99, 235, 0.10);
+    --tf-accent-text: #ffffff;
+    --tf-focus: #1d4ed8;
+
+    --tf-success: #059669;
+    --tf-warning: #b45309;
+    --tf-danger: #dc2626;
+
+    --tf-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --tf-shadow-card: 0 10px 26px rgba(15, 23, 42, 0.08);
+    --tf-shadow-nav: 0 10px 28px rgba(15, 23, 42, 0.10), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+/* ==========================================================================
+   GLOBAL SCROLL OFFSETS & OVERFLOW SAFETY
+   Never use overflow: hidden on sticky ancestors — overflow-x: clip keeps
+   position: sticky working while preventing horizontal overflow on Khmer text.
+   ========================================================================== */
+
+html {
+    scroll-padding-top: var(--tf-nav-offset);
+}
+
+body {
+    overflow-x: clip;
+}
+
+/* Anchor targets & quiz cards clear the floating sticky navbar */
+[id],
+h1,
+h2,
+h3,
+.screen,
+.question-card,
+.score-card,
+.guide-section {
+    scroll-margin-top: var(--tf-nav-offset);
+}
+
+/* Accessible focus visibility across unified nav & controls */
+.main-navbar a:focus-visible,
+.main-navbar button:focus-visible,
+.main-navbar select:focus-visible,
+.dashboard-menu-toggle:focus-visible {
+    outline: 2px solid var(--tf-focus);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   APP CONTAINER — STICKY-SAFE OVERRIDE
+   ========================================================================== */
+
+.app-container,
+[data-design="new-dashboard"] .app-container {
+    overflow: visible;
+    overflow-x: clip;
+}
+
+[data-design="new-dashboard"] body:not(.quiz-body) .app-container {
+    padding-top: 1rem;
+}
+
+/* ==========================================================================
+   FLOATING, ROUNDED, STICKY TOP NAVIGATION (DESKTOP & MOBILE)
+   Applies consistently to both "current" and "new-dashboard" modes.
+   ========================================================================== */
+
+.main-navbar,
+[data-design="new-dashboard"] .main-navbar,
+[data-design="new-dashboard"] .main-navbar.is-menu-open {
+    position: sticky;
+    top: 0.75rem;
+    left: auto;
+    right: auto;
+    z-index: 1200;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    width: 100%;
+    height: auto;
+    min-height: 3.35rem;
+    padding: 0.45rem 0.6rem;
+    margin: 0 0 1.5rem 0;
+    overflow: visible;
+    background: var(--tf-nav-bg);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-pill);
+    box-shadow: var(--tf-shadow-nav);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: background var(--tf-transition-normal),
+        border-color var(--tf-transition-normal),
+        box-shadow var(--tf-transition-normal);
+}
+
+/* Nav Links — Pill Row on Desktop */
+.main-navbar .nav-links,
+[data-design="new-dashboard"] .main-navbar .nav-links,
+[data-design="new-dashboard"] .main-navbar.is-menu-open .nav-links {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+    min-width: 0;
+    width: auto;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.main-navbar .nav-links::-webkit-scrollbar {
+    display: none;
+}
+
+/* Pill Navigation Items (Unified across current & new-dashboard) */
+.main-navbar .nav-links .nav-item,
+[data-design="current"] .nav-links .nav-item,
+[data-design="new-dashboard"] .main-navbar .nav-links .nav-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 0;
+    height: 2.35rem;
+    padding: 0 0.85rem;
+    margin: 0;
+    border-radius: var(--tf-radius-pill);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--tf-text-muted);
+    font-family: var(--tf-font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    text-decoration: none;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    cursor: pointer;
+    transition: background var(--tf-transition-fast),
+        color var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        transform var(--tf-transition-fast);
+}
+
+/* Restore visible text labels in "current" mode so both modes share unified pill nav */
+[data-design="current"] .nav-links .nav-item .current-nav-label {
+    display: inline;
+}
+
+.main-navbar .nav-links .nav-item .dashboard-nav-icon,
+.main-navbar .nav-links .nav-item svg.lucide,
+[data-design="current"] .nav-links .nav-item .dashboard-nav-icon,
+[data-design="current"] .nav-links .nav-item svg.lucide {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.main-navbar .nav-links .nav-item:hover,
+[data-design="current"] .nav-links .nav-item:hover,
+[data-design="new-dashboard"] .main-navbar .nav-links .nav-item:hover {
+    background: var(--tf-surface-subtle);
+    border-color: var(--tf-border);
+    color: var(--tf-text);
+    transform: translateY(-1px);
+}
+
+/* Remove legacy underline pseudo-element inside floating pill nav */
+.main-navbar .nav-links .nav-item::after {
+    display: none;
+    content: none;
+}
+
+/* Donate / Support button keeps subtle warm accent without breaking pill shape */
+.main-navbar #nav-donate-btn,
+[data-design="current"] #nav-donate-btn,
+[data-design="new-dashboard"] .main-navbar #nav-donate-btn {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: fit-content;
+    min-width: 0;
+    padding: 0 0.85rem !important;
+    color: var(--tf-warning);
+    border-color: rgba(245, 158, 11, 0.28);
+    background: rgba(245, 158, 11, 0.10);
+}
+
+[data-theme="light"] .main-navbar #nav-donate-btn,
+[data-theme="light"][data-design="current"] #nav-donate-btn,
+[data-theme="light"][data-design="new-dashboard"] .main-navbar #nav-donate-btn {
+    color: #b45309;
+    border-color: rgba(180, 83, 9, 0.26);
+    background: rgba(245, 158, 11, 0.12);
+}
+
+.main-navbar #nav-donate-btn:hover,
+[data-design="current"] #nav-donate-btn:hover,
+[data-design="new-dashboard"] .main-navbar #nav-donate-btn:hover {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: var(--tf-warning);
+}
+
+/* Active link cue (if page sets aria-current="page") */
+.main-navbar .nav-links .nav-item[aria-current="page"] {
+    background: var(--tf-accent-soft);
+    border-color: rgba(96, 165, 250, 0.30);
+    color: var(--tf-accent);
+}
+
+/* Right Controls — Compact Pills */
+.main-navbar .nav-controls,
+[data-design="new-dashboard"] .main-navbar .nav-controls,
+[data-design="new-dashboard"] .main-navbar.is-menu-open .nav-controls {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center !important;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: auto;
+    flex: 0 0 auto;
+}
+
+.main-navbar .lang-select,
+.main-navbar .theme-btn,
+[data-design="new-dashboard"] .main-navbar .lang-select,
+[data-design="new-dashboard"] .main-navbar .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 2.35rem;
+    padding: 0 0.75rem;
+    border-radius: var(--tf-radius-pill);
+    border: 1px solid var(--tf-border);
+    background: var(--tf-surface-subtle);
+    color: var(--tf-text);
+    font-family: var(--tf-font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        color var(--tf-transition-fast);
+}
+
+.main-navbar .lang-select {
+    padding-right: 1.75rem;
+}
+
+.main-navbar .lang-select:hover,
+.main-navbar .theme-btn:hover,
+[data-design="new-dashboard"] .main-navbar .lang-select:hover,
+[data-design="new-dashboard"] .main-navbar .theme-btn:hover {
+    background: var(--tf-surface-hover);
+    border-color: var(--tf-border-strong);
+    color: var(--tf-text);
+}
+
+/* Keep offline indicator dot crisp and compact inside pill bar */
+.main-navbar .offline-status-indicator {
+    flex: 0 0 auto;
+}
+
+/* Mobile menu button hidden on desktop */
+.main-navbar .dashboard-menu-toggle,
+[data-design="new-dashboard"] .main-navbar .dashboard-menu-toggle {
+    display: none;
+    position: static;
+    top: auto;
+    left: auto;
+    z-index: auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    padding: 0;
+    border-radius: var(--tf-radius-pill);
+    border: 1px solid var(--tf-border);
+    background: var(--tf-surface-subtle);
+    color: var(--tf-text);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.main-navbar .dashboard-menu-toggle::before,
+[data-design="new-dashboard"] .main-navbar .dashboard-menu-toggle::before {
+    content: none;
+    display: none;
+}
+
+.main-navbar .dashboard-menu-toggle svg,
+[data-design="new-dashboard"] .main-navbar .dashboard-menu-toggle svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.main-navbar .dashboard-menu-toggle:hover,
+[data-design="new-dashboard"] .main-navbar .dashboard-menu-toggle:hover {
+    background: var(--tf-surface-hover);
+    border-color: var(--tf-border-strong);
+    color: var(--tf-text);
+}
+
+/* Khmer Typography Safety inside Nav */
+html[lang="km"] .main-navbar .nav-links .nav-item,
+html[lang="km"] .main-navbar .lang-select,
+html[lang="km"] .main-navbar .theme-btn {
+    font-family: var(--tf-font-sans);
+    line-height: 1.45;
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
+}
+
+/* ==========================================================================
+   MOBILE STICKY TOP BAR + CLEAN DROPDOWN PANEL (<= 960px)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+    :root {
+        --tf-nav-offset: 4.85rem;
+    }
+
+    .main-navbar,
+    [data-design="new-dashboard"] .main-navbar,
+    [data-design="new-dashboard"] .main-navbar.is-menu-open {
+        top: 0.5rem;
+        border-radius: var(--tf-radius-nav);
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        padding: 0.4rem 0.55rem;
+        margin-bottom: 1.15rem;
+    }
+
+    .main-navbar .dashboard-menu-toggle,
+    [data-design="new-dashboard"] .main-navbar .dashboard-menu-toggle {
+        display: none;
+        order: 1;
+    }
+
+    .main-navbar.is-js-ready .dashboard-menu-toggle,
+    [data-design="new-dashboard"] .main-navbar.is-js-ready .dashboard-menu-toggle {
+        display: inline-flex;
+    }
+
+    .main-navbar .nav-controls,
+    [data-design="new-dashboard"] .main-navbar .nav-controls,
+    [data-design="new-dashboard"] .main-navbar.is-menu-open .nav-controls {
+        order: 2;
+        margin-left: auto;
+        gap: 0.35rem;
+    }
+
+    .main-navbar .lang-select,
+    .main-navbar .theme-btn,
+    [data-design="new-dashboard"] .main-navbar .lang-select,
+    [data-design="new-dashboard"] .main-navbar .theme-btn {
+        height: 2.2rem;
+        padding: 0 0.6rem;
+        font-size: 0.74rem;
+    }
+
+    .main-navbar .lang-select {
+        padding-right: 1.55rem;
+        max-width: none;
+        width: auto;
+    }
+
+    /* Visible by default; collapse only after the menu is initialized. */
+    .main-navbar .nav-links,
+    [data-design="new-dashboard"] .main-navbar .nav-links {
+        display: flex;
+        order: 3;
+        width: 100%;
+        flex: 1 1 100%;
+        min-width: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.3rem;
+        padding-top: 0.5rem;
+        margin-top: 0.25rem;
+        border-top: 1px solid var(--tf-border);
+        overflow-x: visible;
+    }
+
+    .main-navbar.is-js-ready:not(.is-menu-open) .nav-links,
+    [data-design="new-dashboard"] .main-navbar.is-js-ready:not(.is-menu-open) .nav-links {
+        display: none;
+    }
+
+    .main-navbar .nav-links .nav-item,
+    [data-design="current"] .main-navbar .nav-links .nav-item,
+    [data-design="new-dashboard"] .main-navbar .nav-links .nav-item {
+        justify-content: flex-start;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 2.6rem;
+        padding: 0.55rem 0.85rem;
+        border-radius: var(--tf-radius-md);
+        white-space: normal;
+        font-size: 0.88rem;
+    }
+
+    /* Keep horizontal overflow safety on very narrow phones */
+    [data-design="new-dashboard"] body:not(.quiz-body) .app-container {
+        padding-top: 0.75rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .main-navbar .lang-select {
+        max-width: 8.5rem;
+    }
+    .main-navbar .theme-btn {
+        padding: 0 0.5rem;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .main-navbar,
+    .main-navbar .nav-links .nav-item,
+    .main-navbar .lang-select,
+    .main-navbar .theme-btn {
+        transition: none;
+    }
+}

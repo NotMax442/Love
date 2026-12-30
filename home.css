@@ -1,0 +1,448 @@
+/* ==========================================================================
+   TESTFORUHS — HOMEPAGE UNIFIED DESIGN (Phase 3)
+   Uses --tf-* tokens from design-foundation.css and mirrors the Games Hub
+   visual baseline across both light and dark themes and both data-design modes.
+   ========================================================================== */
+
+body.home-page,
+[data-design="new-dashboard"] body.home-page {
+    background: var(--tf-bg);
+    color: var(--tf-text);
+    font-family: var(--tf-font-sans);
+    min-height: 100vh;
+}
+
+.home-page .app-container,
+[data-design="new-dashboard"] .home-page .app-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1rem clamp(1rem, 3vw, 2rem) 2.5rem;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+/* ==========================================================================
+   HERO HEADER
+   ========================================================================== */
+
+.home-page #landing-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.75rem;
+    padding: 0.75rem 0 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.home-page #landing-screen > h1,
+[data-design="new-dashboard"] .home-page #landing-screen > h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--tf-text);
+}
+
+.home-page .site-online-badge,
+[data-design="new-dashboard"] .home-page .site-online-badge {
+    margin-top: 0;
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-text-muted);
+    box-shadow: var(--tf-shadow-sm);
+}
+
+.home-page .site-online-badge svg,
+[data-design="new-dashboard"] .home-page .site-online-badge svg {
+    color: var(--tf-success);
+}
+
+.home-page #landing-screen > p,
+[data-design="new-dashboard"] .home-page #landing-screen > p {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--tf-text-muted);
+}
+
+.home-page .hero-btn-group {
+    justify-content: flex-start;
+    gap: 0.7rem;
+    margin-top: 0.5rem;
+}
+
+.home-page .hero-btn-group .btn,
+[data-design="new-dashboard"] .home-page .hero-btn-group .btn {
+    border-radius: var(--tf-radius-pill);
+    padding: 0.68rem 1.3rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    box-shadow: var(--tf-shadow-sm);
+    transition: background var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        color var(--tf-transition-fast),
+        transform var(--tf-transition-fast);
+}
+
+.home-page #enter-study-btn,
+[data-design="new-dashboard"] .home-page #enter-study-btn {
+    background: var(--tf-accent);
+    border: 1px solid transparent;
+    color: var(--tf-accent-text);
+}
+
+.home-page #enter-study-btn:hover,
+[data-design="new-dashboard"] .home-page #enter-study-btn:hover {
+    background: var(--tf-accent-hover);
+    color: var(--tf-accent-text);
+    transform: translateY(-1px);
+}
+
+.home-page #update-info-btn,
+[data-design="new-dashboard"] .home-page #update-info-btn {
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border-strong);
+    color: var(--tf-text);
+}
+
+.home-page #update-info-btn:hover,
+[data-design="new-dashboard"] .home-page #update-info-btn:hover {
+    background: var(--tf-surface-subtle);
+    border-color: var(--tf-border-strong);
+    color: var(--tf-text);
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   STUDY OVERVIEW SECTION & CARDS
+   ========================================================================== */
+
+.home-page .home-content-section,
+[data-design="new-dashboard"] .home-page .home-content-section {
+    width: 100%;
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--tf-border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.home-page .home-content-intro {
+    max-width: 68ch;
+    margin: 0;
+}
+
+.home-page .home-content-kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    margin: 0 0 0.6rem;
+    border-radius: var(--tf-radius-pill);
+    background: var(--tf-accent-soft);
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    color: var(--tf-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+[data-theme="light"] .home-page .home-content-kicker {
+    border-color: rgba(37, 99, 235, 0.20);
+}
+
+.home-page .home-content-intro h2,
+[data-design="new-dashboard"] .home-page .home-content-intro h2 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--tf-text);
+}
+
+.home-page .home-content-intro p:last-child,
+[data-design="new-dashboard"] .home-page .home-content-intro p:last-child {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--tf-text-muted);
+}
+
+.home-page .home-content-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+}
+
+.home-page .home-content-card,
+[data-design="new-dashboard"] .home-page .home-content-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.25rem;
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+    text-align: left;
+}
+
+.home-page .home-content-card svg.lucide {
+    width: 22px;
+    height: 22px;
+    padding: 0.55rem;
+    box-sizing: content-box;
+    border-radius: 12px;
+    background: var(--tf-surface-subtle);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-accent);
+    margin-bottom: 0.2rem;
+}
+
+.home-page .home-content-card h3,
+[data-design="new-dashboard"] .home-page .home-content-card h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--tf-text);
+}
+
+.home-page .home-content-card p,
+[data-design="new-dashboard"] .home-page .home-content-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--tf-text-muted);
+}
+
+.home-page .home-content-source,
+[data-design="new-dashboard"] .home-page .home-content-source {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--tf-text-subtle);
+    max-width: 72ch;
+}
+
+/* ==========================================================================
+   QUICK ACCESS CARDS — STUDY GUIDES & GAMES
+   ========================================================================== */
+
+.home-resources-section {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--tf-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.home-resources-section h2,
+[data-design="new-dashboard"] .home-resources-section h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--tf-text);
+}
+
+.home-resources-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.home-resource-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+    text-decoration: none;
+    color: var(--tf-text);
+    transition: transform var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        box-shadow var(--tf-transition-fast);
+}
+
+.home-resource-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--tf-border-strong);
+    box-shadow: var(--tf-shadow-card);
+}
+
+.home-resource-card:focus-visible,
+.home-page .btn:focus-visible,
+.home-page .year-card:focus-visible,
+.home-page .subject-card:focus-visible,
+.home-page .main-footer-box a:focus-visible {
+    outline: 2px solid var(--tf-focus);
+    outline-offset: 2px;
+}
+
+.home-resource-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 12px;
+    background: var(--tf-accent-soft);
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    color: var(--tf-accent);
+}
+
+[data-theme="light"] .home-resource-icon {
+    border-color: rgba(37, 99, 235, 0.20);
+}
+
+.home-resource-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.home-resource-body h3,
+[data-design="new-dashboard"] .home-resource-body h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--tf-text);
+}
+
+.home-resource-body p,
+[data-design="new-dashboard"] .home-resource-body p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--tf-text-muted);
+}
+
+/* ==========================================================================
+   SELECTION SCREENS (MAJOR, YEAR, SEMESTER, SUBJECT, PROFESSOR)
+   ========================================================================== */
+
+.home-page .screen h2,
+[data-design="new-dashboard"] .home-page .screen h2 {
+    color: var(--tf-text);
+}
+
+.home-page .back-btn,
+[data-design="new-dashboard"] .home-page .back-btn {
+    border-radius: var(--tf-radius-pill);
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-text);
+}
+
+.home-page .back-btn:hover,
+[data-design="new-dashboard"] .home-page .back-btn:hover {
+    background: var(--tf-surface-subtle);
+    border-color: var(--tf-border-strong);
+}
+
+.home-page .year-card,
+.home-page .subject-card:not(.prof-card),
+.home-page .subject-card.prof-card,
+[data-design="new-dashboard"] .home-page .year-card,
+[data-design="new-dashboard"] .home-page .subject-card:not(.prof-card),
+[data-design="new-dashboard"] .home-page .subject-card.prof-card {
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-card);
+    box-shadow: var(--tf-shadow-sm);
+    color: var(--tf-text);
+    transition: transform var(--tf-transition-fast),
+        border-color var(--tf-transition-fast),
+        background var(--tf-transition-fast),
+        box-shadow var(--tf-transition-fast);
+}
+
+.home-page .year-card:hover,
+.home-page .subject-card:not(.prof-card):hover,
+[data-design="new-dashboard"] .home-page .year-card:hover,
+[data-design="new-dashboard"] .home-page .subject-card:not(.prof-card):hover {
+    background: var(--tf-surface-subtle);
+    border-color: var(--tf-accent);
+    box-shadow: var(--tf-shadow-card);
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+
+.home-page .main-footer-box,
+[data-design="new-dashboard"] .home-page .main-footer-box {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--tf-border);
+    color: var(--tf-text-subtle);
+}
+
+.home-page .footer-links-row a {
+    color: var(--tf-text-muted) !important;
+    text-decoration: none !important;
+    font-weight: 600;
+}
+
+.home-page .footer-links-row a:hover {
+    color: var(--tf-accent) !important;
+    text-decoration: underline !important;
+}
+
+/* Khmer Typography Safety */
+html[lang="km"] .home-page h1,
+html[lang="km"] .home-page h2,
+html[lang="km"] .home-page h3,
+html[lang="km"] .home-page p,
+html[lang="km"] .home-page .btn {
+    line-height: 1.55;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+@media (max-width: 900px) {
+    .home-page .home-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-resources-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 540px) {
+    .home-page .hero-btn-group {
+        width: 100%;
+    }
+
+    .home-page .hero-btn-group .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page .hero-btn-group .btn,
+    .home-resource-card,
+    .home-page .year-card,
+    .home-page .subject-card {
+        transition: none;
+    }
+}

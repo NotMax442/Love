@@ -2771,7 +2771,8 @@ p {
     min-width: 2.6rem;
     padding-left: 0.65rem !important;
     padding-right: 0.65rem !important;
-}/* Homepage visitor count */
+}
+/* Homepage visitor count */
 .site-online-badge {
     display: inline-flex;
     align-items: center;

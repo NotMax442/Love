@@ -76,7 +76,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 31;
+      const chessStagingPatch = 32;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -850,6 +850,28 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
   </div>
 
   <script>
+    // Sliding selection indicator for the lobby mode tabs.
+    (() => {
+      const host = document.getElementById('modeTabs');
+      if (!host) return;
+      const tabs = [...host.querySelectorAll('.mode-tab')];
+      const indicator = document.createElement('span');
+      indicator.className = 'mode-tab-indicator';
+      indicator.setAttribute('aria-hidden', 'true');
+      host.prepend(indicator);
+      let initialized = false;
+      const position = () => {
+        const active = tabs.find(tab => tab.classList.contains('active'));
+        if (!active || !host.getClientRects().length) return;
+        indicator.style.width = active.offsetWidth + 'px';
+        indicator.style.height = active.offsetHeight + 'px';
+        indicator.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)';
+        if (!initialized) { initialized = true; requestAnimationFrame(() => indicator.classList.add('ready')); }
+      };
+      tabs.forEach(tab => new MutationObserver(position).observe(tab, {attributes:true,attributeFilter:['class']}));
+      new ResizeObserver(position).observe(host);
+      position();
+    })();
     // Shared direction-aware transitions for the chess mode and secondary tabs.
     function animateChessTabChange(panels, index, previous, update, resizeHost = null) {
       if (index === previous || matchMedia('(prefers-reduced-motion: reduce)').matches) { update(); return; }
