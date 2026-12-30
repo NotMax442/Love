@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.7';
+const CACHE_VERSION = 'v1.4.8';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -85,6 +85,17 @@ function isAppAsset(url) {
         .test(url.pathname);
 }
 
+// Cache a fresh response without carrying a followed redirect URL list into
+// manual-redirect navigations (Cloudflare Pages redirects .html to clean URLs).
+async function cleanCacheResponse(response) {
+    if (!response.redirected) return response;
+    return new Response(await response.arrayBuffer(), {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers
+    });
+}
+
 async function cacheResponse(request, response) {
     if (!response || response.status !== 200 || response.type === 'opaque') {
         return;
@@ -92,7 +103,7 @@ async function cacheResponse(request, response) {
 
     try {
         const cache = await caches.open(CACHE_NAME).catch(() => null);
-        await cache.put(request, response.clone());
+        await cache.put(request, await cleanCacheResponse(response.clone()));
     } catch (_) { /* Cache storage is optional. */ }
 }
 
@@ -111,7 +122,15 @@ async function getFallbackResponse(url, cache) {
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(APP_SHELL))
+            .then(async cache => {
+                const entries = await Promise.all(APP_SHELL.map(async path => {
+                    const request = new Request(path);
+                    const response = await fetch(request);
+                    if (!response.ok) throw new Error('Offline shell fetch failed: ' + path);
+                    return [request, await cleanCacheResponse(response)];
+                }));
+                await Promise.all(entries.map(([request, response]) => cache.put(request, response)));
+            })
             .then(() => self.skipWaiting())
     );
 });
@@ -152,6 +171,12 @@ self.addEventListener('fetch', event => {
                 response = await fetch(event.request);
             } catch (error) {
                 // Network failed; try the cached page.
+            }
+
+            // A manual navigation fetch exposes the Cloudflare redirect as an
+            // opaqueredirect. Return it directly so the browser can follow it.
+            if (response?.type === 'opaqueredirect' && event.request.redirect === 'manual') {
+                return response;
             }
 
             if (response?.ok) {
