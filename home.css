@@ -764,3 +764,54 @@ html[lang="km"] .home-page .btn {
     .home-page #semester-screen .semester-tile,
     .home-page #professor-list .professor-tile { transition: none; }
 }
+
+
+/* Professor and subject assessment actions: consistent colors by purpose. */
+.home-page #professor-list {
+    --home-study: #0f766e;
+    --home-study-hover: #115e59;
+    --home-quiz: #6d28d9;
+    --home-quiz-hover: #5b21b6;
+    --home-continue: #92400e;
+    --home-continue-hover: #78350f;
+    --home-review: #4338ca;
+    --home-review-hover: #3730a3;
+    --home-download: #475569;
+    --home-download-hover: #334155;
+    --home-clear: #b91c1c;
+    --home-clear-hover: #991b1b;
+}
+
+.home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn) {
+    border: 1px solid transparent;
+    border-radius: var(--tf-radius-pill);
+    color: #fff;
+    font-weight: 700;
+    transition: background-color var(--tf-transition-fast), border-color var(--tf-transition-fast), color var(--tf-transition-fast);
+}
+
+.home-page #professor-list .prof-card .study-btn { background-color: var(--home-study); }
+.home-page #professor-list .prof-card .quiz-btn { background-color: var(--home-quiz); }
+.home-page #professor-list .prof-card .continue-btn { background-color: var(--home-continue); }
+.home-page #professor-list .prof-card .study-missed-btn { background-color: var(--home-review); }
+.home-page #professor-list .prof-card .offline-download-btn { background-color: var(--home-download); }
+.home-page #professor-list .prof-card .clear-btn { background-color: var(--home-clear); }
+
+.home-page #professor-list .prof-card .study-btn:not(:disabled):hover { background-color: var(--home-study-hover); }
+.home-page #professor-list .prof-card .quiz-btn:not(:disabled):hover { background-color: var(--home-quiz-hover); }
+.home-page #professor-list .prof-card .continue-btn:not(:disabled):hover { background-color: var(--home-continue-hover); }
+.home-page #professor-list .prof-card .study-missed-btn:not(:disabled):hover { background-color: var(--home-review-hover); }
+.home-page #professor-list .prof-card .offline-download-btn:not(:disabled):hover { background-color: var(--home-download-hover); }
+.home-page #professor-list .prof-card .clear-btn:not(:disabled):hover { background-color: var(--home-clear-hover); }
+
+.home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn):focus-visible {
+    outline: 2px solid var(--tf-accent);
+    outline-offset: 3px;
+}
+
+.home-page #professor-list .prof-card .btn:is(.study-btn, .quiz-btn, .continue-btn, .study-missed-btn, .offline-download-btn, .clear-btn):disabled {
+    background-color: var(--tf-surface-subtle);
+    border-color: var(--tf-border);
+    color: var(--tf-text-muted);
+    cursor: not-allowed;
+}

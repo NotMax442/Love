@@ -385,10 +385,10 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
         ${getTranslation('subject_assessments_desc')}
       </p>
       <div class="btn-row-dual" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <button class="btn quiz-btn" style="flex: 1; min-width: 180px; background: #10b981; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSubjectSession('quiz')">
+        <button class="btn quiz-btn" style="flex: 1; min-width: 180px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSubjectSession('quiz')">
           <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i> ${getTranslation('btn_subject_quiz')}
         </button>
-        <button class="btn study-btn subject-wide-study-btn" style="flex: 1; min-width: 180px; background: #8b5cf6; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSubjectSession('study')">
+        <button class="btn study-btn subject-wide-study-btn" style="flex: 1; min-width: 180px; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSubjectSession('study')">
           <i data-lucide="${studyAllIcon}" style="width: 16px; height: 16px;"></i> ${studyAllLabel}
         </button>
       </div>
@@ -452,10 +452,10 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     if (isSingleProf) {
       primaryActionsHTML = `
         <div class="subject-actions" style="display: flex; gap: 0.5rem; width: 100%;">
-          <button class="btn quiz-btn" style="flex: 1; background: #10b981; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'quiz')">
+          <button class="btn quiz-btn" style="flex: 1; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'quiz')">
             <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i> ${getTranslation('btn_subject_quiz')}
           </button>
-          <button class="btn study-btn" style="flex: 1; background: #0284c7; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'study')">
+          <button class="btn study-btn" style="flex: 1; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'study')">
             <i data-lucide="${studyIcon}" style="width: 16px; height: 16px;"></i> ${studyBtnLabel}
           </button>
         </div>
@@ -463,7 +463,7 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     } else {
       primaryActionsHTML = `
         <div class="subject-actions" style="width: 100%;">
-          <button class="btn study-btn" style="width: 100%; background: #0284c7; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'study')">
+          <button class="btn study-btn" style="width: 100%; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" onclick="startSession('${profName}', 'study')">
             <i data-lucide="${studyIcon}" style="width: 16px; height: 16px;"></i> ${studyBtnLabel}
           </button>
         </div>
@@ -490,7 +490,7 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
         <div id="${drawerId}" class="prof-drawer hidden">
           ${continueBtnHTML}
           ${canDownloadOffline ? `
-            <button class="btn secondary-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; margin-top: 0.35rem;" onclick="downloadProfessorOfflinePackage('${profName}')">
+            <button class="btn secondary-btn offline-download-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; margin-top: 0.35rem;" onclick="downloadProfessorOfflinePackage('${profName}')">
               <i data-lucide="download" style="width: 16px; height: 16px;"></i> ${getTranslation('offline_download')}
             </button>
           ` : ''}
