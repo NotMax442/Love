@@ -514,7 +514,8 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     const avatarColors = ['#2563eb', '#7c3aed', '#0d9488', '#db2777', '#d97706', '#059669'];
     const avatarHash = Array.from(profName).reduce((hash, char) => (Math.imul(hash, 31) + char.codePointAt(0)) >>> 0, 0);
     avatar.style.setProperty('--professor-tint', avatarColors[avatarHash % avatarColors.length]);
-    const initials = profName.trim().split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toLocaleUpperCase();
+    const displayName = profName.trim().replace(/^(?:(?:Pr|Prof|Dr|Ast|Asst)\.?\s+)+/iu, '');
+    const initials = displayName.split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toLocaleUpperCase();
     avatar.textContent = initials || '?';
     card.querySelector('.prof-card-top').prepend(avatar);
     profList.appendChild(card);
