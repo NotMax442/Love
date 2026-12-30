@@ -123,8 +123,7 @@ function setupDashboardNavigation() {
   if (!nav) return;
 
   const isNewDashboard = document.documentElement.getAttribute('data-design') === 'new-dashboard';
-  if (isNewDashboard && (!toggle || toggle.dataset.ready === 'true')) return;
-  if (!isNewDashboard && nav.dataset.currentIconsReady === 'true') return;
+  if (toggle && toggle.dataset.ready === 'true' && nav.dataset.navIconsReady === 'true') return;
 
   const iconMap = {
     nav_home: 'house',
@@ -170,8 +169,25 @@ function setupDashboardNavigation() {
     }
   });
 
-  if (!isNewDashboard) {
-    nav.dataset.currentIconsReady = 'true';
+  nav.dataset.navIconsReady = 'true';
+
+  // Mark active route for assistive tech & subtle pill highlight
+  try {
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    nav.querySelectorAll('.nav-links a.nav-item').forEach(link => {
+      const target = new URL(link.getAttribute('href') || './', window.location.href);
+      const targetPath = target.pathname.replace(/\/+$/, '') || '/';
+      const isHome = (currentPath === '/' || currentPath === '/index.html' || currentPath === '/home') &&
+        (targetPath === '/' || targetPath === '/index.html' || targetPath === '/home');
+      if (isHome || targetPath === currentPath || `${targetPath}.html` === currentPath) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  } catch (_) {}
+
+  if (!toggle || toggle.dataset.ready === 'true') {
     if (window.lucide) lucide.createIcons();
     return;
   }
@@ -194,7 +210,16 @@ function setupDashboardNavigation() {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setMenuState(false);
+    if (event.key === 'Escape' && nav.classList.contains('is-menu-open')) {
+      setMenuState(false);
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (nav.classList.contains('is-menu-open') && !nav.contains(event.target)) {
+      setMenuState(false);
+    }
   });
 
   toggle.dataset.ready = 'true';
