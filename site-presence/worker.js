@@ -51,7 +51,8 @@ export default {
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim());
     if (origin && !allowed.includes(origin)) return new Response('Forbidden', {status:403});
     if (request.method === 'POST' && !origin) return new Response('Forbidden', {status:403});
-    const id = env.SITE_PRESENCE.idFromName(env.ENVIRONMENT || 'default');
+    if (!['local','staging','production'].includes(env.ENVIRONMENT)) return new Response('Environment not configured', {status:503});
+    const id = env.SITE_PRESENCE.idFromName(env.ENVIRONMENT);
     const response = await env.SITE_PRESENCE.get(id).fetch(request);
     const headers = new Headers(response.headers);
     if (origin) headers.set('Access-Control-Allow-Origin', origin);
