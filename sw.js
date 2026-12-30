@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.0';
+const CACHE_VERSION = 'v1.4.1';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -18,6 +18,7 @@ const APP_SHELL = [
     './shared.js',
     './storage.js',
     './home.js',
+    './site-online-count.js',
     './quiz.js',
     './result.js',
     './account.js',
@@ -136,6 +137,7 @@ self.addEventListener('fetch', event => {
     if (!isSameOriginRequest(event.request)) return;
 
     const url = new URL(event.request.url);
+    if (url.pathname === '/api/site-online-count') return;
 
     event.respondWith((async () => {
         const cache = await caches.open(CACHE_NAME);
