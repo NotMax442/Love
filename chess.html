@@ -7728,9 +7728,41 @@
       // Google-authenticated friends: private lists and recipient-owned request inboxes.
       let friendSession = 0, friendInboxRef = null, friendListRef = null, friendCodeRef = null;
       let friendPresence = new Map(), ownPresence = null;
-      function stopFriendPresence() { for(const p of friendPresence.values()) p.ref.off('value',p.listener); friendPresence.clear(); if(ownPresence){const p=ownPresence; ownPresence=null; p.connected.off('value',p.listener); p.ref.remove().catch(()=>{});} }
+      function clearOwnFriendPresence() {
+        if (!ownPresence) return Promise.resolve();
+        const p = ownPresence;
+        ownPresence = null;
+        p.connected.off('value', p.listener);
+        const cur = fbAuth?.currentUser;
+        if (!cur || cur.isAnonymous || cur.uid !== p.uid) return Promise.resolve();
+        return Promise.allSettled([p.ref.onDisconnect().cancel(), p.ref.remove()]);
+      }
+      function stopFriendPresence() {
+        for (const p of friendPresence.values()) p.ref.off('value', p.listener);
+        friendPresence.clear();
+        return clearOwnFriendPresence();
+      }
       function watchFriendPresence(uid) { if(friendPresence.has(uid)) return; const ref=fbDb.ref('chessFriendPresence/'+uid); const p={ref,online:null,listener:s=>{p.online=s.exists() && s.hasChildren();renderFriends();}}; friendPresence.set(uid,p); ref.on('value',p.listener,()=>{p.online=null;renderFriends();}); }
-      function startOwnFriendPresence(user) { const connected=fbDb.ref('.info/connected'), ref=fbDb.ref('chessFriendPresence/'+user.uid).push(); const p={connected,ref,listener:null}; p.listener=s=>{if(!s.val() || ownPresence!==p)return; ref.onDisconnect().remove().then(()=>{if(ownPresence===p)return ref.set(true);}).catch(()=>{});}; ownPresence=p; connected.on('value',p.listener); }
+      function startOwnFriendPresence(user) {
+        if (!user || user.isAnonymous || !fbDb) return;
+        const connected = fbDb.ref('.info/connected');
+        const ref = fbDb.ref('chessFriendPresence/' + user.uid).push();
+        const p = { uid: user.uid, connected, ref, listener: null };
+        p.listener = s => {
+          if (!s.val() || ownPresence !== p) return;
+          ref.onDisconnect().remove().then(() => {
+            const cur = fbAuth?.currentUser;
+            if (ownPresence === p && cur && !cur.isAnonymous && cur.uid === p.uid) {
+              return ref.set(true);
+            }
+            if (cur && !cur.isAnonymous && cur.uid === p.uid) {
+              return ref.onDisconnect().cancel();
+            }
+          }).catch(() => {});
+        };
+        ownPresence = p;
+        connected.on('value', p.listener);
+      }
       let friendUser = null, friendCode = '', friendRequests = {}, friendEntries = {}, friendPending = new Set();
       const friendEl = id => document.getElementById(id);
       function friendStatus(message) { friendEl('friendMessage').textContent = message || ''; }
@@ -7891,6 +7923,7 @@
         if (roomCode || roomRef || chessGuestSignIn || chessRoomOpening || chessAccountChanging) { showToast('Leave your room before changing accounts'); return; }
         chessAccountChanging = true;
         try {
+          await clearOwnFriendPresence();
           const provider = new firebase.auth.GoogleAuthProvider();
           await fbAuth.signInWithPopup(provider);
           showToast('Signed in & synced!');
@@ -7903,7 +7936,11 @@
           } else {
             showToast('Sign-in failed: ' + ((e && e.message) || 'try again'));
           }
-        } finally { chessAccountChanging = false; }
+        } finally {
+          chessAccountChanging = false;
+          const cur = fbAuth?.currentUser;
+          if (!ownPresence && cur && !cur.isAnonymous && friendUser?.uid === cur.uid) startOwnFriendPresence(cur);
+        }
       });
 
       document.getElementById('signOutBtn').addEventListener('click', async () => {
@@ -7911,10 +7948,14 @@
         if (roomCode || roomRef || chessGuestSignIn || chessRoomOpening || chessAccountChanging) { showToast('Leave your room before changing accounts'); return; }
         chessAccountChanging = true;
         try {
+          await clearOwnFriendPresence();
           await fbAuth.signOut();
           firebasePlayerId = null;
           showToast('Signed out (guest stats kept locally)');
-        } catch { } finally { chessAccountChanging = false; }
+        } catch {
+          const cur = fbAuth?.currentUser;
+          if (!ownPresence && cur && !cur.isAnonymous && friendUser?.uid === cur.uid) startOwnFriendPresence(cur);
+        } finally { chessAccountChanging = false; }
       });
 
       initFirebaseAuth();
