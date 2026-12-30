@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Games | TestforUHS</title>
+  <meta name="description" content="Take a break and play games on TestforUHS.">
+  <link rel="icon" href="assets/logo.png">
+  <script src="design-bootstrap.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="new-dashboard.css">
+  <style>
+    .games-hub { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+    .games-header { margin: 32px 0; }
+    .games-header p, .game-card p { color: var(--text-sub); }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 20px; }
+    .game-card { background: var(--bg-subcard); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .game-card h2, .game-card p { margin: 0; }
+    .game-card a { margin-top: 12px; width: fit-content; }
+    .game-icon { font-size: 56px; line-height: 1; color: var(--text-heading); }
+    .games-footer { margin-top: 40px; }
+    [data-design="new-dashboard"] .game-card { background: var(--nd-bg-subcard); border-color: var(--nd-border); }
+    [data-design="new-dashboard"] .games-header p, [data-design="new-dashboard"] .game-card p { color: var(--nd-text-sub); }
+  </style>
+</head>
+<body>
+  <main class="games-hub">
+    <nav aria-label="Games navigation"><a class="btn secondary-btn" href="./">← Back to studying</a></nav>
+    <header class="games-header">
+      <h1>Games &amp; Break Time</h1>
+      <p>Take a break between study sessions.</p>
+    </header>
+    <section class="games-grid" aria-label="Available games">
+      <article class="game-card">
+        <span class="game-icon" aria-hidden="true">♟</span>
+        <h2>Chess</h2>
+        <p>Play against bots, friends, or online opponents.</p>
+        <a class="btn primary-btn" href="chess.html">Play chess</a>
+      </article>
+    </section>
+    <footer class="games-footer"><a href="./">TestforUHS home</a></footer>
+  </main>
+</body>
+</html>

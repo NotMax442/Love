@@ -2,6 +2,7 @@ const translations = {
     en: {
         // Navigation & Modals
         nav_home: "HOME",
+        nav_games: "GAMES",
         nav_about: "ABOUT",
         nav_contact: "CONTACT US",
         nav_account: "MY ACCOUNT",
@@ -208,6 +209,7 @@ const translations = {
     km: {
         // Navigation & Modals
         nav_home: "ទំព័រដើម",
+        nav_games: "ហ្គេម",
         nav_about: "អំពីពួកយើង",
         nav_contact: "ទំនាក់ទំនង",
         nav_account: "គណនីខ្ញុំ",

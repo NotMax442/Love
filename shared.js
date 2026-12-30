@@ -129,6 +129,7 @@ function setupDashboardNavigation() {
     nav_home: 'house',
     nav_about: 'circle-help',
     nav_contact: 'message-square',
+    nav_games: 'gamepad-2',
     nav_account: 'user-round',
     nav_donate: 'heart-handshake'
   };
@@ -147,6 +148,7 @@ function setupDashboardNavigation() {
     const label = link.dataset.i18n === 'nav_home' ? 'Home'
       : link.dataset.i18n === 'nav_about' ? 'About'
         : link.dataset.i18n === 'nav_contact' ? 'Contact Us'
+          : link.dataset.i18n === 'nav_games' ? 'Games'
           : link.dataset.i18n === 'nav_account' ? 'My Account'
             : 'Support Us';
     link.setAttribute('aria-label', label);
