@@ -508,7 +508,7 @@
     }
 
     .piece {
-      transition: transform 120ms ease, opacity 90ms ease;
+      transition: transform 120ms ease;
     }
 
     .square:active .piece {
