@@ -8035,16 +8035,19 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           document.getElementById('localVariantSelect').value = Object.hasOwn(variantNames, humanResume.variant) ? humanResume.variant : 'standard';
           resume960Index = humanResume.variant==='chess960' ? humanResume.chess960Index : null;
           mode = 'local'; doSwitchMode('local');
-          localGameActive = true;
+          localGameActive = false;
           for (const rm of humanResume.moves) {
             const m = genLegalMoves(turn).find(x => moveMatches(x,rm));
-            if (!m) { clearHumanResume(); break; }
+            if (!m) { clearHumanResume(); return; }
             commitMove(m, {fromRemote:true,silent:true,skipRender:true,skipModal:true});
           }
           if (!gameOver && humanResume.clocks) {
             resetClocksFromControl(humanResume.timeControl || 'none');
             clocks = { ...humanResume.clocks }; flipped = !!humanResume.flipped;
-            clockLastTick = Date.now(); renderAll(); renderClocks();
+            clockLastTick = Date.now();
+            localGameActive = true;
+            renderAll(); renderClocks();
+            saveHumanResume();
           } else clearHumanResume();
         } else if (mode === 'ai' && performance.getEntriesByType('navigation')[0]?.type === 'reload' && hasSavedBotGame()) {
           continueBotGame();
