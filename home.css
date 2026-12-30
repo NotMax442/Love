@@ -629,7 +629,7 @@ html[lang="km"] .home-page .btn {
     background: var(--tf-accent-soft);
     color: var(--tf-accent);
 }
-.home-page .major-tile-art svg { width: 100%; height: 100%; max-width: 120px; }
+.home-page .major-tile-art svg { width: 100%; height: 140px; max-width: 160px; }
 .home-page .major-tile > span[data-i18n] { min-width: 0; overflow-wrap: anywhere; }
 .home-page .major-tile-arrow { width: 20px; height: 20px; align-self: flex-end; color: var(--tf-accent); }
 
