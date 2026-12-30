@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.8';
+const CACHE_VERSION = 'v1.4.9';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -10,6 +10,7 @@ const APP_SHELL = [
     './account.html',
     './about.html',
     './contact.html',
+    './games.html',
     './privacy.html',
     './terms.html',
     './style.css',
@@ -54,6 +55,7 @@ const ROUTE_FILES = {
     '/contact': './contact.html',
     '/privacy': './privacy.html',
     '/terms': './terms.html',
+    '/games': './games.html',
     '/chess': './chess.html',
     '/game': './game.html'
 };
