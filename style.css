@@ -2771,4 +2771,33 @@ p {
     min-width: 2.6rem;
     padding-left: 0.65rem !important;
     padding-right: 0.65rem !important;
+}/* Homepage visitor count */
+.site-online-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: fit-content;
+    margin-top: 8px;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-subcard);
+    color: var(--text-sub);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.site-online-badge svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    color: var(--success);
+}
+[data-design="new-dashboard"] .site-online-badge {
+    background: var(--nd-bg-subcard);
+    border-color: var(--nd-border);
+    color: var(--nd-text-sub);
+}
+[data-design="new-dashboard"] .site-online-badge svg {
+    color: var(--nd-accent);
 }
