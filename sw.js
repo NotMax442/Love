@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.4.1';
+const CACHE_VERSION = 'v1.4.2';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -95,13 +95,13 @@ async function cacheResponse(request, response) {
 }
 
 async function getFallbackResponse(url) {
-    const fallbackFile = ROUTE_FILES[url.pathname] || './index.html';
     const cache = await caches.open(CACHE_NAME);
-
-    const fallbackResponse = await cache.match(fallbackFile);
-    if (fallbackResponse) return fallbackResponse;
-
-    return (await cache.match('./index.html')) || Response.error();
+    const routePath = url.pathname.replace(/\/+$/, '') || '/';
+    const extensionless = routePath.endsWith('.html') ? routePath.slice(0, -5) : routePath;
+    const fallbackFile = ROUTE_FILES[routePath] || ROUTE_FILES[extensionless];
+    // Never serve an unrelated page (e.g. the homepage for a chess route).
+    if (!fallbackFile) return Response.error();
+    return (await cache.match(fallbackFile)) || Response.error();
 }
 
 // Install and download all essential offline files
