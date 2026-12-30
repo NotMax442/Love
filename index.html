@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="new-dashboard.css">
   <link rel="stylesheet" href="design-foundation.css">
+  <link rel="stylesheet" href="home.css">
 
   <!-- Lucide Icons CDN -->
   <script src="assets/lucide.js"></script>
@@ -52,7 +53,7 @@
 
 </head>
 
-<body>
+<body class="home-page">
   <div class="app-container">
 
     <!-- Top Navigation Bar -->
@@ -134,7 +135,30 @@
         <p class="home-content-source" data-i18n="home_content_source">The question sets are shared for student revision
           in the UHS learning context. TestforUHS provides the study interface, progress tools, review features, and
           a way for students to report questions that need attention.</p>
-        <p><a href="/study-guides/" data-i18n="home_study_guides_link">Browse bilingual subject study guides</a></p>
+      </section>
+
+      <section class="home-resources-section" aria-labelledby="home-resources-title">
+        <h2 id="home-resources-title" data-i18n="home_resources_title">Study guides &amp; break time</h2>
+        <div class="home-resources-grid">
+          <a href="/study-guides/" class="home-resource-card">
+            <span class="home-resource-icon" aria-hidden="true">
+              <i data-lucide="book-open-check" style="width: 20px; height: 20px;"></i>
+            </span>
+            <span class="home-resource-body">
+              <h3 data-i18n="home_study_guides_link">Browse bilingual subject study guides</h3>
+              <p data-i18n="home_guides_card_desc">Review bilingual UHS subject outlines, revision plans, and Anki export tips.</p>
+            </span>
+          </a>
+          <a href="games" class="home-resource-card">
+            <span class="home-resource-icon" aria-hidden="true">
+              <i data-lucide="gamepad-2" style="width: 20px; height: 20px;"></i>
+            </span>
+            <span class="home-resource-body">
+              <h3 data-i18n="home_games_card_title">Games &amp; Break Time</h3>
+              <p data-i18n="home_games_card_desc">Take a quick mental reset with Chess offline or online between review sessions.</p>
+            </span>
+          </a>
+        </div>
       </section>
     </div>
 

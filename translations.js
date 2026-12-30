@@ -204,6 +204,11 @@ const translations = {
         btn_continue_study: "Continue ({answered}/{total})",
         btn_continue_study_all: "Continue Study All ({answered}/{total})",
         btn_restart_study: "Restart Study All",
+        home_resources_title: "Study guides & break time",
+        home_guides_card_desc: "Review bilingual UHS subject outlines, revision plans, and Anki export tips.",
+        home_games_card_title: "Games & Break Time",
+        home_games_card_desc: "Take a quick mental reset with Chess offline or online between review sessions.",
+
         // Games Hub
         games_kicker: "Break Time",
         games_title: "Games & Break Time",
@@ -426,6 +431,11 @@ const translations = {
         btn_continue_study: "បន្ត ({answered}/{total})",
         btn_continue_study_all: "បន្តការសិក្សាទាំងអស់ ({answered}/{total})",
         btn_restart_study: "ចាប់ផ្តើមសិក្សាឡើងវិញ",
+
+        home_resources_title: "មគ្គុទ្ទេសក៍សិក្សា និងពេលសម្រាក",
+        home_guides_card_desc: "ពិនិត្យមើលសេចក្តីសង្ខេបមុខវិជ្ជា UHS ពីរភាសា ផែនការរំលឹកមេរៀន និងគន្លឹះ Anki។",
+        home_games_card_title: "ហ្គេម និងពេលសម្រាក",
+        home_games_card_desc: "សម្រាកខួរក្បាលមួយភ្លែតជាមួយហ្គេមអុក ក្រៅបណ្ដាញ ឬអនឡាញ រវាងមេរៀន។",
 
         // Games Hub
         games_kicker: "ពេលសម្រាក",
