@@ -11,13 +11,17 @@
     session = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
     try { sessionStorage.setItem(key, session); } catch {}
   }
-  let last = null, timer, beat, stopped = false;
+  const HEARTBEAT = 10 * 60 * 1000, FOCUS_COOLDOWN = 60 * 1000;
+  let last = null, timer, beat, stopped = false, lastBeat = 0, reading = false;
   const delay = () => 30 * 60 * 1000;
   function show(count) {
     last = count;
     if (el) el.textContent = count + ' online';
   }
   async function read() {
+    if (stopped || reading) return;
+    reading = true;
+    clearTimeout(timer);
     try {
       const res = await fetch(endpoint, {cache:'no-store', credentials:'omit'});
       if (!res.ok) throw Error('Count unavailable');
@@ -25,24 +29,28 @@
       if (!Number.isSafeInteger(data.count) || data.count < 0) throw Error('Invalid count');
       show(data.count);
     } catch { if (el) el.textContent = last === null ? 'Online count unavailable' : last + ' online (last update)'; }
+    reading = false;
     if (!stopped) timer = setTimeout(read, delay());
   }
-  function heartbeat() {
-    if (stopped || document.hidden) return;
+  function heartbeat(force = false) {
+    if (stopped || document.hidden || (!force && Date.now() - lastBeat < FOCUS_COOLDOWN)) return;
+    lastBeat = Date.now();
     const url = new URL(endpoint);
     url.searchParams.set('session', session);
     fetch(url, {method:'POST', cache:'no-store', credentials:'omit'}).catch(() => {});
   }
   heartbeat();
   if (el) read();
-  beat = setInterval(heartbeat, 10 * 60 * 1000);
-  document.addEventListener('visibilitychange', heartbeat);
+  beat = setInterval(() => heartbeat(), HEARTBEAT);
+  document.addEventListener('visibilitychange', () => heartbeat());
   window.addEventListener('pagehide', () => { stopped = true; clearInterval(beat); clearTimeout(timer); });
   window.addEventListener('pageshow', e => {
     if (!e.persisted) return;
+    clearInterval(beat);
+    clearTimeout(timer);
     stopped = false;
     heartbeat();
-    beat = setInterval(heartbeat, 60000);
+    beat = setInterval(() => heartbeat(), HEARTBEAT);
     if (el) read();
   });
 })();
