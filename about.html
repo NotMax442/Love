@@ -81,9 +81,6 @@
     .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
     .info-nav-shell { grid-column:1; grid-row:1; min-width:0; align-self:start; position:relative; z-index:10; }
     .info-nav-shell .main-navbar { margin-bottom:.5rem; }
-    .games-nav-settings { display:block; text-align:right; margin:.5rem 0; }
-    .games-nav-settings summary { cursor:pointer; }
-    .games-nav-settings label { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.4rem; max-width:100%; margin-top:.4rem; }
     @media(max-width:420px) {
       body .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
       body .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
@@ -91,10 +88,6 @@
       body .main-navbar[data-nav-pilot] #theme-toggle-btn { padding-inline:.4rem; }
       body .main-navbar[data-nav-pilot] .nav-controls { gap:.2rem; }
     }
-    .games-nav-settings button { display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--tf-border); border-radius:.65rem; padding:.45rem .65rem; background:transparent; color:inherit; cursor:pointer; }
-    .games-nav-settings button:focus-visible, .games-nav-settings select:focus-visible { outline:2px solid var(--tf-accent, #6385d8); outline-offset:2px; }
-    .games-nav-settings select { min-width:8rem; max-width:100%; color:inherit; }
-    .games-nav-settings[hidden] { display:none; }
     @media(max-width:520px) { body .main-navbar[data-nav-pilot] .tf-brand { display:none; } }
 
 .nav-shell{max-width:1180px;margin:0 auto 1rem}
@@ -130,15 +123,6 @@
         </button>
       </div>
     </nav>
-<details class="games-nav-settings">
-        <summary><span data-i18n="games_nav_settings">Navigation settings</span></summary>
-        <label><span data-i18n="games_nav_layout">Navigation layout</span>
-          <select id="games-nav-style">
-            <option value="horizontal" data-i18n="games_nav_horizontal">Horizontal</option>
-            <option value="sidebar" data-i18n="games_nav_sidebar">Sidebar</option>
-          </select>
-        </label>
-      </details>
 </div>
 
     <!-- About Screen Content -->
@@ -266,8 +250,6 @@
       const nav = document.querySelector('[data-nav-pilot]');
       const toggle = nav.querySelector('.dashboard-menu-toggle');
       const links = nav.querySelector('.nav-links');
-      const select = document.getElementById('games-nav-style');
-      const settings = document.querySelector('.games-nav-settings');
       const mobile = matchMedia('(max-width:768px)');
       let mode = 'horizontal';
       const sidebar = () => mode === 'sidebar';
@@ -283,14 +265,9 @@
       const apply = value => {
         mode = value === 'sidebar' ? 'sidebar' : 'horizontal';
         document.body.dataset.navStyle = mode;
-        select.value = mode;
         sync(false);
       };
       try { apply(localStorage.getItem(key)); } catch (_) { apply('horizontal'); }
-      select.addEventListener('change', () => {
-        apply(select.value);
-        try { localStorage.setItem(key, mode); } catch (_) {}
-      });
       toggle.addEventListener('click', event => {
         if (!sidebar()) return;
         event.stopImmediatePropagation();
@@ -310,12 +287,6 @@
           sync(false);
           toggle.focus();
           return;
-        }
-        if (settings?.open) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          settings.open = false;
-          settings.querySelector('summary')?.focus();
         }
       }, true);
       mobile.addEventListener?.('change', () => { if (!sidebar()) sync(false); });
