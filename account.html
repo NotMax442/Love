@@ -498,6 +498,7 @@
         sync(false);
       };
       try { apply(localStorage.getItem(key)); } catch (_) { apply('horizontal'); }
+      document.addEventListener('account-navigation-change', event => apply(event.detail));
       toggle.addEventListener('click', event => {
         if (!sidebar()) return;
         event.stopImmediatePropagation();
@@ -533,18 +534,7 @@
       } catch (_) {}
       select.addEventListener('change', () => {
         if (select.value !== 'horizontal' && select.value !== 'sidebar') return;
-        document.body.dataset.navStyle = select.value;
-        const nav = document.querySelector('[data-nav-pilot]');
-        if (nav) {
-          nav.classList.remove('is-menu-open');
-          const toggle = nav.querySelector('.dashboard-menu-toggle');
-          toggle?.setAttribute('aria-expanded', 'false');
-          toggle?.setAttribute('aria-label', 'Open navigation menu');
-          if (toggle && window.lucide) {
-            toggle.innerHTML = '<i data-lucide="menu" style="width:20px;height:20px"></i>';
-            lucide.createIcons();
-          }
-        }
+        document.dispatchEvent(new CustomEvent('account-navigation-change', { detail: select.value }));
         try { localStorage.setItem(key, select.value); } catch (_) {}
       });
     })();
