@@ -51,37 +51,102 @@
   }
   </script>
 
+<style>
+    /* Games pilot: isolate compact navigation from legacy shared rules. */
+    body .main-navbar[data-nav-pilot] { display:flex; flex-wrap:nowrap; gap:.5rem; min-width:0; }
+    body .main-navbar[data-nav-pilot] .nav-links { display:flex; flex:1 1 auto; min-width:0; overflow:visible; justify-content:center; gap:clamp(.15rem,.5vw,.45rem); }
+    body .main-navbar[data-nav-pilot] .nav-item { flex:0 0 auto; padding-inline:clamp(.25rem,.55vw,.65rem); white-space:nowrap; font-size:clamp(.72rem,1.1vw,.9rem); }
+    body .main-navbar[data-nav-pilot] #nav-donate-btn { height:2.35rem; min-height:2.35rem; margin-top:0 !important; justify-content:center; padding-inline:clamp(.25rem,.55vw,.65rem) !important; }
+    body .main-navbar[data-nav-pilot] #language-select { width:8rem !important; max-width:8rem !important; height:2.35rem; min-height:2.35rem; min-width:0; padding-left:.5rem; padding-right:2rem; }
+    body .main-navbar[data-nav-pilot] #theme-toggle-btn { width:auto !important; height:2.35rem; min-height:2.35rem; }
+    body .main-navbar[data-nav-pilot] #nav-donate-btn svg.lucide { width:1rem; height:1rem; flex:0 0 auto; }
+    body .main-navbar[data-nav-pilot] .nav-controls { flex:0 0 auto; min-width:0; }
+    @media (min-width:769px) {
+      body .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:none !important; }
+    }
+    @media (min-width:769px) and (max-width:980px) {
+      body .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      body .main-navbar[data-nav-pilot] .nav-item { font-size:.75rem; }
+    }
+    @media (max-width:768px) {
+      body .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; flex-wrap:nowrap; }
+      body .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+      body .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; margin-top:0; top:calc(100% + .5rem); left:0; right:0; width:auto; max-width:100%; flex-direction:column; align-items:stretch; overflow:visible; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; }
+      body .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+      body .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.65rem; }
+      body .main-navbar[data-nav-pilot] .nav-controls { order:3; margin-left:auto; }
+      body .main-navbar[data-nav-pilot] #language-select { width:7.25rem !important; max-width:7.25rem !important; padding-right:1.75rem; }
+      body .main-navbar[data-nav-pilot] #nav-donate-btn { order:2; padding-inline:.55rem !important; }
+      body .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      body .main-navbar[data-nav-pilot] .theme-btn { font-size:0; }
+    }
+
+    /* Games-only alternative navigation layout; horizontal remains the default. */
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; align-items:center; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .tf-brand { order:2; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] #nav-donate-btn { order:3; margin-left:auto; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-controls { order:4; margin-left:0; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
+    .games-nav-settings { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem; margin:.5rem 0; }
+    .games-nav-settings summary { cursor:pointer; }
+    .games-nav-settings label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem; max-width:100%; }
+    @media(max-width:420px) {
+      body .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
+      body .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
+      body .main-navbar[data-nav-pilot] #language-select { width:5.5rem !important; max-width:5.5rem !important; padding-left:.25rem; padding-right:1rem; }
+      body .main-navbar[data-nav-pilot] #theme-toggle-btn { padding-inline:.4rem; }
+      body .main-navbar[data-nav-pilot] .nav-controls { gap:.2rem; }
+    }
+    .games-nav-settings button { display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--tf-border); border-radius:.65rem; padding:.45rem .65rem; background:transparent; color:inherit; cursor:pointer; }
+    .games-nav-settings button:focus-visible, .games-nav-settings select:focus-visible { outline:2px solid var(--tf-accent, #6385d8); outline-offset:2px; }
+    .games-nav-settings select { max-width:100%; color:inherit; }
+    .games-nav-settings[hidden] { display:none; }
+    @media(max-width:520px) { body .main-navbar[data-nav-pilot] .tf-brand { display:none; } }
+
+.nav-shell{max-width:1180px;margin:0 auto 1rem}
+</style>
 </head>
 
 <body class="home-page">
   <div class="app-container">
 
     <!-- Top Navigation Bar -->
-    <nav class="main-navbar">
-      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
-      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
+    <nav class="main-navbar" data-nav-pilot aria-label="Primary navigation">
+      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="games-nav-links">
         <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
       </button>
-      <div class="nav-links">
+      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
+      <div class="nav-links" id="games-nav-links">
         <a href="./" class="nav-item" data-i18n="nav_home">HOME</a>
         <a href="about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
         <a href="games" class="nav-item" data-i18n="nav_games">GAMES</a>
         <a href="account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
-        <button id="nav-donate-btn" class="nav-item nav-donate-btn" data-i18n="nav_donate">
-          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
-        </button>
+
       </div>
+      <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate"><i data-lucide="coffee" style="width:16px;height:16px;" aria-hidden="true"></i> Support Us</button>
       <div class="nav-controls">
-        <select id="language-select" class="lang-select">
+        <select id="language-select" class="lang-select" aria-label="Language">
           <option value="en">English</option>
           <option value="km">ភាសាខ្មែរ</option>
         </select>
-        <button id="theme-toggle-btn" class="theme-btn">
+        <button id="theme-toggle-btn" class="theme-btn" type="button" aria-label="Toggle color theme">
           <i data-lucide="moon" style="width: 16px; height: 16px;"></i> Dark
         </button>
       </div>
     </nav>
+<details class="games-nav-settings">
+        <summary><span data-i18n="games_nav_settings">Navigation settings</span></summary>
+        <label><span data-i18n="games_nav_layout">Navigation layout</span>
+          <select id="games-nav-style">
+            <option value="horizontal" data-i18n="games_nav_horizontal">Horizontal</option>
+            <option value="sidebar" data-i18n="games_nav_sidebar">Sidebar</option>
+          </select>
+        </label>
+      </details>
 
     <!-- 1. Hero Landing Section -->
     <div id="landing-screen" class="screen">
@@ -312,6 +377,67 @@
   <script src="storage.js"></script>
   <script src="translations.js"></script>
   <script src="shared.js?v=1.2.2"></script>
+<script>
+    (() => {
+      const key = 'app_nav_style';
+      const nav = document.querySelector('[data-nav-pilot]');
+      const toggle = nav.querySelector('.dashboard-menu-toggle');
+      const links = nav.querySelector('.nav-links');
+      const select = document.getElementById('games-nav-style');
+      const settings = document.querySelector('.games-nav-settings');
+      const mobile = matchMedia('(max-width:768px)');
+      let mode = 'horizontal';
+      const sidebar = () => mode === 'sidebar';
+      const sync = open => {
+        nav.classList.toggle('is-menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        if (window.lucide) {
+          toggle.innerHTML = '<i data-lucide="' + (open ? 'x' : 'menu') + '" style="width:20px;height:20px"></i>';
+          lucide.createIcons();
+        }
+      };
+      const apply = value => {
+        mode = value === 'sidebar' ? 'sidebar' : 'horizontal';
+        document.body.dataset.navStyle = mode;
+        select.value = mode;
+        sync(false);
+      };
+      try { apply(localStorage.getItem(key)); } catch (_) { apply('horizontal'); }
+      select.addEventListener('change', () => {
+        apply(select.value);
+        try { localStorage.setItem(key, mode); } catch (_) {}
+      });
+      toggle.addEventListener('click', event => {
+        if (!sidebar()) return;
+        event.stopImmediatePropagation();
+        sync(!nav.classList.contains('is-menu-open'));
+      }, true);
+      links.addEventListener('click', event => {
+        if (sidebar() && event.target.closest('a')) sync(false);
+      }, true);
+      document.addEventListener('click', event => {
+        if (sidebar() && !nav.contains(event.target)) sync(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (sidebar() && nav.classList.contains('is-menu-open')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          sync(false);
+          toggle.focus();
+          return;
+        }
+        if (settings?.open) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          settings.open = false;
+          settings.querySelector('summary')?.focus();
+        }
+      }, true);
+      mobile.addEventListener?.('change', () => { if (!sidebar()) sync(false); });
+    })();
+  </script>
   <script src="home.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-database-compat.js"></script>

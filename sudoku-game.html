@@ -1,7 +1,94 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><script src="./design-bootstrap.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sudoku Game · TestforUHS</title><link rel="stylesheet" href="./design-foundation.css"><script defer src="./assets/lucide.js"></script>
+<html lang="en"><head><meta charset="utf-8"><script src="./design-bootstrap.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sudoku Game · TestforUHS</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./new-dashboard.css"><link rel="stylesheet" href="./design-foundation.css"><script defer src="./assets/lucide.js"></script>
 <style>
-body{font-family:var(--tf-font-sans,system-ui);background:var(--tf-bg);color:var(--tf-text);margin:0;padding:16px}main{max-width:480px;margin:auto}a{color:inherit}h1{text-align:center}.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:12px 0}button,select{font:inherit;padding:8px;border:1px solid var(--tf-border-strong);border-radius:var(--tf-radius-sm,8px);background:var(--tf-surface);color:var(--tf-text);cursor:pointer}option{background:var(--tf-surface);color:var(--tf-text)}#board{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid var(--tf-border-strong);aspect-ratio:1}#board button{border:1px solid var(--tf-border);border-radius:0;padding:0;min-width:0;position:relative;font-size:clamp(18px,5vw,30px)}#board button:nth-child(3n){border-right:2px solid var(--tf-border-strong)}#board button:nth-child(9n){border-right:0}#board button:nth-child(n+19):nth-child(-n+27),#board button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--tf-border-strong)}#board .given{font-weight:bold}#board .correct{font-weight:bold}#board .selected{background:#6699cc66}#board .conflict{color:#d83b35}#board .row-complete{--wave-fill:rgba(52,211,153,.55);--wave-ring:#6ee7b7;z-index:1;animation:row-wave 620ms ease-out both;animation-delay:var(--row-delay,0ms)}[data-theme="light"] #board .row-complete{--wave-fill:rgba(5,150,105,.32);--wave-ring:#047857}@keyframes row-wave{0%,100%{box-shadow:inset 0 0 0 0 transparent}32%{box-shadow:inset 0 0 0 3px var(--wave-ring),inset 0 0 0 30px var(--wave-fill)}65%{box-shadow:inset 0 0 0 2px var(--wave-ring),inset 0 0 0 30px var(--wave-fill)}}#board .feedback-correct{animation:correct-entry 320ms ease-out}#board .feedback-wrong{animation:wrong-entry 320ms ease-out}@keyframes correct-entry{35%{background:#42b96b88;transform:scale(1.1)}100%{transform:scale(1)}}@keyframes wrong-entry{25%,75%{transform:translateX(-3px);background:#e34b4b55}50%{transform:translateX(3px);background:#e34b4b88}}@media(prefers-reduced-motion:reduce){#board .row-complete,#board .feedback-correct,#board .feedback-wrong{animation:none}}#board .notes{font-size:clamp(8px,2vw,12px);line-height:1.1;display:grid;grid-template-columns:repeat(3,1fr);align-content:center}#board .notes span{text-align:center}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--tf-focus,var(--tf-accent,#e59860));outline-offset:2px;z-index:1}.bar button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px}.bar button svg{width:17px;height:17px;flex-shrink:0}#numbers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}#numbers button{min-width:0;min-height:44px;padding:0}@media(max-width:475px){#numbers{grid-template-columns:repeat(5,minmax(0,1fr))}#numbers button{min-width:44px}.bar:has(#notes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.bar:has(#notes) button{min-width:44px}}@media(max-width:400px){.bar button{padding:7px 6px;gap:3px}.bar button svg{width:15px;height:15px}}[hidden]{display:none!important}#status{text-align:center;min-height:24px}#timer{font-variant-numeric:tabular-nums}</style></head><body><main><h1>Sudoku</h1><section id="game" aria-label="Sudoku game"><a href="./sudoku">← Menu</a><div class="bar"><select id="difficulty" aria-label="Difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select><button id="new"><i data-lucide="plus" aria-hidden="true"></i>New game</button><span id="timer">00:00</span><button id="sound" type="button" aria-pressed="true" aria-label="Sound on"><i data-lucide="volume-2" aria-hidden="true"></i><span id="sound-label">Sound: On</span></button></div><div id="board" role="group" aria-label="Sudoku board"></div><div class="bar" id="numbers"></div><div class="bar"><button id="notes" aria-pressed="false"><i data-lucide="pencil" aria-hidden="true"></i><span id="notes-label">Notes: Off</span></button><button id="undo"><i data-lucide="undo-2" aria-hidden="true"></i>Undo</button><button id="erase"><i data-lucide="eraser" aria-hidden="true"></i>Erase</button><button id="reset"><i data-lucide="rotate-ccw" aria-hidden="true"></i>Reset</button></div><p id="status" role="status"></p></section></main>
+body{font-family:var(--tf-font-sans,system-ui);background:var(--tf-bg);color:var(--tf-text);margin:0;padding:16px}main{max-width:480px;margin:auto}a{color:inherit}h1{text-align:center}.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:12px 0}button,select{font:inherit;padding:8px;border:1px solid var(--tf-border-strong);border-radius:var(--tf-radius-sm,8px);background:var(--tf-surface);color:var(--tf-text);cursor:pointer}option{background:var(--tf-surface);color:var(--tf-text)}#board{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid var(--tf-border-strong);aspect-ratio:1}#board button{border:1px solid var(--tf-border);border-radius:0;padding:0;min-width:0;position:relative;font-size:clamp(18px,5vw,30px)}#board button:nth-child(3n){border-right:2px solid var(--tf-border-strong)}#board button:nth-child(9n){border-right:0}#board button:nth-child(n+19):nth-child(-n+27),#board button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--tf-border-strong)}#board .given{font-weight:bold}#board .correct{font-weight:bold}#board .selected{background:#6699cc66}#board .conflict{color:#d83b35}#board .row-complete{--wave-fill:rgba(52,211,153,.55);--wave-ring:#6ee7b7;z-index:1;animation:row-wave 620ms ease-out both;animation-delay:var(--row-delay,0ms)}[data-theme="light"] #board .row-complete{--wave-fill:rgba(5,150,105,.32);--wave-ring:#047857}@keyframes row-wave{0%,100%{box-shadow:inset 0 0 0 0 transparent}32%{box-shadow:inset 0 0 0 3px var(--wave-ring),inset 0 0 0 30px var(--wave-fill)}65%{box-shadow:inset 0 0 0 2px var(--wave-ring),inset 0 0 0 30px var(--wave-fill)}}#board .feedback-correct{animation:correct-entry 320ms ease-out}#board .feedback-wrong{animation:wrong-entry 320ms ease-out}@keyframes correct-entry{35%{background:#42b96b88;transform:scale(1.1)}100%{transform:scale(1)}}@keyframes wrong-entry{25%,75%{transform:translateX(-3px);background:#e34b4b55}50%{transform:translateX(3px);background:#e34b4b88}}@media(prefers-reduced-motion:reduce){#board .row-complete,#board .feedback-correct,#board .feedback-wrong{animation:none}}#board .notes{font-size:clamp(8px,2vw,12px);line-height:1.1;display:grid;grid-template-columns:repeat(3,1fr);align-content:center}#board .notes span{text-align:center}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--tf-focus,var(--tf-accent,#e59860));outline-offset:2px;z-index:1}.bar button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px}.bar button svg{width:17px;height:17px;flex-shrink:0}#numbers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}#numbers button{min-width:0;min-height:44px;padding:0}@media(max-width:475px){#numbers{grid-template-columns:repeat(5,minmax(0,1fr))}#numbers button{min-width:44px}.bar:has(#notes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.bar:has(#notes) button{min-width:44px}}@media(max-width:400px){.bar button{padding:7px 6px;gap:3px}.bar button svg{width:15px;height:15px}}[hidden]{display:none!important}#status{text-align:center;min-height:24px}#timer{font-variant-numeric:tabular-nums}</style><style>
+    /* Games pilot: isolate compact navigation from legacy shared rules. */
+    body .main-navbar[data-nav-pilot] { display:flex; flex-wrap:nowrap; gap:.5rem; min-width:0; }
+    body .main-navbar[data-nav-pilot] .nav-links { display:flex; flex:1 1 auto; min-width:0; overflow:visible; justify-content:center; gap:clamp(.15rem,.5vw,.45rem); }
+    body .main-navbar[data-nav-pilot] .nav-item { flex:0 0 auto; padding-inline:clamp(.25rem,.55vw,.65rem); white-space:nowrap; font-size:clamp(.72rem,1.1vw,.9rem); }
+    body .main-navbar[data-nav-pilot] #nav-donate-btn { height:2.35rem; min-height:2.35rem; margin-top:0 !important; justify-content:center; padding-inline:clamp(.25rem,.55vw,.65rem) !important; }
+    body .main-navbar[data-nav-pilot] #language-select { width:8rem !important; max-width:8rem !important; height:2.35rem; min-height:2.35rem; min-width:0; padding-left:.5rem; padding-right:2rem; }
+    body .main-navbar[data-nav-pilot] #theme-toggle-btn { width:auto !important; height:2.35rem; min-height:2.35rem; }
+    body .main-navbar[data-nav-pilot] #nav-donate-btn svg.lucide { width:1rem; height:1rem; flex:0 0 auto; }
+    body .main-navbar[data-nav-pilot] .nav-controls { flex:0 0 auto; min-width:0; }
+    @media (min-width:769px) {
+      body .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:none !important; }
+    }
+    @media (min-width:769px) and (max-width:980px) {
+      body .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      body .main-navbar[data-nav-pilot] .nav-item { font-size:.75rem; }
+    }
+    @media (max-width:768px) {
+      body .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; flex-wrap:nowrap; }
+      body .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+      body .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; margin-top:0; top:calc(100% + .5rem); left:0; right:0; width:auto; max-width:100%; flex-direction:column; align-items:stretch; overflow:visible; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; }
+      body .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+      body .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.65rem; }
+      body .main-navbar[data-nav-pilot] .nav-controls { order:3; margin-left:auto; }
+      body .main-navbar[data-nav-pilot] #language-select { width:7.25rem !important; max-width:7.25rem !important; padding-right:1.75rem; }
+      body .main-navbar[data-nav-pilot] #nav-donate-btn { order:2; padding-inline:.55rem !important; }
+      body .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      body .main-navbar[data-nav-pilot] .theme-btn { font-size:0; }
+    }
+
+    /* Games-only alternative navigation layout; horizontal remains the default. */
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; align-items:center; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .tf-brand { order:2; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] #nav-donate-btn { order:3; margin-left:auto; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-controls { order:4; margin-left:0; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
+    .games-nav-settings { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem; margin:.5rem 0; }
+    .games-nav-settings summary { cursor:pointer; }
+    .games-nav-settings label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem; max-width:100%; }
+    @media(max-width:420px) {
+      body .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
+      body .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
+      body .main-navbar[data-nav-pilot] #language-select { width:5.5rem !important; max-width:5.5rem !important; padding-left:.25rem; padding-right:1rem; }
+      body .main-navbar[data-nav-pilot] #theme-toggle-btn { padding-inline:.4rem; }
+      body .main-navbar[data-nav-pilot] .nav-controls { gap:.2rem; }
+    }
+    .games-nav-settings button { display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--tf-border); border-radius:.65rem; padding:.45rem .65rem; background:transparent; color:inherit; cursor:pointer; }
+    .games-nav-settings button:focus-visible, .games-nav-settings select:focus-visible { outline:2px solid var(--tf-accent, #6385d8); outline-offset:2px; }
+    .games-nav-settings select { max-width:100%; color:inherit; }
+    .games-nav-settings[hidden] { display:none; }
+    @media(max-width:520px) { body .main-navbar[data-nav-pilot] .tf-brand { display:none; } }
+
+.nav-shell{max-width:1180px;margin:0 auto 1rem}
+</style></head><body><div class="nav-shell"><nav class="main-navbar" data-nav-pilot aria-label="Primary navigation">
+      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="games-nav-links">
+        <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+      </button>
+      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
+      <div class="nav-links" id="games-nav-links">
+        <a href="./" class="nav-item" data-i18n="nav_home">HOME</a>
+        <a href="about" class="nav-item" data-i18n="nav_about">ABOUT</a>
+        <a href="contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
+        <a href="games" class="nav-item" data-i18n="nav_games">GAMES</a>
+        <a href="account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
+
+      </div>
+      <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate"><i data-lucide="coffee" style="width:16px;height:16px;" aria-hidden="true"></i> Support Us</button>
+      <div class="nav-controls">
+        <select id="language-select" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="km">ភាសាខ្មែរ</option>
+        </select>
+        <button id="theme-toggle-btn" class="theme-btn" type="button" aria-label="Toggle color theme">
+          <i data-lucide="moon" style="width: 16px; height: 16px;"></i> Dark
+        </button>
+      </div>
+    </nav><details class="games-nav-settings">
+        <summary><span data-i18n="games_nav_settings">Navigation settings</span></summary>
+        <label><span data-i18n="games_nav_layout">Navigation layout</span>
+          <select id="games-nav-style">
+            <option value="horizontal" data-i18n="games_nav_horizontal">Horizontal</option>
+            <option value="sidebar" data-i18n="games_nav_sidebar">Sidebar</option>
+          </select>
+        </label>
+      </details></div><main><h1>Sudoku</h1><section id="game" aria-label="Sudoku game"><a href="./sudoku">← Menu</a><div class="bar"><select id="difficulty" aria-label="Difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select><button id="new"><i data-lucide="plus" aria-hidden="true"></i>New game</button><span id="timer">00:00</span><button id="sound" type="button" aria-pressed="true" aria-label="Sound on"><i data-lucide="volume-2" aria-hidden="true"></i><span id="sound-label">Sound: On</span></button></div><div id="board" role="group" aria-label="Sudoku board"></div><div class="bar" id="numbers"></div><div class="bar"><button id="notes" aria-pressed="false"><i data-lucide="pencil" aria-hidden="true"></i><span id="notes-label">Notes: Off</span></button><button id="undo"><i data-lucide="undo-2" aria-hidden="true"></i>Undo</button><button id="erase"><i data-lucide="eraser" aria-hidden="true"></i>Erase</button><button id="reset"><i data-lucide="rotate-ccw" aria-hidden="true"></i>Reset</button></div><p id="status" role="status"></p></section></main>
 <script>
 "use strict";
 document.addEventListener("DOMContentLoaded",()=>{if(window.lucide)window.lucide.createIcons()});
@@ -29,4 +116,92 @@ $("new").onclick=()=>{if(confirm("Start a new puzzle?"))generate();else $("diffi
 document.addEventListener("keyup",e=>{if(!playing||!(e.key==="Backspace"||e.code==="Backspace")||!e.target.closest("#board")||correct(selected)||(!state.values[selected]&&!state.notes[selected].length))return;e.preventDefault();enter(0)});
 const params=new URLSearchParams(location.search),level=params.get("difficulty");if(!["Easy","Medium","Hard"].includes(level)){location.replace("./sudoku");}else{try{state=JSON.parse(localStorage.getItem(key+"."+level));if(!state||state.puzzle.length!==81||state.values.length!==81||!Array.isArray(state.notes)||state.notes.length!==81||!Number.isInteger(state.elapsed)||state.elapsed<0||state.difficulty!==level)throw 0;}catch(e){state=null;}if(params.get("new")==="1"||!state){$("difficulty").value=level;generate();}else{selected=state.values.findIndex(v=>!v);if(selected<0)selected=0;}if(!Array.isArray(state.solution)||state.solution.length!==81||state.solution.some((v,i)=>!Number.isInteger(v)||v<1||v>9||state.puzzle[i]&&state.puzzle[i]!==v||state.solution.some((w,j)=>i!==j&&v===w&&peers(i,j)))){let solution=[];if(solve(state.puzzle.slice(),1,solution)!==1)throw new Error("Invalid Sudoku puzzle");state.solution=solution;save();}playing=true;render();if(params.has("new"))window.history.replaceState(null,"","?difficulty="+encodeURIComponent(level));}
 setInterval(()=>{let now=Date.now();if(playing&&state&&!document.hidden&&!state.complete){state.elapsed+=Math.floor((now-lastTick)/1000);save();timer()}lastTick=now},1000);
-</script></body></html>
+</script><div id="donate-modal" class="modal-overlay hidden" role="presentation">
+    <div class="modal-card donate-card-wide" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title"
+      aria-describedby="donate-modal-desc">
+      <button id="close-donate-btn" class="modal-close-icon" type="button"
+        aria-label="Close support dialog">&times;</button>
+      <div class="donate-header">
+        <div class="donate-icon" aria-hidden="true"><i data-lucide="heart-handshake"></i></div>
+        <div>
+          <h2 id="donate-modal-title" data-i18n="donate_modal_title">Support testforuhs.com</h2>
+          <p id="donate-modal-desc" data-i18n="donate_modal_desc">Your donations help keep the platform free, maintain
+            servers, and add new study features!</p>
+        </div>
+      </div>
+      <div class="donate-grid">
+        <div class="donate-info">
+          <p class="donate-tagline" data-i18n="donate_tagline">
+            Every little bit is greatly appreciated! Thank you for your support
+            <i data-lucide="smile" aria-hidden="true"></i>
+          </p>
+          <h3 class="donate-cta" data-i18n="donate_cta">You may donate through our KHQR here.</h3>
+        </div>
+        <div class="donate-qr-wrapper"><img src="assets/khqr.png" alt="KHQR donation code" class="khqr-card-img"></div>
+      </div>
+      <div class="donate-footer">
+        <button id="bottom-close-donate-btn" class="btn secondary-btn donate-close-btn" type="button"
+          data-i18n="btn_close">Close</button>
+      </div>
+    </div>
+  </div><script src="storage.js"></script><script src="translations.js"></script><script src="shared.js?v=1.2.2"></script><script>
+    (() => {
+      const key = 'app_nav_style';
+      const nav = document.querySelector('[data-nav-pilot]');
+      const toggle = nav.querySelector('.dashboard-menu-toggle');
+      const links = nav.querySelector('.nav-links');
+      const select = document.getElementById('games-nav-style');
+      const settings = document.querySelector('.games-nav-settings');
+      const mobile = matchMedia('(max-width:768px)');
+      let mode = 'horizontal';
+      const sidebar = () => mode === 'sidebar';
+      const sync = open => {
+        nav.classList.toggle('is-menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        if (window.lucide) {
+          toggle.innerHTML = '<i data-lucide="' + (open ? 'x' : 'menu') + '" style="width:20px;height:20px"></i>';
+          lucide.createIcons();
+        }
+      };
+      const apply = value => {
+        mode = value === 'sidebar' ? 'sidebar' : 'horizontal';
+        document.body.dataset.navStyle = mode;
+        select.value = mode;
+        sync(false);
+      };
+      try { apply(localStorage.getItem(key)); } catch (_) { apply('horizontal'); }
+      select.addEventListener('change', () => {
+        apply(select.value);
+        try { localStorage.setItem(key, mode); } catch (_) {}
+      });
+      toggle.addEventListener('click', event => {
+        if (!sidebar()) return;
+        event.stopImmediatePropagation();
+        sync(!nav.classList.contains('is-menu-open'));
+      }, true);
+      links.addEventListener('click', event => {
+        if (sidebar() && event.target.closest('a')) sync(false);
+      }, true);
+      document.addEventListener('click', event => {
+        if (sidebar() && !nav.contains(event.target)) sync(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (sidebar() && nav.classList.contains('is-menu-open')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          sync(false);
+          toggle.focus();
+          return;
+        }
+        if (settings?.open) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          settings.open = false;
+          settings.querySelector('summary')?.focus();
+        }
+      }, true);
+      mobile.addEventListener?.('change', () => { if (!sidebar()) sync(false); });
+    })();
+  </script></body></html>
