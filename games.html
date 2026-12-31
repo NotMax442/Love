@@ -56,7 +56,7 @@
     .games-nav-settings { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem; margin:.5rem 0; }
     .games-nav-settings summary { cursor:pointer; }
     .games-nav-settings label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem; max-width:100%; }
-    @media(max-width:400px) {
+    @media(max-width:420px) {
       .games-page .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
       .games-page .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
       .games-page .main-navbar[data-nav-pilot] #language-select { width:5.5rem !important; max-width:5.5rem !important; padding-left:.25rem; padding-right:1rem; }
@@ -531,17 +531,19 @@
         if (sidebar() && !nav.contains(event.target)) sync(false);
       });
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && settings?.open) {
+        if (event.key !== 'Escape') return;
+        if (sidebar() && nav.classList.contains('is-menu-open')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          sync(false);
+          toggle.focus();
+          return;
+        }
+        if (settings?.open) {
           event.preventDefault();
           event.stopImmediatePropagation();
           settings.open = false;
           settings.querySelector('summary')?.focus();
-          return;
-        }
-        if (sidebar() && event.key === 'Escape' && nav.classList.contains('is-menu-open')) {
-          event.stopImmediatePropagation();
-          sync(false);
-          toggle.focus();
         }
       }, true);
       mobile.addEventListener?.('change', () => { if (!sidebar()) sync(false); });
