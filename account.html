@@ -126,7 +126,7 @@
     @media(max-width:420px) {
       body .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
       body .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
-      body .main-navbar[data-nav-pilot] #language-select { width:5.5rem !important; max-width:5.5rem !important; padding-left:.25rem; padding-right:1rem; }
+      body .main-navbar[data-nav-pilot] #language-select { width:6.5rem !important; max-width:6.5rem !important; padding-left:.25rem; padding-right:1.25rem; }
       body .main-navbar[data-nav-pilot] #theme-toggle-btn { padding-inline:.4rem; }
       body .main-navbar[data-nav-pilot] .nav-controls { gap:.2rem; }
     }
@@ -533,6 +533,18 @@
       } catch (_) {}
       select.addEventListener('change', () => {
         if (select.value !== 'horizontal' && select.value !== 'sidebar') return;
+        document.body.dataset.navStyle = select.value;
+        const nav = document.querySelector('[data-nav-pilot]');
+        if (nav) {
+          nav.classList.remove('is-menu-open');
+          const toggle = nav.querySelector('.dashboard-menu-toggle');
+          toggle?.setAttribute('aria-expanded', 'false');
+          toggle?.setAttribute('aria-label', 'Open navigation menu');
+          if (toggle && window.lucide) {
+            toggle.innerHTML = '<i data-lucide="menu" style="width:20px;height:20px"></i>';
+            lucide.createIcons();
+          }
+        }
         try { localStorage.setItem(key, select.value); } catch (_) {}
       });
     })();
