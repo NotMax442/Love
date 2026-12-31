@@ -82,17 +82,19 @@
     }
 
     /* Games-only alternative navigation layout; horizontal remains the default. */
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; align-items:center; }
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .tf-brand { order:2; }
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] #nav-donate-btn { order:3; margin-left:auto; }
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-controls { order:4; margin-left:0; }
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
-    .games-nav-settings { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem; margin:.5rem 0; }
+    .home-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; align-items:center; }
+    .home-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+    .home-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .tf-brand { order:2; }
+    .home-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] #nav-donate-btn { order:3; margin-left:auto; }
+    .home-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-controls { order:4; margin-left:0; }
+    .home-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
+    .home-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+    .home-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
+    .home-nav-shell { grid-column:1; grid-row:1; min-width:0; align-self:start; position:relative; z-index:10; }
+    .home-nav-shell .main-navbar { margin-bottom:.5rem; }
+    .games-nav-settings { display:block; text-align:right; margin:.5rem 0; }
     .games-nav-settings summary { cursor:pointer; }
-    .games-nav-settings label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem; max-width:100%; }
+    .games-nav-settings label { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.4rem; max-width:100%; margin-top:.4rem; }
     @media(max-width:420px) {
       body .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
       body .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
@@ -102,7 +104,7 @@
     }
     .games-nav-settings button { display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--tf-border); border-radius:.65rem; padding:.45rem .65rem; background:transparent; color:inherit; cursor:pointer; }
     .games-nav-settings button:focus-visible, .games-nav-settings select:focus-visible { outline:2px solid var(--tf-accent, #6385d8); outline-offset:2px; }
-    .games-nav-settings select { max-width:100%; color:inherit; }
+    .games-nav-settings select { min-width:8rem; max-width:100%; color:inherit; }
     .games-nav-settings[hidden] { display:none; }
     @media(max-width:520px) { body .main-navbar[data-nav-pilot] .tf-brand { display:none; } }
 
@@ -114,6 +116,7 @@
   <div class="app-container">
 
     <!-- Top Navigation Bar -->
+    <div class="home-nav-shell">
     <nav class="main-navbar" data-nav-pilot aria-label="Primary navigation">
       <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="games-nav-links">
         <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
@@ -147,6 +150,7 @@
           </select>
         </label>
       </details>
+    </div>
 
     <!-- 1. Hero Landing Section -->
     <div id="landing-screen" class="screen">
