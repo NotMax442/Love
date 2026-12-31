@@ -6,6 +6,9 @@ TestforUHS is now faster, more reliable, and easier to use across phones, tablet
 - **Smarter data handling:** Saved progress, missed questions, analytics, and question tracking use safer, more consistent storage.
 - **Offline study packs:** Download professor question sets for offline use. Manage saved packs from My Account.
 - **Mobile and tablet support:** Improved touch targets, responsive layouts, navigation, and offline compatibility.
+- **Warm Paper & Espresso redesign:** The homepage and site navigation now use a warmer, more consistent design in Light and Dark modes.
+- **Chess redesign:** The chess lobby and game pages match the main website, with a new Warm Paper board theme. Warm Wood and Cool Slate remain available.
+- **Quiz redesign:** Quiz and Study Mode now use the same warm color palette, with clearer selected answers, controls, and dialogs.
 - **Theme support:** Privacy Policy and Terms pages now follow the saved Light/Dark mode.
 - **Better compatibility:** Subject files with accented names continue to load correctly.
 
