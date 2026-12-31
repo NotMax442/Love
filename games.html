@@ -50,7 +50,7 @@
     .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .tf-brand { order:2; }
     .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] #nav-donate-btn { order:3; margin-left:auto; }
     .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-controls { order:4; margin-left:0; }
-    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-nav-bg); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
     .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
     .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
     .games-nav-settings { display:flex; justify-content:flex-end; margin:.5rem 0; }
@@ -59,6 +59,7 @@
     .games-nav-settings select { max-width:100%; color:inherit; }
     .games-nav-settings[hidden] { display:none; }
     @media(max-width:480px) { .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .tf-brand { display:none; } }
+    @media(max-width:420px) { .games-page .main-navbar[data-nav-pilot] .tf-brand { display:none; } }
     /* Phase 2 Pilot — Games Hub using unified --tf-* tokens */
     .games-page {
       background: var(--tf-bg);
@@ -353,10 +354,10 @@
 
     <!-- Unified Floating Sticky Navigation -->
     <nav class="main-navbar" data-nav-pilot aria-label="Primary navigation">
-      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
       <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="games-nav-links">
         <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
       </button>
+      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
       <div class="nav-links" id="games-nav-links">
         <a href="./" class="nav-item" data-i18n="nav_home">HOME</a>
         <a href="about" class="nav-item" data-i18n="nav_about">ABOUT</a>
@@ -379,11 +380,11 @@
 
     <main>
       <details class="games-nav-settings">
-        <summary>Navigation settings</summary>
-        <label>Navigation layout
+        <summary><span data-i18n="games_nav_settings">Navigation settings</span></summary>
+        <label><span data-i18n="games_nav_layout">Navigation layout</span>
           <select id="games-nav-style">
-            <option value="horizontal">Horizontal</option>
-            <option value="sidebar">Sidebar</option>
+            <option value="horizontal" data-i18n="games_nav_horizontal">Horizontal</option>
+            <option value="sidebar" data-i18n="games_nav_sidebar">Sidebar</option>
           </select>
         </label>
       </details>
