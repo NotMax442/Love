@@ -15,6 +15,28 @@
   <link rel="stylesheet" href="design-foundation.css">
   <script src="assets/lucide.js"></script>
   <style>
+    /* Games pilot: isolate compact navigation from legacy shared rules. */
+    .games-page .main-navbar[data-nav-pilot] { display:flex; flex-wrap:nowrap; gap:.5rem; min-width:0; }
+    .games-page .main-navbar[data-nav-pilot] .nav-links { display:flex; flex:1 1 auto; min-width:0; overflow:visible; justify-content:center; gap:clamp(.15rem,.5vw,.45rem); }
+    .games-page .main-navbar[data-nav-pilot] .nav-item { flex:0 0 auto; padding-inline:clamp(.25rem,.55vw,.65rem); white-space:nowrap; font-size:clamp(.72rem,1.1vw,.9rem); }
+    .games-page .main-navbar[data-nav-pilot] .nav-controls { flex:0 0 auto; min-width:0; }
+    @media (min-width:769px) {
+      .games-page .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:none !important; }
+    }
+    @media (min-width:769px) and (max-width:980px) {
+      .games-page .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      .games-page .main-navbar[data-nav-pilot] .nav-item { font-size:.75rem; }
+    }
+    @media (max-width:768px) {
+      .games-page .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; flex-wrap:nowrap; }
+      .games-page .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; }
+      .games-page .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:0; width:auto; max-width:100%; flex-direction:column; align-items:stretch; overflow:visible; padding:.75rem; background:var(--tf-nav-bg); border:1px solid var(--tf-border); border-radius:1rem; }
+      .games-page .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+      .games-page .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.65rem; }
+      .games-page .main-navbar[data-nav-pilot] .nav-controls { margin-left:auto; }
+      .games-page .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      .games-page .main-navbar[data-nav-pilot] .theme-btn { font-size:0; }
+    }
     /* Phase 2 Pilot — Games Hub using unified --tf-* tokens */
     .games-page {
       background: var(--tf-bg);
@@ -308,21 +330,20 @@
   <div class="app-container">
 
     <!-- Unified Floating Sticky Navigation -->
-    <nav class="main-navbar" aria-label="Primary navigation">
+    <nav class="main-navbar" data-nav-pilot aria-label="Primary navigation">
       <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
-      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
+      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="games-nav-links">
         <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
       </button>
-      <div class="nav-links">
+      <div class="nav-links" id="games-nav-links">
         <a href="./" class="nav-item" data-i18n="nav_home">HOME</a>
         <a href="about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
         <a href="games" class="nav-item" data-i18n="nav_games">GAMES</a>
         <a href="account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
-        <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate">
-          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
-        </button>
+
       </div>
+      <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate">Support Us</button>
       <div class="nav-controls">
         <select id="language-select" class="lang-select" aria-label="Language">
           <option value="en">English</option>
