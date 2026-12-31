@@ -211,6 +211,10 @@ const translations = {
 
         // Games Hub
         games_kicker: "Break Time",
+        games_nav_settings: "Navigation settings",
+        games_nav_layout: "Navigation layout",
+        games_nav_horizontal: "Horizontal",
+        games_nav_sidebar: "Sidebar",
         games_title: "Games & Break Time",
         games_subtitle: "Take a quick mental reset between study sessions — free and ready in your browser.",
         games_section_label: "Available games",
@@ -444,6 +448,10 @@ const translations = {
 
         // Games Hub
         games_kicker: "ពេលសម្រាក",
+        games_nav_settings: "ការកំណត់របាររុករក",
+        games_nav_layout: "ប្លង់របាររុករក",
+        games_nav_horizontal: "ផ្ដេក",
+        games_nav_sidebar: "របារចំហៀង",
         games_title: "ហ្គេម និងពេលសម្រាក",
         games_subtitle: "សម្រាកខួរក្បាលមួយភ្លែតរវាងមេរៀន — ឥតគិតថ្លៃ និងលេងបានភ្លាមក្នុងកម្មវិធីរុករក។",
         games_section_label: "ហ្គេមដែលមាន",
