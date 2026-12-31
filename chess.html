@@ -4,6 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // Share the main site's persisted color preference without loading its layout CSS.
+    try { if (localStorage.getItem('app_theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (_) {}
+  </script>
   <link rel="icon" type="image/png" href="/assets/logo.png">
   <meta name="robots" content="noindex">
   <title>Live Chess · Online Multiplayer &amp; AI</title>
@@ -76,7 +80,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
     <script>
       // Increment the staging patch for each deployment; bump the release version for production releases.
       const chessReleaseVersion = '1.1';
-      const chessStagingPatch = 40;
+      const chessStagingPatch = 41;
       const chessVersionHost = window.location.hostname.toLowerCase();
       const chessVersionLabel = chessVersionHost === 'testforuhs.com' || chessVersionHost === 'www.testforuhs.com'
         ? `v${chessReleaseVersion}`
@@ -747,7 +751,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         <div class="field" style="flex:1;min-width:0;">
           <label for="themeSelect">Board Theme</label>
           <select id="themeSelect">
-            <option value="classic" selected>Classic Green</option>
+            <option value="classic" selected>Warm Paper</option>
             <option value="wood">Warm Wood</option>
             <option value="slate">Cool Slate</option>
           </select>
