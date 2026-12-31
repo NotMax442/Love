@@ -34,7 +34,7 @@
     @media (max-width:768px) {
       .games-page .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; flex-wrap:nowrap; }
       .games-page .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
-      .games-page .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; margin-top:0; top:calc(100% + .5rem); left:0; right:0; width:auto; max-width:100%; flex-direction:column; align-items:stretch; overflow:visible; padding:.75rem; background:var(--tf-nav-bg); border:1px solid var(--tf-border); border-radius:1rem; }
+      .games-page .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; margin-top:0; top:calc(100% + .5rem); left:0; right:0; width:auto; max-width:100%; flex-direction:column; align-items:stretch; overflow:visible; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; }
       .games-page .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
       .games-page .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.65rem; }
       .games-page .main-navbar[data-nav-pilot] .nav-controls { order:3; margin-left:auto; }
@@ -53,7 +53,16 @@
     .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
     .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
     .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
-    .games-nav-settings { display:flex; justify-content:flex-end; margin:.5rem 0; }
+    .games-nav-settings { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem; margin:.5rem 0; }
+    .games-nav-settings summary { cursor:pointer; }
+    .games-nav-settings label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem; max-width:100%; }
+    @media(max-width:360px) {
+      .games-page .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
+      .games-page .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
+      .games-page .main-navbar[data-nav-pilot] #language-select { width:5.5rem !important; max-width:5.5rem !important; padding-left:.25rem; padding-right:1rem; }
+      .games-page .main-navbar[data-nav-pilot] #theme-toggle-btn { padding-inline:.4rem; }
+      .games-page .main-navbar[data-nav-pilot] .nav-controls { gap:.2rem; }
+    }
     .games-nav-settings button { display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--tf-border); border-radius:.65rem; padding:.45rem .65rem; background:transparent; color:inherit; cursor:pointer; }
     .games-nav-settings button:focus-visible, .games-nav-settings select:focus-visible { outline:2px solid var(--tf-accent, #6385d8); outline-offset:2px; }
     .games-nav-settings select { max-width:100%; color:inherit; }
@@ -486,6 +495,7 @@
       const toggle = nav.querySelector('.dashboard-menu-toggle');
       const links = nav.querySelector('.nav-links');
       const select = document.getElementById('games-nav-style');
+      const settings = document.querySelector('.games-nav-settings');
       const mobile = matchMedia('(max-width:768px)');
       let mode = 'horizontal';
       const sidebar = () => mode === 'sidebar';
@@ -521,6 +531,13 @@
         if (sidebar() && !nav.contains(event.target)) sync(false);
       });
       document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && settings?.open) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          settings.open = false;
+          settings.querySelector('summary')?.focus();
+          return;
+        }
         if (sidebar() && event.key === 'Escape' && nav.classList.contains('is-menu-open')) {
           event.stopImmediatePropagation();
           sync(false);
