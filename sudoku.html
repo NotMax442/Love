@@ -13,4 +13,13 @@ for(const level of levels){const s=read(level);if(!s||s.complete)continue;const 
 if(!saved.children.length){const p=document.createElement("p");p.className="muted";p.textContent="No unfinished games yet.";saved.append(p)}
 document.getElementById("start").onclick=()=>{const level=difficulty.value,s=read(level);if(s&&!s.complete&&!confirm("Replace your saved "+level.toLowerCase()+" game?"))return;go(level,true)};
 document.addEventListener("DOMContentLoaded",()=>window.lucide?.createIcons());
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+        reg.update().catch(err => console.warn('Offline cache update failed', err));
+      }).catch(err => console.warn('Offline cache unavailable', err));
+    });
+  }
 </script></body></html>
