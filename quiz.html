@@ -22,6 +22,52 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="new-dashboard.css">
   <link rel="stylesheet" href="design-foundation.css">
+  <style>
+    /* Quiz-only bridge to the shared Warm Paper & Espresso palette. */
+    body.quiz-body {
+      --bg-body: var(--tf-bg);
+      --bg-card: var(--tf-surface);
+      --bg-subcard: var(--tf-surface-subtle);
+      --bg-inner: var(--tf-surface);
+      --text-main: var(--tf-text);
+      --text-sub: var(--tf-text-muted);
+      --text-heading: var(--tf-accent);
+      --border-color: var(--tf-border);
+      --border-sub: var(--tf-border-strong);
+      --quiz-selected-bg: var(--tf-accent);
+      --badge-warning: var(--tf-warning);
+      --info-bg: var(--tf-accent-soft);
+      --success: var(--tf-success);
+      --danger: var(--tf-danger);
+    }
+    .quiz-body .primary-btn,
+    .quiz-body .option-btn.is-selected {
+      background: var(--tf-accent);
+      border-color: var(--tf-accent);
+      color: var(--tf-accent-text);
+    }
+    .quiz-body .primary-btn:hover {
+      background: var(--tf-accent-hover);
+    }
+    .quiz-body .secondary-btn,
+    .quiz-body .fullscreen-btn,
+    .quiz-body .back-btn {
+      background: var(--tf-surface-subtle);
+      border: 1px solid var(--tf-border);
+      color: var(--tf-text);
+    }
+    .quiz-body .secondary-btn:hover,
+    .quiz-body .fullscreen-btn:hover,
+    .quiz-body .back-btn:hover,
+    .quiz-body .option-btn:hover:not(.is-selected) {
+      background: var(--tf-surface-hover);
+      border-color: var(--tf-accent);
+      color: var(--tf-text);
+    }
+    .quiz-body .timer-badge { color: var(--tf-danger); }
+    .quiz-body .modal-overlay { background-color: var(--tf-nav-bg); }
+    .quiz-body .spinner { border-top-color: var(--tf-accent); }
+  </style>
 
   <!-- Lucide Icons CDN -->
   <script src="assets/lucide.js"></script>
@@ -44,7 +90,7 @@
         <a href="games" class="nav-item nav-leave-guard" data-i18n="nav_games">GAMES</a>
         <a href="account" class="nav-item nav-leave-guard" data-i18n="nav_account">MY ACCOUNT</a>
         <button id="nav-donate-btn" class="nav-item nav-leave-guard" data-i18n="nav_donate"
-          style="color: #f59e0b; font-weight: 700; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+          style="color: var(--tf-warning); font-weight: 700; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
           <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
         </button>
       </div>
@@ -70,7 +116,7 @@
         </button>
         <div id="session-info" style="font-weight: 700; color: var(--text-heading); font-size: 1.1rem;">Loading...</div>
         <div id="timer-display" class="timer-badge hidden"
-          style="font-weight: 700; color: #ef4444; background: var(--bg-subcard); padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid var(--border-sub); display: inline-flex; align-items: center; gap: 0.35rem;">
+          style="font-weight: 700; background: var(--bg-subcard); padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid var(--border-sub); display: inline-flex; align-items: center; gap: 0.35rem;">
           <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
           <span id="timer-text">60:00</span>
         </div>
