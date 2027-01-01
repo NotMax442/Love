@@ -80,7 +80,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Loading-animation concepts and selection
 
-**Status:** IN PROGRESS — first geometry/refinement pass implemented; awaiting independent browser QA
+**Status:** IN PROGRESS — motion-path syntax corrected; awaiting independent browser QA retest
 
 **The three selected themes:**
 1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
@@ -138,16 +138,32 @@ This file is the persistent project plan and handoff reference for future develo
 - Added subtle scale variation along the journey and a clearer static limb pose for reduced-motion users.
 - **Testing status:** Not yet run. These are implementation changes, not verified fixes. No syntax or browser/runtime test has been claimed.
 
+**Second QA result (2027-01-02): FAIL**
+- Exact tested commit: `90bb01e1612b162e9958588e36259c5ebae0c876`.
+- Environment: Playwright `1.49.0`, Chromium `131.0.6778.33`, Firefox `132.0`, Linux x86_64; Python `3.11.2`, Node `v18.20.4`.
+- `node --check quiz.js` passed; this does not validate CSS.
+- Confirmed defect: the CSS `offset-path: path(...)` used `px` units inside CSS path data. Both browsers rejected the declaration; `CSS.supports(...)` returned false and computed `offsetPath` was `none`. The walker remained at `left:0; top:0`, away from the route, with top/left clipping during scaling. Landmark interactions could not be verified.
+- Confirmed passes: all three landmarks rendered as circles; the graduation cap was recognizable; light/dark theme contrast, responsive card fit at all eight viewports, Medical Pulse default, Knowledge Journey query override, loading lifecycle, and no uncaught JS errors.
+- Reduced-motion limb angles formed a clearer pose, but character placement still failed because the motion path was invalid.
+- Browser evidence was consistent in Chromium and Firefox. CDN and site-presence endpoint limitations were unrelated environment constraints.
+- QA also noted that the limb swing keyframes span the full 6.2-second travel cycle, producing only about three full swings; walking cadence should be visually assessed after path travel is restored.
+
+**Motion-path syntax correction (2027-01-02):**
+- Commit: `7122b60c38b5941f7d51c22f9ba185d88593e1c3` — `Fix Knowledge Journey CSS motion path syntax`.
+- Changed `quiz.html` only: removed `px` units from the coordinate values inside CSS `path()`, retaining the same numeric geometry.
+- **Testing status:** Not yet run. The correction is based on the browser evidence above; it is not yet a verified fix.
+
 **Next actions:**
-1. Run syntax checks and independent browser QA on the exact new development commit.
-2. Verify that the CSS motion path is supported and that the walker's feet remain aligned with the SVG route in Chromium and Firefox.
-3. Check all three landmark interactions, loop reset, clipping, landmark shape, perspective scaling, and reduced-motion pose.
-4. Repeat the eight viewport sizes, both themes, three or more loops, and loading lifecycle checks. Ask Gemini to verify only; do not ask it to implement changes.
-5. Keep the deterministic preview override and Medical Pulse default intact. Do not enable random selection until all three concepts are complete.
+1. Run syntax/CSS support checks and independent browser QA on the exact latest development commit.
+2. Confirm `CSS.supports('offset-path', 'path("M 10 140 C 45 140 48 110 82 120 S 132 152 164 127 S 198 105 225 117")')` and computed `offsetPath` in Chromium and Firefox.
+3. Verify feet follow the path, walker remains in scene, and reduced-motion placement is correct.
+4. Verify all three landmark interactions, loop reset, clipping, landmark shape, perspective scaling, and walking cadence.
+5. Repeat the eight viewport sizes, both themes, three or more loops, and loading lifecycle checks. Ask Gemini to verify only; do not ask it to implement changes.
+6. Keep the deterministic preview override and Medical Pulse default intact. Do not enable random selection until all three concepts are complete.
 
 ## 7. Recent decisions and history
 
-- 2027-01-02: Knowledge Journey baseline QA reported FAIL on commit `12bbacf2a480bd7b324c7a9330b3037c45f58c8f`; three reproducible geometry defects and a minor reduced-motion pose issue were documented. First correction pass committed on `development` as `2fd5e0c3defb9e28e9335c7a028d180aa66e33b3`; browser verification is pending. No staging push has been made.
+- 2027-01-02: Knowledge Journey baseline QA failed on commit `12bbacf2a480bd7b324c7a9330b3037c45f58c8f`; first correction pass `2fd5e0c3defb9e28e9335c7a028d180aa66e33b3` also failed QA because CSS `path()` contained invalid `px` units. Corrected the path syntax in `7122b60c38b5941f7d51c22f9ba185d88593e1c3`; independent retest is pending. No staging push has been made.
 - 2027-01-02: Confirmed Knowledge Journey should use a simple illustrated winding trail and have the stickman briefly interact with landmarks. Proposed three-landmark sequence: book → medical cross → graduation cap; subtle perspective scaling remains desired.
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
