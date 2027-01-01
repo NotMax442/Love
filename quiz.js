@@ -418,16 +418,7 @@ async function initSession() {
 
 function showQuizLoadingScreen() {
   const overlay = document.getElementById('loading-overlay');
-  if (!overlay) return;
-  const visuals = Array.from(overlay.querySelectorAll('[data-loading-visual]'));
-  const choices = ['pulse', 'journey', 'cards'];
-  const selected = choices[Math.floor(Math.random() * choices.length)];
-  visuals.forEach(visual => {
-    const active = visual.dataset.loadingVisual === selected;
-    visual.classList.toggle('is-active', active);
-  });
-  overlay.dataset.activeAnimation = selected;
-  overlay.classList.remove('hidden');
+  if (overlay) overlay.classList.remove('hidden');
 }
 
 function hideQuizLoadingScreen() {
