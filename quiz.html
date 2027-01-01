@@ -157,7 +157,8 @@
       0%,100% { transform: translateY(0) scale(.75); opacity: .35; }
       50% { transform: translateY(-8px) scale(1.2); opacity: .9; }
     }
-    /* Knowledge Journey: a side-view stickman follows a winding learning path. */
+    /* Knowledge Journey: the walker follows the same winding geometry as the illustrated trail. */
+    .quiz-loading-visual { width: 240px; }
     .journey-scene {
       display: none; position: absolute; inset: 0; overflow: hidden;
     }
@@ -167,7 +168,7 @@
     .is-knowledge-journey .pulse-emblem,
     .is-knowledge-journey .pulse-spark { display: none; }
     .journey-route {
-      position: absolute; left: 0; bottom: 0; width: 100%; height: 90px;
+      position: absolute; left: 0; bottom: 0; width: 240px; height: 90px;
       overflow: visible;
     }
     .journey-route-base {
@@ -187,9 +188,12 @@
       stroke-linecap: round; stroke-linejoin: round;
     }
     .journey-walker {
-      position: absolute; z-index: 2; left: 4px; top: 80px;
+      position: absolute; z-index: 2; left: 0; top: 0;
       width: 25px; height: 60px; opacity: 0;
-      animation: journeyTravel 5.2s ease-in-out infinite;
+      offset-path: path("M 10px 140px C 45px 140px 48px 110px 82px 120px S 132px 152px 164px 127px S 198px 105px 225px 117px");
+      offset-anchor: 50% 100%; offset-rotate: 0deg;
+      transform-origin: 50% 100%;
+      animation: journeyTravel 6.2s linear infinite;
     }
     .journey-head {
       position: absolute; top: 0; left: 7px; width: 12px; height: 12px;
@@ -210,22 +214,41 @@
       background: var(--tf-accent, #0ea5e9); transform-origin: 50% 0;
     }
     .journey-arm { top: 16px; left: 13px; height: 15px; }
-    .journey-arm-front { animation: journeyArmFront .52s ease-in-out infinite alternate; }
-    .journey-arm-back { animation: journeyArmBack .52s ease-in-out infinite alternate; }
+    .journey-arm-front { animation: journeyArmFront 6.2s linear infinite; }
+    .journey-arm-back { animation: journeyArmBack 6.2s linear infinite; }
     .journey-leg { top: 31px; left: 13px; height: 25px; }
-    .journey-leg-front { animation: journeyLegFront .52s ease-in-out infinite alternate; }
-    .journey-leg-back { animation: journeyLegBack .52s ease-in-out infinite alternate; }
+    .journey-leg-front { animation: journeyLegFront 6.2s linear infinite; }
+    .journey-leg-back { animation: journeyLegBack 6.2s linear infinite; }
     @keyframes journeyTravel {
-      0% { left: 4px; top: 80px; opacity: 0; }
-      7% { opacity: 1; }
-      50% { left: 108px; top: 87px; opacity: 1; }
-      91% { left: 211px; top: 57px; opacity: 1; }
-      100% { left: 211px; top: 57px; opacity: 0; }
+      0% { offset-distance: 0%; opacity: 0; transform: scale(.88); }
+      5% { opacity: 1; }
+      29% { offset-distance: 32%; transform: scale(.99); opacity: 1; }
+      33% { offset-distance: 32%; transform: scale(.99); opacity: 1; }
+      62% { offset-distance: 70%; transform: scale(1.05); opacity: 1; }
+      66% { offset-distance: 70%; transform: scale(1.05); opacity: 1; }
+      94% { offset-distance: 100%; transform: scale(.93); opacity: 1; }
+      100% { offset-distance: 100%; transform: scale(.93); opacity: 0; }
     }
-    @keyframes journeyArmFront { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
-    @keyframes journeyArmBack { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
-    @keyframes journeyLegFront { from { transform: rotate(-32deg); } to { transform: rotate(32deg); } }
-    @keyframes journeyLegBack { from { transform: rotate(32deg); } to { transform: rotate(-32deg); } }
+    @keyframes journeyArmFront {
+      0%, 28%, 37%, 61%, 70%, 100% { transform: rotate(28deg); }
+      14%, 50%, 85% { transform: rotate(-28deg); }
+      33%, 66% { transform: rotate(72deg); }
+    }
+    @keyframes journeyArmBack {
+      0%, 28%, 37%, 61%, 70%, 100% { transform: rotate(-28deg); }
+      14%, 50%, 85% { transform: rotate(28deg); }
+      33%, 66% { transform: rotate(-18deg); }
+    }
+    @keyframes journeyLegFront {
+      0%, 28%, 37%, 61%, 70%, 100% { transform: rotate(-32deg); }
+      14%, 50%, 85% { transform: rotate(32deg); }
+      33%, 66% { transform: rotate(-4deg); }
+    }
+    @keyframes journeyLegBack {
+      0%, 28%, 37%, 61%, 70%, 100% { transform: rotate(32deg); }
+      14%, 50%, 85% { transform: rotate(-32deg); }
+      33%, 66% { transform: rotate(4deg); }
+    }
     @media (max-width: 480px) {
       .quiz-loading-content { min-height: 295px; padding: 1.5rem 1rem; }
       .quiz-loading-visual { transform: scale(.92); margin-bottom: .5rem; }
@@ -236,9 +259,14 @@
         transition-duration: .01ms !important;
       }
       .journey-walker {
-        animation: none !important; left: 108px; top: 87px; opacity: 1;
+        animation: none !important; offset-distance: 50%; transform: scale(1);
+        opacity: 1; 
       }
       .journey-limb { animation: none !important; }
+      .journey-arm-front { transform: rotate(22deg); }
+      .journey-arm-back { transform: rotate(-18deg); }
+      .journey-leg-front { transform: rotate(-12deg); }
+      .journey-leg-back { transform: rotate(12deg); }
     }
 
   </style>
@@ -394,13 +422,15 @@
           <i class="pulse-spark pulse-spark-two"></i>
 
           <div class="journey-scene">
-            <svg class="journey-route" viewBox="0 0 240 90" preserveAspectRatio="none">
-              <path class="journey-route-base" d="M5 70 C43 70 45 40 82 50 S132 82 164 57 S204 35 235 47"/>
-              <path class="journey-route-detail" d="M5 70 C43 70 45 40 82 50 S132 82 164 57 S204 35 235 47"/>
+            <svg class="journey-route" viewBox="0 0 240 90" preserveAspectRatio="xMinYMin meet">
+              <path class="journey-route-base" d="M10 70 C45 70 48 40 82 50 S132 82 164 57 S198 35 225 47"/>
+              <path class="journey-route-detail" d="M10 70 C45 70 48 40 82 50 S132 82 164 57 S198 35 225 47"/>
               <circle class="journey-milestone" cx="82" cy="50" r="9"/>
               <path class="journey-milestone-mark" d="M77 47.5h10v7H77z M82 47.5v7"/>
               <circle class="journey-milestone" cx="164" cy="57" r="9"/>
               <path class="journey-milestone-mark" d="M164 52v10 M159 57h10"/>
+              <circle class="journey-milestone" cx="225" cy="47" r="9"/>
+              <path class="journey-milestone-mark" d="M218 47h14 M221 47l1-4h6l1 4 M220 49l5 4 5-4"/>
             </svg>
             <div class="journey-walker">
               <span class="journey-head"></span>
