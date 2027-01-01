@@ -586,6 +586,7 @@ function appendStudyQuestionBatch(targetIndex = studyRenderedCount + STUDY_RENDE
       btn.textContent = optText;
 
       if (hasBeenAnswered) {
+        btn.disabled = true;
         btn.style.pointerEvents = 'none';
         if (optIndex === q.correctIndex) {
           btn.style.backgroundColor = '#10b981';
@@ -626,12 +627,17 @@ function ensureStudyQuestionRendered(index) {
 }
 
 function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDiv) {
+  if (userAnswers[qIndex] !== null && userAnswers[qIndex] !== undefined) return;
+
   const q = questions[qIndex];
   const allBtns = optsDiv.querySelectorAll('.option-btn');
   const isCorrect = selectedIndex === q.correctIndex;
 
   userAnswers[qIndex] = selectedIndex;
-  allBtns.forEach(btn => btn.style.pointerEvents = 'none');
+  allBtns.forEach(btn => {
+    btn.disabled = true;
+    btn.style.pointerEvents = 'none';
+  });
 
   if (isCorrect) {
     selectedBtn.style.backgroundColor = '#10b981';
@@ -818,15 +824,19 @@ async function finishSession() {
     }
   }
 
+  // Derive the final score from recorded answers for every session mode.
+  // This keeps persisted results consistent with the question-by-question review.
+  userScore = questions.reduce((score, q, idx) => {
+    const chosen = userAnswers[idx];
+    return score + (chosen !== null && chosen !== undefined && chosen === q.correctIndex ? 1 : 0);
+  }, 0);
+
   if (sessionConfig.mode === 'quiz') {
-    userScore = 0;
     const analyticsWrites = [];
     questions.forEach((q, idx) => {
       const chosen = userAnswers[idx];
       const isAnswered = chosen !== null && chosen !== undefined;
       const isCorrect = isAnswered && chosen === q.correctIndex;
-
-      if (isCorrect) userScore++;
 
       if (isAnswered && typeof recordQuestionResult === 'function') {
         const targetProf = q.professor || sessionConfig.professor;
