@@ -493,8 +493,26 @@ async function recordAnalyticsAnswer(major, year, semester, subject, professor, 
   else localStorage.setItem('app_analytics_stats', JSON.stringify(stats));
 }
 
+// Serialize question-result updates so concurrent answers cannot overwrite
+// each other's analytics or missed-question vault changes.
+let questionResultWriteQueue = Promise.resolve();
+
 // Record question result in vault + update accuracy analytics
-async function recordQuestionResult(questionObj, isCorrect, major, year, semester, subject, professor) {
+function recordQuestionResult(questionObj, isCorrect, major, year, semester, subject, professor) {
+  const write = questionResultWriteQueue.then(() =>
+    persistQuestionResult(questionObj, isCorrect, major, year, semester, subject, professor)
+  );
+
+  // Keep the queue usable after a failed write while returning the original
+  // promise to the caller so it can handle the failure.
+  questionResultWriteQueue = write.catch(error => {
+    console.warn('Could not record question result:', error);
+  });
+
+  return write;
+}
+
+async function persistQuestionResult(questionObj, isCorrect, major, year, semester, subject, professor) {
   if (!major || year === undefined || semester === undefined || !subject || !professor) return;
 
   // 1. Record in Analytics Engine
