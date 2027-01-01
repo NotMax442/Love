@@ -97,6 +97,12 @@ This file is the persistent project plan and handoff reference for future develo
 - Keep Medical Pulse intact. Do not replace it with Knowledge Journey or Question Cards.
 - Develop and polish one concept at a time, starting with Knowledge Journey.
 
+**Confirmed visual direction (2027-01-01):**
+- Depict a simple stickman student viewed from the side.
+- Keep the character minimal and friendly rather than realistic or detailed.
+- Show the student progressing along a horizontal journey/path; use a restrained number of medical/learning cues so the student remains the focal point.
+- The animation should remain simple, polished, and continuously loop while loading is active.
+
 **Design requirements before implementing Knowledge Journey:**
 - Define its visual metaphor, elements, and animation sequence.
 - Define accessibility and reduced-motion behavior.
@@ -108,5 +114,5 @@ This file is the persistent project plan and handoff reference for future develo
 
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
-- 2027-01-01: Confirmed the three selected loading themes are Medical Pulse, Knowledge Journey, and Question Cards. Knowledge Journey is next. Once all three are complete, select randomly with equal 1/3 probability for Study, Quiz, Retry Missed, and Resume; consecutive repeats are allowed. Each animation loops until loading finishes.
+- 2027-01-01: Confirmed the three selected loading themes are Medical Pulse, Knowledge Journey, and Question Cards. Knowledge Journey is next. Its visual direction is a simple side-view stickman student progressing along a horizontal journey/path. Once all three are complete, select randomly with equal 1/3 probability for Study, Quiz, Retry Missed, and Resume; consecutive repeats are allowed. Each animation loops until loading finishes.
 - 2027-01-01: Agreed to use this file as the living project plan and handoff reference.
