@@ -78,29 +78,35 @@ This file is the persistent project plan and handoff reference for future develo
 
 ## 6. Next planned work
 
-### Next loading-animation concept
+### Loading-animation concepts and selection
 
-**Status:** DESIGN — direction confirmed; visual concept not yet created
+**Status:** DESIGN — Medical Pulse complete; Knowledge Journey is next
 
-**Confirmed direction (2027-01-01):**
-- The new concept must have a distinct visual design from Medical Pulse.
-- Retain the medical/educational theme.
-- Use a minimal, simple, polished visual style; avoid unnecessary detail or visual clutter.
-- The animation should loop continuously until loading finishes.
-- The eventual loading system will randomly select from the completed animation concepts. The new concept is an additional option, not a permanent replacement for Medical Pulse.
-- Keep Medical Pulse intact.
-- Develop and polish each concept independently before implementation; do not combine multiple concepts into one implementation task.
+**The three selected themes:**
+1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
+2. **Knowledge Journey** — next concept to design and implement.
+3. **Question Cards** — selected concept to develop after Knowledge Journey.
 
-**Design requirements before implementation:**
-- Define visual behavior and animation sequence.
+**Confirmed design and behavior requirements (2027-01-01):**
+- Each theme must have a distinct visual design while retaining the medical/educational identity.
+- Use a minimal, simple, polished style; avoid unnecessary detail or visual clutter.
+- Each animation loops continuously until its loading operation finishes.
+- Once the concepts are completed, randomly select one of the three for each supported loading operation: Study, Quiz, Retry Missed, and Resume.
+- Each concept has an equal selection probability (1/3).
+- Consecutive operations may select the same animation; do not force alternation or prevent repeats.
+- Keep Medical Pulse intact. Do not replace it with Knowledge Journey or Question Cards.
+- Develop and polish one concept at a time, starting with Knowledge Journey.
+
+**Design requirements before implementing Knowledge Journey:**
+- Define its visual metaphor, elements, and animation sequence.
 - Define accessibility and reduced-motion behavior.
-- Check responsive behavior.
+- Check responsive behavior and light/dark themes.
 - Define loading, cancellation, and error cleanup requirements.
-- Decide how random selection among completed concepts will work without compromising consistency or testability.
+- Preserve a reliable way to test each animation deterministically even though production selection is random.
 
 ## 7. Recent decisions and history
 
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
-- 2027-01-01: Confirmed the next loading-animation concept will have a distinct, minimal design while retaining the medical/educational theme; it will loop until loading finishes, and the eventual system will randomly select among completed concepts.
+- 2027-01-01: Confirmed the three selected loading themes are Medical Pulse, Knowledge Journey, and Question Cards. Knowledge Journey is next. Once all three are complete, select randomly with equal 1/3 probability for Study, Quiz, Retry Missed, and Resume; consecutive repeats are allowed. Each animation loops until loading finishes.
 - 2027-01-01: Agreed to use this file as the living project plan and handoff reference.
