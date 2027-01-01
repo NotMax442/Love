@@ -80,7 +80,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Loading-animation concepts and selection
 
-**Status:** IN PROGRESS — Knowledge Journey baseline QA FAILED; defects require correction
+**Status:** IN PROGRESS — first geometry/refinement pass implemented; awaiting independent browser QA
 
 **The three selected themes:**
 1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
@@ -130,17 +130,24 @@ This file is the persistent project plan and handoff reference for future develo
 - Three landmarks are likely the right maximum for this compact stage. The recommended story is book → medical cross → graduation cap. A brain or DNA helix inside a tiny icon risks becoming illegible.
 - A subtle path shadow/ribbon or taper could add depth, but avoid adding complexity before correcting geometry.
 
+**First correction pass (2027-01-02):**
+- Commit: `2fd5e0c3defb9e28e9335c7a028d180aa66e33b3` — `Fix Knowledge Journey path geometry and landmarks`.
+- Changed `quiz.html` only. Expanded the visual stage to match the SVG's 240px coordinate width and removed the non-uniform SVG stretching.
+- Replaced the independent left/top keyframes with a CSS motion path based on the illustrated winding route, anchoring the walker's bottom-center to the route. The route endpoint was moved inward to keep the full character within the scene.
+- Added a third graduation-cap milestone. Added short holds at the book and medical-cross milestones, with a brief arm gesture during each hold.
+- Added subtle scale variation along the journey and a clearer static limb pose for reduced-motion users.
+- **Testing status:** Not yet run. These are implementation changes, not verified fixes. No syntax or browser/runtime test has been claimed.
+
 **Next actions:**
-1. Fix scene geometry so the SVG and character share a consistent coordinate system; eliminate horizontal clipping and landmark distortion.
-2. Rework character travel so the feet follow the actual winding path throughout the full loop, including a clear reduced-motion standing pose.
-3. Add the graduation-cap destination landmark and implement brief, simple character interactions with the landmarks.
-4. Add restrained perspective scaling only after path alignment is stable; preserve legibility at narrow viewports.
-5. Re-run browser QA in Chromium and Firefox, covering the same eight viewport sizes, themes, reduced motion, three or more loops, and loading lifecycle. Ask Gemini to verify only; do not ask it to implement changes.
-6. Keep the deterministic preview override and Medical Pulse default intact. Do not enable random selection until all three concepts are complete.
+1. Run syntax checks and independent browser QA on the exact new development commit.
+2. Verify that the CSS motion path is supported and that the walker's feet remain aligned with the SVG route in Chromium and Firefox.
+3. Check all three landmark interactions, loop reset, clipping, landmark shape, perspective scaling, and reduced-motion pose.
+4. Repeat the eight viewport sizes, both themes, three or more loops, and loading lifecycle checks. Ask Gemini to verify only; do not ask it to implement changes.
+5. Keep the deterministic preview override and Medical Pulse default intact. Do not enable random selection until all three concepts are complete.
 
 ## 7. Recent decisions and history
 
-- 2027-01-02: Knowledge Journey baseline QA reported FAIL on commit `12bbacf2a480bd7b324c7a9330b3037c45f58c8f`; three reproducible geometry defects and a minor reduced-motion pose issue were documented. No fixes or staging push have been made.
+- 2027-01-02: Knowledge Journey baseline QA reported FAIL on commit `12bbacf2a480bd7b324c7a9330b3037c45f58c8f`; three reproducible geometry defects and a minor reduced-motion pose issue were documented. First correction pass committed on `development` as `2fd5e0c3defb9e28e9335c7a028d180aa66e33b3`; browser verification is pending. No staging push has been made.
 - 2027-01-02: Confirmed Knowledge Journey should use a simple illustrated winding trail and have the stickman briefly interact with landmarks. Proposed three-landmark sequence: book → medical cross → graduation cap; subtle perspective scaling remains desired.
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
