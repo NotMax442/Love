@@ -219,7 +219,7 @@
             <i data-lucide="settings" style="width: 20px; height: 20px;"></i> Quiz Preferences
           </h3>
 
-          <div class="offline-setting-row" style="margin-top: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-sub);">
+          <div class="offline-setting-row account-nav-layout-setting" style="margin-top: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-sub);">
             <label for="account-nav-style" style="font-weight: 600;" data-i18n="games_nav_layout">Navigation layout</label>
             <div class="offline-setting-control">
               <select id="account-nav-style" class="lang-select" style="padding: 0.5rem 0.8rem; font-weight: 600;">
@@ -492,12 +492,16 @@
           lucide.createIcons();
         }
       };
+      const preferredMode = () => {
+        try { return localStorage.getItem(key); } catch (_) { return 'horizontal'; }
+      };
       const apply = value => {
-        mode = value === 'sidebar' ? 'sidebar' : 'horizontal';
+        mode = mobile.matches ? 'horizontal' : value === 'sidebar' ? 'sidebar' : 'horizontal';
         document.body.dataset.navStyle = mode;
         sync(false);
       };
-      try { apply(localStorage.getItem(key)); } catch (_) { apply('horizontal'); }
+      apply(preferredMode());
+      mobile.addEventListener?.('change', () => apply(preferredMode()));
       document.addEventListener('account-navigation-change', event => apply(event.detail));
       toggle.addEventListener('click', event => {
         if (!sidebar()) return;
@@ -520,7 +524,6 @@
           return;
         }
       }, true);
-      mobile.addEventListener?.('change', () => { if (!sidebar()) sync(false); });
     })();
   </script>
   <script src="account.js"></script>
@@ -528,6 +531,8 @@
     (() => {
       const select = document.getElementById('account-nav-style');
       const key = 'app_nav_style';
+      const mobile = matchMedia('(max-width:768px)');
+      if (mobile.matches) return;
       try {
         const saved = localStorage.getItem(key);
         if (saved === 'horizontal' || saved === 'sidebar') select.value = saved;
