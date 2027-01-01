@@ -461,7 +461,7 @@ function updateTimerUI() {
   }
 }
 
-function saveStudyProgress() {
+async function saveStudyProgress() {
   if (sessionConfig && sessionConfig.mode === 'study') {
     const studyProgressKey = getStudyStorageKey();
     const progressData = {
@@ -472,7 +472,7 @@ function saveStudyProgress() {
       timestamp: Date.now()
     };
     if (typeof StudyRepository !== 'undefined') {
-      StudyRepository.saveStudyProgress(sessionConfig, progressData);
+      await StudyRepository.saveStudyProgress(sessionConfig, progressData);
     } else {
       localStorage.setItem(studyProgressKey, JSON.stringify(progressData));
     }
@@ -626,7 +626,7 @@ function ensureStudyQuestionRendered(index) {
   appendStudyQuestionBatch(index);
 }
 
-function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDiv) {
+async function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDiv) {
   if (userAnswers[qIndex] !== null && userAnswers[qIndex] !== undefined) return;
 
   const q = questions[qIndex];
@@ -658,19 +658,23 @@ function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDiv) {
 
   if (typeof recordQuestionResult === 'function') {
     const targetProf = q.professor || sessionConfig.professor;
-    recordQuestionResult(
-      q,
-      isCorrect,
-      sessionConfig.major,
-      sessionConfig.year,
-      sessionConfig.semester,
-      sessionConfig.subject,
-      targetProf
-    );
+    try {
+      await recordQuestionResult(
+        q,
+        isCorrect,
+        sessionConfig.major,
+        sessionConfig.year,
+        sessionConfig.semester,
+        sessionConfig.subject,
+        targetProf
+      );
+    } catch (error) {
+      console.warn('Could not save study answer:', error);
+    }
   }
   studyAnsweredCount++;
 
-  saveStudyProgress();
+  await saveStudyProgress();
 
   const progressText = document.getElementById('progress-text');
   if (progressText) {
