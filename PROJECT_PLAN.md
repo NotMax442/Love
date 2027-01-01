@@ -80,7 +80,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Loading-animation concepts and selection
 
-**Status:** DESIGN — Medical Pulse complete; Knowledge Journey is next
+**Status:** IMPLEMENTED — awaiting independent QA; Medical Pulse complete
 
 **The three selected themes:**
 1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
@@ -103,16 +103,25 @@ This file is the persistent project plan and handoff reference for future develo
 - Show the student progressing along a path (not a plain straight baseline); use a restrained number of medical/learning cues so the student remains the focal point.
 - The animation should remain simple, polished, and continuously loop while loading is active.
 
-**Design requirements before implementing Knowledge Journey:**
-- Define its visual metaphor, elements, and animation sequence.
-- Define accessibility and reduced-motion behavior.
+**Knowledge Journey implementation (2027-01-01):**
+- Added to `quiz.html`: a side-view stickman walking along a gently winding path with two simple learning/medical milestones.
+- Added looping walking limb movement and a travel cycle that fades at the end before restarting.
+- Added to `quiz.js`: deterministic preview override via `?loadingAnimation=knowledge-journey`. Without the override, Medical Pulse remains the default; random selection is intentionally deferred until all three concepts are complete.
+- Added a reduced-motion static pose for the stickman.
+- Implementation commits: `669d578a703cc1df75daebf386e447cb76027bd2` (markup/styles), `af485149e8c0eb621e725df42470f6539120f08e` (preview selection), and `5c513a1f52e1716bf94fdc7bcd8476480c2d3dfc` (reduced-motion handling).
+- **QA status:** Not yet independently tested in a browser. Visual behavior, responsiveness, themes, reduced-motion, and loading cleanup remain to be verified.
+
+**Remaining QA requirements:**
+- Verify the stickman stays aligned with the winding path throughout the loop.
 - Check responsive behavior and light/dark themes.
-- Define loading, cancellation, and error cleanup requirements.
+- Verify reduced-motion displays a stable, visible pose.
+- Confirm the preview override selects Knowledge Journey and the default still displays Medical Pulse.
+- Confirm the overlay still hides on success, cancellation, and errors.
 - Preserve a reliable way to test each animation deterministically even though production selection is random.
 
 ## 7. Recent decisions and history
 
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
-- 2027-01-01: Confirmed the three selected loading themes are Medical Pulse, Knowledge Journey, and Question Cards. Knowledge Journey is next. Its visual direction is a simple side-view stickman student progressing along a path rather than a plain straight baseline. Once all three are complete, select randomly with equal 1/3 probability for Study, Quiz, Retry Missed, and Resume; consecutive repeats are allowed. Each animation loops until loading finishes.
+- 2027-01-01: Confirmed the three selected loading themes are Medical Pulse, Knowledge Journey, and Question Cards. Knowledge Journey uses a simple side-view stickman student progressing along a winding path. Its first implementation is committed on development and awaits independent browser QA. Once all three are complete, select randomly with equal 1/3 probability for Study, Quiz, Retry Missed, and Resume; consecutive repeats are allowed. Each animation loops until loading finishes.
 - 2027-01-01: Agreed to use this file as the living project plan and handoff reference.
