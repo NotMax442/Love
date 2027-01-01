@@ -303,6 +303,7 @@ async function initSession() {
   const { major, year, semester, subject, professor, professors, isSubjectWide, mode, resume } = sessionConfig;
   const sessionInfo = document.getElementById('session-info');
   const loadingOverlay = document.getElementById('loading-overlay');
+  showQuizLoadingScreen();
 
   if (sessionInfo) {
     const modeLabel = getTranslation(`mode_${mode}`).toUpperCase();
@@ -332,6 +333,7 @@ async function initSession() {
         studyAnsweredCount = progressData.studyAnsweredCount;
         userScore = progressData.userScore;
 
+        hideQuizLoadingScreen();
         renderStudyMode();
         return;
       } catch (e) { }
@@ -351,17 +353,17 @@ async function initSession() {
         try { return rawMissed ? JSON.parse(rawMissed) : []; } catch (e) { return []; }
       })();
     if (!missedList || missedList.length === 0) {
+      hideQuizLoadingScreen();
       showToast(getTranslation('no_missed_alert'), 'info');
       window.location.href = './';
       return;
     }
     userAnswers = new Array(missedList.length).fill(null);
     questions = shuffleArray(missedList).map(q => prepareShuffledQuestion(q));
+    hideQuizLoadingScreen();
     renderStudyMode();
     return;
   }
-
-  if (loadingOverlay) loadingOverlay.classList.remove('hidden');
 
   try {
     let rawQuestions = [];
@@ -410,8 +412,27 @@ async function initSession() {
     showToast(getTranslation('load_error_alert', { path: subject }), 'error');
     window.location.href = './';
   } finally {
-    if (loadingOverlay) loadingOverlay.classList.add('hidden');
+    hideQuizLoadingScreen();
   }
+}
+
+function showQuizLoadingScreen() {
+  const overlay = document.getElementById('loading-overlay');
+  if (!overlay) return;
+  const visuals = Array.from(overlay.querySelectorAll('[data-loading-visual]'));
+  const choices = ['pulse', 'journey', 'cards'];
+  const selected = choices[Math.floor(Math.random() * choices.length)];
+  visuals.forEach(visual => {
+    const active = visual.dataset.loadingVisual === selected;
+    visual.classList.toggle('is-active', active);
+  });
+  overlay.dataset.activeAnimation = selected;
+  overlay.classList.remove('hidden');
+}
+
+function hideQuizLoadingScreen() {
+  const overlay = document.getElementById('loading-overlay');
+  if (overlay) overlay.classList.add('hidden');
 }
 
 function prepareShuffledQuestion(q) {
