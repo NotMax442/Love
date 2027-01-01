@@ -81,7 +81,7 @@
     .quiz-body .modal-overlay { background-color: var(--tf-nav-bg); }
     .quiz-body .spinner { border-top-color: var(--tf-accent); }
 
-    /* Quiz loading screen: three lightweight, randomly selected animations. */
+    /* Focused Medical Pulse loading animation. */
     .quiz-loading-overlay {
       position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
       padding: 1.25rem; background: var(--tf-bg, var(--bg-body, #101827));
@@ -89,50 +89,83 @@
     }
     .quiz-loading-overlay.hidden { display: none; }
     .quiz-loading-content {
-      width: min(100%, 390px); min-height: 310px; display: flex; flex-direction: column;
+      width: min(100%, 390px); min-height: 320px; display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 2rem 1.5rem; text-align: center;
-      background: var(--tf-surface, var(--bg-card, #172235)); border: 1px solid var(--tf-border, var(--border-color, #334155));
-      border-radius: 24px; box-shadow: 0 24px 70px rgba(0,0,0,.22);
+      background: var(--tf-surface, var(--bg-card, #172235));
+      border: 1px solid var(--tf-border, var(--border-color, #334155));
+      border-radius: 24px; box-shadow: 0 24px 70px rgba(0,0,0,.2);
     }
-    .quiz-loading-visual { position: relative; display: none; width: 190px; height: 150px; margin-bottom: 1.1rem; }
-    .quiz-loading-visual.is-active { display: block; }
-    .quiz-loading-title { margin: .4rem 0 0; color: var(--tf-text, var(--text-main)); font-size: 1.12rem; font-weight: 750; }
+    .quiz-loading-visual {
+      position: relative; width: 190px; height: 160px; flex: 0 0 160px;
+      display: grid; place-items: center; margin: 0 0 1rem;
+    }
+    .pulse-halo {
+      position: absolute; width: 136px; height: 136px; border-radius: 50%;
+      border: 1px solid var(--tf-accent, #0ea5e9); opacity: .22;
+      animation: pulseHalo 2.8s ease-out infinite;
+    }
+    .pulse-ring {
+      position: absolute; width: 106px; height: 106px; border-radius: 50%;
+      border: 1.5px solid var(--tf-accent, #0ea5e9); opacity: .42;
+      animation: pulseRing 2.1s ease-in-out infinite;
+    }
+    .pulse-emblem {
+      position: relative; z-index: 1; width: 72px; height: 72px; display: grid;
+      place-items: center; overflow: hidden; border-radius: 22px;
+      color: var(--tf-accent-text, #fff); background: var(--tf-accent, #0ea5e9);
+      box-shadow: 0 10px 30px rgba(14,165,233,.2);
+      animation: pulseEmblem 1.65s ease-in-out infinite;
+    }
+    .pulse-emblem svg { width: 42px; height: 42px; display: block; }
+    .pulse-spark {
+      position: absolute; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--tf-accent, #0ea5e9); box-shadow: 0 0 12px var(--tf-accent, #0ea5e9);
+    }
+    .pulse-spark-one { top: 20px; left: 30px; animation: pulseSpark 2.4s ease-in-out infinite; }
+    .pulse-spark-two { right: 24px; bottom: 22px; animation: pulseSpark 2.4s ease-in-out -1.2s infinite; }
+    .quiz-loading-title { margin: .25rem 0 0; color: var(--tf-text, var(--text-main)); font-size: 1.12rem; font-weight: 750; }
     .quiz-loading-subtitle { margin: .45rem 0 1.1rem; color: var(--tf-text-muted, var(--text-sub)); font-size: .88rem; }
-    .quiz-loading-progress { width: min(100%, 210px); height: 5px; overflow: hidden; border-radius: 99px; background: var(--tf-border, var(--border-color)); }
-    .quiz-loading-progress span { display: block; width: 38%; height: 100%; border-radius: inherit; background: var(--tf-accent, var(--text-heading)); animation: quizLoadTrack 1.35s ease-in-out infinite; }
-    /* Medical Pulse */
-    .pulse-orbit { position: absolute; left: 50%; top: 50%; border: 2px solid var(--tf-accent, #38bdf8); border-radius: 50%; transform: translate(-50%,-50%); animation: pulseOrbit 2.2s ease-in-out infinite; }
-    .pulse-orbit-one { width: 92px; height: 92px; opacity: .7; }
-    .pulse-orbit-two { width: 132px; height: 132px; opacity: .32; animation-delay: -.8s; }
-    .pulse-core { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; display: grid; place-items: center; transform: translate(-50%,-50%); border-radius: 18px; color: var(--tf-accent-text, white); background: var(--tf-accent, #0ea5e9); box-shadow: 0 0 30px color-mix(in srgb, var(--tf-accent, #0ea5e9) 38%, transparent); animation: pulseBeat 1.25s ease-in-out infinite; }
-    .pulse-core span { font-size: 2.2rem; line-height: 1; font-weight: 400; }
-    .pulse-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--tf-accent, #0ea5e9); animation: pulseFloat 2s ease-in-out infinite; }
-    .pulse-dot-one { top: 14px; left: 46px; } .pulse-dot-two { right: 27px; bottom: 18px; animation-delay: -.6s; } .pulse-dot-three { left: 22px; bottom: 35px; animation-delay: -1.1s; }
-    /* Knowledge Journey */
-    .journey-line { position: absolute; left: 22px; right: 22px; top: 73px; height: 3px; background: var(--tf-border, #64748b); border-radius: 9px; }
-    .journey-line::after { content: ""; display: block; width: 100%; height: 100%; transform-origin: left; background: var(--tf-accent, #0ea5e9); animation: journeyProgress 2.4s ease-in-out infinite; }
-    .journey-node { position: absolute; top: 54px; width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--tf-border, #64748b); border-radius: 50%; background: var(--tf-surface, #fff); animation: journeyGlow 2.4s ease-in-out infinite; }
-    .journey-node i { width: 10px; height: 10px; border-radius: 50%; background: var(--tf-text-muted, #94a3b8); }
-    .journey-node-one { left: 5px; } .journey-node-two { left: 53px; animation-delay: .45s; } .journey-node-three { right: 53px; animation-delay: .9s; } .journey-node-four { right: 5px; animation-delay: 1.35s; }
-    /* Question Cards */
-    .question-card { position: absolute; left: 50%; top: 50%; width: 145px; min-height: 88px; padding: 13px; display: flex; flex-direction: column; gap: 8px; text-align: left; border: 1px solid var(--tf-border, #cbd5e1); border-radius: 12px; background: var(--tf-surface, white); color: var(--tf-text, #1e293b); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
-    .question-card-back { transform: translate(-42%,-38%) rotate(9deg); opacity: .45; animation: cardBack 2.6s ease-in-out infinite; }
-    .question-card-middle { transform: translate(-58%,-48%) rotate(-7deg); opacity: .72; animation: cardMiddle 2.6s ease-in-out infinite; }
-    .question-card-front { transform: translate(-50%,-50%); animation: cardFront 2.6s ease-in-out infinite; }
-    .question-card-front span { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 7px; background: var(--tf-accent, #0ea5e9); color: white; font-size: .75rem; font-weight: 800; }
-    .question-card-front b { font-size: .72rem; } .question-card-front i { display: block; width: 90%; height: 4px; border-radius: 4px; background: var(--tf-border, #cbd5e1); }
-    @keyframes quizLoadTrack { 0% { transform: translateX(-110%); } 50% { transform: translateX(150%); } 100% { transform: translateX(310%); } }
-    @keyframes pulseOrbit { 0%,100% { transform: translate(-50%,-50%) scale(.88); opacity: .25; } 50% { transform: translate(-50%,-50%) scale(1.08); opacity: .8; } }
-    @keyframes pulseBeat { 0%,100% { transform: translate(-50%,-50%) scale(1); } 18% { transform: translate(-50%,-50%) scale(1.1); } 34% { transform: translate(-50%,-50%) scale(.98); } 52% { transform: translate(-50%,-50%) scale(1.06); } }
-    @keyframes pulseFloat { 0%,100% { transform: translateY(0); opacity: .45; } 50% { transform: translateY(-9px); opacity: 1; } }
-    @keyframes journeyProgress { 0% { transform: scaleX(.08); } 70%,100% { transform: scaleX(1); } }
-    @keyframes journeyGlow { 0%,15% { border-color: var(--tf-border, #64748b); box-shadow: none; } 35%,65% { border-color: var(--tf-accent, #0ea5e9); box-shadow: 0 0 0 6px color-mix(in srgb, var(--tf-accent, #0ea5e9) 14%, transparent); } 85%,100% { border-color: var(--tf-border, #64748b); box-shadow: none; } }
-    @keyframes cardBack { 0%,100% { transform: translate(-42%,-38%) rotate(9deg); } 50% { transform: translate(-38%,-42%) rotate(12deg); } }
-    @keyframes cardMiddle { 0%,100% { transform: translate(-58%,-48%) rotate(-7deg); } 50% { transform: translate(-62%,-44%) rotate(-10deg); } }
-    @keyframes cardFront { 0%,100% { transform: translate(-50%,-50%) translateY(0); } 50% { transform: translate(-50%,-50%) translateY(-6px); } }
-    @media (max-width: 480px) { .quiz-loading-content { min-height: 285px; padding: 1.5rem 1rem; } .quiz-loading-visual { transform: scale(.9); margin-bottom: .5rem; } }
+    .quiz-loading-progress {
+      width: min(100%, 210px); height: 4px; overflow: hidden; border-radius: 99px;
+      background: var(--tf-border, var(--border-color));
+    }
+    .quiz-loading-progress span {
+      display: block; width: 34%; height: 100%; border-radius: inherit;
+      background: var(--tf-accent, var(--text-heading)); animation: quizLoadTrack 1.55s ease-in-out infinite;
+    }
+    @keyframes quizLoadTrack {
+      0% { transform: translateX(-115%); }
+      55% { transform: translateX(190%); }
+      100% { transform: translateX(310%); }
+    }
+    @keyframes pulseHalo {
+      0% { transform: scale(.68); opacity: .34; }
+      75%,100% { transform: scale(1.12); opacity: 0; }
+    }
+    @keyframes pulseRing {
+      0%,100% { transform: scale(.94); opacity: .3; }
+      50% { transform: scale(1.05); opacity: .65; }
+    }
+    @keyframes pulseEmblem {
+      0%,100% { transform: scale(1); }
+      12% { transform: scale(1.045); }
+      23% { transform: scale(1); }
+      35% { transform: scale(1.025); }
+      48% { transform: scale(1); }
+    }
+    @keyframes pulseSpark {
+      0%,100% { transform: translateY(0) scale(.75); opacity: .35; }
+      50% { transform: translateY(-8px) scale(1.2); opacity: .9; }
+    }
+    @media (max-width: 480px) {
+      .quiz-loading-content { min-height: 295px; padding: 1.5rem 1rem; }
+      .quiz-loading-visual { transform: scale(.92); margin-bottom: .5rem; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .quiz-loading-overlay *, .quiz-loading-overlay *::before, .quiz-loading-overlay *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .quiz-loading-overlay *, .quiz-loading-overlay *::before, .quiz-loading-overlay *::after {
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
     }
 
   </style>
@@ -273,26 +306,19 @@
       </div>
     </div>
 
-    <!-- Animated Quiz / Study Loading Screen -->
+    <!-- Medical Pulse Quiz / Study Loading Screen -->
     <div id="loading-overlay" class="quiz-loading-overlay hidden" role="status" aria-live="polite" aria-label="Loading questions">
       <div class="quiz-loading-content">
-        <div class="quiz-loading-visual" data-loading-visual="pulse" aria-hidden="true">
-          <div class="pulse-orbit pulse-orbit-one"></div>
-          <div class="pulse-orbit pulse-orbit-two"></div>
-          <div class="pulse-core"><span>+</span></div>
-          <i class="pulse-dot pulse-dot-one"></i><i class="pulse-dot pulse-dot-two"></i><i class="pulse-dot pulse-dot-three"></i>
-        </div>
-        <div class="quiz-loading-visual" data-loading-visual="journey" aria-hidden="true">
-          <div class="journey-line"></div>
-          <span class="journey-node journey-node-one"><i></i></span>
-          <span class="journey-node journey-node-two"><i></i></span>
-          <span class="journey-node journey-node-three"><i></i></span>
-          <span class="journey-node journey-node-four"><i></i></span>
-        </div>
-        <div class="quiz-loading-visual" data-loading-visual="cards" aria-hidden="true">
-          <div class="question-card question-card-back">A + B = ?</div>
-          <div class="question-card question-card-middle">Which is correct?</div>
-          <div class="question-card question-card-front"><span>Q</span><b>Ready to learn?</b><i></i><i></i></div>
+        <div class="quiz-loading-visual" aria-hidden="true">
+          <div class="pulse-halo"></div>
+          <div class="pulse-ring"></div>
+          <div class="pulse-emblem">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 8V40M8 24H40" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <i class="pulse-spark pulse-spark-one"></i>
+          <i class="pulse-spark pulse-spark-two"></i>
         </div>
         <p class="quiz-loading-title" data-i18n="loading_text">Loading Questions...</p>
         <p class="quiz-loading-subtitle">Preparing your study session</p>
