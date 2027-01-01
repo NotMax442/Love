@@ -115,8 +115,8 @@
       <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate"><i data-lucide="coffee" style="width:16px;height:16px;" aria-hidden="true"></i> Support Us</button>
       <div class="nav-controls">
         <select id="language-select" class="lang-select" aria-label="Language">
-          <option value="en">English</option>
-          <option value="km">ភាសាខ្មែរ</option>
+          <option value="en">Eng</option>
+          <option value="km">ខ្មែរ</option>
         </select>
         <button id="theme-toggle-btn" class="theme-btn" type="button" aria-label="Toggle color theme">
           <i data-lucide="moon" style="width: 16px; height: 16px;"></i> Dark
@@ -255,12 +255,16 @@
           lucide.createIcons();
         }
       };
+      const preferredMode = () => {
+        try { return localStorage.getItem(key); } catch (_) { return 'horizontal'; }
+      };
       const apply = value => {
-        mode = value === 'sidebar' ? 'sidebar' : 'horizontal';
+        mode = mobile.matches ? 'horizontal' : value === 'sidebar' ? 'sidebar' : 'horizontal';
         document.body.dataset.navStyle = mode;
         sync(false);
       };
-      try { apply(localStorage.getItem(key)); } catch (_) { apply('horizontal'); }
+      apply(preferredMode());
+      mobile.addEventListener?.('change', () => apply(preferredMode()));
       toggle.addEventListener('click', event => {
         if (!sidebar()) return;
         event.stopImmediatePropagation();
@@ -282,7 +286,6 @@
           return;
         }
       }, true);
-      mobile.addEventListener?.('change', () => { if (!sidebar()) sync(false); });
     })();
   </script>
   <script src="contact.js"></script>
