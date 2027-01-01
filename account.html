@@ -81,6 +81,9 @@
     .main-navbar .nav-controls { min-width: 0; flex-shrink: 1; }
     .main-navbar #language-select { min-width: 0; width: 6.25rem; max-width: 6.25rem; padding-inline: .25rem 1.25rem; font-size: .75rem; }
   }
+    @media (max-width: 768px) {
+      .account-nav-layout-setting { display: none !important; }
+    }
   </style>
 <style>
     /* Shared pilot: isolate compact navigation from legacy shared rules. */
@@ -532,13 +535,17 @@
       const select = document.getElementById('account-nav-style');
       const key = 'app_nav_style';
       const mobile = matchMedia('(max-width:768px)');
-      if (mobile.matches) return;
-      try {
-        const saved = localStorage.getItem(key);
-        if (saved === 'horizontal' || saved === 'sidebar') select.value = saved;
-      } catch (_) {}
+      const syncSetting = () => {
+        if (mobile.matches) return;
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved === 'horizontal' || saved === 'sidebar') select.value = saved;
+        } catch (_) {}
+      };
+      syncSetting();
+      mobile.addEventListener?.('change', syncSetting);
       select.addEventListener('change', () => {
-        if (select.value !== 'horizontal' && select.value !== 'sidebar') return;
+        if (mobile.matches || (select.value !== 'horizontal' && select.value !== 'sidebar')) return;
         document.dispatchEvent(new CustomEvent('account-navigation-change', { detail: select.value }));
         try { localStorage.setItem(key, select.value); } catch (_) {}
       });
