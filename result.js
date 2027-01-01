@@ -46,8 +46,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     sessionHeader.textContent = `${resultData.major} Y${resultData.year} S${resultData.semester} - ${resultData.subject} (${profDisplay}) [${modeLabel}]`;
   }
 
-  const totalQuestions = resultData.questions ? resultData.questions.length : 0;
-  const correctCount = resultData.userScore || 0;
+  const totalQuestions = resultData.questions.length;
+  const userAnswers = Array.isArray(resultData.userAnswers) ? resultData.userAnswers : [];
+  // Recorded answers are the source of truth, not an accumulated session counter.
+  resultData.userAnswers = userAnswers;
+  const correctCount = resultData.questions.reduce((score, question, index) => {
+    const chosen = userAnswers[index];
+    return score + (chosen !== null && chosen !== undefined && chosen === question.correctIndex ? 1 : 0);
+  }, 0);
+  resultData.userScore = correctCount;
   const incorrectCount = totalQuestions - correctCount;
 
   // 2. Trigger the Pie Chart & Counter Animation
