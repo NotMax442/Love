@@ -85,6 +85,8 @@ This file is the persistent project plan and handoff reference for future develo
 **Confirmed direction (2027-01-01):**
 - The new concept must have a distinct visual design from Medical Pulse.
 - Retain the medical/educational theme.
+- Use a minimal, simple, polished visual style; avoid unnecessary detail or visual clutter.
+- The animation should loop continuously until loading finishes.
 - The eventual loading system will randomly select from the completed animation concepts. The new concept is an additional option, not a permanent replacement for Medical Pulse.
 - Keep Medical Pulse intact.
 - Develop and polish each concept independently before implementation; do not combine multiple concepts into one implementation task.
@@ -100,5 +102,5 @@ This file is the persistent project plan and handoff reference for future develo
 
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
-- 2027-01-01: Confirmed the next loading-animation concept will have a distinct design while retaining the medical/educational theme; the eventual system will randomly select among completed concepts.
+- 2027-01-01: Confirmed the next loading-animation concept will have a distinct, minimal design while retaining the medical/educational theme; it will loop until loading finishes, and the eventual system will randomly select among completed concepts.
 - 2027-01-01: Agreed to use this file as the living project plan and handoff reference.
