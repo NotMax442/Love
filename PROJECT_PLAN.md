@@ -109,7 +109,12 @@ This file is the persistent project plan and handoff reference for future develo
 - Added to `quiz.js`: deterministic preview override via `?loadingAnimation=knowledge-journey`. Without the override, Medical Pulse remains the default; random selection is intentionally deferred until all three concepts are complete.
 - Added a reduced-motion static pose for the stickman.
 - Implementation commits: `669d578a703cc1df75daebf386e447cb76027bd2` (markup/styles), `af485149e8c0eb621e725df42470f6539120f08e` (preview selection), and `5c513a1f52e1716bf94fdc7bcd8476480c2d3dfc` (reduced-motion handling).
-- **QA status:** Not yet independently tested in a browser. Visual behavior, responsiveness, themes, reduced-motion, and loading cleanup remain to be verified.
+- **Design refinement requested (2027-01-02):**
+- Explore subtle dynamic scale/perspective so the stickman can feel like it is moving through depth along the path, while keeping the side-view stickman recognizable and the effect smooth rather than exaggerated.
+- Expand the path beyond the initial book and medical-cross milestones. Candidate additional learning/medical landmarks for design review: brain, microscope, DNA helix, and graduation cap. Do not add all automatically; select a restrained set that remains visually uncluttered.
+- These refinements are not yet implemented.
+
+**QA status:** Initial implementation not yet independently tested in a browser. Baseline behavior, responsiveness, themes, reduced-motion, and loading cleanup remain to be verified before refinement.
 
 **Remaining QA requirements:**
 - Verify the stickman stays aligned with the winding path throughout the loop.
