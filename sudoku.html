@@ -10,6 +10,7 @@
 @media(hover:hover){.card:hover{border-color:color-mix(in srgb,var(--tf-accent) 38%,var(--tf-border));box-shadow:0 8px 24px #0000000b}.saved-row{transition:background-color .18s ease,transform .18s ease}.saved-row:hover{transform:translateY(-2px);background:var(--tf-surface)}}
 .saved-row{animation:sudoku-saved-enter .3s ease both}
 .saved-row:nth-child(2){animation-delay:.05s}.saved-row:nth-child(3){animation-delay:.1s}
+@media(hover:hover){.saved-row:hover{animation:none;transform:translateY(-2px)}}
 select{transition:border-color .18s ease,box-shadow .18s ease}
 select:focus-visible{border-color:var(--tf-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--tf-accent) 18%,transparent)}
 select.changed{animation:sudoku-difficulty-change .34s ease}
@@ -25,7 +26,8 @@ try{const old=JSON.parse(localStorage.getItem(key));if(old&&levels.includes(old.
 function go(level,fresh=false){location.href="./sudoku-game?difficulty="+encodeURIComponent(level)+(fresh?"&new=1":"")}
 for(const level of levels){const s=read(level);if(!s||s.complete)continue;const row=document.createElement("div");row.className="saved-row";const info=document.createElement("div"),name=document.createElement("strong"),time=document.createElement("small");name.textContent=level;time.textContent=String(Math.floor(s.elapsed/60)).padStart(2,"0")+":"+String(s.elapsed%60).padStart(2,"0");time.className="muted";info.append(name,time);const button=document.createElement("button");button.textContent="Continue";button.onclick=()=>go(level);row.append(info,button);saved.append(row)}
 if(!saved.children.length){const p=document.createElement("p");p.className="muted";p.textContent="No unfinished games yet.";saved.append(p)}
-difficulty.addEventListener("change",()=>{difficulty.classList.remove("changed");void difficulty.offsetWidth;difficulty.classList.add("changed")});
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+difficulty.addEventListener("change",()=>{difficulty.classList.remove("changed");if(reduceMotion.matches)return;void difficulty.offsetWidth;difficulty.classList.add("changed")});
 difficulty.addEventListener("animationend",()=>difficulty.classList.remove("changed"));
 document.getElementById("start").onclick=()=>{const level=difficulty.value,s=read(level);if(s&&!s.complete&&!confirm("Replace your saved "+level.toLowerCase()+" game?"))return;go(level,true)};
 document.addEventListener("DOMContentLoaded",()=>window.lucide?.createIcons());
