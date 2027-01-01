@@ -423,7 +423,17 @@ async function initSession() {
 
 function showQuizLoadingScreen() {
   const overlay = document.getElementById('loading-overlay');
-  if (overlay) overlay.classList.remove('hidden');
+  if (!overlay) return;
+
+  // Keep Medical Pulse as the default until all three concepts are complete.
+  // The query override provides a deterministic preview path for QA.
+  const requestedAnimation = new URLSearchParams(window.location.search).get('loadingAnimation');
+  const visual = overlay.querySelector('.quiz-loading-visual');
+  if (visual) {
+    visual.classList.toggle('is-knowledge-journey', requestedAnimation === 'knowledge-journey');
+  }
+
+  overlay.classList.remove('hidden');
 }
 
 function hideQuizLoadingScreen() {
