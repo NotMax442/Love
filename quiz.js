@@ -555,6 +555,15 @@ function appendStudyQuestionBatch(targetIndex = studyRenderedCount + STUDY_RENDE
     qTitle.textContent = `${qIndex + 1}. ${q.question}`;
     qCard.appendChild(qTitle);
 
+    let missedStreakIndicator = null;
+    if (sessionConfig.mode === 'missed') {
+      missedStreakIndicator = document.createElement('p');
+      missedStreakIndicator.className = 'missed-streak-indicator';
+      missedStreakIndicator.style.cssText = 'margin: 0.5rem 0 0; padding: 0.65rem 0.85rem; border-radius: 0.65rem; background: var(--bg-secondary, rgba(127,127,127,0.12)); color: var(--text-sub); font-size: 0.9rem; font-weight: 600;';
+      updateMissedStreakIndicator(missedStreakIndicator, q);
+      qCard.appendChild(missedStreakIndicator);
+    }
+
     const imgList = getImageList(q);
     if (imgList.length > 0) {
       const imgWrapper = document.createElement('div');
@@ -621,6 +630,23 @@ function appendStudyQuestionBatch(targetIndex = studyRenderedCount + STUDY_RENDE
   }
 }
 
+function updateMissedStreakIndicator(element, question) {
+  const streak = Math.min(2, Math.max(0, Number(question.streak) || 0));
+  if (streak >= 2) {
+    element.textContent = getTranslation('missed_streak_cleared');
+    element.style.color = '#059669';
+    element.style.backgroundColor = 'rgba(16, 185, 129, 0.12)';
+    return;
+  }
+
+  element.textContent = getTranslation('missed_streak_progress', {
+    streak,
+    remaining: 2 - streak
+  });
+  element.style.color = 'var(--text-sub)';
+  element.style.backgroundColor = 'var(--bg-secondary, rgba(127,127,127,0.12))';
+}
+
 function ensureStudyQuestionRendered(index) {
   if (index < studyRenderedCount) return;
   appendStudyQuestionBatch(index);
@@ -656,6 +682,7 @@ async function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDi
   const explanationEl = createQuestionExplanationElement(q);
   if (questionCard && explanationEl) questionCard.appendChild(explanationEl);
 
+  let resultSaved = false;
   if (typeof recordQuestionResult === 'function') {
     const targetProf = q.professor || sessionConfig.professor;
     try {
@@ -668,10 +695,18 @@ async function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDi
         sessionConfig.subject,
         targetProf
       );
+      resultSaved = true;
     } catch (error) {
       console.warn('Could not save study answer:', error);
     }
   }
+
+  if (sessionConfig.mode === 'missed' && resultSaved) {
+    q.streak = isCorrect ? Math.min(2, (q.streak || 0) + 1) : 0;
+    const streakIndicator = document.querySelector(`#q-card-${qIndex} .missed-streak-indicator`);
+    if (streakIndicator) updateMissedStreakIndicator(streakIndicator, q);
+  }
+
   studyAnsweredCount++;
 
   await saveStudyProgress();
