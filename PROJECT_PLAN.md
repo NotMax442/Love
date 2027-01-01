@@ -80,16 +80,25 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Next loading-animation concept
 
-**Status:** NOT STARTED
+**Status:** DESIGN — direction confirmed; visual concept not yet created
 
-- Begin a separate concept after Medical Pulse completion.
-- Design and polish the next concept independently before implementation.
-- Do not combine multiple animation concepts in one implementation task.
-- Keep Medical Pulse intact as the completed reference.
-- Define visual behavior, accessibility, reduced-motion behavior, responsive behavior, and loading/error cleanup requirements before implementation.
+**Confirmed direction (2027-01-01):**
+- The new concept must have a distinct visual design from Medical Pulse.
+- Retain the medical/educational theme.
+- The eventual loading system will randomly select from the completed animation concepts. The new concept is an additional option, not a permanent replacement for Medical Pulse.
+- Keep Medical Pulse intact.
+- Develop and polish each concept independently before implementation; do not combine multiple concepts into one implementation task.
+
+**Design requirements before implementation:**
+- Define visual behavior and animation sequence.
+- Define accessibility and reduced-motion behavior.
+- Check responsive behavior.
+- Define loading, cancellation, and error cleanup requirements.
+- Decide how random selection among completed concepts will work without compromising consistency or testability.
 
 ## 7. Recent decisions and history
 
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
+- 2027-01-01: Confirmed the next loading-animation concept will have a distinct design while retaining the medical/educational theme; the eventual system will randomly select among completed concepts.
 - 2027-01-01: Agreed to use this file as the living project plan and handoff reference.
