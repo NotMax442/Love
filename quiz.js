@@ -302,10 +302,10 @@ function setupNavigationGuards() {
 async function initSession() {
   const { major, year, semester, subject, professor, professors, isSubjectWide, mode, resume } = sessionConfig;
   const sessionInfo = document.getElementById('session-info');
-  const loadingOverlay = document.getElementById('loading-overlay');
   showQuizLoadingScreen();
 
-  if (sessionInfo) {
+  try {
+    if (sessionInfo) {
     const modeLabel = getTranslation(`mode_${mode}`).toUpperCase();
     const targetLabel = isSubjectWide ? 'All Professors' : professor;
     sessionInfo.textContent = `${major} Y${year} S${semester} - ${subject} (${targetLabel}) [${modeLabel} MODE]`;
@@ -409,6 +409,11 @@ async function initSession() {
       renderQuizQuestion();
     }
   } catch (error) {
+    showToast(getTranslation('load_error_alert', { path: subject }), 'error');
+    window.location.href = './';
+  }
+  } catch (error) {
+    console.error('Could not initialize study session:', error);
     showToast(getTranslation('load_error_alert', { path: subject }), 'error');
     window.location.href = './';
   } finally {
