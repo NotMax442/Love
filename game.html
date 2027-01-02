@@ -2008,7 +2008,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         if (!match) return null;
         const win = Number(match[1]), draw = Number(match[2]), loss = Number(match[3]);
         const total = win + draw + loss;
-        if (![win, draw, loss].every(Number.isFinite) || total <= 0) return null;
+        if (![win, draw, loss].every(Number.isFinite) || total !== 1000) return null;
         return { win, draw, loss };
       }
 
@@ -4826,10 +4826,11 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
 
           // Great and Miss retain their existing conservative tactical triggers;
           // ordinary move-quality labels use Expected Points loss below.
-          if (!cls && after && isBest && beforeForMover <= -1.5 && afterForMover >= -0.3) {
+          if (!cls && after && isBest && afterEP - beforeEP >= 0.05 &&
+              ((beforeEP < 0.5 && afterEP >= 0.5) || (beforeEP <= 0.5 && afterEP > 0.5))) {
             cls = { tag: 'great', label: 'Great', badge: '!', color: '#60a5fa' };
           }
-          if (!cls && after && beforeForMover >= 2.5 && afterForMover <= 0.5) {
+          if (!cls && after && beforeEP >= 0.7 && afterEP <= 0.5) {
             cls = { tag: 'miss', label: 'Miss', badge: '?', color: '#e879f9' };
           }
           if (!cls) {
