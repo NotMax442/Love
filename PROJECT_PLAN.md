@@ -83,7 +83,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### HOME-002 — Handle saved missed-question deletion failures
 
-**Status:** IMPLEMENTED — independent QA pending  
+**Status:** RESOLVED — implementation and independent QA PASS  
 **Priority:** Low / reliability hardening  
 **Affected file:** `home.js`
 
@@ -94,7 +94,15 @@ This file is the persistent project plan and handoff reference for future develo
 - Changed `home.js` only. `clearSavedMissed()` now awaits the deletion inside a `try/catch`, refreshes the professor cards only after a successful deletion, treats a false result as failure, and shows an error toast while retaining the current UI when deletion fails.
 - The fallback `localStorage.removeItem()` path is also inside the same error boundary.
 
-**QA required:** Verify successful deletion, a resolved `false` result, rejected repository writes, rejected fallback localStorage removal, correct UI state and error feedback, and zero unhandled rejections/uncaught errors in Chromium and Firefox. HOME-002 must remain pending until independent QA passes.
+**Independent QA (2027-01-02): PASS**
+- Exact tested development HEAD: `08b16eebbe5f439af53a8b1c843e39835e804dd2`, including application commit `d39ee5a774304299b3fc5989ecfa5607bcd7a157`. Gemini reported a clean read-only clone and exact HEAD match.
+- Environment: Linux `6.12.105+`, Node.js `v18.20.4`, npm `9.2.0`, Playwright `1.49.0` (Python `3.11.2`), Chromium `131.0.6778.33`, Firefox `132.0`.
+- `node --check home.js` passed (exit code 0); source inspection confirmed all nine expected implementation behaviors.
+- Successful deletion, resolved false, rejected repository promise, rejected fallback `localStorage.removeItem()`, mixed professor outcomes, and normal Home regression all passed in both browsers.
+- Tested desktop `1280×800` and mobile `390×844`; no horizontal overflow was observed.
+- Across all scenarios, browsers, and viewports: **0 unhandled promise rejections and 0 uncaught page errors**. No unexpected application console errors; contextual warnings appeared only for expected injected failures.
+
+**Resolution:** HOME-002 is resolved within the tested deletion-failure scope.
 
 ## 6. Next planned work
 
@@ -219,12 +227,12 @@ This file is the persistent project plan and handoff reference for future develo
 
 **Next actions:**
 1. Treat the three loading themes and their equal-probability random selection as complete. Reopen this work only if a new reproducible defect is reported.
-2. Complete independent QA for HOME-002, the saved missed-question deletion failure handling.
-3. Continue with the next project priority in `PROJECT_PLAN.md`. Staging pushes are authorized by the user; preserve the required version-bump and verification workflow for each deployment.
+2. HOME-002 saved missed-question deletion failure handling is independently QA-verified and resolved.
+3. No further active development priority is currently specified in this plan. Review the broader project roadmap with the user before selecting the next task. Staging pushes are authorized by the user; preserve the required version-bump and verification workflow for each deployment.
 
 ## 7. Recent decisions and history
 
-- 2027-01-02: HOME-002 implemented on development commit `d39ee5a774304299b3fc5989ecfa5607bcd7a157`. `clearSavedMissed()` now handles rejected deletion promises and false results, refreshes only after successful deletion, and reports failure via an error toast. Independent QA pending.
+- 2027-01-02: HOME-002 passed independent QA on exact development HEAD `08b16eebbe5f439af53a8b1c843e39835e804dd2`, including application commit `d39ee5a774304299b3fc5989ecfa5607bcd7a157`. Successful deletion, false result, rejected repository promise, rejected fallback localStorage removal, mixed professor outcomes, and normal Home regression passed in Chromium and Firefox at desktop and mobile viewports. `node --check home.js` passed; zero unhandled promise rejections and zero uncaught page errors. Marked HOME-002 RESOLVED.
 - 2027-01-02: HOME-001 storage-read hardening passed independent QA on exact development HEAD `3c8d9078a82ecd9d1bf00e35212fa465dfd3e6c3` in Chromium and Firefox. Normal behavior, individual and combined storage rejection scenarios, mixed success/failure, and all-read-failure scenarios passed at desktop and mobile viewports; `node --check home.js` passed, with zero unhandled promise rejections and zero uncaught page errors. Marked HOME-001 RESOLVED within its read-path scope. The separate `saveMissedQuestions(...).then(...)` write-rejection path was not in scope or tested.
 - 2027-01-02: Random loading-animation selection QA passed on exact development HEAD `96bcd3188f4660ab1e1e3da1bd69e944da1ac56d` in Chromium `131.0.6778.33` and Firefox `132.0`. All 12 deterministic boundaries, 30,000-draw distribution sanity check, preview overrides/fallbacks, all four operation lifecycles, rejection cleanup, repeated selections, and three-theme regressions passed; `node --check quiz.js` passed and no uncaught page errors occurred. Loading-animation work is marked complete. No staging push.
 - 2027-01-02: Question Cards initial independent QA returned FAIL on commit `1e7a757551a5a0f7380bae3426a2d5d41f306cae` in Chromium `131.0.6778.33` and Firefox `132.0`. Main defect: settled opaque cards obscured all tray labels/icons; additional minor findings were `PHYSIO` copy and 1.6–1.8px vertical offset/tight tilt clearance. Reduced-motion static pose matched the old plan but conflicted with the user's preference for continued animation.
