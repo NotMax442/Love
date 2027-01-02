@@ -681,7 +681,9 @@ async function downloadProfessorOfflinePackage(profName) {
 }
 
 // UPDATE NOTIFICATION SYSTEM
-const APP_VERSION = "1.1.0";
+const APP_VERSION = window.location.hostname.toLowerCase() === "love-staging-5tw.pages.dev"
+  ? "2.0.0"
+  : "2.0";
 let patchNotesEN = "";
 let patchNotesKM = "";
 let currentModalLang = "EN";
@@ -714,7 +716,7 @@ function parseSimpleMarkdown(text) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
   html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/^## (.*$)/gim, '<h3 style="margin: 1rem 0 0.4rem; color: var(--text-heading);">$1</h3>');
+  html = html.replace(/^#{2,3}[ \t]+(.*)$/gim, '<h3 style="margin: 1rem 0 0.4rem; color: var(--text-heading);">$1</h3>');
   html = html.replace(/^[\-\*]\s+(.*$)/gim, '<li style="margin-left: 1.2rem; list-style-type: disc; margin-bottom: 0.25rem;">$1</li>');
   return html;
 }

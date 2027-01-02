@@ -53,6 +53,18 @@ This file is the persistent project plan and handoff reference for future develo
 - Native browser `beforeunload` OS confirmation prompts were not directly tested interactively in headless Playwright; in-app navigation confirmation was tested.
 - Do not continue modifying the Medical Pulse design unless a new, reproducible defect is found.
 
+
+### Main-site v2.0 release notes and versioning
+
+**Status: IMPLEMENTED ON DEVELOPMENT — awaiting staging QA**
+
+- The main website has its own release version, independent of Chess and Sudoku versions.
+- Production main-site version: `v2.0`; staging main-site version: `v2.0.0` on `love-staging-5tw.pages.dev`.
+- Updated `english-update.txt` and `khmer-update.txt` with concise feature summaries covering the study library, Study/Quiz modes, missed-question review, progress/statistics, offline study packs, Chess, Sudoku, responsive navigation, themes, and reliability.
+- Updated `home.js` so the Patch Notes badge and release-note cache key use the host-specific main-site version.
+- Chess and Sudoku retain independent versioning. Chess release version remains `1.1`; its staging patch is incremented from `64` to `65` in both `chess.html` and `game.html` for the next staging deployment. No Sudoku version was changed.
+- Staging deployment is authorized by the user after development implementation; do not change `main`.
+
 ## 5. Active backlog
 
 ### HOME-001 — Handle storage rejections in `home.js`
@@ -292,14 +304,45 @@ This file is the persistent project plan and handoff reference for future develo
 
 ## 7. Production v2 reconciliation (2027-01-02)
 
-**Status: Chess QA PASS — reconciliation candidate prepared for final review**
+**Status: PROMOTED — production v2.0 reconciliation completed; current release-notes work is on staging**
 
-- Gemini independently reported PASS against live staging commit `1c4639c8435b9ee38547835cabe9e6077d79b63d`.
-- Bot-start tests passed in Chromium `131.0.6778.33` and Firefox `132.0`; Stockfish assets returned HTTP 200/304, the engine reached Ready, and legal bot replies were observed across three difficulty tiers.
-- Live multiplayer passed using two independent Firefox `132.0` instances: private room creation/join, ready/start flow, color assignment, bidirectional move synchronization (`1. e4 e5`), and resignation/leave status propagation.
-- Gemini reported zero uncaught JavaScript exceptions and zero application console errors.
-- Not tested: cross-browser multiplayer, mid-match reconnection, spectator join, PeerJS fallback, and fault-injected Stockfish startup. These are documented limitations, not reported defects.
-- User approved using the staging tree as the production release source while preserving existing production history. Reconciliation commit must have current `main` as first parent and current `test` as second parent.
-- Production Chess release label is changed to `v2.0` in both `chess.html` and `game.html`. Staging remains `v1.1.64`; production promotion must not modify `test`.
-- User waived live HTTPS Service Worker upgrade/offline testing as a release gate.
-- Do not update `main` until the exact two-parent reconciliation candidate has been reviewed. Production branch remains unchanged at this stage.
+- User approved using the exact staging tree as the production release source while preserving the existing `main` history as the first parent of a reconciliation merge commit; `test` will be the second parent.
+- Production Chess release label must be `v2.0` in both `chess.html` and `game.html`. Keep staging at `v1.1.64`; do not change the staging release label.
+- Live HTTPS Service Worker upgrade/offline testing is not a production-promotion blocker by user decision.
+- Gemini must independently test live Chess bot-start and real multiplayer functionality before production promotion. The previous staging QA did not verify live Firebase/PeerJS multiplayer or live Stockfish startup.
+- Do not move `main` until targeted Gemini QA passes and the reconciled production candidate has been reviewed. No production branch changes have been authorized for this step.
+- Latest verified refs: `development` = `1c4639c8435b9ee38547835cabe9e6077d79b63d`; `test` = same SHA; `main` = `b43a77038b4959cf4cabf18425643a1018b2cf7b`.
+- Latest `main` vs `test` comparison: diverged; `test` ahead by 220 commits and `main` ahead by 25; merge base `4d31af7b4d0225920b2a7024f373cf8057777f1e`.
+
+### Reconciliation candidate record
+
+- Candidate commit: `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`.
+- Parent order verified: first parent production `main` `b43a77038b4959cf4cabf18425643a1018b2cf7b`; second parent staging `test` `1c4639c8435b9ee38547835cabe9e6077d79b63d`.
+- Candidate tree is based on the exact staging tree. Comparison against `test` shows only three changed files: `PROJECT_PLAN.md` (QA/reconciliation record), `chess.html`, and `game.html`.
+- Both Chess files now declare production release version `2.0`; staging patch constant remains `64`.
+- Candidate branch: `release/v2.0-candidate` points to `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`.
+- Gemini final candidate QA: **PASS** on exact SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`; parent order, version declarations, candidate diff, syntax checks, Chess lobby, loading randomizer, and Stockfish bot smoke test passed. Multiplayer was not directly retested on the candidate; its code is byte-for-byte identical to the staging parent that previously passed live two-browser testing.
+- **Production promotion completed (2027-01-02):** `main` was advanced by fast-forward to the exact candidate SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5` using an expected-old-SHA lease. Verified `main` points to that SHA and retains both parents in the intended order. The candidate branch was retained. Live production deployment still requires separate website verification.
+- This reconciliation step is complete. The current release-notes and main-site versioning update is tracked in the `Main-site v2.0 release notes and versioning` section above. Do not change `main` for that staging update.
+
+
+## 10. Patch-note heading rendering fix
+
+- **Issue confirmed on staging screenshot:** English patch notes displayed literal `###` before section headings.
+- **Root cause:** `home.js` parser only recognized exactly `## `, while both English and Khmer release-note files use `### ` for section headings.
+- **Fix on development:** Update `parseSimpleMarkdown()` to recognize both `##` and `###` heading markers while retaining the existing heading presentation.
+- **Scope checked:** Both `english-update.txt` and `khmer-update.txt` use consistent `###` section-heading syntax; no wording changes are required.
+- **QA status:** Code change recorded; browser/runtime verification is still pending. The fix is prepared for staging with Chess staging patch `1.1.66` in both `chess.html` and `game.html`.
+
+## 11. Production patch-note heading fix candidate (2027-01-02)
+
+**Status: CANDIDATE CREATED — independent release QA and user review pending**
+
+- Production source parent: `main` `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`.
+- Staging source parent: `test` `58c3a7e8615c3c45af1246bc2846ec2e9fde823d`.
+- Candidate tree is based on the exact staging tree, preserving all staged release-note and heading-parser changes.
+- Production Chess release version is set to `2.0` in both `chess.html` and `game.html`; staging patch constant remains `66` and staging version remains `1.1.66`.
+- Main-site version remains `2.0`; Sudoku versioning remains independent and unchanged.
+- Heading parser supports both `##` and `###`. User visually confirmed the fix on staging in English and Khmer.
+- Gemini must independently verify the exact candidate commit before promotion. Do not move `main` until candidate QA passes and the user approves the candidate.
+- Live production website verification is still required after any eventual promotion.

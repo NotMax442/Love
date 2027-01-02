@@ -1,15 +1,33 @@
-## What's New in v1.1.0
+## What's New in TestforUHS v2.0
 
-TestforUHS is now faster, more reliable, and easier to use across phones, tablets, and computers.
+TestforUHS brings its medical study tools and games together in one platform, with a more consistent experience across desktop, tablet, and mobile.
 
-- **Faster studying:** Questions load efficiently, and Study Mode renders large sets in small batches.
-- **Smarter data handling:** Saved progress, missed questions, analytics, and question tracking use safer, more consistent storage.
-- **Offline study packs:** Download professor question sets for offline use. Manage saved packs from My Account.
-- **Mobile and tablet support:** Improved touch targets, responsive layouts, navigation, and offline compatibility.
-- **Warm Paper & Espresso redesign:** The homepage and site navigation now use a warmer, more consistent design in Light and Dark modes.
-- **Chess redesign:** The chess lobby and game pages match the main website, with a new Warm Paper board theme. Warm Wood and Cool Slate remain available.
-- **Quiz redesign:** Quiz and Study Mode now use the same warm color palette, with clearer selected answers, controls, and dialogs.
-- **Theme support:** Privacy Policy and Terms pages now follow the saved Light/Dark mode.
-- **Better compatibility:** Subject files with accented names continue to load correctly.
+### Study and Quiz
+- **Organized study library:** Browse available medical subjects, semesters, professors, and question sets.
+- **Study Mode:** Work through questions at your own pace with clear answer feedback.
+- **Quiz Mode:** Test your knowledge and review your results after each session.
+- **Missed-question review:** Revisit questions you answered incorrectly and practise weak areas.
 
-Quiz sessions still start fresh each time. Download offline packs while online, then open the site from HTTPS to use them without internet.
+### Progress and Offline Learning
+- **Study progress:** Keep track of completed work, saved progress, and study statistics.
+- **Offline study packs:** Download supported question sets while online and use them later without an internet connection.
+- **Saved study tools:** Manage downloaded study packs and review saved learning information from the account area.
+
+### Chess
+- **Multiple ways to play:** Play against the computer, locally, or online with another player.
+- **More game modes:** Explore additional chess variants alongside standard chess.
+- **Game tools:** Use move navigation, game review, statistics, and supported analysis tools.
+- **Improved play experience:** Enjoy a redesigned lobby and game interface, responsive controls, and selectable board themes.
+
+### Sudoku
+- **Choose your challenge:** Start a new puzzle at Easy, Medium, or Hard difficulty.
+- **Lives and notes:** Track mistakes with lives and use notes to record possible numbers.
+- **Flexible controls:** Use the on-screen number pad or keyboard, with erase and progress-saving support.
+- **Game feedback:** See completion feedback and visual effects as you solve the puzzle.
+
+### Design and Reliability
+- **Responsive navigation:** Improved navigation and layouts for phones, tablets, and computers.
+- **Light and Dark themes:** A consistent appearance across supported pages.
+- **Reliability improvements:** More robust study-data handling, loading behavior, and compatibility fixes.
+
+Thank you for using TestforUHS. We will continue improving the platform and adding useful study tools.
