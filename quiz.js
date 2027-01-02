@@ -421,9 +421,18 @@ async function initSession() {
   }
 }
 
+const QUIZ_LOADING_MIN_DURATION = 3000;
+let quizLoadingStartedAt = 0;
+let quizLoadingHideTimer = null;
+
 function showQuizLoadingScreen() {
   const overlay = document.getElementById('loading-overlay');
   if (!overlay) return;
+
+  if (quizLoadingHideTimer !== null) {
+    clearTimeout(quizLoadingHideTimer);
+    quizLoadingHideTimer = null;
+  }
 
   // Select independently for each loading operation. Each completed theme has equal weight;
   // repeats are allowed. Explicit query values remain available for deterministic QA previews.
@@ -438,12 +447,37 @@ function showQuizLoadingScreen() {
     visual.classList.toggle('is-question-cards', selectedAnimation === 'question-cards');
   }
 
+  quizLoadingStartedAt = performance.now();
   overlay.classList.remove('hidden');
 }
 
 function hideQuizLoadingScreen() {
   const overlay = document.getElementById('loading-overlay');
-  if (overlay) overlay.classList.add('hidden');
+  if (!overlay) return;
+
+  const elapsed = quizLoadingStartedAt
+    ? performance.now() - quizLoadingStartedAt
+    : QUIZ_LOADING_MIN_DURATION;
+  const remaining = QUIZ_LOADING_MIN_DURATION - elapsed;
+
+  if (remaining > 0) {
+    // Multiple completion paths may request hiding; keep one timer for this loading cycle.
+    if (quizLoadingHideTimer === null) {
+      quizLoadingHideTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        quizLoadingHideTimer = null;
+        quizLoadingStartedAt = 0;
+      }, remaining);
+    }
+    return;
+  }
+
+  overlay.classList.add('hidden');
+  if (quizLoadingHideTimer !== null) {
+    clearTimeout(quizLoadingHideTimer);
+    quizLoadingHideTimer = null;
+  }
+  quizLoadingStartedAt = 0;
 }
 
 function prepareShuffledQuestion(q) {
