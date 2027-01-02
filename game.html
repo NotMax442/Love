@@ -43,7 +43,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
 </head>
 
 <body>
-  <div id="gameLoading" role="status" aria-label="Preparing chess" aria-hidden="true">
+  <div id="gameLoading" class="show" role="status" aria-label="Preparing chess" aria-hidden="false">
   <div class="loading-content">
     <div class="chess-loading-visual" aria-hidden="true">
       <div class="pulse-halo"></div><div class="pulse-ring"></div>
@@ -74,6 +74,16 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
   </div>
 </div>
 <script src="./chess-loading.js"></script>
+  <script>
+    window.gamePageLoadingStartedAt = performance.now();
+    setTimeout(() => {
+      const loading = document.getElementById('gameLoading');
+      if (!window.gamePagePreparationActive && loading) {
+        loading.classList.remove('show');
+        loading.setAttribute('aria-hidden', 'true');
+      }
+    }, 1000);
+  </script>
     <div id="vsIntro" aria-hidden="true">
     <div class="vs-line">
       <div class="vs-player"><span class="vs-piece" style="color:#fff">♔</span><span class="vs-name"
