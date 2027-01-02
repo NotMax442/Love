@@ -249,6 +249,66 @@
       14%, 50%, 85% { transform: rotate(-32deg); }
       33%, 66% { transform: rotate(4deg); }
     }
+    /* Question Cards: medical-study cards are sorted into matching category trays. */
+    .question-sort-scene {
+      display: none; position: absolute; inset: 0; overflow: hidden;
+    }
+    .is-question-cards .question-sort-scene { display: block; }
+    .is-question-cards .pulse-halo,
+    .is-question-cards .pulse-ring,
+    .is-question-cards .pulse-emblem,
+    .is-question-cards .pulse-spark,
+    .is-question-cards .journey-scene { display: none; }
+    .question-sort-bin {
+      position: absolute; bottom: 10px; width: 64px; height: 52px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; border: 1.5px solid var(--tf-border-strong, #94a3b8);
+      border-radius: 10px; color: var(--tf-text-muted, #64748b);
+      background: var(--tf-surface, #fff); opacity: .88;
+    }
+    .question-sort-bin svg {
+      width: 17px; height: 17px; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .question-sort-bin span {
+      font-size: 7px; line-height: 1; font-weight: 800; letter-spacing: .035em;
+    }
+    .question-sort-bin-anatomy { left: 6px; }
+    .question-sort-bin-physiology { left: 88px; }
+    .question-sort-bin-clinical { left: 170px; }
+    .question-sort-card {
+      position: absolute; z-index: 2; left: 93px; top: 7px; width: 54px; height: 40px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; border: 1px solid var(--tf-accent, #0ea5e9); border-radius: 7px;
+      color: var(--tf-accent, #0ea5e9); background: var(--tf-surface, #fff);
+      box-shadow: 0 3px 9px rgba(15, 23, 42, .14);
+      opacity: 0; animation: questionCardSort 5.4s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+    .question-sort-card svg {
+      width: 17px; height: 17px; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .question-sort-card span {
+      font-size: 7px; line-height: 1; font-weight: 800; letter-spacing: .025em;
+    }
+    .question-sort-card-anatomy { --sort-x: -82px; --sort-tilt: -4deg; }
+    .question-sort-card-physiology { --sort-x: 0px; --sort-tilt: 2deg; animation-delay: -3.6s; }
+    .question-sort-card-clinical { --sort-x: 82px; --sort-tilt: 4deg; animation-delay: -1.8s; }
+    .question-sort-bin-anatomy { animation: questionBinPulse 5.4s ease-in-out infinite; }
+    .question-sort-bin-physiology { animation: questionBinPulse 5.4s ease-in-out -3.6s infinite; }
+    .question-sort-bin-clinical { animation: questionBinPulse 5.4s ease-in-out -1.8s infinite; }
+    @keyframes questionCardSort {
+      0%, 5% { opacity: 0; transform: translate(0, 0) scale(.88) rotate(0); }
+      12%, 23% { opacity: 1; transform: translate(0, 0) scale(1) rotate(-2deg); }
+      43% { opacity: 1; transform: translate(var(--sort-x), 97px) scale(.96) rotate(var(--sort-tilt)); }
+      58%, 73% { opacity: 1; transform: translate(var(--sort-x), 97px) scale(.94) rotate(var(--sort-tilt)); }
+      84%, 100% { opacity: 0; transform: translate(var(--sort-x), 97px) scale(.86) rotate(var(--sort-tilt)); }
+    }
+    @keyframes questionBinPulse {
+      0%, 37%, 75%, 100% { border-color: var(--tf-border-strong, #94a3b8); color: var(--tf-text-muted, #64748b); transform: translateY(0); }
+      45%, 62% { border-color: var(--tf-accent, #0ea5e9); color: var(--tf-accent, #0ea5e9); transform: translateY(-2px); }
+    }
     @media (max-width: 480px) {
       .quiz-loading-content { min-height: 295px; padding: 1.5rem 1rem; }
       .quiz-loading-visual { transform: scale(.92); margin-bottom: .5rem; }
@@ -267,6 +327,11 @@
       .journey-arm-back { transform: rotate(-18deg); }
       .journey-leg-front { transform: rotate(-12deg); }
       .journey-leg-back { transform: rotate(12deg); }
+      .question-sort-card { animation: none !important; opacity: 1 !important; }
+      .question-sort-card-anatomy { transform: translate(-82px, 97px) rotate(-4deg) !important; }
+      .question-sort-card-physiology { transform: translate(0, 97px) rotate(2deg) !important; }
+      .question-sort-card-clinical { transform: translate(82px, 97px) rotate(4deg) !important; }
+      .question-sort-bin { animation: none !important; }
     }
 
   </style>
@@ -439,6 +504,32 @@
               <span class="journey-limb journey-arm journey-arm-back"></span>
               <span class="journey-limb journey-leg journey-leg-front"></span>
               <span class="journey-limb journey-leg journey-leg-back"></span>
+            </div>
+          </div>
+          <div class="question-sort-scene">
+            <div class="question-sort-bin question-sort-bin-anatomy">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5c-1.7-1.5-4 .7-2.5 2.4L5.7 9l-1.2 1.6c-1.5 1.7.8 3.9 2.5 2.4l1.6-1.2 5.8 5.8-1.2 1.6c-1.5 1.7.7 4 2.4 2.5l1.6-1.2 1.6 1.2c1.7 1.5 3.9-.8 2.4-2.5l-1.2-1.6 1.2-1.6c1.5-1.7-.7-3.9-2.4-2.4l-1.6 1.2-5.8-5.8 1.2-1.6c1.5-1.7-.8-3.9-2.5-2.4L8.5 6.2 7 5z"/></svg>
+              <span>ANATOMY</span>
+            </div>
+            <div class="question-sort-bin question-sort-bin-physiology">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 8.8c0 5.2-8.5 10-8.5 10s-8.5-4.8-8.5-10A4.5 4.5 0 0 1 12 6.1a4.5 4.5 0 0 1 8.5 2.7z"/></svg>
+              <span>PHYSIO</span>
+            </div>
+            <div class="question-sort-bin question-sort-bin-clinical">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v6a5 5 0 0 0 10 0V3M5 3h4M15 3h4M12 14v2a4 4 0 0 0 8 0v-1"/><circle cx="20" cy="12" r="1.5"/></svg>
+              <span>CLINICAL</span>
+            </div>
+            <div class="question-sort-card question-sort-card-anatomy">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5c-1.7-1.5-4 .7-2.5 2.4L5.7 9l-1.2 1.6c-1.5 1.7.8 3.9 2.5 2.4l1.6-1.2 5.8 5.8-1.2 1.6c-1.5 1.7.7 4 2.4 2.5l1.6-1.2 1.6 1.2c1.7 1.5 3.9-.8 2.4-2.5l-1.2-1.6 1.2-1.6c1.5-1.7-.7-3.9-2.4-2.4l-1.6 1.2-5.8-5.8 1.2-1.6c1.5-1.7-.8-3.9-2.5-2.4L8.5 6.2 7 5z"/></svg>
+              <span>BONE</span>
+            </div>
+            <div class="question-sort-card question-sort-card-physiology">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 8.8c0 5.2-8.5 10-8.5 10s-8.5-4.8-8.5-10A4.5 4.5 0 0 1 12 6.1a4.5 4.5 0 0 1 8.5 2.7z"/></svg>
+              <span>HEART</span>
+            </div>
+            <div class="question-sort-card question-sort-card-clinical">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v6a5 5 0 0 0 10 0V3M5 3h4M15 3h4M12 14v2a4 4 0 0 0 8 0v-1"/><circle cx="20" cy="12" r="1.5"/></svg>
+              <span>CARE</span>
             </div>
           </div>
         </div>
