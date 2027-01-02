@@ -4798,9 +4798,8 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             if (beforeEP < 0.5 && (lacksMatingMaterial || opponentHasForcedMate)) {
               cls = { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
             } else if (beforeEP < 0.5) {
-              // Do not call a non-endgame stalemate save Best without evidence
-              // that the mover cannot still pursue a mating continuation.
-              cls = { tag: 'excellent', label: 'Excellent', badge: '✓', color: '#81b64c' };
+              // Do not invent a lower-quality label for an unproven saving-stalemate case.
+              throw new Error('Insufficient evidence that this is a qualifying saving endgame stalemate');
             }
           }
 
