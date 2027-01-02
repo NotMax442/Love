@@ -304,7 +304,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ## 7. Production v2 reconciliation (2027-01-02)
 
-**Status: APPROVED IN PRINCIPLE — awaiting targeted Gemini QA before promotion**
+**Status: PROMOTED — production v2.0 reconciliation completed; current release-notes work is on staging**
 
 - User approved using the exact staging tree as the production release source while preserving the existing `main` history as the first parent of a reconciliation merge commit; `test` will be the second parent.
 - Production Chess release label must be `v2.0` in both `chess.html` and `game.html`. Keep staging at `v1.1.64`; do not change the staging release label.
@@ -320,7 +320,7 @@ This file is the persistent project plan and handoff reference for future develo
 - Parent order verified: first parent production `main` `b43a77038b4959cf4cabf18425643a1018b2cf7b`; second parent staging `test` `1c4639c8435b9ee38547835cabe9e6077d79b63d`.
 - Candidate tree is based on the exact staging tree. Comparison against `test` shows only three changed files: `PROJECT_PLAN.md` (QA/reconciliation record), `chess.html`, and `game.html`.
 - Both Chess files now declare production release version `2.0`; staging patch constant remains `64`.
-- Candidate has not been assigned to any branch. `main`, `test`, and the current staging deployment remain unchanged.
-- Required next gate: independent Gemini read-only verification of exact candidate SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`, especially the production version label and regression smoke tests for the already-passed bot and multiplayer flows. Only after a PASS and final user confirmation may `main` be advanced.
-
-- **Candidate fetchability fix (2027-01-02):** Published the existing candidate commit to temporary branch `release/v2.0-candidate` (no new commit and no tree change). Verified branch tip is exactly `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`, with the expected first/second parents and production version labels `2.0` in both Chess files. Verified `main`, `test`, and `development` branch heads were unchanged by this operation. Gemini can now fetch the exact candidate. Do not promote `main` until candidate QA passes.
+- Candidate branch: `release/v2.0-candidate` points to `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`.
+- Gemini final candidate QA: **PASS** on exact SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`; parent order, version declarations, candidate diff, syntax checks, Chess lobby, loading randomizer, and Stockfish bot smoke test passed. Multiplayer was not directly retested on the candidate; its code is byte-for-byte identical to the staging parent that previously passed live two-browser testing.
+- **Production promotion completed (2027-01-02):** `main` was advanced by fast-forward to the exact candidate SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5` using an expected-old-SHA lease. Verified `main` points to that SHA and retains both parents in the intended order. The candidate branch was retained. Live production deployment still requires separate website verification.
+- This reconciliation step is complete. The current release-notes and main-site versioning update is tracked in the `Main-site v2.0 release notes and versioning` section above. Do not change `main` for that staging update.
