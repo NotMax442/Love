@@ -4957,10 +4957,10 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           // with the engine's best continuation, not merely the pre-move score.
           if (!cls && after && !isBest && before.bestUci && afterEP <= 0.5) {
             const savedCursor = analysisCursor;
-            let bestAfterFen = null;
+            let bestAfter = null;
             try {
               analysisCursor = moveIndex;
-              bestAfterFen = analysisWith(() => {
+              bestAfter = analysisWith(() => {
                 const bestMove = uciToMove(before.bestUci);
                 if (!bestMove) return null;
                 const legal = genLegalMoves(turn);
@@ -4971,13 +4971,22 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
                 );
                 if (!move) return null;
                 applyMoveRaw(move);
-                return boardToFEN();
+                const replies = genLegalMoves(turn);
+                // Terminal best continuations have a known result locally:
+                // checkmate is 1.00 EP for the mover; stalemate is 0.50.
+                const terminalEP = replies.length === 0
+                  ? (inCheck(turn) ? 1 : 0.5)
+                  : null;
+                return { fen: boardToFEN(), terminalEP };
               });
             } finally { analysisCursor = savedCursor; }
-            if (bestAfterFen) {
-              const bestAfter = await reviewQuery(bestAfterFen, 14, 11, null, true);
-              if (!analysisMode || !analysisMoves.includes(record)) return;
-              const bestContinuationEP = stockfishExpectedPoints(bestAfter, bestAfterFen, record.mover);
+            if (bestAfter) {
+              let bestContinuationEP = bestAfter.terminalEP;
+              if (bestContinuationEP === null) {
+                const bestAfterResult = await reviewQuery(bestAfter.fen, 14, 11, null, true);
+                if (!analysisMode || !analysisMoves.includes(record)) return;
+                bestContinuationEP = stockfishExpectedPoints(bestAfterResult, bestAfter.fen, record.mover);
+              }
               if (bestContinuationEP !== null && bestContinuationEP >= 0.7) {
                 cls = { tag: 'miss', label: 'Miss', badge: '?', color: '#e879f9' };
               }
