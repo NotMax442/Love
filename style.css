@@ -947,10 +947,8 @@ p {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    max-height: 450px;
     margin-bottom: 1.5rem;
     padding-right: 0.5rem;
-    overflow-y: auto;
 }
 
 .review-card {

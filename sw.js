@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'testforuhs-offline';
-const CACHE_VERSION = 'v1.5.6';
+const CACHE_VERSION = 'v1.5.9';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -45,6 +45,8 @@ const APP_SHELL = [
     // Chess and Stockfish
     './chess.html',
     './game.html',
+    './sudoku.html',
+    './sudoku-game.html',
     './chess-shared.css',
     './chess-storage.js',
     './chess-constants.js',
@@ -67,7 +69,9 @@ const ROUTE_FILES = {
     '/terms': './terms.html',
     '/games': './games.html',
     '/chess': './chess.html',
-    '/game': './game.html'
+    '/game': './game.html',
+    '/sudoku': './sudoku.html',
+    '/sudoku-game': './sudoku-game.html'
 };
 
 const DATA_PATH_PATTERNS = [

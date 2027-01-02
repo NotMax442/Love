@@ -585,6 +585,9 @@
     }
 
     /* Mode tabs */
+    html[data-theme="light"] .mode-tabs { background: #f1ece2; }
+    html[data-theme="light"] button.primary { color: #fff; }
+
     .mode-tabs {
       position: relative;
       display: grid;

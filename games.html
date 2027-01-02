@@ -2,19 +2,65 @@
 <html lang="en">
 
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
+  <script src="design-bootstrap.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Games | TestforUHS</title>
   <meta name="description" content="Take a break and play free lightweight games on TestforUHS.">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/logo-192.png">
   <link rel="apple-touch-icon" href="assets/logo-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <script src="design-bootstrap.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="new-dashboard.css">
   <link rel="stylesheet" href="design-foundation.css">
   <script src="assets/lucide.js"></script>
   <style>
+    /* Games pilot: isolate compact navigation from legacy shared rules. */
+    .games-page .main-navbar[data-nav-pilot] { display:flex; flex-wrap:nowrap; gap:.5rem; min-width:0; }
+    .games-page .main-navbar[data-nav-pilot] .nav-links { display:flex; flex:1 1 auto; min-width:0; overflow:visible; justify-content:center; gap:clamp(.15rem,.5vw,.45rem); }
+    .games-page .main-navbar[data-nav-pilot] .nav-item { flex:0 0 auto; padding-inline:clamp(.25rem,.55vw,.65rem); white-space:nowrap; font-size:clamp(.72rem,1.1vw,.9rem); }
+    .games-page .main-navbar[data-nav-pilot] #nav-donate-btn { height:2.35rem; min-height:2.35rem; margin-top:0 !important; justify-content:center; padding-inline:clamp(.25rem,.55vw,.65rem) !important; }
+    .games-page .main-navbar[data-nav-pilot] #language-select { width:8rem !important; max-width:8rem !important; height:2.35rem; min-height:2.35rem; min-width:0; padding-left:.5rem; padding-right:2rem; }
+    .games-page .main-navbar[data-nav-pilot] #theme-toggle-btn { width:auto !important; height:2.35rem; min-height:2.35rem; }
+    .games-page .main-navbar[data-nav-pilot] #nav-donate-btn svg.lucide { width:1rem; height:1rem; flex:0 0 auto; }
+    .games-page .main-navbar[data-nav-pilot] .nav-controls { flex:0 0 auto; min-width:0; }
+    @media (min-width:769px) {
+      .games-page .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:none !important; }
+    }
+    @media (min-width:769px) and (max-width:980px) {
+      .games-page .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      .games-page .main-navbar[data-nav-pilot] .nav-item { font-size:.75rem; }
+    }
+    @media (max-width:768px) {
+      .games-page .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; flex-wrap:nowrap; }
+      .games-page .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+      .games-page .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; margin-top:0; top:calc(100% + .5rem); left:0; right:0; width:auto; max-width:100%; flex-direction:column; align-items:stretch; overflow:visible; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; }
+      .games-page .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+      .games-page .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.65rem; }
+      .games-page .main-navbar[data-nav-pilot] .nav-controls { order:3; margin-left:auto; }
+      .games-page .main-navbar[data-nav-pilot] #language-select { width:7.25rem !important; max-width:7.25rem !important; padding-right:1.75rem; }
+      .games-page .main-navbar[data-nav-pilot] #nav-donate-btn { order:2; padding-inline:.55rem !important; }
+      .games-page .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      .games-page .main-navbar[data-nav-pilot] .theme-btn { font-size:0; }
+    }
+
+    /* Games-only alternative navigation layout; horizontal remains the default. */
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; align-items:center; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .tf-brand { order:2; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] #nav-donate-btn { order:3; margin-left:auto; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-controls { order:4; margin-left:0; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+    .games-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
+    @media(max-width:420px) {
+      .games-page .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
+      .games-page .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
+      .games-page .main-navbar[data-nav-pilot] #language-select { width:5.5rem !important; max-width:5.5rem !important; padding-left:.25rem; padding-right:1rem; }
+      .games-page .main-navbar[data-nav-pilot] #theme-toggle-btn { padding-inline:.4rem; }
+      .games-page .main-navbar[data-nav-pilot] .nav-controls { gap:.2rem; }
+    }
+    @media(max-width:520px) { .games-page .main-navbar[data-nav-pilot] .tf-brand { display:none; } }
     /* Phase 2 Pilot — Games Hub using unified --tf-* tokens */
     .games-page {
       background: var(--tf-bg);
@@ -308,27 +354,26 @@
   <div class="app-container">
 
     <!-- Unified Floating Sticky Navigation -->
-    <nav class="main-navbar" aria-label="Primary navigation">
-      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
-      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
+    <nav class="main-navbar" data-nav-pilot aria-label="Primary navigation">
+      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="games-nav-links">
         <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
       </button>
-      <div class="nav-links">
+      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
+      <div class="nav-links" id="games-nav-links">
         <a href="./" class="nav-item" data-i18n="nav_home">HOME</a>
         <a href="about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
         <a href="games" class="nav-item" data-i18n="nav_games">GAMES</a>
         <a href="account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
-        <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate">
-          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
-        </button>
+
       </div>
+      <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate"><i data-lucide="coffee" style="width:16px;height:16px;" aria-hidden="true"></i> Support Us</button>
       <div class="nav-controls">
         <select id="language-select" class="lang-select" aria-label="Language">
-          <option value="en">English</option>
-          <option value="km">ភាសាខ្មែរ</option>
+          <option value="en">Eng</option>
+          <option value="km">ខ្មែរ</option>
         </select>
-        <button id="theme-toggle-btn" class="theme-btn" type="button">
+        <button id="theme-toggle-btn" class="theme-btn" type="button" aria-label="Toggle color theme">
           <i data-lucide="moon" style="width: 16px; height: 16px;"></i> Dark
         </button>
       </div>
@@ -373,6 +418,7 @@
           </div>
         </article>
 
+        <article class="game-card"><div class="game-card-art" aria-hidden="true"><div class="game-card-emblem"><i data-lucide="grid-3x3"></i></div></div><div class="game-card-body"><h2 data-i18n="games_sudoku_title">Sudoku</h2><p data-i18n="games_sudoku_desc">Train your logic with a classic number puzzle. Play solo at your own pace.</p><div class="game-tags"><span class="game-tag" data-i18n="games_tag_logic">Logic</span><span class="game-tag" data-i18n="games_tag_offline">Offline</span><span class="game-tag" data-i18n="games_tag_free">Free</span></div><div class="game-card-actions"><a class="game-play-btn" href="sudoku"><i data-lucide="play" style="width:16px;height:16px" aria-hidden="true"></i><span data-i18n="games_play_sudoku">Play Sudoku</span></a></div></div></article>
         <article class="game-card game-card--placeholder" aria-label="Upcoming games">
           <div class="placeholder-icon" aria-hidden="true">
             <i data-lucide="gamepad-2" style="width: 22px; height: 22px;"></i>
@@ -425,6 +471,57 @@
   <script src="storage.js"></script>
   <script src="translations.js"></script>
   <script src="shared.js?v=1.2.2"></script>
+  <script>
+    (() => {
+      const key = 'app_nav_style';
+      const nav = document.querySelector('[data-nav-pilot]');
+      const toggle = nav.querySelector('.dashboard-menu-toggle');
+      const links = nav.querySelector('.nav-links');
+      const mobile = matchMedia('(max-width:768px)');
+      let mode = 'horizontal';
+      const sidebar = () => mode === 'sidebar';
+      const sync = open => {
+        nav.classList.toggle('is-menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        if (window.lucide) {
+          toggle.innerHTML = '<i data-lucide="' + (open ? 'x' : 'menu') + '" style="width:20px;height:20px"></i>';
+          lucide.createIcons();
+        }
+      };
+      const preferredMode = () => {
+        try { return localStorage.getItem(key); } catch (_) { return 'horizontal'; }
+      };
+      const apply = value => {
+        mode = mobile.matches ? 'horizontal' : value === 'sidebar' ? 'sidebar' : 'horizontal';
+        document.body.dataset.navStyle = mode;
+        sync(false);
+      };
+      apply(preferredMode());
+      mobile.addEventListener?.('change', () => apply(preferredMode()));
+      toggle.addEventListener('click', event => {
+        if (!sidebar()) return;
+        event.stopImmediatePropagation();
+        sync(!nav.classList.contains('is-menu-open'));
+      }, true);
+      links.addEventListener('click', event => {
+        if (sidebar() && event.target.closest('a')) sync(false);
+      }, true);
+      document.addEventListener('click', event => {
+        if (sidebar() && !nav.contains(event.target)) sync(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (sidebar() && nav.classList.contains('is-menu-open')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          sync(false);
+          toggle.focus();
+          return;
+        }
+      }, true);
+    })();
+  </script>
   <script src="site-online-count.js"></script>
 </body>
 

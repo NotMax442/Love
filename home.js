@@ -25,6 +25,15 @@ function getProfName(prof) {
   return typeof prof === 'object' && prof !== null ? prof.name : prof;
 }
 
+async function readHomeStorage(operation, fallback, context) {
+  try {
+    return await operation();
+  } catch (error) {
+    console.warn(`Could not load ${context}:`, error);
+    return fallback;
+  }
+}
+
 function toggleProfDrawer(drawerId, btnEl) {
   const drawer = document.getElementById(drawerId);
   if (!drawer) return;
@@ -357,7 +366,11 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
       isSubjectWide: true
     };
     const subjectWideProgress = typeof StudyRepository !== 'undefined'
-      ? await StudyRepository.getStudyProgress(subjectWideConfig)
+      ? await readHomeStorage(
+        () => StudyRepository.getStudyProgress(subjectWideConfig),
+        null,
+        `subject-wide study progress for ${subject}`
+      )
       : null;
     const subjectWideAnswered = subjectWideProgress?.studyAnsweredCount || 0;
     const subjectWideTotal = Array.isArray(subjectWideProgress?.questions)
@@ -413,13 +426,21 @@ async function showProfessors(major, year, semester, subject, direction = 'forwa
     const profSlug = getProfSlug(profName);
     const storageKey = getStorageKey(major, year, semester, subject, profName);
     const savedMissed = typeof StudyRepository !== 'undefined'
-      ? await StudyRepository.getMissedQuestions(storageKey)
+      ? await readHomeStorage(
+        () => StudyRepository.getMissedQuestions(storageKey),
+        [],
+        `missed questions for ${profName}`
+      )
       : [];
     const missedCount = savedMissed.length;
 
     const studyKey = `saved_study_${major.toLowerCase()}_y${year}_s${semester}_${subject.toLowerCase()}_${profSlug}`;
     const studyProgress = typeof StudyRepository !== 'undefined'
-      ? await StudyRepository.getStudyProgress({ major, year, semester, subject, professor: profName })
+      ? await readHomeStorage(
+        () => StudyRepository.getStudyProgress({ major, year, semester, subject, professor: profName }),
+        null,
+        `study progress for ${profName}`
+      )
       : null;
 
     let continueBtnHTML = '';
@@ -610,17 +631,24 @@ function startMissedSession(profName) {
   window.location.href = 'quiz';
 }
 
-function clearSavedMissed(profName) {
+async function clearSavedMissed(profName) {
   const profSlug = profName.toLowerCase().replace(/\s+/g, '-');
   const key = (typeof getStorageKey === 'function')
     ? getStorageKey(currentMajor, currentYear, currentSemester, currentSubject, profName)
     : `missed_${currentMajor.toLowerCase()}_y${currentYear}_s${currentSemester}_${currentSubject.toLowerCase()}_${profSlug}`;
-  if (typeof StudyRepository !== 'undefined') {
-    StudyRepository.saveMissedQuestions(key, []).then(() => showProfessors(currentMajor, currentYear, currentSemester, currentSubject, 'none'));
-  } else {
-    localStorage.removeItem(key);
+
+  try {
+    if (typeof StudyRepository !== 'undefined') {
+      const cleared = await StudyRepository.saveMissedQuestions(key, []);
+      if (!cleared) throw new Error('Saved missed questions could not be cleared.');
+    } else {
+      localStorage.removeItem(key);
+    }
+    showProfessors(currentMajor, currentYear, currentSemester, currentSubject, 'none');
+  } catch (error) {
+    console.warn(`Could not clear saved missed questions for ${profName}:`, error);
+    showToast('Could not clear saved missed questions. Please try again.', 'error');
   }
-  if (typeof StudyRepository === 'undefined') showProfessors(currentMajor, currentYear, currentSemester, currentSubject, 'none');
 }
 
 async function downloadProfessorOfflinePackage(profName) {

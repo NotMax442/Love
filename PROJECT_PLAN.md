@@ -1,0 +1,305 @@
+# TestforUHS — Project Plan
+
+> Living project tracker. Update this file whenever project priorities, decisions, QA status, or known issues change.
+
+**Last updated:** 2027-01-02  
+**Repository:** `NotMax442/Love`  
+**Production:** https://testforuhs.com  
+**Staging:** https://love-staging-5tw.pages.dev
+
+## 1. Source of truth and update rules
+
+This file is the persistent project plan and handoff reference for future development sessions.
+
+- Read this file at the start of each development session before proposing or making changes.
+- Update it when work starts, decisions change, QA finds an issue, a fix is verified, or an item is completed/deferred.
+- Remove an issue from the active backlog only after its fix has been implemented and verified. Preserve a short resolution note in the history when useful.
+- Keep observations distinct from confirmed defects. Record test environment, exact commit, and evidence where available.
+- Do not mark work complete based only on code inspection or an unverified claim.
+- Keep entries concise and current; archive completed details rather than allowing the active plan to become an unstructured log.
+
+## 2. Branch and release rules
+
+- `main` is production. Never modify it without explicit authorization.
+- `development` is the only default working branch.
+- `test` is staging. Never push to it without explicit authorization.
+- Fetch the latest repository files and branch references before making changes.
+- Make small, incremental changes and preserve existing functionality.
+- Before every authorized push to `test`, increment the staging patch version in BOTH `chess.html` and `game.html`.
+- Preserve production version values.
+- After changes, report branch, commit SHA, changed files, and testing status.
+- Distinguish syntax checks from browser/runtime tests. Never claim behavior works unless it was tested.
+- Keep solutions free and lightweight.
+
+## 3. QA and collaboration rules
+
+- Gemini is for independent testing and verification ONLY. Do not ask Gemini to code, edit, format, commit, or push files.
+- Review Gemini's test reports critically, including exact tested commit, browser/version, environment, test coverage, failures, and limitations.
+- If a report is incomplete, request targeted retesting rather than assuming a pass.
+- Keep production and staging untouched unless explicitly authorized.
+
+## 4. Current project status
+
+### Medical Pulse loading animation
+
+**Status: COMPLETE — final QA PASS**
+
+- Final verified commit: `7b5276fd3959f378df8617b5f74f2a9eb2569f3b` — `Make Quiz loading cleanup exception-safe`.
+- Previous design commit: `f8c73deddf148e98fcff898d7dee33477c321eed`.
+- Latest implementation changed `quiz.js`; no staging push was made.
+- Gemini reported PASS on Chromium `131.0.6778.33` and Firefox `132.0`.
+- `node --check quiz.js` passed.
+- Verified storage rejection handling, loading overlay cleanup, normal Quiz/Study flows, in-app cancel/confirm navigation while loading, visual regression, eight viewport sizes, dark/light themes, and reduced-motion behavior.
+- Native browser `beforeunload` OS confirmation prompts were not directly tested interactively in headless Playwright; in-app navigation confirmation was tested.
+- Do not continue modifying the Medical Pulse design unless a new, reproducible defect is found.
+
+## 5. Active backlog
+
+### HOME-001 — Handle storage rejections in `home.js`
+
+**Status:** RESOLVED — implementation and independent QA PASS  
+**Priority:** Low / reliability hardening  
+**Affected file:** `home.js`
+
+**Original observation:** During Medical Pulse fault-injection tests, the test harness kept the `storage.js` rejection override active after the Quiz page redirected to Home. Home-page calls to `StudyRepository.getStudyProgress()` and `StudyRepository.getMissedQuestions()` then produced unhandled promise rejections. This was observed under intentionally injected storage failure, not established as a normal-user failure.
+
+**Implementation (2027-01-02):**
+- Commit: `1ba0062019ff2cd41c575ef6e506c1eeafaa6d07` — `Handle Home page storage read failures`.
+- Changed `home.js` only. Added `readHomeStorage(operation, fallback, context)`, which catches rejected storage reads, logs a contextual warning, and returns a safe fallback.
+- Applied it to subject-wide study progress (`null` fallback), each professor's missed-question list (`[]` fallback), and each professor's study progress (`null` fallback). Successful return values pass through unchanged.
+
+**Independent QA (2027-01-02): PASS**
+- Exact tested development HEAD: `3c8d9078a82ecd9d1bf00e35212fa465dfd3e6c3`, including application commit `1ba0062019ff2cd41c575ef6e506c1eeafaa6d07`. Local and remote HEAD matched; working tree was clean.
+- Environment: Linux `6.12.105+`, Node.js `v18.20.4`, Playwright `1.49.0` (Python `3.11.2`), Chromium `131.0.6778.33`, Firefox `132.0`.
+- `node --check home.js` passed (exit code 0).
+- Normal operation preserved subject-wide actions, professor cards, saved-progress Continue buttons, missed-question badges, and question counts.
+- Subject-wide progress rejection, individual missed-question rejection, individual professor-progress rejection, combined failures, mixed success/failure across three professors, and all relevant reads rejecting all passed in both browsers.
+- Tested desktop `1280×800` and mobile `390×844`. Professor cards and primary Study/Quiz actions remained available when reads failed.
+- Across all scenarios and both browsers: **0 unhandled promise rejections and 0 uncaught page errors**. Contextual warnings appeared only for injected failures.
+- External AdSense/presence endpoint errors were local test-environment limitations.
+- **Scope note:** `StudyRepository.saveMissedQuestions(key, []).then(...)` at `home.js:640` is a write path, outside HOME-001's storage-read scope; write-rejection handling was not changed or verified.
+
+**Resolution:** HOME-001's identified storage-read rejection issue is resolved within the tested scope. The separate write-rejection path is not included in this resolution.
+
+### HOME-002 — Handle saved missed-question deletion failures
+
+**Status:** RESOLVED — implementation and independent QA PASS  
+**Priority:** Low / reliability hardening  
+**Affected file:** `home.js`
+
+**Observation:** The Home page's `clearSavedMissed()` call did not handle rejected `StudyRepository.saveMissedQuestions()` promises. It also refreshed the professor cards for any resolved value, including `false` from a failed deletion. These paths could leave the saved missed-question badge visible without informing the user, and a rejected write could become an unhandled promise rejection.
+
+**Implementation (2027-01-02):**
+- Commit: `d39ee5a774304299b3fc5989ecfa5607bcd7a157` — `Handle saved missed-question clear failures`.
+- Changed `home.js` only. `clearSavedMissed()` now awaits the deletion inside a `try/catch`, refreshes the professor cards only after a successful deletion, treats a false result as failure, and shows an error toast while retaining the current UI when deletion fails.
+- The fallback `localStorage.removeItem()` path is also inside the same error boundary.
+
+**Independent QA (2027-01-02): PASS**
+- Exact tested development HEAD: `08b16eebbe5f439af53a8b1c843e39835e804dd2`, including application commit `d39ee5a774304299b3fc5989ecfa5607bcd7a157`. Gemini reported a clean read-only clone and exact HEAD match.
+- Environment: Linux `6.12.105+`, Node.js `v18.20.4`, npm `9.2.0`, Playwright `1.49.0` (Python `3.11.2`), Chromium `131.0.6778.33`, Firefox `132.0`.
+- `node --check home.js` passed (exit code 0); source inspection confirmed all nine expected implementation behaviors.
+- Successful deletion, resolved false, rejected repository promise, rejected fallback `localStorage.removeItem()`, mixed professor outcomes, and normal Home regression all passed in both browsers.
+- Tested desktop `1280×800` and mobile `390×844`; no horizontal overflow was observed.
+- Across all scenarios, browsers, and viewports: **0 unhandled promise rejections and 0 uncaught page errors**. No unexpected application console errors; contextual warnings appeared only for expected injected failures.
+
+**Resolution:** HOME-002 is resolved within the tested deletion-failure scope.
+
+## 6. Next planned work
+
+### Loading-animation concepts and selection
+
+**Status: COMPLETE — three themes, equal-probability random selection, and minimum 3,000ms display duration independently QA-passed**
+
+**Minimum loading visibility update (2027-01-02):**
+- Initial commit: `4230410340839dfc4ac21bd0d36a4ea95617420a` — `Keep Quiz loading visible for at least three seconds`.
+- Changed `quiz.js` only. The loading overlay is intended to remain visible for at least 3,000ms from the time it is shown. If question loading finishes sooner, the overlay waits for the remaining minimum duration; if loading takes longer, it remains visible until the existing completion path requests hiding.
+- The implementation guards against duplicate hide requests with one pending timer per loading cycle. Starting a new loading cycle clears any pending hide timer and resets the start timestamp.
+- **Initial independent QA (2027-01-02): PARTIAL — timing precision correction required.** Gemini tested exact development HEAD `a6f2fbec5a6711b31abdb23bab9e0b532c98c85f` in Chromium `131.0.6778.33` and Firefox `132.0`. Syntax, slow loading, duplicate hide requests, new-cycle timer cancellation, all four operation paths, animation previews, responsive layouts, and error monitoring passed. However, fast-load measurements included `2999.3–2999.5ms` in Chromium and `2999.0ms` in some Firefox operation runs, slightly below the strict 3,000ms requirement. This is treated as a specification miss, not rounded up.
+- Timing-margin correction: commit `6810ff84c96983ccfe3e5a35e38026d1f586622a` — `Add timing margin to minimum loading duration`. The delayed hide timer now adds a 50ms scheduling margin to the remaining minimum duration. The configured minimum remains 3,000ms; the margin is intended to absorb observed sub-millisecond timer/measurement jitter.
+- **Independent corrective QA (2027-01-02): PASS** on exact development HEAD `3eae1c70110b220f583d8bdf8378f72a8beae219`, including timing-margin commit `6810ff84c96983ccfe3e5a35e38026d1f586622a`. Environment: Linux `6.12.105+`, Node.js `v18.20.4`, npm `9.2.0`, Playwright `1.49.0` (Python `3.11.2`), Chromium `131.0.6778.33`, Firefox `132.0`; fresh read-only clone, exact remote HEAD match, clean working tree.
+- `node --check quiz.js` passed (exit code 0). Fast-loading tests using a 150ms mock and MutationObserver passed all 20/20 runs: 10 Chromium measurements of `3049.2–3049.7ms` and 10 Firefox measurements of `3049–3052ms`, all above the strict 3,000ms minimum.
+- Slow-loading tests using a 4,200ms mock kept the overlay visible at 3,100ms and hid at `4202.2–4203ms`, with no extra three-second delay. Three duplicate hide requests created one pending timer; new loading cycles canceled the prior timer and independently respected the minimum.
+- Study, Quiz, Retry Missed, and Resume passed in both browsers. All three deterministic animation previews remained mutually exclusive and selectable. Desktop `1280×800` and mobile `390×844` had no horizontal overflow; mobile fast-load measurements were `3049.5ms` (Chromium) and `3052ms` (Firefox).
+- Zero unhandled promise rejections and zero uncaught page errors. Console errors were limited to identified external AdSense/local-server test-environment noise; no unexpected application console errors.
+- **Resolution:** The 50ms scheduling margin meets the strict minimum in all reported measurements while preserving immediate hide behavior after slow loading completes. Marked complete. No staging push has been made.
+
+**Status: COMPLETE — all three loading concepts and equal-probability random selection independently QA-passed**
+
+**The three selected themes:**
+1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
+2. **Knowledge Journey** — completed and independently QA-passed.
+3. **Question Cards** — current concept in development; medical-study cards are sorted into category trays.
+
+**Confirmed design and behavior requirements (2027-01-01):**
+- Each theme must have a distinct visual design while retaining the medical/educational identity.
+- Use a minimal, simple, polished style; avoid unnecessary detail or visual clutter.
+- Each animation loops continuously until its loading operation finishes.
+- Once the concepts are completed, randomly select one of the three for each supported loading operation: Study, Quiz, Retry Missed, and Resume.
+- Each concept has an equal selection probability (1/3).
+- Consecutive operations may select the same animation; do not force alternation or prevent repeats.
+- Keep Medical Pulse intact. Do not replace it with Knowledge Journey or Question Cards.
+- Develop and polish one concept at a time. Medical Pulse and Knowledge Journey are complete; Question Cards is the current concept.
+
+**Question Cards visual direction (confirmed 2027-01-02):**
+- Use medical-study themed cards being sorted into clear category trays/slots.
+- The animation should communicate sorting at a glance: a card emerges, moves into its matching category, and settles before the next card is sorted.
+- Keep the visual compact and minimal, with simple medical/learning symbols and short category labels rather than dense or tiny question text.
+- Loop continuously until loading ends. Under `prefers-reduced-motion`, keep Question Cards moving with restrained, gentle motion rather than replacing it with a static pose.
+
+**Question Cards initial implementation (2027-01-02):**
+- Added a compact sorting scene in `quiz.html` with three medical-study category trays: Anatomy, Physiology, and Clinical.
+- Added three illustrated study cards (Bone, Heart, and Care) that appear from a central source position, move into their matching trays, settle, and fade before repeating.
+- Added staggered card/bin timing to communicate sequential sorting. The reduced-motion policy is now to retain the gentle sorting loop rather than pinning opaque cards over the trays.
+- Added deterministic preview selection in `quiz.js` via `?loadingAnimation=question-cards`; Knowledge Journey and Medical Pulse previews are also available.
+- Application commits: `72baebc2b01658a1b3cee7b84660a16bb274bd86` (scene markup/styles), `8197544d096f119567e74f8525d1c11715821232` (preview selection), and `05f13fc2890ec89d999315bcdb0525ee8d096a59` (stagger sorting sequence).
+- **Initial independent QA (2027-01-02): FAIL** on exact commit `1e7a757551a5a0f7380bae3426a2d5d41f306cae`, tested in Chromium `131.0.6778.33` and Firefox `132.0` with Playwright `1.49.0`. `node --check quiz.js` passed; the reported sorting, themes, eight viewport sizes, three-cycle looping, loading lifecycles, and Medical Pulse/Knowledge Journey regressions passed. Reproducible visual defects in both browsers: settled cards covered the category tray labels/icons (64.2%–74.3% tray overlap, fully obscuring labels in reduced-motion mode); the middle label was abbreviated to `PHYSIO`; and settled cards were 1.61–1.75px below tray center with tight tilted-corner clearance. QA also confirmed the implementation used a static reduced-motion pose, matching the previous plan text but conflicting with the user's preference to keep this loading animation moving. No staging push was made.
+
+**Question Cards corrective implementation (2027-01-02):**
+- Commit: `20932d06a72668205364af8b8968e04859732653` — `Improve Question Cards tray clarity and reduced-motion behavior`.
+- Changed `quiz.html` only. Expanded the trays and reserved a dedicated upper area for each tray icon and full category label, while moving the settled card into the lower area so the label remains visible.
+- Reduced card dimensions and adjusted its horizontal/vertical target to align with the tray's lower card area and improve clearance around tilted corners.
+- Changed `PHYSIO` to `PHYSIOLOGY`.
+- Removed the static Question Cards reduced-motion pose. The sorting animation and tray pulse now retain their gentle 5.4-second loop under `prefers-reduced-motion`; other loading-animation reduced-motion rules are unchanged.
+- **Independent corrective QA (2027-01-02): PASS** on exact development commit `b9508cf577de2514e16e8b29ca3d9fcd80c2b2d7`, Chromium `131.0.6778.33`, Firefox `132.0`, Playwright `1.49.0`. `node --check quiz.js` passed. Both browsers passed tray/icon visibility, zero card-label/icon overlap, full `PHYSIOLOGY` label fit, card alignment and corner clearance, three-cycle looping, light/dark themes, all eight viewports, reduced-motion continuous animation, Study/Quiz/Resume/Retry Missed loading lifecycles, and Medical Pulse/Knowledge Journey regression checks. No uncaught page errors. No staging push was made.
+
+**Equal-probability selection implementation (2027-01-02):**
+- Commit: `f7971aaa80a7ae1b7e6403be86d7ca461f8bf439` — `Randomize completed Quiz loading animations`.
+- Changed `quiz.js` only. Each call to `showQuizLoadingScreen()` now selects from `medical-pulse`, `knowledge-journey`, and `question-cards` using `Math.floor(Math.random() * 3)`, giving each entry an equal one-third interval under the standard uniform `Math.random()` contract.
+- Selection occurs independently on every loading operation; consecutive repeats are allowed. Explicit `?loadingAnimation=medical-pulse`, `?loadingAnimation=knowledge-journey`, and `?loadingAnimation=question-cards` query values remain deterministic QA previews. Unrecognized or absent values use random selection.
+- **Independent random-selection QA (2027-01-02): PASS** on exact development commit `96bcd3188f4660ab1e1e3da1bd69e944da1ac56d`, which includes application commit `f7971aaa80a7ae1b7e6403be86d7ca461f8bf439`. Environment: Linux `6.12.105+`, Node.js `v18.20.4`, Playwright `1.49.0` (Python `3.11.2`), Chromium `131.0.6778.33`, Firefox `132.0`. Remote and local HEAD matched; working tree was clean.
+- Source inspection confirmed exactly three equally sized selection intervals, valid preview overrides bypassing randomness, invalid/empty/absent preview values using randomness, stale theme classes cleared on each call, and all four operation types sharing the same selection path.
+- All 12 deterministic boundary tests passed in both browsers, including exact `1/3`, `2/3`, and `1 - Number.EPSILON / 2`; each selection made exactly one random call. A 30,000-draw sanity check yielded Medical Pulse 33.05%, Knowledge Journey 33.10%, and Question Cards 33.85%, all within the predefined 32%–34.7% range.
+- All three valid preview values and absent, invalid, and empty query cases passed. Study, Quiz, Retry Missed, and Resume passed end-to-end loading lifecycle checks, as did rejection cleanup. Deterministic double and triple consecutive repeats passed, confirming repeats are allowed and no alternation is enforced.
+- Medical Pulse, Knowledge Journey, and Question Cards regression checks passed in both browsers. `node --check quiz.js` passed (exit code 0); zero uncaught page errors were reported. External AdSense and local static-server POST failures were identified as test-environment noise, not loading-system defects.
+- **No staging push has been made.**
+
+**Knowledge Journey visual direction (confirmed 2027-01-02):**
+- Depict a simple, friendly side-view stickman student.
+- Use a simple illustrated winding trail; a realistic road/perspective treatment is not required.
+- The stickman should briefly interact with landmarks during the journey rather than merely pass them. Keep interactions small and readable at the compact loading-visual size.
+- Use a restrained narrative sequence: book (study) → medical cross (medicine) → graduation cap (completion/mastery). The graduation cap is the proposed additional final landmark, based on the QA design assessment.
+- Add subtle dynamic scaling to suggest depth, with the character's feet anchored to the path. Avoid exaggerated perspective and visual clutter.
+
+**Knowledge Journey implementation (2027-01-01):**
+- Added to `quiz.html`: a side-view stickman walking along a gently winding path with two simple learning/medical milestones.
+- Added looping walking limb movement and a travel cycle that fades at the end before restarting.
+- Added to `quiz.js`: deterministic preview override via `?loadingAnimation=knowledge-journey`. Without the override, Medical Pulse remains the default; random selection is intentionally deferred until all three concepts are complete.
+- Added a reduced-motion static pose for the stickman.
+- Implementation commits: `669d578a703cc1df75daebf386e447cb76027bd2` (markup/styles), `af485149e8c0eb621e725df42470f6539120f08e` (preview selection), and `5c513a1f52e1716bf94fdc7bcd8476480c2d3dfc` (reduced-motion handling).
+
+**Baseline QA result (2027-01-02): FAIL**
+- Exact tested commit: `12bbacf2a480bd7b324c7a9330b3037c45f58c8f` (`Record Knowledge Journey perspective and landmark refinements`).
+- Environment: Playwright `1.49.0`, Chromium `131.0.6778.33`, Firefox `132.0`, Linux; headless local HTTP server.
+- `node --check quiz.js` passed. This is a syntax result, not a browser pass.
+- Default Medical Pulse behavior, preview selection, theme adaptation, reduced-motion animation stopping, loading lifecycle cleanup, and absence of page errors passed.
+- Three reproducible visual/geometry defects were found in both browsers and all eight tested viewports:
+  1. **High:** Stickman moves beyond the right edge and is fully clipped while still opaque for the final portion of the loop. The `journeyTravel` horizontal coordinates assume a wider scene than the actual `190px` visual container.
+  2. **High:** Stickman's feet drift substantially below the winding path, overlap the medical-cross milestone, and remain misaligned in reduced-motion mode. The three linear vertical animation stops do not follow the SVG Bézier path.
+  3. **Medium:** Circular milestone landmarks render as narrow vertical ovals because the `240×90` SVG viewBox is stretched into a `190×90px` box with `preserveAspectRatio="none"`.
+- **Minor:** Reduced-motion limbs stack over the torso, so the static pose does not read clearly as a standing/walking figure.
+- Card framing itself had no horizontal document overflow or card clipping at the eight tested viewport sizes. The inner-scene defects persisted at every viewport.
+- Theme contrast and loading cleanup passed. CDN certificate failures and local site-presence endpoint 404/501 responses were environment limitations, not attributed to Knowledge Journey.
+- Native `beforeunload` OS prompts and physical-monitor 60fps smoothness were not directly verified.
+
+**Design assessment from QA:**
+- Subtle scale ramp is feasible; keep the feet anchored to the path and use a bottom transform origin.
+- Three landmarks are likely the right maximum for this compact stage. The recommended story is book → medical cross → graduation cap. A brain or DNA helix inside a tiny icon risks becoming illegible.
+- A subtle path shadow/ribbon or taper could add depth, but avoid adding complexity before correcting geometry.
+
+**First correction pass (2027-01-02):**
+- Commit: `2fd5e0c3defb9e28e9335c7a028d180aa66e33b3` — `Fix Knowledge Journey path geometry and landmarks`.
+- Changed `quiz.html` only. Expanded the visual stage to match the SVG's 240px coordinate width and removed the non-uniform SVG stretching.
+- Replaced the independent left/top keyframes with a CSS motion path based on the illustrated winding route, anchoring the walker's bottom-center to the route. The route endpoint was moved inward to keep the full character within the scene.
+- Added a third graduation-cap milestone. Added short holds at the book and medical-cross milestones, with a brief arm gesture during each hold.
+- Added subtle scale variation along the journey and a clearer static limb pose for reduced-motion users.
+- **Testing status:** Not yet run. These are implementation changes, not verified fixes. No syntax or browser/runtime test has been claimed.
+
+**Second QA result (2027-01-02): FAIL**
+- Exact tested commit: `90bb01e1612b162e9958588e36259c5ebae0c876`.
+- Environment: Playwright `1.49.0`, Chromium `131.0.6778.33`, Firefox `132.0`, Linux x86_64; Python `3.11.2`, Node `v18.20.4`.
+- `node --check quiz.js` passed; this does not validate CSS.
+- Confirmed defect: the CSS `offset-path: path(...)` used `px` units inside CSS path data. Both browsers rejected the declaration; `CSS.supports(...)` returned false and computed `offsetPath` was `none`. The walker remained at `left:0; top:0`, away from the route, with top/left clipping during scaling. Landmark interactions could not be verified.
+- Confirmed passes: all three landmarks rendered as circles; the graduation cap was recognizable; light/dark theme contrast, responsive card fit at all eight viewports, Medical Pulse default, Knowledge Journey query override, loading lifecycle, and no uncaught JS errors.
+- Reduced-motion limb angles formed a clearer pose, but character placement still failed because the motion path was invalid.
+- Browser evidence was consistent in Chromium and Firefox. CDN and site-presence endpoint limitations were unrelated environment constraints.
+- QA also noted that the limb swing keyframes span the full 6.2-second travel cycle, producing only about three full swings; walking cadence should be visually assessed after path travel is restored.
+
+**Motion-path syntax correction (2027-01-02):**
+- Commit: `7122b60c38b5941f7d51c22f9ba185d88593e1c3` — `Fix Knowledge Journey CSS motion path syntax`.
+- Changed `quiz.html` only: removed `px` units from the coordinate values inside CSS `path()`, retaining the same numeric geometry.
+- **Testing status:** Independent browser QA PASS on development commit `3fa9c8670bf2a6fd2ce8fd9e9ae89b822a13c99c` (application fix commit `7122b60c38b5941f7d51c22f9ba185d88593e1c3`).
+
+**Final QA result (2027-01-02): PASS**
+- Exact tested commit: `3fa9c8670bf2a6fd2ce8fd9e9ae89b822a13c99c`; application fix commit: `7122b60c38b5941f7d51c22f9ba185d88593e1c3`.
+- Environment: Playwright `1.49.0`, Chromium `131.0.6778.33`, Firefox `132.0`, Linux x86_64; Python `3.11.2`, Node `v18.20.4`.
+- `node --check quiz.js` passed. Both browsers accepted the unitless CSS motion path; computed `offsetPath` was valid.
+- Walker followed the winding route for more than two cycles, with measured foot-to-path error within `±0.1px`. No visible character clipping occurred while opaque; the invisible loop boundary briefly places the left edge at `-1px`.
+- Book → medical cross → graduation cap sequence passed. The walker paused and gestured at the first two landmarks, arrived at the cap, and all landmarks remained circular.
+- Reduced-motion mode displayed a clear static pose directly on the route with `0.0px` measured foot-to-path error.
+- Responsive checks passed at all eight target viewports in both browsers. Light/dark themes, Medical Pulse default, Knowledge Journey query override, Quiz/Study/Resume loading cleanup, rejection/navigation cleanup, and zero uncaught page errors passed.
+- **Non-blocking polish observation:** Walking cadence is deliberately slow, with approximately three half-stride swings over the 6.2-second travel cycle (roughly 0.85–0.95 seconds per swing). QA described it as a gentle stroll. No cadence change has been made; treat a faster cadence as optional visual polish, not a defect.
+- Offline CDN and site-presence endpoint failures were environment limitations and not attributed to this animation.
+
+**Next actions:**
+1. Treat the three loading themes and their equal-probability random selection as complete. Reopen this work only if a new reproducible defect is reported.
+2. HOME-002 saved missed-question deletion failure handling is independently QA-verified and resolved.
+3. The minimum 3-second Quiz loading visibility update is independently QA-verified and resolved. Review the broader project roadmap with the user before selecting the next task. Staging pushes are authorized by the user; preserve the required version-bump and verification workflow for each deployment.
+
+### First-paint Quiz loading visibility
+
+**Status: RESOLVED — independent Chromium/Firefox QA PASS; approved for staging**
+
+- User-reported defect: the Quiz/Study page briefly displayed underlying page content before the loading overlay appeared. The previous overlay markup started with the `hidden` class and only became visible when `initSession()` later called `showQuizLoadingScreen()`.
+- Implementation commits:
+  - `20cb0e11488145ea136aa3fa426c9a8c274b53bb` — `Show Quiz loading screen on first paint` (`quiz.html`).
+  - `b7396bb1a3493ce19444c3f4a64ac594e587a55a` — `Coordinate first-paint loading and session errors` (`quiz.js`).
+  - `c083f91ffc3920c5df0be2b5f56a63dbb0f1a36d` — `Preserve first-paint duration on invalid sessions` (`quiz.js`); ensures early session validation adopts the head-script start timestamp before hiding the overlay.
+- Moved the loading overlay to the first element inside `body` and removed its initial `hidden` class, so it covers the page from the initial document render.
+- Added a small synchronous head script that selects one of the three loading themes before the body is parsed, honors deterministic `loadingAnimation` preview parameters, records the initial start timestamp, and exposes the theme to first-paint CSS. The first `showQuizLoadingScreen()` call consumes this same selection and timestamp; subsequent loading operations continue using the existing independent equal-probability selection.
+- Invalid/expired session state and question-loading failures now keep the overlay visible through the minimum duration, then show the existing localized error/toast (or an explicit invalid-session message) before redirecting, rather than redirecting underneath an opaque overlay before the user can see the message.
+- Source-level checks confirmed the overlay is immediately after the body opening, is initially visible, all three themes have first-paint CSS selection, the initial animation/timestamp are consumed by JavaScript, and error branches await the visible error flow.
+- **Independent QA (2027-01-02): PASS** on exact development HEAD `6cef0624e2b8d4191fbde1a7bd0bc5975d0ec00a`. Environment: Linux `6.12.105+`, Node.js `v18.20.4`, Playwright `1.49.0`, Chromium `131.0.6778.33`, Firefox `132.0`; desktop `1280×800`, mobile `390×844`. With `quiz.js` delayed `600ms` and Chromium CPU throttled `4×`, both browsers showed the full overlay on first paint with no underlying-page or blank/white flash. All three deterministic animation previews rendered exclusively and immediately; 30 random reloads per browser selected all three themes. Fast-load timing passed **40/40** runs: Chromium `3049.2–3050.3ms`, Firefox `3050–3051ms`. A mocked `4200ms` slow load hid shortly after completion (`4287.4ms` Chromium, `4331ms` Firefox), without an additional 3-second delay. Missing session, empty missed list, no questions, and repository rejection all showed visible errors after the minimum duration and before redirect. Study, Quiz, Retry Missed, and Resume passed. Desktop/mobile light/dark coverage passed; zero unhandled rejections and uncaught page errors. `node --check quiz.js` passed (exit 0). Duplicate-hide/new-cycle cancellation was not rerun on this exact HEAD; it was previously verified on the unchanged timer implementation at commit `3eae1c70110b220f583d8bdf8378f72a8beae219`.
+- **Release rule:** Do not push this implementation to `test` until independent QA passes. On the eventual staging push, increment both `chess.html` and `game.html` staging patch versions and preserve production versions.
+
+### Chess loading randomizer integration
+
+**Status: RESOLVED — independent browser QA PASS; approved for staging**
+
+- Independent QA passed on exact development commit 31da5aa03a619d6392b9991e5f659c5af2cf4655 in Chromium 131.0.6778.33 and Firefox 132.0.
+- All three deterministic previews passed on both Chess pages; random selection passed 30,000-draw distribution checks in both browsers, and repeated selections produced no stale theme classes.
+- Initial game-page loading passed all six browser/theme runs. Responsive and reduced-motion checks passed. Zero uncaught page errors and zero unexpected console errors.
+- Full live Stockfish/Firebase/PeerJS preparation-stage progression was not tested because external requests were blocked in the isolated sandbox. Live staging/production deployment and pixel-by-pixel screenshot review were also not tested.
+- QA report supplied by user on 2027-01-02. No implementation changes were needed after QA.
+- Approved for staging. Before the staging ref update, increment the staging patch in both chess.html and game.html.
+
+## 7. Recent decisions and history
+- 2027-01-02: Implemented first-paint Quiz loading visibility on development commits `20cb0e11488145ea136aa3fa426c9a8c274b53bb` (`quiz.html`), `b7396bb1a3493ce19444c3f4a64ac594e587a55a`, and `c083f91ffc3920c5df0be2b5f56a63dbb0f1a36d` (`quiz.js`). The overlay is first in the body and initially visible; the initial animation and start time are selected in the head before body parsing. Invalid-session and question-load error flows now show the error after the minimum loading visibility before redirecting; early session-validation failures adopt the initial timestamp too. Independent Chromium/Firefox QA pending; no staging push.
+- 2027-01-02: First-paint Quiz loading visibility passed independent QA on exact development HEAD `6cef0624e2b8d4191fbde1a7bd0bc5975d0ec00a` in Chromium `131.0.6778.33` and Firefox `132.0`. Verified first-paint coverage under delayed JavaScript and CPU throttling, all three initial themes, 40/40 fast-load timings above 3,000ms, slow-load completion, four invalid/error paths, Study/Quiz/Retry Missed/Resume, desktop/mobile light/dark layouts, and zero uncaught page errors or unhandled rejections. `node --check quiz.js` passed. Duplicate/new-cycle timer cancellation was not rerun on this exact HEAD; it was previously verified on the unchanged implementation. Approved for staging; deployment pending.
+
+- 2027-01-02: Minimum 3,000ms Quiz loading visibility passed corrective independent QA on exact development HEAD `3eae1c70110b220f583d8bdf8378f72a8beae219`, including timing-margin commit `6810ff84c96983ccfe3e5a35e38026d1f586622a`. All 20/20 fast-load measurements in Chromium and Firefox were `3049–3052ms`; slow-load completion, duplicate timer handling, new-cycle cancellation, all four operations, all three previews, responsive checks, and error monitoring passed. Marked complete; no staging push.
+- 2027-01-02: HOME-002 passed independent QA on exact development HEAD `08b16eebbe5f439af53a8b1c843e39835e804dd2`, including application commit `d39ee5a774304299b3fc5989ecfa5607bcd7a157`. Successful deletion, false result, rejected repository promise, rejected fallback localStorage removal, mixed professor outcomes, and normal Home regression passed in Chromium and Firefox at desktop and mobile viewports. `node --check home.js` passed; zero unhandled promise rejections and zero uncaught page errors. Marked HOME-002 RESOLVED.
+- 2027-01-02: HOME-001 storage-read hardening passed independent QA on exact development HEAD `3c8d9078a82ecd9d1bf00e35212fa465dfd3e6c3` in Chromium and Firefox. Normal behavior, individual and combined storage rejection scenarios, mixed success/failure, and all-read-failure scenarios passed at desktop and mobile viewports; `node --check home.js` passed, with zero unhandled promise rejections and zero uncaught page errors. Marked HOME-001 RESOLVED within its read-path scope. The separate `saveMissedQuestions(...).then(...)` write-rejection path was not in scope or tested.
+- 2027-01-02: Random loading-animation selection QA passed on exact development HEAD `96bcd3188f4660ab1e1e3da1bd69e944da1ac56d` in Chromium `131.0.6778.33` and Firefox `132.0`. All 12 deterministic boundaries, 30,000-draw distribution sanity check, preview overrides/fallbacks, all four operation lifecycles, rejection cleanup, repeated selections, and three-theme regressions passed; `node --check quiz.js` passed and no uncaught page errors occurred. Loading-animation work is marked complete. No staging push.
+- 2027-01-02: Question Cards initial independent QA returned FAIL on commit `1e7a757551a5a0f7380bae3426a2d5d41f306cae` in Chromium `131.0.6778.33` and Firefox `132.0`. Main defect: settled opaque cards obscured all tray labels/icons; additional minor findings were `PHYSIO` copy and 1.6–1.8px vertical offset/tight tilt clearance. Reduced-motion static pose matched the old plan but conflicted with the user's preference for continued animation.
+- 2027-01-02: Implemented Question Cards corrections in `quiz.html` on commit `20932d06a72668205364af8b8968e04859732653`: larger trays with separate label/icon space, smaller lower-settling cards, full `PHYSIOLOGY` label, and a gentle continuous 5.4-second sorting loop under reduced-motion settings. Independent QA passed on `b9508cf577de2514e16e8b29ca3d9fcd80c2b2d7` in Chromium and Firefox; no staging push.
+- 2027-01-02: Knowledge Journey final QA passed on development commit `3fa9c8670bf2a6fd2ce8fd9e9ae89b822a13c99c` in Chromium `131.0.6778.33` and Firefox `132.0`. Unitless CSS motion path works; measured foot-to-path alignment stayed within `±0.1px`; landmark interactions, reduced-motion pose, eight viewports, themes, and loading lifecycle passed. Slow strolling cadence remains an optional non-blocking polish observation. No staging push has been made.
+- 2027-01-02: Started Question Cards. User selected cards being sorted and confirmed a medical-study theme. Initial implementation added Anatomy, Physiology, and Clinical trays with Bone, Heart, and Care cards; sequential sorting, reduced-motion layout, and a deterministic preview override. Browser QA is pending.
+- 2027-01-02: Confirmed Knowledge Journey should use a simple illustrated winding trail and have the stickman briefly interact with landmarks. Proposed three-landmark sequence: book → medical cross → graduation cap; subtle perspective scaling remains desired.
+- 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
+- 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
+- 2027-01-01: Confirmed the three selected loading themes are Medical Pulse, Knowledge Journey, and Question Cards. Once all three are complete, select randomly with equal 1/3 probability for Study, Quiz, Retry Missed, and Resume; consecutive repeats are allowed. Each animation loops until loading finishes.
+- 2027-01-01: Agreed to use this file as the living project plan and handoff reference.
+
+## 7. Production v2 reconciliation (2027-01-02)
+
+**Status: Chess QA PASS — reconciliation candidate prepared for final review**
+
+- Gemini independently reported PASS against live staging commit `1c4639c8435b9ee38547835cabe9e6077d79b63d`.
+- Bot-start tests passed in Chromium `131.0.6778.33` and Firefox `132.0`; Stockfish assets returned HTTP 200/304, the engine reached Ready, and legal bot replies were observed across three difficulty tiers.
+- Live multiplayer passed using two independent Firefox `132.0` instances: private room creation/join, ready/start flow, color assignment, bidirectional move synchronization (`1. e4 e5`), and resignation/leave status propagation.
+- Gemini reported zero uncaught JavaScript exceptions and zero application console errors.
+- Not tested: cross-browser multiplayer, mid-match reconnection, spectator join, PeerJS fallback, and fault-injected Stockfish startup. These are documented limitations, not reported defects.
+- User approved using the staging tree as the production release source while preserving existing production history. Reconciliation commit must have current `main` as first parent and current `test` as second parent.
+- Production Chess release label is changed to `v2.0` in both `chess.html` and `game.html`. Staging remains `v1.1.64`; production promotion must not modify `test`.
+- User waived live HTTPS Service Worker upgrade/offline testing as a release gate.
+- Do not update `main` until the exact two-parent reconciliation candidate has been reviewed. Production branch remains unchanged at this stage.

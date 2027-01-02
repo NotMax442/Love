@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
+  <script src="design-bootstrap.js"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4210272281940886"
     crossorigin="anonymous"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,7 +32,6 @@
   <!-- Icons & CSS -->
   <link rel="icon" type="image/png" sizes="192x192" href="assets/logo-192.png">
   <link rel="apple-touch-icon" href="assets/logo-192.png">
-  <script src="design-bootstrap.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="new-dashboard.css">
   <link rel="stylesheet" href="design-foundation.css">
@@ -40,38 +40,90 @@
   <!-- Lucide Icons CDN -->
   <script src="assets/lucide.js"></script>
 
+<style>
+    /* Shared pilot: isolate compact navigation from legacy shared rules. */
+    body .main-navbar[data-nav-pilot] { display:flex; flex-wrap:nowrap; gap:.5rem; min-width:0; }
+    body .main-navbar[data-nav-pilot] .nav-links { display:flex; flex:1 1 auto; min-width:0; overflow:visible; justify-content:center; gap:clamp(.15rem,.5vw,.45rem); }
+    body .main-navbar[data-nav-pilot] .nav-item { flex:0 0 auto; padding-inline:clamp(.25rem,.55vw,.65rem); white-space:nowrap; font-size:clamp(.72rem,1.1vw,.9rem); }
+    body .main-navbar[data-nav-pilot] #nav-donate-btn { height:2.35rem; min-height:2.35rem; margin-top:0 !important; justify-content:center; padding-inline:clamp(.25rem,.55vw,.65rem) !important; }
+    body .main-navbar[data-nav-pilot] #language-select { width:8rem !important; max-width:8rem !important; height:2.35rem; min-height:2.35rem; min-width:0; padding-left:.5rem; padding-right:2rem; }
+    body .main-navbar[data-nav-pilot] #theme-toggle-btn { width:auto !important; height:2.35rem; min-height:2.35rem; }
+    body .main-navbar[data-nav-pilot] #nav-donate-btn svg.lucide { width:1rem; height:1rem; flex:0 0 auto; }
+    body .main-navbar[data-nav-pilot] .nav-controls { flex:0 0 auto; min-width:0; }
+    @media (min-width:769px) {
+      body .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:none !important; }
+    }
+    @media (min-width:769px) and (max-width:980px) {
+      body .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      body .main-navbar[data-nav-pilot] .nav-item { font-size:.75rem; }
+    }
+    @media (max-width:768px) {
+      body .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; flex-wrap:nowrap; }
+      body .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+      body .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; margin-top:0; top:calc(100% + .5rem); left:0; right:0; width:auto; max-width:100%; flex-direction:column; align-items:stretch; overflow:visible; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; }
+      body .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+      body .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.65rem; }
+      body .main-navbar[data-nav-pilot] .nav-controls { order:3; margin-left:auto; }
+      body .main-navbar[data-nav-pilot] #language-select { width:7.25rem !important; max-width:7.25rem !important; padding-right:1.75rem; }
+      body .main-navbar[data-nav-pilot] #nav-donate-btn { order:2; padding-inline:.55rem !important; }
+      body .main-navbar[data-nav-pilot] .tf-brand span { display:none; }
+      body .main-navbar[data-nav-pilot] .theme-btn { font-size:0; }
+    }
+
+    /* Temporary alternative navigation layout; horizontal remains the default. */
+    .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] { position:sticky; flex-direction:row; align-items:center; }
+    .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .dashboard-menu-toggle { display:inline-flex !important; flex:0 0 auto; order:1; }
+    .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .tf-brand { order:2; }
+    .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] #nav-donate-btn { order:3; margin-left:auto; }
+    .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-controls { order:4; margin-left:0; }
+    .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links { display:none !important; position:absolute; top:calc(100% + .5rem); left:0; right:auto; width:min(17rem,100%); max-width:100%; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.25rem; padding:.75rem; background:var(--tf-surface); border:1px solid var(--tf-border); border-radius:1rem; box-shadow:0 12px 30px #0002; z-index:20; }
+    .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot].is-menu-open .nav-links { display:flex !important; }
+    .info-page[data-nav-style="sidebar"] .main-navbar[data-nav-pilot] .nav-links .nav-item { justify-content:flex-start; padding:.7rem; }
+    .info-nav-shell { grid-column:1; grid-row:1; min-width:0; align-self:start; position:relative; z-index:10; }
+    .info-nav-shell .main-navbar { margin-bottom:.5rem; }
+    @media(max-width:420px) {
+      body .main-navbar[data-nav-pilot] { gap:.25rem; padding-inline:.5rem; }
+      body .main-navbar[data-nav-pilot] #nav-donate-btn { font-size:0; padding-inline:.45rem !important; flex:0 0 auto; }
+      body .main-navbar[data-nav-pilot] #language-select { width:5.5rem !important; max-width:5.5rem !important; padding-left:.25rem; padding-right:1rem; }
+      body .main-navbar[data-nav-pilot] #theme-toggle-btn { padding-inline:.4rem; }
+      body .main-navbar[data-nav-pilot] .nav-controls { gap:.2rem; }
+    }
+    @media(max-width:520px) { body .main-navbar[data-nav-pilot] .tf-brand { display:none; } }
+
+.nav-shell{max-width:1180px;margin:0 auto 1rem}
+</style>
 </head>
 
 <body class="info-page">
   <div class="app-container">
 
     <!-- Top Navigation Bar -->
-    <nav class="main-navbar">
-      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
-      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
+    <div class="info-nav-shell">
+<nav class="main-navbar" data-nav-pilot aria-label="Primary navigation">
+      <button class="dashboard-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="games-nav-links">
         <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
       </button>
-      <div class="nav-links">
+      <a class="tf-brand" href="/" aria-label="TestforUHS home"><img src="/assets/logo-64.webp" width="32" height="32" alt=""><span>TestforUHS</span></a>
+      <div class="nav-links" id="games-nav-links">
         <a href="./" class="nav-item" data-i18n="nav_home">HOME</a>
         <a href="about" class="nav-item" data-i18n="nav_about">ABOUT</a>
         <a href="contact" class="nav-item" data-i18n="nav_contact">CONTACT US</a>
         <a href="games" class="nav-item" data-i18n="nav_games">GAMES</a>
         <a href="account" class="nav-item" data-i18n="nav_account">MY ACCOUNT</a>
-        <button id="nav-donate-btn" class="nav-item" data-i18n="nav_donate"
-          style="color: #f59e0b; font-weight: 700; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
-          <i data-lucide="coffee" style="width: 18px; height: 18px;"></i> Support Us
-        </button>
+
       </div>
-      <div class="nav-controls" style="display: flex; gap: 0.5rem; align-items: center;">
-        <select id="language-select" class="lang-select">
-          <option value="en">English</option>
-          <option value="km">ភាសាខ្មែរ</option>
+      <button id="nav-donate-btn" class="nav-item nav-donate-btn" type="button" data-i18n="nav_donate"><i data-lucide="coffee" style="width:16px;height:16px;" aria-hidden="true"></i> Support Us</button>
+      <div class="nav-controls">
+        <select id="language-select" class="lang-select" aria-label="Language">
+          <option value="en">Eng</option>
+          <option value="km">ខ្មែរ</option>
         </select>
-        <button id="theme-toggle-btn" class="theme-btn" style="display: flex; align-items: center; gap: 0.35rem;">
+        <button id="theme-toggle-btn" class="theme-btn" type="button" aria-label="Toggle color theme">
           <i data-lucide="moon" style="width: 16px; height: 16px;"></i> Dark
         </button>
       </div>
     </nav>
+</div>
 
     <!-- Contact Screen -->
     <div id="contact-screen" class="screen">
@@ -185,6 +237,57 @@
   <script src="storage.js"></script>
   <script src="translations.js"></script>
   <script src="shared.js?v=1.2.2"></script>
+<script>
+    (() => {
+      const key = 'app_nav_style';
+      const nav = document.querySelector('[data-nav-pilot]');
+      const toggle = nav.querySelector('.dashboard-menu-toggle');
+      const links = nav.querySelector('.nav-links');
+      const mobile = matchMedia('(max-width:768px)');
+      let mode = 'horizontal';
+      const sidebar = () => mode === 'sidebar';
+      const sync = open => {
+        nav.classList.toggle('is-menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        if (window.lucide) {
+          toggle.innerHTML = '<i data-lucide="' + (open ? 'x' : 'menu') + '" style="width:20px;height:20px"></i>';
+          lucide.createIcons();
+        }
+      };
+      const preferredMode = () => {
+        try { return localStorage.getItem(key); } catch (_) { return 'horizontal'; }
+      };
+      const apply = value => {
+        mode = mobile.matches ? 'horizontal' : value === 'sidebar' ? 'sidebar' : 'horizontal';
+        document.body.dataset.navStyle = mode;
+        sync(false);
+      };
+      apply(preferredMode());
+      mobile.addEventListener?.('change', () => apply(preferredMode()));
+      toggle.addEventListener('click', event => {
+        if (!sidebar()) return;
+        event.stopImmediatePropagation();
+        sync(!nav.classList.contains('is-menu-open'));
+      }, true);
+      links.addEventListener('click', event => {
+        if (sidebar() && event.target.closest('a')) sync(false);
+      }, true);
+      document.addEventListener('click', event => {
+        if (sidebar() && !nav.contains(event.target)) sync(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (sidebar() && nav.classList.contains('is-menu-open')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          sync(false);
+          toggle.focus();
+          return;
+        }
+      }, true);
+    })();
+  </script>
   <script src="contact.js"></script>
   <script>
     if (window.lucide) {

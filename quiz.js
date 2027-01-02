@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const rawConfig = sessionStorage.getItem('activeSessionConfig');
   if (!rawConfig) {
-    window.location.href = './';
+    await showQuizLoadingError('Invalid or expired study session. Please start again.');
     return;
   }
 
@@ -302,9 +302,10 @@ function setupNavigationGuards() {
 async function initSession() {
   const { major, year, semester, subject, professor, professors, isSubjectWide, mode, resume } = sessionConfig;
   const sessionInfo = document.getElementById('session-info');
-  const loadingOverlay = document.getElementById('loading-overlay');
+  showQuizLoadingScreen();
 
-  if (sessionInfo) {
+  try {
+    if (sessionInfo) {
     const modeLabel = getTranslation(`mode_${mode}`).toUpperCase();
     const targetLabel = isSubjectWide ? 'All Professors' : professor;
     sessionInfo.textContent = `${major} Y${year} S${semester} - ${subject} (${targetLabel}) [${modeLabel} MODE]`;
@@ -332,6 +333,7 @@ async function initSession() {
         studyAnsweredCount = progressData.studyAnsweredCount;
         userScore = progressData.userScore;
 
+        hideQuizLoadingScreen();
         renderStudyMode();
         return;
       } catch (e) { }
@@ -351,17 +353,15 @@ async function initSession() {
         try { return rawMissed ? JSON.parse(rawMissed) : []; } catch (e) { return []; }
       })();
     if (!missedList || missedList.length === 0) {
-      showToast(getTranslation('no_missed_alert'), 'info');
-      window.location.href = './';
+      await showQuizLoadingError(getTranslation('no_missed_alert'), 'info');
       return;
     }
     userAnswers = new Array(missedList.length).fill(null);
     questions = shuffleArray(missedList).map(q => prepareShuffledQuestion(q));
+    hideQuizLoadingScreen();
     renderStudyMode();
     return;
   }
-
-  if (loadingOverlay) loadingOverlay.classList.remove('hidden');
 
   try {
     let rawQuestions = [];
@@ -407,11 +407,112 @@ async function initSession() {
       renderQuizQuestion();
     }
   } catch (error) {
-    showToast(getTranslation('load_error_alert', { path: subject }), 'error');
-    window.location.href = './';
-  } finally {
-    if (loadingOverlay) loadingOverlay.classList.add('hidden');
+    await showQuizLoadingError(getTranslation('load_error_alert', { path: subject }));
+    return;
   }
+  } catch (error) {
+    console.error('Could not initialize study session:', error);
+    await showQuizLoadingError(getTranslation('load_error_alert', { path: subject }));
+    return;
+  } finally {
+    hideQuizLoadingScreen();
+  }
+}
+
+const QUIZ_LOADING_MIN_DURATION = 3000;
+let quizLoadingStartedAt = 0;
+let quizLoadingHideTimer = null;
+
+function showQuizLoadingScreen() {
+  const overlay = document.getElementById('loading-overlay');
+  if (!overlay) return;
+
+  if (quizLoadingHideTimer !== null) {
+    clearTimeout(quizLoadingHideTimer);
+    quizLoadingHideTimer = null;
+  }
+
+  // Select independently for each loading operation. Each completed theme has equal weight;
+  // repeats are allowed. Explicit query values remain available for deterministic QA previews.
+  const animationOptions = ['medical-pulse', 'knowledge-journey', 'question-cards'];
+  const initialAnimation = window.__quizInitialLoadingAnimation;
+  const requestedAnimation = new URLSearchParams(window.location.search).get('loadingAnimation');
+  const selectedAnimation = animationOptions.includes(initialAnimation)
+    ? initialAnimation
+    : animationOptions.includes(requestedAnimation)
+      ? requestedAnimation
+      : animationOptions[Math.floor(Math.random() * animationOptions.length)];
+  window.__quizInitialLoadingAnimation = null;
+  document.documentElement.removeAttribute('data-quiz-loading-animation');
+  const visual = overlay.querySelector('.quiz-loading-visual');
+  if (visual) {
+    visual.classList.toggle('is-knowledge-journey', selectedAnimation === 'knowledge-journey');
+    visual.classList.toggle('is-question-cards', selectedAnimation === 'question-cards');
+  }
+
+  const initialStartedAt = window.__quizInitialLoadingStartedAt;
+  quizLoadingStartedAt = Number.isFinite(initialStartedAt) && initialStartedAt > 0
+    ? initialStartedAt
+    : performance.now();
+  window.__quizInitialLoadingStartedAt = null;
+  overlay.classList.remove('hidden');
+}
+
+function hideQuizLoadingScreen() {
+  const overlay = document.getElementById('loading-overlay');
+  if (!overlay) return;
+
+  const elapsed = quizLoadingStartedAt
+    ? performance.now() - quizLoadingStartedAt
+    : QUIZ_LOADING_MIN_DURATION;
+  const remaining = QUIZ_LOADING_MIN_DURATION - elapsed;
+
+  if (remaining > 0) {
+    // Multiple completion paths may request hiding; keep one timer for this loading cycle.
+    if (quizLoadingHideTimer === null) {
+      // Small scheduling margin prevents browser timer jitter from exposing the
+      // overlay for fractionally less than the required minimum duration.
+      quizLoadingHideTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        quizLoadingHideTimer = null;
+        quizLoadingStartedAt = 0;
+      }, remaining + 50);
+    }
+    return;
+  }
+
+  overlay.classList.add('hidden');
+  if (quizLoadingHideTimer !== null) {
+    clearTimeout(quizLoadingHideTimer);
+    quizLoadingHideTimer = null;
+  }
+  quizLoadingStartedAt = 0;
+}
+
+async function showQuizLoadingError(message, type = 'error') {
+  // Early session validation can fail before initSession() consumes the initial
+  // timestamp, so adopt it here to preserve the first-paint minimum duration.
+  if (!quizLoadingStartedAt) {
+    const initialStartedAt = window.__quizInitialLoadingStartedAt;
+    if (Number.isFinite(initialStartedAt) && initialStartedAt > 0) {
+      quizLoadingStartedAt = initialStartedAt;
+      window.__quizInitialLoadingStartedAt = null;
+    }
+  }
+
+  // Let the first-paint loading screen satisfy its minimum visibility before
+  // exposing the error message; keep the message visible briefly before redirecting.
+  const elapsed = quizLoadingStartedAt
+    ? performance.now() - quizLoadingStartedAt
+    : QUIZ_LOADING_MIN_DURATION;
+  const remaining = Math.max(0, QUIZ_LOADING_MIN_DURATION - elapsed + 50);
+  hideQuizLoadingScreen();
+  if (remaining > 0) {
+    await new Promise(resolve => setTimeout(resolve, remaining));
+  }
+  showToast(message, type);
+  await new Promise(resolve => setTimeout(resolve, 2600));
+  window.location.href = './';
 }
 
 function prepareShuffledQuestion(q) {
@@ -461,7 +562,7 @@ function updateTimerUI() {
   }
 }
 
-function saveStudyProgress() {
+async function saveStudyProgress() {
   if (sessionConfig && sessionConfig.mode === 'study') {
     const studyProgressKey = getStudyStorageKey();
     const progressData = {
@@ -472,7 +573,7 @@ function saveStudyProgress() {
       timestamp: Date.now()
     };
     if (typeof StudyRepository !== 'undefined') {
-      StudyRepository.saveStudyProgress(sessionConfig, progressData);
+      await StudyRepository.saveStudyProgress(sessionConfig, progressData);
     } else {
       localStorage.setItem(studyProgressKey, JSON.stringify(progressData));
     }
@@ -555,6 +656,15 @@ function appendStudyQuestionBatch(targetIndex = studyRenderedCount + STUDY_RENDE
     qTitle.textContent = `${qIndex + 1}. ${q.question}`;
     qCard.appendChild(qTitle);
 
+    let missedStreakIndicator = null;
+    if (sessionConfig.mode === 'missed') {
+      missedStreakIndicator = document.createElement('p');
+      missedStreakIndicator.className = 'missed-streak-indicator';
+      missedStreakIndicator.style.cssText = 'margin: 0.5rem 0 0; padding: 0.65rem 0.85rem; border-radius: 0.65rem; background: var(--bg-secondary, rgba(127,127,127,0.12)); color: var(--text-sub); font-size: 0.9rem; font-weight: 600;';
+      updateMissedStreakIndicator(missedStreakIndicator, q);
+      qCard.appendChild(missedStreakIndicator);
+    }
+
     const imgList = getImageList(q);
     if (imgList.length > 0) {
       const imgWrapper = document.createElement('div');
@@ -586,6 +696,7 @@ function appendStudyQuestionBatch(targetIndex = studyRenderedCount + STUDY_RENDE
       btn.textContent = optText;
 
       if (hasBeenAnswered) {
+        btn.disabled = true;
         btn.style.pointerEvents = 'none';
         if (optIndex === q.correctIndex) {
           btn.style.backgroundColor = '#10b981';
@@ -620,18 +731,40 @@ function appendStudyQuestionBatch(targetIndex = studyRenderedCount + STUDY_RENDE
   }
 }
 
+function updateMissedStreakIndicator(element, question) {
+  const streak = Math.min(2, Math.max(0, Number(question.streak) || 0));
+  if (streak >= 2) {
+    element.textContent = getTranslation('missed_streak_cleared');
+    element.style.color = '#059669';
+    element.style.backgroundColor = 'rgba(16, 185, 129, 0.12)';
+    return;
+  }
+
+  element.textContent = getTranslation('missed_streak_progress', {
+    streak,
+    remaining: 2 - streak
+  });
+  element.style.color = 'var(--text-sub)';
+  element.style.backgroundColor = 'var(--bg-secondary, rgba(127,127,127,0.12))';
+}
+
 function ensureStudyQuestionRendered(index) {
   if (index < studyRenderedCount) return;
   appendStudyQuestionBatch(index);
 }
 
-function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDiv) {
+async function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDiv) {
+  if (userAnswers[qIndex] !== null && userAnswers[qIndex] !== undefined) return;
+
   const q = questions[qIndex];
   const allBtns = optsDiv.querySelectorAll('.option-btn');
   const isCorrect = selectedIndex === q.correctIndex;
 
   userAnswers[qIndex] = selectedIndex;
-  allBtns.forEach(btn => btn.style.pointerEvents = 'none');
+  allBtns.forEach(btn => {
+    btn.disabled = true;
+    btn.style.pointerEvents = 'none';
+  });
 
   if (isCorrect) {
     selectedBtn.style.backgroundColor = '#10b981';
@@ -650,21 +783,34 @@ function handleStudyOptionClick(qIndex, selectedIndex, selectedBtn, optsDiv) {
   const explanationEl = createQuestionExplanationElement(q);
   if (questionCard && explanationEl) questionCard.appendChild(explanationEl);
 
+  let resultSaved = false;
   if (typeof recordQuestionResult === 'function') {
     const targetProf = q.professor || sessionConfig.professor;
-    recordQuestionResult(
-      q,
-      isCorrect,
-      sessionConfig.major,
-      sessionConfig.year,
-      sessionConfig.semester,
-      sessionConfig.subject,
-      targetProf
-    );
+    try {
+      await recordQuestionResult(
+        q,
+        isCorrect,
+        sessionConfig.major,
+        sessionConfig.year,
+        sessionConfig.semester,
+        sessionConfig.subject,
+        targetProf
+      );
+      resultSaved = true;
+    } catch (error) {
+      console.warn('Could not save study answer:', error);
+    }
   }
+
+  if (sessionConfig.mode === 'missed' && resultSaved) {
+    q.streak = isCorrect ? Math.min(2, (q.streak || 0) + 1) : 0;
+    const streakIndicator = document.querySelector(`#q-card-${qIndex} .missed-streak-indicator`);
+    if (streakIndicator) updateMissedStreakIndicator(streakIndicator, q);
+  }
+
   studyAnsweredCount++;
 
-  saveStudyProgress();
+  await saveStudyProgress();
 
   const progressText = document.getElementById('progress-text');
   if (progressText) {
@@ -818,15 +964,19 @@ async function finishSession() {
     }
   }
 
+  // Derive the final score from recorded answers for every session mode.
+  // This keeps persisted results consistent with the question-by-question review.
+  userScore = questions.reduce((score, q, idx) => {
+    const chosen = userAnswers[idx];
+    return score + (chosen !== null && chosen !== undefined && chosen === q.correctIndex ? 1 : 0);
+  }, 0);
+
   if (sessionConfig.mode === 'quiz') {
-    userScore = 0;
     const analyticsWrites = [];
     questions.forEach((q, idx) => {
       const chosen = userAnswers[idx];
       const isAnswered = chosen !== null && chosen !== undefined;
       const isCorrect = isAnswered && chosen === q.correctIndex;
-
-      if (isCorrect) userScore++;
 
       if (isAnswered && typeof recordQuestionResult === 'function') {
         const targetProf = q.professor || sessionConfig.professor;
