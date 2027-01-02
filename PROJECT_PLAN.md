@@ -57,29 +57,29 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### HOME-001 — Handle storage rejections in `home.js`
 
-**Status:** IN PROGRESS — narrow error-handling implementation committed; independent browser QA pending  
+**Status:** RESOLVED — implementation and independent QA PASS  
 **Priority:** Low / reliability hardening  
 **Affected file:** `home.js`
 
-**Observation:** During Medical Pulse fault-injection tests, the test harness kept the `storage.js` rejection override active after the Quiz page redirected to Home. Home-page calls to `StudyRepository.getStudyProgress()` and `StudyRepository.getMissedQuestions()` then produced unhandled promise rejections. The missed-question rejection was observed repeatedly while Home fetched counts for multiple professors.
-
-**Important limitation:** These errors occurred under an intentionally injected storage failure that remained active across navigation. The supplied QA report did not establish that ordinary Home-page operation is broken. Treat this as a potential reliability weakness, not a confirmed normal-operation defect.
-
-**Potential user impact if storage genuinely fails:** Study progress or missed-question counts may fail to load, and unhandled promise rejections may appear in the console.
+**Original observation:** During Medical Pulse fault-injection tests, the test harness kept the `storage.js` rejection override active after the Quiz page redirected to Home. Home-page calls to `StudyRepository.getStudyProgress()` and `StudyRepository.getMissedQuestions()` then produced unhandled promise rejections. This was observed under intentionally injected storage failure, not established as a normal-user failure.
 
 **Implementation (2027-01-02):**
 - Commit: `1ba0062019ff2cd41c575ef6e506c1eeafaa6d07` — `Handle Home page storage read failures`.
 - Changed `home.js` only. Added `readHomeStorage(operation, fallback, context)`, which catches rejected storage reads, logs a contextual warning, and returns a safe fallback.
-- Applied it to subject-wide study progress (`null` fallback), each professor's missed-question list (`[]` fallback), and each professor's study progress (`null` fallback).
-- Existing successful return values are passed through unchanged. A failed read should not prevent the remaining professor cards or other Home-page content from rendering.
-- **Testing status:** Implementation only. No syntax or browser/runtime tests have yet been run on this commit. Independent QA must verify normal success behavior, each rejection path, mixed success/failure across professors, and zero unhandled promise rejections in Chromium and Firefox.
+- Applied it to subject-wide study progress (`null` fallback), each professor's missed-question list (`[]` fallback), and each professor's study progress (`null` fallback). Successful return values pass through unchanged.
 
-**Completion criteria:**
-- Storage read failures are handled without unhandled promise rejections.
-- A failure in one progress/count request does not unnecessarily break unrelated Home-page content.
-- Existing successful progress and missed-count rendering remains unchanged.
-- Runtime tests cover both success and rejection paths.
-- Update this entry to RESOLVED only after verification.
+**Independent QA (2027-01-02): PASS**
+- Exact tested development HEAD: `3c8d9078a82ecd9d1bf00e35212fa465dfd3e6c3`, including application commit `1ba0062019ff2cd41c575ef6e506c1eeafaa6d07`. Local and remote HEAD matched; working tree was clean.
+- Environment: Linux `6.12.105+`, Node.js `v18.20.4`, Playwright `1.49.0` (Python `3.11.2`), Chromium `131.0.6778.33`, Firefox `132.0`.
+- `node --check home.js` passed (exit code 0).
+- Normal operation preserved subject-wide actions, professor cards, saved-progress Continue buttons, missed-question badges, and question counts.
+- Subject-wide progress rejection, individual missed-question rejection, individual professor-progress rejection, combined failures, mixed success/failure across three professors, and all relevant reads rejecting all passed in both browsers.
+- Tested desktop `1280×800` and mobile `390×844`. Professor cards and primary Study/Quiz actions remained available when reads failed.
+- Across all scenarios and both browsers: **0 unhandled promise rejections and 0 uncaught page errors**. Contextual warnings appeared only for injected failures.
+- External AdSense/presence endpoint errors were local test-environment limitations.
+- **Scope note:** `StudyRepository.saveMissedQuestions(key, []).then(...)` at `home.js:640` is a write path, outside HOME-001's storage-read scope; write-rejection handling was not changed or verified.
+
+**Resolution:** HOME-001's identified storage-read rejection issue is resolved within the tested scope. The separate write-rejection path is not included in this resolution.
 
 ## 6. Next planned work
 
@@ -209,6 +209,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ## 7. Recent decisions and history
 
+- 2027-01-02: HOME-001 storage-read hardening passed independent QA on exact development HEAD `3c8d9078a82ecd9d1bf00e35212fa465dfd3e6c3` in Chromium and Firefox. Normal behavior, individual and combined storage rejection scenarios, mixed success/failure, and all-read-failure scenarios passed at desktop and mobile viewports; `node --check home.js` passed, with zero unhandled promise rejections and zero uncaught page errors. Marked HOME-001 RESOLVED within its read-path scope. The separate `saveMissedQuestions(...).then(...)` write-rejection path was not in scope or tested.
 - 2027-01-02: Random loading-animation selection QA passed on exact development HEAD `96bcd3188f4660ab1e1e3da1bd69e944da1ac56d` in Chromium `131.0.6778.33` and Firefox `132.0`. All 12 deterministic boundaries, 30,000-draw distribution sanity check, preview overrides/fallbacks, all four operation lifecycles, rejection cleanup, repeated selections, and three-theme regressions passed; `node --check quiz.js` passed and no uncaught page errors occurred. Loading-animation work is marked complete. No staging push.
 - 2027-01-02: Question Cards initial independent QA returned FAIL on commit `1e7a757551a5a0f7380bae3426a2d5d41f306cae` in Chromium `131.0.6778.33` and Firefox `132.0`. Main defect: settled opaque cards obscured all tray labels/icons; additional minor findings were `PHYSIO` copy and 1.6–1.8px vertical offset/tight tilt clearance. Reduced-motion static pose matched the old plan but conflicted with the user's preference for continued animation.
 - 2027-01-02: Implemented Question Cards corrections in `quiz.html` on commit `20932d06a72668205364af8b8968e04859732653`: larger trays with separate label/icon space, smaller lower-settling cards, full `PHYSIOLOGY` label, and a gentle continuous 5.4-second sorting loop under reduced-motion settings. Independent QA passed on `b9508cf577de2514e16e8b29ca3d9fcd80c2b2d7` in Chromium and Firefox; no staging push.
