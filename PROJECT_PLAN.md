@@ -80,7 +80,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Loading-animation concepts and selection
 
-**Status: IN PROGRESS — Knowledge Journey QA passed; Question Cards corrective implementation complete, independent retest pending**
+**Status: IN PROGRESS — all three loading concepts independently QA-passed; random selection implemented, independent selection QA pending**
 
 **The three selected themes:**
 1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
@@ -107,7 +107,7 @@ This file is the persistent project plan and handoff reference for future develo
 - Added a compact sorting scene in `quiz.html` with three medical-study category trays: Anatomy, Physiology, and Clinical.
 - Added three illustrated study cards (Bone, Heart, and Care) that appear from a central source position, move into their matching trays, settle, and fade before repeating.
 - Added staggered card/bin timing to communicate sequential sorting. The reduced-motion policy is now to retain the gentle sorting loop rather than pinning opaque cards over the trays.
-- Added deterministic preview selection in `quiz.js` via `?loadingAnimation=question-cards`. Medical Pulse remains the default; Knowledge Journey preview remains available.
+- Added deterministic preview selection in `quiz.js` via `?loadingAnimation=question-cards`; Knowledge Journey and Medical Pulse previews are also available.
 - Application commits: `72baebc2b01658a1b3cee7b84660a16bb274bd86` (scene markup/styles), `8197544d096f119567e74f8525d1c11715821232` (preview selection), and `05f13fc2890ec89d999315bcdb0525ee8d096a59` (stagger sorting sequence).
 - **Initial independent QA (2027-01-02): FAIL** on exact commit `1e7a757551a5a0f7380bae3426a2d5d41f306cae`, tested in Chromium `131.0.6778.33` and Firefox `132.0` with Playwright `1.49.0`. `node --check quiz.js` passed; the reported sorting, themes, eight viewport sizes, three-cycle looping, loading lifecycles, and Medical Pulse/Knowledge Journey regressions passed. Reproducible visual defects in both browsers: settled cards covered the category tray labels/icons (64.2%–74.3% tray overlap, fully obscuring labels in reduced-motion mode); the middle label was abbreviated to `PHYSIO`; and settled cards were 1.61–1.75px below tray center with tight tilted-corner clearance. QA also confirmed the implementation used a static reduced-motion pose, matching the previous plan text but conflicting with the user's preference to keep this loading animation moving. No staging push was made.
 
@@ -117,7 +117,13 @@ This file is the persistent project plan and handoff reference for future develo
 - Reduced card dimensions and adjusted its horizontal/vertical target to align with the tray's lower card area and improve clearance around tilted corners.
 - Changed `PHYSIO` to `PHYSIOLOGY`.
 - Removed the static Question Cards reduced-motion pose. The sorting animation and tray pulse now retain their gentle 5.4-second loop under `prefers-reduced-motion`; other loading-animation reduced-motion rules are unchanged.
-- **Testing status:** Implementation change only. No syntax check or browser/runtime retest has yet been run on this correction commit. Independent QA retest is required before considering Question Cards complete. No staging push has been made.
+- **Independent corrective QA (2027-01-02): PASS** on exact development commit `b9508cf577de2514e16e8b29ca3d9fcd80c2b2d7`, Chromium `131.0.6778.33`, Firefox `132.0`, Playwright `1.49.0`. `node --check quiz.js` passed. Both browsers passed tray/icon visibility, zero card-label/icon overlap, full `PHYSIOLOGY` label fit, card alignment and corner clearance, three-cycle looping, light/dark themes, all eight viewports, reduced-motion continuous animation, Study/Quiz/Resume/Retry Missed loading lifecycles, and Medical Pulse/Knowledge Journey regression checks. No uncaught page errors. No staging push was made.
+
+**Equal-probability selection implementation (2027-01-02):**
+- Commit: `f7971aaa80a7ae1b7e6403be86d7ca461f8bf439` — `Randomize completed Quiz loading animations`.
+- Changed `quiz.js` only. Each call to `showQuizLoadingScreen()` now selects from `medical-pulse`, `knowledge-journey`, and `question-cards` using `Math.floor(Math.random() * 3)`, giving each entry an equal one-third interval under the standard uniform `Math.random()` contract.
+- Selection occurs independently on every loading operation; consecutive repeats are allowed. Explicit `?loadingAnimation=medical-pulse`, `?loadingAnimation=knowledge-journey`, and `?loadingAnimation=question-cards` query values remain deterministic QA previews. Unrecognized or absent values use random selection.
+- **Testing status:** Implementation change only. Syntax and browser/runtime selection tests have not yet been run on this commit. Independent QA must verify all three choices, all four supported operation types, deterministic preview overrides, and no regression to loading cleanup. No staging push has been made.
 
 **Knowledge Journey visual direction (confirmed 2027-01-02):**
 - Depict a simple, friendly side-view stickman student.
@@ -189,13 +195,13 @@ This file is the persistent project plan and handoff reference for future develo
 **Next actions:**
 1. Independently retest the Question Cards corrective implementation on the exact latest development commit in Chromium and Firefox, focusing on visible tray labels/icons while cards settle, full `PHYSIOLOGY` label fit, card alignment/corner clearance, and continuously moving reduced-motion behavior. Re-run the broader responsive, theme, looping, loading-lifecycle, and regression checks.
 2. Fix any reproducible defects in small increments and retest.
-3. After Question Cards is independently QA-passed, implement equal-probability random selection (1/3 each) across Study, Quiz, Retry Missed, and Resume; repeats remain allowed.
+3. Independently QA-test the random selection implementation, including the three equal-probability branches, deterministic preview overrides, and Study, Quiz, Retry Missed, and Resume operation paths; repeats must remain allowed.
 4. Do not push to staging or production without explicit authorization.
 
 ## 7. Recent decisions and history
 
 - 2027-01-02: Question Cards initial independent QA returned FAIL on commit `1e7a757551a5a0f7380bae3426a2d5d41f306cae` in Chromium `131.0.6778.33` and Firefox `132.0`. Main defect: settled opaque cards obscured all tray labels/icons; additional minor findings were `PHYSIO` copy and 1.6–1.8px vertical offset/tight tilt clearance. Reduced-motion static pose matched the old plan but conflicted with the user's preference for continued animation.
-- 2027-01-02: Implemented Question Cards corrections in `quiz.html` on commit `20932d06a72668205364af8b8968e04859732653`: larger trays with separate label/icon space, smaller lower-settling cards, full `PHYSIOLOGY` label, and a gentle continuous 5.4-second sorting loop under reduced-motion settings. Browser QA and syntax checks are pending; no staging push.
+- 2027-01-02: Implemented Question Cards corrections in `quiz.html` on commit `20932d06a72668205364af8b8968e04859732653`: larger trays with separate label/icon space, smaller lower-settling cards, full `PHYSIOLOGY` label, and a gentle continuous 5.4-second sorting loop under reduced-motion settings. Independent QA passed on `b9508cf577de2514e16e8b29ca3d9fcd80c2b2d7` in Chromium and Firefox; no staging push.
 - 2027-01-02: Knowledge Journey final QA passed on development commit `3fa9c8670bf2a6fd2ce8fd9e9ae89b822a13c99c` in Chromium `131.0.6778.33` and Firefox `132.0`. Unitless CSS motion path works; measured foot-to-path alignment stayed within `±0.1px`; landmark interactions, reduced-motion pose, eight viewports, themes, and loading lifecycle passed. Slow strolling cadence remains an optional non-blocking polish observation. No staging push has been made.
 - 2027-01-02: Started Question Cards. User selected cards being sorted and confirmed a medical-study theme. Initial implementation added Anatomy, Physiology, and Clinical trays with Bone, Heart, and Care cards; sequential sorting, reduced-motion layout, and a deterministic preview override. Browser QA is pending.
 - 2027-01-02: Confirmed Knowledge Journey should use a simple illustrated winding trail and have the stickman briefly interact with landmarks. Proposed three-landmark sequence: book → medical cross → graduation cap; subtle perspective scaling remains desired.
