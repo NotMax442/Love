@@ -80,12 +80,12 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Loading-animation concepts and selection
 
-**Status:** IN PROGRESS — motion-path syntax corrected; awaiting independent browser QA retest
+**Status: IN PROGRESS — Knowledge Journey QA passed; Question Cards design/implementation now underway** IN PROGRESS — motion-path syntax corrected; awaiting independent browser QA retest
 
 **The three selected themes:**
 1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
 2. **Knowledge Journey** — current work; baseline implementation requires geometry and animation fixes before design refinements can be considered complete.
-3. **Question Cards** — selected concept to develop after Knowledge Journey.
+3. **Question Cards** — current concept in development; medical-study cards are sorted into category trays.
 
 **Confirmed design and behavior requirements (2027-01-01):**
 - Each theme must have a distinct visual design while retaining the medical/educational identity.
@@ -96,6 +96,12 @@ This file is the persistent project plan and handoff reference for future develo
 - Consecutive operations may select the same animation; do not force alternation or prevent repeats.
 - Keep Medical Pulse intact. Do not replace it with Knowledge Journey or Question Cards.
 - Develop and polish one concept at a time, starting with Knowledge Journey.
+
+**Question Cards visual direction (confirmed 2027-01-02):**
+- Use medical-study themed cards being sorted into clear category trays/slots.
+- The animation should communicate sorting at a glance: a card emerges, moves into its matching category, and settles before the next card is sorted.
+- Keep the visual compact and minimal, with simple medical/learning symbols and short category labels rather than dense or tiny question text.
+- Loop continuously until loading ends, and provide a clear static reduced-motion presentation.
 
 **Knowledge Journey visual direction (confirmed 2027-01-02):**
 - Depict a simple, friendly side-view stickman student.
@@ -165,14 +171,15 @@ This file is the persistent project plan and handoff reference for future develo
 - Offline CDN and site-presence endpoint failures were environment limitations and not attributed to this animation.
 
 **Next actions:**
-1. Knowledge Journey is QA-passed. Preserve Medical Pulse as the default and retain the deterministic `?loadingAnimation=knowledge-journey` preview override.
-2. Proceed to the third selected concept, Question Cards, as the next loading-animation design task.
+1. Preserve Medical Pulse as the default and retain the deterministic `?loadingAnimation=knowledge-journey` preview override.
+2. Implement and independently QA-test Question Cards using the confirmed medical-card sorting direction. Add a deterministic `?loadingAnimation=question-cards` preview override.
 3. After Question Cards is implemented and independently QA-passed, implement equal-probability random selection (1/3 each) across Study, Quiz, Retry Missed, and Resume; repeats remain allowed.
 4. Do not push to staging or production without explicit authorization.
 
 ## 7. Recent decisions and history
 
 - 2027-01-02: Knowledge Journey final QA passed on development commit `3fa9c8670bf2a6fd2ce8fd9e9ae89b822a13c99c` in Chromium `131.0.6778.33` and Firefox `132.0`. Unitless CSS motion path works; measured foot-to-path alignment stayed within `±0.1px`; landmark interactions, reduced-motion pose, eight viewports, themes, and loading lifecycle passed. Slow strolling cadence remains an optional non-blocking polish observation. No staging push has been made.
+- 2027-01-02: Started Question Cards. User selected cards being sorted and confirmed a medical-study theme. The design direction is cards sorting into clear medical-study category trays, with simple symbols, short labels, a continuous loop, and reduced-motion support.
 - 2027-01-02: Confirmed Knowledge Journey should use a simple illustrated winding trail and have the stickman briefly interact with landmarks. Proposed three-landmark sequence: book → medical cross → graduation cap; subtle perspective scaling remains desired.
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
