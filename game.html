@@ -1974,7 +1974,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
               if (!settled && line.includes('uciok')) {
                 settled = true; clearTimeout(timer);
                 sfWorker = worker; sfWorkerURL = url; sfEngineVersion = version;
-                sfReady = true; updateSFStatusUI(); scheduleReviewWarmup(); pumpBackgroundReview(); resolve();
+                sfReady = true; updateSFStatusUI(); if (analysisMode) analysisMoves.filter(m => m.classificationState === 'pending').forEach(analysisClassifyMove); scheduleReviewWarmup(); pumpBackgroundReview(); resolve();
                 return;
               }
               if (worker === sfWorker && sfActiveHandler) sfActiveHandler(line);
@@ -4688,7 +4688,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();
       }
       async function analysisClassifyMove(record) {
-        if(!sfReady){record.classificationState='unavailable';return;}
+        if(!sfReady){if(sfFailed)record.classificationState='unavailable';return;}
         try {
           const [before,after]=await Promise.all([
             reviewQuery(record.beforeFen,14,12),
