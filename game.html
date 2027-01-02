@@ -4829,7 +4829,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           // Great means a critical best move that crosses the losing/equal/winning
           // boundary. Chess.com also considers the only good move; this local,
           // rating-independent approximation starts with verified best moves.
-          if (!cls && after && isBest &&
+          if (!cls && after && isBest && afterEP - beforeEP >= 0.05 &&
               ((beforeEP < 0.5 && afterEP >= 0.5) || (beforeEP <= 0.5 && afterEP > 0.5))) {
             cls = { tag: 'great', label: 'Great', badge: '!', color: '#60a5fa' };
           }
