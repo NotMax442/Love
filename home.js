@@ -631,17 +631,24 @@ function startMissedSession(profName) {
   window.location.href = 'quiz';
 }
 
-function clearSavedMissed(profName) {
+async function clearSavedMissed(profName) {
   const profSlug = profName.toLowerCase().replace(/\s+/g, '-');
   const key = (typeof getStorageKey === 'function')
     ? getStorageKey(currentMajor, currentYear, currentSemester, currentSubject, profName)
     : `missed_${currentMajor.toLowerCase()}_y${currentYear}_s${currentSemester}_${currentSubject.toLowerCase()}_${profSlug}`;
-  if (typeof StudyRepository !== 'undefined') {
-    StudyRepository.saveMissedQuestions(key, []).then(() => showProfessors(currentMajor, currentYear, currentSemester, currentSubject, 'none'));
-  } else {
-    localStorage.removeItem(key);
+
+  try {
+    if (typeof StudyRepository !== 'undefined') {
+      const cleared = await StudyRepository.saveMissedQuestions(key, []);
+      if (!cleared) throw new Error('Saved missed questions could not be cleared.');
+    } else {
+      localStorage.removeItem(key);
+    }
+    showProfessors(currentMajor, currentYear, currentSemester, currentSubject, 'none');
+  } catch (error) {
+    console.warn(`Could not clear saved missed questions for ${profName}:`, error);
+    showToast('Could not clear saved missed questions. Please try again.', 'error');
   }
-  if (typeof StudyRepository === 'undefined') showProfessors(currentMajor, currentYear, currentSemester, currentSubject, 'none');
 }
 
 async function downloadProfessorOfflinePackage(profName) {
