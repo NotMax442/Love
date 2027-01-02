@@ -4831,8 +4831,8 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             }
           }
 
-          // Great and Miss retain their existing conservative tactical triggers;
-          // ordinary move-quality labels use Expected Points loss below.
+          // Great and Miss use conservative Expected-Points transitions;
+          // ordinary move-quality labels use Expected-Points loss below.
           if (!cls && after && isBest && afterEP - beforeEP >= 0.05 &&
               ((beforeEP < 0.5 && afterEP >= 0.5) || (beforeEP <= 0.5 && afterEP > 0.5))) {
             cls = { tag: 'great', label: 'Great', badge: '!', color: '#60a5fa' };
