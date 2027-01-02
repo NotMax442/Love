@@ -4735,6 +4735,56 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         }
         if(changed&&analysisMode)renderBoard();
       }
+      // Great's documented "only good move" case requires comparing every legal
+      // alternative from the same root position. The 0.05 Expected-Points margin
+      // is an explicit local approximation, not a published Chess.com cutoff.
+      async function analysisIsOnlyGoodMove(record, moveIndex) {
+        try {
+          const savedCursor = analysisCursor;
+          let moveUcis = [];
+          try {
+            analysisCursor = moveIndex;
+            moveUcis = analysisWith(() => genLegalMoves(turn).map(move => reviewMoveUci(move)).filter(Boolean));
+          } finally { analysisCursor = savedCursor; }
+          if (moveUcis.length < 2 || !moveUcis.includes(record.uci)) return false;
+
+          const depth = 12;
+          let results = await Promise.all(moveUcis.map(uci =>
+            reviewQuery(record.beforeFen, depth, 8, uci, true)
+          ));
+          if (!analysisMode || !analysisMoves.includes(record)) return false;
+
+          // Cached forced searches can have different completed depths. If so,
+          // rerun the complete comparison through the local worker at one depth.
+          if (new Set(results.map(result => result.completedDepth)).size !== 1) {
+            results = await Promise.all(moveUcis.map(uci =>
+              sfQuery(record.beforeFen, { skill: 20, depth, searchMove: uci, timeoutMs: 180000 })
+            ));
+          }
+          if (new Set(results.map(result => result.completedDepth)).size !== 1) return false;
+
+          const expectedPoints = results.map(result =>
+            result.bestUci && result.wdl
+              ? stockfishExpectedPoints(result, record.beforeFen, record.mover)
+              : null
+          );
+          if (expectedPoints.some(value => value === null)) return false;
+
+          const selectedIndex = moveUcis.indexOf(record.uci);
+          const selectedEP = expectedPoints[selectedIndex];
+          // Every alternative must lose more than the 0.05 EP Good-move band.
+          // If even one alternative remains within that band, this was not the
+          // only good move. WDL is quantized, so retain only a tiny FP tolerance.
+          return expectedPoints.every((value, index) =>
+            index === selectedIndex || selectedEP - value > 0.05 + 1e-9
+          );
+        } catch (_) {
+          // Failure to establish uniqueness must not suppress the ordinary
+          // Expected-Points classification for this move.
+          return false;
+        }
+      }
+
       async function analysisClassifyMove(record) {
         if (!analysisMode || !analysisMoves.includes(record)) return;
         const moveIndex = analysisMoves.indexOf(record);
@@ -4807,8 +4857,24 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             // legal stalemate is itself proof that the side can avoid being mated.
           }
 
-          // Preserve the existing conservative Brilliant sacrifice heuristic pending
-          // a stronger, independently validated sacrifice-necessity model.
+          // Great covers the documented critical-outcome transitions and the
+          // "only good move" case. The latter compares every legal root move at
+          // equal engine depth and uses the approved 0.05 EP local approximation.
+          // Allow a tiny tolerance for IEEE 754 representation at the transition boundary.
+          if (!cls && after && isBest) {
+            const crossesOutcomeBoundary =
+              afterEP - beforeEP >= 0.05 - 1e-9 &&
+              ((beforeEP < 0.5 && afterEP >= 0.5) || (beforeEP <= 0.5 && afterEP > 0.5));
+            const onlyGoodMove = crossesOutcomeBoundary
+              ? false
+              : await analysisIsOnlyGoodMove(record, moveIndex);
+            if (crossesOutcomeBoundary || onlyGoodMove) {
+              cls = { tag: 'great', label: 'Great', badge: '!', color: '#60a5fa' };
+            }
+          }
+
+          // Keep Brilliant after Great so the critical-move classification has
+          // priority when a move satisfies both local approximations.
           if (!cls && after && isBest) {
             const savedAnalysisCursor = analysisCursor;
             let sacrifice = null;
@@ -4825,15 +4891,6 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             if (sacrifice && afterForMover >= -0.2 && beforeForMover < 5) {
               cls = { tag: 'brilliant', label: 'Brilliant', badge: '!!', color: '#a78bfa' };
             }
-          }
-
-          // Great means a critical best move that crosses the losing/equal/winning
-          // boundary. Chess.com also considers the only good move; this local,
-          // rating-independent approximation starts with verified best moves.
-          // Allow a tiny tolerance for IEEE 754 representation at the exact +0.05 boundary.
-          if (!cls && after && isBest && afterEP - beforeEP >= 0.05 - 1e-9 &&
-              ((beforeEP < 0.5 && afterEP >= 0.5) || (beforeEP <= 0.5 && afterEP > 0.5))) {
-            cls = { tag: 'great', label: 'Great', badge: '!', color: '#60a5fa' };
           }
 
           // Miss means the opponent left a winning opportunity and the player
