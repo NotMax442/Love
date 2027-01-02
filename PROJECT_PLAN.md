@@ -53,6 +53,18 @@ This file is the persistent project plan and handoff reference for future develo
 - Native browser `beforeunload` OS confirmation prompts were not directly tested interactively in headless Playwright; in-app navigation confirmation was tested.
 - Do not continue modifying the Medical Pulse design unless a new, reproducible defect is found.
 
+
+### Main-site v2.0 release notes and versioning
+
+**Status: IMPLEMENTED ON DEVELOPMENT — awaiting staging QA**
+
+- The main website has its own release version, independent of Chess and Sudoku versions.
+- Production main-site version: `v2.0`; staging main-site version: `v2.0.0` on `love-staging-5tw.pages.dev`.
+- Updated `english-update.txt` and `khmer-update.txt` with concise feature summaries covering the study library, Study/Quiz modes, missed-question review, progress/statistics, offline study packs, Chess, Sudoku, responsive navigation, themes, and reliability.
+- Updated `home.js` so the Patch Notes badge and release-note cache key use the host-specific main-site version.
+- Chess and Sudoku retain independent versioning. Chess release version remains `1.1`; its staging patch is incremented from `64` to `65` in both `chess.html` and `game.html` for the next staging deployment. No Sudoku version was changed.
+- Staging deployment is authorized by the user after development implementation; do not change `main`.
+
 ## 5. Active backlog
 
 ### HOME-001 — Handle storage rejections in `home.js`
