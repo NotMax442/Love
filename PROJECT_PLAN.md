@@ -118,7 +118,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
 
-**Status:** IMPLEMENTED ON DEVELOPMENT — Great threshold floating-point defect corrected; targeted Chromium QA retest pending; Firefox QA unavailable in the latest Windows sandbox; Brilliant sacrifice detection and Great 'only good move' analysis remain incomplete  
+**Status:** IMPLEMENTED ON DEVELOPMENT — Great outcome-transition and 'only good move' approximations are present; targeted independent QA pending for the new all-legal-move comparison; saving-stalemate semantics and Brilliant sacrifice detection remain incomplete  
 **Priority:** Medium / analysis UX  
 **Affected file:** `game.html`
 
@@ -216,6 +216,15 @@ This file is the persistent project plan and handoff reference for future develo
 - B1/B2 confirm the transition logic under deterministic mocked WDL values, not live Stockfish positions. A3 is the only reported stalemate case using real local Stockfish. B3 confirms the deliberate numerical epsilon; it is a small tolerance, so positive losses up to and including `0.000001` are treated as Best.
 - **Release decision:** do not treat the saving-stalemate rule as fully validated. The Great/Miss transition implementation and winning-player stalemate regression have targeted evidence, but saving-stalemate Best needs a logically coherent, reproducible position and real engine evidence (or a clearly scoped unit test of the gate without claiming a chess-position validation). No application files or branches were changed and no staging/production deployment occurred during this QA.
 - **Current release decision:** keep on development. Do not stage until terminal-position classification requirements are implemented and tested, and remaining feasible coverage (especially black promotion and board orientation if a supported UI path exists) is assessed. No staging push or production change has been made.
+
+
+**Great-only-good-move implementation (2027-01-02):**
+- User approved the 0.05 Expected-Points margin as a clearly labelled local approximation and approved prioritizing Great before the later saving-stalemate and Brilliant work.
+- Commits on `development`: `9e2df3900ce07bbf0690866bf20c6ec4f5b61b6f` — `Detect Great moves that are the only good option`; `[follow-up commit recorded in GitHub]` — `Validate forced-move Great comparison results`.
+- Changed `game.html` only. When a played move is the engine's best move but does not qualify through a losing/equal/winning boundary transition, the classifier now evaluates every legal root move using Stockfish WDL with the root move constrained by UCI `searchmoves`. It awards Great only if every alternative loses more than 0.05 Expected Points compared with the selected move.
+- Forced-move comparisons request the same engine depth and WDL data. If cached results have unequal completed depths, the comparison is rerun through the local Stockfish worker at one depth. Missing, malformed, mismatched, or incomplete results fail closed: no Great label is added, and ordinary Expected-Points classification continues.
+- Great is evaluated before the existing Brilliant heuristic, as approved. The 0.05 EP criterion is a project approximation; it is not a published Chess.com threshold. The existing Great boundary-transition threshold remains unchanged.
+- **Testing status:** implementation is committed on `development`; source syntax and browser/runtime QA have not yet been reported. Request targeted independent QA for unique-good-move positive/negative cases, forced-search depth consistency, promotion/castling legal-move enumeration, analysis-state integrity, and regression of existing Great/Brilliant/Miss classifications. No staging or production deployment.
 
 ## 6. Next planned work
 
