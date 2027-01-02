@@ -1,0 +1,119 @@
+/* Shared three-theme loading visual for the Chess lobby and game pages. */
+#gameLoading .loading-content {
+  width: min(100% - 32px, 390px);
+  min-height: 300px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px 22px;
+  text-align: center;
+  color: var(--text, #f8fafc);
+  background: var(--panel, #172235);
+  border: 1px solid var(--border, #334155);
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.28);
+}
+#gameLoading .chess-loading-visual {
+  position: relative;
+  width: 240px;
+  height: 160px;
+  flex: 0 0 160px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#gameLoading .chess-loading-title { margin: 0; color: var(--text, #f8fafc); font-size: 18px; font-weight: 750; }
+#gameLoading #gameLoadingStage { min-height: 18px; color: var(--muted, #cbd5e1); font-size: 13px; }
+#gameLoading .loading-progress { width: min(100%,210px); height: 4px; overflow: hidden; border-radius: 99px; background: var(--border, #475569); }
+#gameLoading .loading-progress::after { content:""; display:block; width:34%; height:100%; border-radius:inherit; background:var(--accent,#0ea5e9); animation:chessLoadTrack 1.55s ease-in-out infinite; }
+@keyframes chessLoadTrack { 0%{transform:translateX(-115%)} 55%{transform:translateX(190%)} 100%{transform:translateX(310%)} }
+
+/* Medical Pulse */
+#gameLoading .pulse-halo { position:absolute; width:136px; height:136px; border:1px solid var(--accent,#0ea5e9); border-radius:50%; opacity:.22; animation:chessPulseHalo 2.8s ease-out infinite; }
+#gameLoading .pulse-ring { position:absolute; width:106px; height:106px; border:1.5px solid var(--accent,#0ea5e9); border-radius:50%; opacity:.42; animation:chessPulseRing 2.1s ease-in-out infinite; }
+#gameLoading .pulse-emblem { position:relative; z-index:1; width:72px; height:72px; display:grid; place-items:center; border-radius:22px; color:#fff; background:var(--accent,#0ea5e9); box-shadow:0 10px 30px rgba(14,165,233,.2); animation:chessPulseEmblem 1.65s ease-in-out infinite; }
+#gameLoading .pulse-emblem svg { width:42px; height:42px; }
+#gameLoading .pulse-spark { position:absolute; width:7px; height:7px; border-radius:50%; background:var(--accent,#0ea5e9); box-shadow:0 0 12px var(--accent,#0ea5e9); }
+#gameLoading .pulse-spark-one { top:20px; left:30px; animation:chessPulseSpark 2.4s ease-in-out infinite; }
+#gameLoading .pulse-spark-two { right:24px; bottom:22px; animation:chessPulseSpark 2.4s ease-in-out -1.2s infinite; }
+@keyframes chessPulseHalo { 0%{transform:scale(.68);opacity:.34} 75%,100%{transform:scale(1.12);opacity:0} }
+@keyframes chessPulseRing { 0%,100%{transform:scale(.94);opacity:.3} 50%{transform:scale(1.05);opacity:.65} }
+@keyframes chessPulseEmblem { 0%,100%{transform:scale(1)} 12%{transform:scale(1.045)} 23%{transform:scale(1)} 35%{transform:scale(1.025)} 48%{transform:scale(1)} }
+@keyframes chessPulseSpark { 0%,100%{transform:translateY(0) scale(.75);opacity:.35} 50%{transform:translateY(-8px) scale(1.2);opacity:.9} }
+
+/* Knowledge Journey */
+#gameLoading .journey-scene { display:none; position:absolute; inset:0; overflow:hidden; }
+#gameLoading .is-knowledge-journey .journey-scene { display:block; }
+#gameLoading .is-knowledge-journey .pulse-halo,
+#gameLoading .is-knowledge-journey .pulse-ring,
+#gameLoading .is-knowledge-journey .pulse-emblem,
+#gameLoading .is-knowledge-journey .pulse-spark { display:none; }
+#gameLoading .journey-route { position:absolute; left:0; bottom:0; width:240px; height:90px; overflow:visible; }
+#gameLoading .journey-route-base { fill:none; stroke:var(--border-strong,var(--muted,#94a3b8)); stroke-width:3; stroke-linecap:round; opacity:.8; }
+#gameLoading .journey-route-detail { fill:none; stroke:var(--accent,#0ea5e9); stroke-width:2; stroke-linecap:round; stroke-dasharray:3 8; opacity:.75; }
+#gameLoading .journey-milestone { fill:var(--panel,#fff); stroke:var(--accent,#0ea5e9); stroke-width:2.5; }
+#gameLoading .journey-milestone-mark { fill:none; stroke:var(--accent,#0ea5e9); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#gameLoading .journey-walker { position:absolute; z-index:2; left:0; top:0; width:25px; height:60px; opacity:0; offset-path:path("M 10 140 C 45 140 48 110 82 120 S 132 152 164 127 S 198 105 225 117"); offset-anchor:50% 100%; offset-rotate:0deg; transform-origin:50% 100%; animation:chessJourneyTravel 6.2s linear infinite; }
+#gameLoading .journey-head { position:absolute; top:0; left:7px; width:12px; height:12px; border:2px solid var(--accent,#0ea5e9); border-radius:50%; background:var(--panel,#fff); }
+#gameLoading .journey-head::after { content:""; position:absolute; right:-3px; top:5px; width:3px; height:2px; border-radius:2px; background:var(--accent,#0ea5e9); }
+#gameLoading .journey-body { position:absolute; top:14px; left:12px; width:2.5px; height:19px; border-radius:3px; background:var(--accent,#0ea5e9); }
+#gameLoading .journey-limb { position:absolute; width:2.5px; height:17px; border-radius:3px; background:var(--accent,#0ea5e9); transform-origin:50% 0; }
+#gameLoading .journey-arm { top:16px; left:13px; height:15px; }
+#gameLoading .journey-arm-front { animation:chessJourneyArmFront 6.2s linear infinite; }
+#gameLoading .journey-arm-back { animation:chessJourneyArmBack 6.2s linear infinite; }
+#gameLoading .journey-leg { top:31px; left:13px; height:25px; }
+#gameLoading .journey-leg-front { animation:chessJourneyLegFront 6.2s linear infinite; }
+#gameLoading .journey-leg-back { animation:chessJourneyLegBack 6.2s linear infinite; }
+@keyframes chessJourneyTravel { 0%{offset-distance:0%;opacity:0;transform:scale(.88)} 5%{opacity:1} 29%,33%{offset-distance:32%;transform:scale(.99);opacity:1} 62%,66%{offset-distance:70%;transform:scale(1.05);opacity:1} 94%{offset-distance:100%;transform:scale(.93);opacity:1} 100%{offset-distance:100%;transform:scale(.93);opacity:0} }
+@keyframes chessJourneyArmFront { 0%,28%,37%,61%,70%,100%{transform:rotate(28deg)} 14%,50%,85%{transform:rotate(-28deg)} 33%,66%{transform:rotate(72deg)} }
+@keyframes chessJourneyArmBack { 0%,28%,37%,61%,70%,100%{transform:rotate(-28deg)} 14%,50%,85%{transform:rotate(28deg)} 33%,66%{transform:rotate(-18deg)} }
+@keyframes chessJourneyLegFront { 0%,28%,37%,61%,70%,100%{transform:rotate(-32deg)} 14%,50%,85%{transform:rotate(32deg)} 33%,66%{transform:rotate(-4deg)} }
+@keyframes chessJourneyLegBack { 0%,28%,37%,61%,70%,100%{transform:rotate(32deg)} 14%,50%,85%{transform:rotate(-32deg)} 33%,66%{transform:rotate(4deg)} }
+
+/* Question Cards */
+#gameLoading .question-sort-scene { display:none; position:absolute; inset:0; overflow:hidden; }
+#gameLoading .is-question-cards .question-sort-scene { display:block; }
+#gameLoading .is-question-cards .pulse-halo,
+#gameLoading .is-question-cards .pulse-ring,
+#gameLoading .is-question-cards .pulse-emblem,
+#gameLoading .is-question-cards .pulse-spark,
+#gameLoading .is-question-cards .journey-scene { display:none; }
+#gameLoading .question-sort-bin { position:absolute; bottom:5px; width:64px; height:72px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; padding:4px 2px 32px; border:1.5px solid var(--border-strong,var(--muted,#94a3b8)); border-radius:10px; color:var(--muted,#64748b); background:var(--panel,#fff); opacity:.88; }
+#gameLoading .question-sort-bin svg { width:13px; height:13px; flex:0 0 13px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#gameLoading .question-sort-bin span { font-size:6.5px; line-height:1; font-weight:800; letter-spacing:.015em; white-space:nowrap; }
+#gameLoading .question-sort-bin-anatomy { left:6px; }
+#gameLoading .question-sort-bin-physiology { left:88px; }
+#gameLoading .question-sort-bin-clinical { left:170px; }
+#gameLoading .question-sort-card { position:absolute; z-index:2; left:96px; top:7px; width:48px; height:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:1px solid var(--accent,#0ea5e9); border-radius:7px; color:var(--accent,#0ea5e9); background:var(--panel,#fff); box-shadow:0 3px 9px rgba(15,23,42,.14); opacity:0; animation:chessQuestionCardSort 5.4s ease-in-out infinite; will-change:transform,opacity; }
+#gameLoading .question-sort-card svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#gameLoading .question-sort-card span { font-size:6.5px; line-height:1; font-weight:800; letter-spacing:.015em; }
+#gameLoading .question-sort-card-anatomy { --sort-x:-82px; --sort-tilt:-4deg; }
+#gameLoading .question-sort-card-physiology { --sort-x:0px; --sort-tilt:2deg; animation-delay:1.8s; }
+#gameLoading .question-sort-card-clinical { --sort-x:82px; --sort-tilt:4deg; animation-delay:3.6s; }
+#gameLoading .question-sort-bin-anatomy { animation:chessQuestionBinPulse 5.4s ease-in-out infinite; }
+#gameLoading .question-sort-bin-physiology { animation:chessQuestionBinPulse 5.4s ease-in-out 1.8s infinite; }
+#gameLoading .question-sort-bin-clinical { animation:chessQuestionBinPulse 5.4s ease-in-out 3.6s infinite; }
+@keyframes chessQuestionCardSort { 0%,5%{opacity:0;transform:translate(0,0) scale(.88) rotate(0)} 12%,23%{opacity:1;transform:translate(0,0) scale(1) rotate(-2deg)} 43%{opacity:1;transform:translate(var(--sort-x),109px) scale(.96) rotate(var(--sort-tilt))} 58%,73%{opacity:1;transform:translate(var(--sort-x),109px) scale(.94) rotate(var(--sort-tilt))} 84%,100%{opacity:0;transform:translate(var(--sort-x),109px) scale(.86) rotate(var(--sort-tilt))} }
+@keyframes chessQuestionBinPulse { 0%,37%,75%,100%{border-color:var(--border-strong,var(--muted,#94a3b8));color:var(--muted,#64748b);transform:translateY(0)} 45%,62%{border-color:var(--accent,#0ea5e9);color:var(--accent,#0ea5e9);transform:translateY(-2px)} }
+
+@media (max-width:480px) {
+  #gameLoading .loading-content { min-height:280px; padding:22px 14px; }
+  #gameLoading .chess-loading-visual { transform:scale(.92); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #gameLoading .pulse-halo, #gameLoading .pulse-ring, #gameLoading .pulse-emblem, #gameLoading .pulse-spark,
+  #gameLoading .journey-walker, #gameLoading .journey-limb, #gameLoading .loading-progress::after {
+    animation-duration:.01ms !important; animation-iteration-count:1 !important;
+  }
+  #gameLoading .journey-walker { animation:none !important; offset-distance:50%; transform:scale(1); opacity:1; }
+  #gameLoading .journey-limb { animation:none !important; }
+  #gameLoading .journey-arm-front { transform:rotate(22deg); }
+  #gameLoading .journey-arm-back { transform:rotate(-18deg); }
+  #gameLoading .journey-leg-front { transform:rotate(-12deg); }
+  #gameLoading .journey-leg-back { transform:rotate(12deg); }
+  #gameLoading .question-sort-card { animation:chessQuestionCardSort 5.4s ease-in-out infinite !important; }
+  #gameLoading .question-sort-bin { animation:chessQuestionBinPulse 5.4s ease-in-out infinite !important; }
+}
