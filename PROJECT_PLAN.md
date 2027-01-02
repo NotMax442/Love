@@ -301,3 +301,12 @@ This file is the persistent project plan and handoff reference for future develo
 - Do not move `main` until targeted Gemini QA passes and the reconciled production candidate has been reviewed. No production branch changes have been authorized for this step.
 - Latest verified refs: `development` = `1c4639c8435b9ee38547835cabe9e6077d79b63d`; `test` = same SHA; `main` = `b43a77038b4959cf4cabf18425643a1018b2cf7b`.
 - Latest `main` vs `test` comparison: diverged; `test` ahead by 220 commits and `main` ahead by 25; merge base `4d31af7b4d0225920b2a7024f373cf8057777f1e`.
+
+### Reconciliation candidate record
+
+- Candidate commit: `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`.
+- Parent order verified: first parent production `main` `b43a77038b4959cf4cabf18425643a1018b2cf7b`; second parent staging `test` `1c4639c8435b9ee38547835cabe9e6077d79b63d`.
+- Candidate tree is based on the exact staging tree. Comparison against `test` shows only three changed files: `PROJECT_PLAN.md` (QA/reconciliation record), `chess.html`, and `game.html`.
+- Both Chess files now declare production release version `2.0`; staging patch constant remains `64`.
+- Candidate has not been assigned to any branch. `main`, `test`, and the current staging deployment remain unchanged.
+- Required next gate: independent Gemini read-only verification of exact candidate SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`, especially the production version label and regression smoke tests for the already-passed bot and multiplayer flows. Only after a PASS and final user confirmation may `main` be advanced.
