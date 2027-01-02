@@ -118,7 +118,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
 
-**Status:** IMPLEMENTED ON DEVELOPMENT — syntax and independent browser QA pending  
+**Status:** INITIAL INDEPENDENT QA PASS WITH LIMITATIONS — failure-state corrections implemented on development; corrective QA pending  
 **Priority:** Medium / analysis UX  
 **Affected file:** `game.html`
 
@@ -135,7 +135,11 @@ This file is the persistent project plan and handoff reference for future develo
 - Changed `game.html` only. Each variation move now retains its before/after FEN, mover, UCI, classification state, and resulting classification. Before/after positions are evaluated through the existing Stockfish review worker/cache at depth 14.
 - The current position displays a compact badge on the moved piece's top-right corner; pending analysis shows an ellipsis. Classifications are stored per variation move, so navigating the variation can restore the relevant badge and moving the piece again displays the newer move's label. Moves made before Stockfish finishes initializing remain pending and are retried when the engine becomes ready.
 - Added conservative heuristics for Brilliant (best move plus a non-pawn piece offer that the engine's best reply declines), Great (best move changing a materially losing evaluation to approximately equal or better), and Miss (a clear winning opportunity in the root evaluation is not retained). These are project heuristics, not Chess.com-equivalent definitions. Standard labels use the existing `classifyMove()` thresholds.
-- **Not yet verified:** syntax, browser rendering/positioning, rapid consecutive moves, promotion, undo/redo variation navigation, engine-unavailable behavior, and special-label precision. Do not deploy to staging until independent QA passes.
+- **Initial independent QA (2027-01-02): PASS WITH LIMITATIONS** on exact development HEAD `11137ae82bd696eece91b4633556125b1354c89c`. Environment: Linux `6.12.105+`, Node.js `v18.20.4`, Playwright `1.49.0`, Chromium `131.0.6778.33`, Firefox `132.0`.
+- Basic classification, same-piece badge replacement, different-piece badge placement, variation navigation, branch replacement, rapid-move async handling, original-game-state integrity, four viewport sizes, and engine-unavailable behavior passed in both browsers. No uncaught page errors, unhandled promise rejections, or application console errors were reported.
+- QA identified two failure-state defects: pending ellipses could remain indefinitely if Stockfish failed after a move, and unavailable classifications were silently hidden. It also noted that special moves, board flipping, light-theme contrast, and promotion badge overlap were not exercised.
+- **Corrective implementation (2027-01-02):** mark every pending variation classification unavailable when Stockfish startup or a running worker fails; render a neutral em-dash badge with an accessible title explaining that Stockfish could not evaluate the move. A direct attempt to classify a move after the engine has already failed also triggers a board refresh. Brilliant heuristic intentionally unchanged pending stronger position-specific evidence.
+- **Corrective QA pending:** run syntax checks and independent browser tests, including deterministic engine failure after a pending move and confirmation that the unavailable indicator replaces the ellipsis. Also test the remaining special moves and visual cases. Do not deploy to staging until corrective QA passes.
 
 ## 6. Next planned work
 
