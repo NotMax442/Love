@@ -81,6 +81,21 @@ This file is the persistent project plan and handoff reference for future develo
 
 **Resolution:** HOME-001's identified storage-read rejection issue is resolved within the tested scope. The separate write-rejection path is not included in this resolution.
 
+### HOME-002 — Handle saved missed-question deletion failures
+
+**Status:** IMPLEMENTED — independent QA pending  
+**Priority:** Low / reliability hardening  
+**Affected file:** `home.js`
+
+**Observation:** The Home page's `clearSavedMissed()` call did not handle rejected `StudyRepository.saveMissedQuestions()` promises. It also refreshed the professor cards for any resolved value, including `false` from a failed deletion. These paths could leave the saved missed-question badge visible without informing the user, and a rejected write could become an unhandled promise rejection.
+
+**Implementation (2027-01-02):**
+- Commit: `d39ee5a774304299b3fc5989ecfa5607bcd7a157` — `Handle saved missed-question clear failures`.
+- Changed `home.js` only. `clearSavedMissed()` now awaits the deletion inside a `try/catch`, refreshes the professor cards only after a successful deletion, treats a false result as failure, and shows an error toast while retaining the current UI when deletion fails.
+- The fallback `localStorage.removeItem()` path is also inside the same error boundary.
+
+**QA required:** Verify successful deletion, a resolved `false` result, rejected repository writes, rejected fallback localStorage removal, correct UI state and error feedback, and zero unhandled rejections/uncaught errors in Chromium and Firefox. HOME-002 must remain pending until independent QA passes.
+
 ## 6. Next planned work
 
 ### Loading-animation concepts and selection
@@ -204,11 +219,12 @@ This file is the persistent project plan and handoff reference for future develo
 
 **Next actions:**
 1. Treat the three loading themes and their equal-probability random selection as complete. Reopen this work only if a new reproducible defect is reported.
-2. Continue with the next project priority in `PROJECT_PLAN.md`; the deferred `HOME-001` storage-rejection hardening remains low priority.
-3. Do not push to staging or production without explicit authorization.
+2. Complete independent QA for HOME-002, the saved missed-question deletion failure handling.
+3. Continue with the next project priority in `PROJECT_PLAN.md`. Staging pushes are authorized by the user; preserve the required version-bump and verification workflow for each deployment.
 
 ## 7. Recent decisions and history
 
+- 2027-01-02: HOME-002 implemented on development commit `d39ee5a774304299b3fc5989ecfa5607bcd7a157`. `clearSavedMissed()` now handles rejected deletion promises and false results, refreshes only after successful deletion, and reports failure via an error toast. Independent QA pending.
 - 2027-01-02: HOME-001 storage-read hardening passed independent QA on exact development HEAD `3c8d9078a82ecd9d1bf00e35212fa465dfd3e6c3` in Chromium and Firefox. Normal behavior, individual and combined storage rejection scenarios, mixed success/failure, and all-read-failure scenarios passed at desktop and mobile viewports; `node --check home.js` passed, with zero unhandled promise rejections and zero uncaught page errors. Marked HOME-001 RESOLVED within its read-path scope. The separate `saveMissedQuestions(...).then(...)` write-rejection path was not in scope or tested.
 - 2027-01-02: Random loading-animation selection QA passed on exact development HEAD `96bcd3188f4660ab1e1e3da1bd69e944da1ac56d` in Chromium `131.0.6778.33` and Firefox `132.0`. All 12 deterministic boundaries, 30,000-draw distribution sanity check, preview overrides/fallbacks, all four operation lifecycles, rejection cleanup, repeated selections, and three-theme regressions passed; `node --check quiz.js` passed and no uncaught page errors occurred. Loading-animation work is marked complete. No staging push.
 - 2027-01-02: Question Cards initial independent QA returned FAIL on commit `1e7a757551a5a0f7380bae3426a2d5d41f306cae` in Chromium `131.0.6778.33` and Firefox `132.0`. Main defect: settled opaque cards obscured all tray labels/icons; additional minor findings were `PHYSIO` copy and 1.6–1.8px vertical offset/tight tilt clearance. Reduced-motion static pose matched the old plan but conflicted with the user's preference for continued animation.
