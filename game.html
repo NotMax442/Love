@@ -4762,9 +4762,10 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             ));
           }
           if (new Set(results.map(result => result.completedDepth)).size !== 1) return false;
+          if (results.some((result, index) => result.bestUci !== moveUcis[index])) return false;
 
           const expectedPoints = results.map(result =>
-            result.bestUci && result.wdl
+            result.wdl
               ? stockfishExpectedPoints(result, record.beforeFen, record.mover)
               : null
           );
