@@ -4843,20 +4843,22 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       async function analysisFindBrilliantSavingSacrifice(terminalRecord, terminalIndex) {
         const brilliant = { tag: 'brilliant', label: 'Brilliant', badge: '!!', color: '#a78bfa' };
         if (!analysisMode || !analysisMoves.includes(terminalRecord)) return null;
-        const savedCursor = analysisCursor;
-        try {
-          const firstCandidate = Math.max(0, terminalIndex - 6);
-          for (let candidateIndex = terminalIndex - 1; candidateIndex >= firstCandidate; candidateIndex--) {
-            const candidate = analysisMoves[candidateIndex];
-            if (!candidate || !candidate.uci || candidate.from === candidate.to) continue;
+        const firstCandidate = Math.max(0, terminalIndex - 6);
+        for (let candidateIndex = terminalIndex - 1; candidateIndex >= firstCandidate; candidateIndex--) {
+          const candidate = analysisMoves[candidateIndex];
+          if (!candidate || !candidate.uci || candidate.from === candidate.to) continue;
 
-            // Follow the moved unit through the played continuation and require
-            // that the opponent actually captures it before the terminal stalemate.
+          // Piece tracking is synchronous. Temporarily move the analysis cursor
+          // only while analysisWith() reconstructs each position, then restore it
+          // before any engine await so user navigation remains independent.
+          let sacrificedPiece = null;
+          let trackedSquare = candidate.to;
+          let captured = false;
+          const savedCursor = analysisCursor;
+          try {
             analysisCursor = candidateIndex + 1;
-            const sacrificedPiece = analysisWith(() => board[candidate.to] || null);
+            sacrificedPiece = analysisWith(() => board[trackedSquare] || null);
             if (!sacrificedPiece || sacrificedPiece[0] !== candidate.mover || sacrificedPiece[1] === 'K') continue;
-            let trackedSquare = candidate.to;
-            let captured = false;
             for (let i = candidateIndex + 1; i <= terminalIndex; i++) {
               const step = analysisMoves[i];
               analysisCursor = i;
@@ -4869,6 +4871,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
               if (step.mover === candidate.mover && step.from === trackedSquare &&
                   observation.movingPiece === sacrificedPiece) {
                 trackedSquare = step.to;
+                if (step.promo) sacrificedPiece = candidate.mover + String(step.promo).toUpperCase();
               } else if (step.mover !== candidate.mover) {
                 const capturedSquare = step.ep ? observation.epVictimSquare : step.to;
                 const capturedPiece = step.ep ? observation.epVictim : observation.targetPiece;
@@ -4878,58 +4881,66 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
                 }
               }
             }
-            if (!captured) continue;
-
-            try {
-              const before = await reviewQuery(candidate.beforeFen, 14, 12, null, true);
-              if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
-              const moverSign = candidate.mover === 'w' ? 1 : -1;
-              // Require an explicit near-term mate against the mover, not merely
-              // a low WDL or centipawn evaluation.
-              if (!Number.isFinite(before.mate) || moverSign * before.mate >= 0 ||
-                  Math.abs(before.mate) > 5 || before.bestUci !== candidate.uci) continue;
-
-              const after = await reviewQuery(candidate.afterFen, 14, 12, null, true);
-              if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
-              const afterEP = stockfishExpectedPoints(after, candidate.afterFen, candidate.mover);
-              if (afterEP === null || afterEP < 0.5) continue;
-
-              // Every alternative to the sacrifice must remain below a draw.
-              const bestAlternativeEP = await analysisBestAlternativeExpectedPoints(candidate, candidateIndex);
-              if (bestAlternativeEP === null || bestAlternativeEP >= 0.5) continue;
-
-              // The actual continuation must follow Stockfish's best move at each
-              // subsequent position and end in the actual stalemate being reviewed.
-              let continuationIsBest = true;
-              for (let i = candidateIndex + 1; i <= terminalIndex; i++) {
-                const step = analysisMoves[i];
-                const result = await reviewQuery(step.beforeFen, 12, 12, null, true);
-                if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
-                if (!result.bestUci || result.bestUci !== step.uci ||
-                    stockfishExpectedPoints(result, step.beforeFen, step.mover) === null) {
-                  continuationIsBest = false;
-                  break;
-                }
-              }
-              if (!continuationIsBest) continue;
-
-              candidate.classification = brilliant;
-              candidate.classificationState = 'ready';
-              if (analysisCursor > 0 && analysisMoves[analysisCursor - 1] === candidate) renderBoard();
-              return candidate;
-            } catch (_) {
-              // Engine failure or incomplete evidence means no Brilliant label.
-              continue;
-            }
+          } catch (_) {
+            captured = false;
+          } finally {
+            analysisCursor = savedCursor;
           }
-          return null;
-        } finally {
-          analysisCursor = savedCursor;
+          if (!captured) continue;
+
+          try {
+            const before = await reviewQuery(candidate.beforeFen, 14, 12, null, true);
+            if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
+            const moverSign = candidate.mover === 'w' ? 1 : -1;
+            // Require an explicit near-term mate against the mover, not merely
+            // a low WDL or centipawn evaluation.
+            if (!Number.isFinite(before.mate) || moverSign * before.mate >= 0 ||
+                Math.abs(before.mate) > 5 || before.bestUci !== candidate.uci) continue;
+
+            const after = await reviewQuery(candidate.afterFen, 14, 12, null, true);
+            if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
+            const afterEP = stockfishExpectedPoints(after, candidate.afterFen, candidate.mover);
+            if (afterEP === null || afterEP < 0.5) continue;
+
+            // Every alternative to the sacrifice must remain below a draw.
+            const bestAlternativeEP = await analysisBestAlternativeExpectedPoints(candidate, candidateIndex);
+            if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
+            if (bestAlternativeEP === null || bestAlternativeEP >= 0.5) continue;
+
+            // The actual continuation must follow Stockfish's best move at each
+            // subsequent position and end in the actual stalemate being reviewed.
+            let continuationIsBest = true;
+            for (let i = candidateIndex + 1; i <= terminalIndex; i++) {
+              const step = analysisMoves[i];
+              const result = await reviewQuery(step.beforeFen, 12, 12, null, true);
+              if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
+              if (!result.bestUci || result.bestUci !== step.uci ||
+                  stockfishExpectedPoints(result, step.beforeFen, step.mover) === null) {
+                continuationIsBest = false;
+                break;
+              }
+            }
+            if (!continuationIsBest) continue;
+
+            // Invalidate any earlier asynchronous ordinary classification for
+            // this record so it cannot overwrite the terminal Brilliant result.
+            candidate.classificationToken = (candidate.classificationToken || 0) + 1;
+            candidate.classification = brilliant;
+            candidate.classificationState = 'ready';
+            if (analysisCursor === candidateIndex + 1) renderBoard();
+            return candidate;
+          } catch (_) {
+            // Engine failure or incomplete evidence means no Brilliant label.
+            continue;
+          }
         }
+        return null;
       }
 
       async function analysisClassifyMove(record) {
         if (!analysisMode || !analysisMoves.includes(record)) return;
+        const classificationToken = (record.classificationToken || 0) + 1;
+        record.classificationToken = classificationToken;
         const moveIndex = analysisMoves.indexOf(record);
         const savedCursor = analysisCursor;
         let afterPosition;
@@ -5090,11 +5101,12 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             cls = classifyExpectedPointsLoss(expectedPointsLoss);
           }
           if (!cls) throw new Error('Move classification could not be determined');
+          if (record.classificationToken !== classificationToken || !analysisMode || !analysisMoves.includes(record)) return;
           record.classification = cls;
           record.classificationState = 'ready';
           if (analysisCursor > 0 && analysisMoves[analysisCursor - 1] === record) renderBoard();
         } catch (error) {
-          if (analysisMode && analysisMoves.includes(record)) {
+          if (record.classificationToken === classificationToken && analysisMode && analysisMoves.includes(record)) {
             record.classificationState = 'unavailable';
             if (analysisCursor > 0 && analysisMoves[analysisCursor - 1] === record) renderBoard();
           }
