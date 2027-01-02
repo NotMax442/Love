@@ -4757,6 +4757,14 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           return;
         }
 
+        // The local Stockfish review path is standard-chess only. Do not apply
+        // standard-chess WDL probabilities to variant positions.
+        if (gameVariant !== 'standard') {
+          record.classificationState = 'unavailable';
+          if (analysisCursor > 0 && analysisMoves[analysisCursor - 1] === record) renderBoard();
+          return;
+        }
+
         if (!sfReady) {
           if (sfFailed) {
             record.classificationState = 'unavailable';
