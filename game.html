@@ -1968,6 +1968,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
               sfReady = false; sfFailed = true;
               if (sfActiveHandler) sfActiveHandler('bestmove (none)');
               updateSFStatusUI();
+              analysisMarkPendingUnavailable();
             };
             worker.onmessage = e => {
               const line = typeof e.data === 'string' ? e.data : '';
@@ -1996,6 +1997,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             catch (err) { URL.revokeObjectURL(url); throw err; }
           } catch (fallbackError) {
             sfFailed = true; sfReady = false; updateSFStatusUI();
+            analysisMarkPendingUnavailable();
             console.warn('Stockfish 18 and legacy fallback unavailable', modernError, fallbackError);
           }
         } finally { sfInitPending = false; }
@@ -4687,8 +4689,18 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         analysisClassifyMove(record);
         analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();
       }
+      function analysisMarkPendingUnavailable() {
+        let changed=false;
+        for(const record of analysisMoves) {
+          if(record.classificationState==='pending') {
+            record.classificationState='unavailable';
+            changed=true;
+          }
+        }
+        if(changed&&analysisMode)renderBoard();
+      }
       async function analysisClassifyMove(record) {
-        if(!sfReady){if(sfFailed)record.classificationState='unavailable';return;}
+        if(!sfReady){if(sfFailed){record.classificationState='unavailable';if(analysisMode&&analysisMoves.includes(record))renderBoard();}return;}
         try {
           const [before,after]=await Promise.all([
             reviewQuery(record.beforeFen,14,12),
@@ -5067,13 +5079,14 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             const pd = document.createElement('div');
             pd.className = 'piece'; pd.innerHTML = PIECE_SVGS[p];
             const classifiedMove=analysisMode&&analysisCursor>0?analysisMoves[analysisCursor-1]:null;
-            if(classifiedMove&&classifiedMove.to===sq&&classifiedMove.classificationState!=='unavailable') {
+            if(classifiedMove&&classifiedMove.to===sq) {
+              const unavailable=classifiedMove.classificationState==='unavailable';
               const cls=classifiedMove.classification;
               const badge=document.createElement('span');
-              badge.textContent=cls?.badge||'…';
-              badge.title=cls?cls.label+' move':'Analyzing move quality';
+              badge.textContent=unavailable?'—':(cls?.badge||'…');
+              badge.title=unavailable?'Evaluation unavailable — Stockfish could not evaluate this move':(cls?cls.label+' move':'Analyzing move quality');
               badge.setAttribute('aria-label',badge.title);
-              badge.style.cssText='position:absolute;top:-5px;right:-6px;z-index:5;min-width:18px;height:18px;padding:0 3px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:'+(cls?.color||'#64748b')+';color:'+(cls?.tag==='inacc'?'#332800':'#fff')+';font:800 10px/1 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;';
+              badge.style.cssText='position:absolute;top:-5px;right:-6px;z-index:5;min-width:18px;height:18px;padding:0 3px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:'+(unavailable?'#64748b':(cls?.color||'#64748b'))+';color:'+(cls?.tag==='inacc'?'#332800':'#fff')+';font:800 10px/1 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;';
               pd.style.position='relative';
               pd.appendChild(badge);
             }
