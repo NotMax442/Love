@@ -220,7 +220,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 **Great-only-good-move implementation (2027-01-02):**
 - User approved the 0.05 Expected-Points margin as a clearly labelled local approximation and approved prioritizing Great before the later saving-stalemate and Brilliant work.
-- Commits on `development`: `9e2df3900ce07bbf0690866bf20c6ec4f5b61b6f` — `Detect Great moves that are the only good option`; `[follow-up commit recorded in GitHub]` — `Validate forced-move Great comparison results`.
+- Commits on `development`: `9e2df3900ce07bbf0690866bf20c6ec4f5b61b6f` — `Detect Great moves that are the only good option`; `90e2abb46957c8d0190a755856be5a1f284433e6` — `Validate forced-move Great comparison results`.
 - Changed `game.html` only. When a played move is the engine's best move but does not qualify through a losing/equal/winning boundary transition, the classifier now evaluates every legal root move using Stockfish WDL with the root move constrained by UCI `searchmoves`. It awards Great only if every alternative loses more than 0.05 Expected Points compared with the selected move.
 - Forced-move comparisons request the same engine depth and WDL data. If cached results have unequal completed depths, the comparison is rerun through the local Stockfish worker at one depth. Missing, malformed, mismatched, or incomplete results fail closed: no Great label is added, and ordinary Expected-Points classification continues.
 - Great is evaluated before the existing Brilliant heuristic, as approved. The 0.05 EP criterion is a project approximation; it is not a published Chess.com threshold. The existing Great boundary-transition threshold remains unchanged.
