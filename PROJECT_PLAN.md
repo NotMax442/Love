@@ -263,17 +263,14 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Chess loading randomizer integration
 
-**Status: IMPLEMENTED ON DEVELOPMENT — independent QA pending**
+**Status: RESOLVED — independent browser QA PASS; approved for staging**
 
-- User requested that the Chess lobby and game-page loading screens use the same three-theme randomizer as Quiz/Study.
-- Added shared chess-loading.css and chess-loading.js. Both chess.html and game.html now contain the Medical Pulse, Knowledge Journey, and Question Cards visuals.
-- Selection is equal-probability across the three themes; consecutive repeats are allowed. Existing ?loadingAnimation= values remain available for deterministic previews.
-- A new theme is selected for the initial game-page loading screen and each subsequent showVsIntro() preparation cycle.
-- Preserved the game page's initial visible loading overlay and its one-second fallback hide timer. The existing chess engine warm-up, preparation status updates, and VS intro flow remain in place.
-- Implementation commits: 0f63df7a953f99bd9f510a7c5e94da1e37f8f7d0 (shared CSS), 0073af360822b23e8f240905dcb00c3d3b413856 (selector), 5c92da722b7be7afb295365f49deec550ec2901c (lobby integration), f7c65458b53b725101328def6d2fcad90ba5b2a3 (game-page integration), and 4595fc937f54471fb3ddbfd990169c099bdbcd21 (preserve initial game loading lifecycle).
-- Current development HEAD: 4595fc937f54471fb3ddbfd990169c099bdbcd21. test and main remain unchanged. No staging push.
-- QA pending: verify all three deterministic previews and random selection on both pages, initial game-page first paint, repeated showVsIntro() cycles, loading status updates/hide behavior, responsive layout, reduced-motion behavior, and zero console/page errors. This loading change does not itself imply a need to rerun unrelated chess gameplay features.
-- User confirmed that the physiology guide's removal of its inline language switcher is intentional and confirmed manual HTTPS Service Worker/offline testing succeeded. These are user-reported sign-offs, not independently observed in this session.
+- Independent QA passed on exact development commit 31da5aa03a619d6392b9991e5f659c5af2cf4655 in Chromium 131.0.6778.33 and Firefox 132.0.
+- All three deterministic previews passed on both Chess pages; random selection passed 30,000-draw distribution checks in both browsers, and repeated selections produced no stale theme classes.
+- Initial game-page loading passed all six browser/theme runs. Responsive and reduced-motion checks passed. Zero uncaught page errors and zero unexpected console errors.
+- Full live Stockfish/Firebase/PeerJS preparation-stage progression was not tested because external requests were blocked in the isolated sandbox. Live staging/production deployment and pixel-by-pixel screenshot review were also not tested.
+- QA report supplied by user on 2027-01-02. No implementation changes were needed after QA.
+- Approved for staging. Before the staging ref update, increment the staging patch in both chess.html and game.html.
 
 ## 7. Recent decisions and history
 - 2027-01-02: Implemented first-paint Quiz loading visibility on development commits `20cb0e11488145ea136aa3fa426c9a8c274b53bb` (`quiz.html`), `b7396bb1a3493ce19444c3f4a64ac594e587a55a`, and `c083f91ffc3920c5df0be2b5f56a63dbb0f1a36d` (`quiz.js`). The overlay is first in the body and initially visible; the initial animation and start time are selected in the head before body parsing. Invalid-session and question-load error flows now show the error after the minimum loading visibility before redirecting; early session-validation failures adopt the initial timestamp too. Independent Chromium/Firefox QA pending; no staging push.
