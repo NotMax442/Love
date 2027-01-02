@@ -57,7 +57,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### HOME-001 — Handle storage rejections in `home.js`
 
-**Status:** OPEN — deferred, not yet reproduced as a normal-user failure  
+**Status:** IN PROGRESS — narrow error-handling implementation committed; independent browser QA pending  
 **Priority:** Low / reliability hardening  
 **Affected file:** `home.js`
 
@@ -67,7 +67,12 @@ This file is the persistent project plan and handoff reference for future develo
 
 **Potential user impact if storage genuinely fails:** Study progress or missed-question counts may fail to load, and unhandled promise rejections may appear in the console.
 
-**Next action when prioritized:** Inspect the current `home.js` call sites and surrounding UI behavior. Design narrow, safe error handling so a failed storage read does not break unrelated Home-page content. Preserve existing behavior on successful reads. Then test normal operation and controlled rejection cases in Chromium and Firefox.
+**Implementation (2027-01-02):**
+- Commit: `1ba0062019ff2cd41c575ef6e506c1eeafaa6d07` — `Handle Home page storage read failures`.
+- Changed `home.js` only. Added `readHomeStorage(operation, fallback, context)`, which catches rejected storage reads, logs a contextual warning, and returns a safe fallback.
+- Applied it to subject-wide study progress (`null` fallback), each professor's missed-question list (`[]` fallback), and each professor's study progress (`null` fallback).
+- Existing successful return values are passed through unchanged. A failed read should not prevent the remaining professor cards or other Home-page content from rendering.
+- **Testing status:** Implementation only. No syntax or browser/runtime tests have yet been run on this commit. Independent QA must verify normal success behavior, each rejection path, mixed success/failure across professors, and zero unhandled promise rejections in Chromium and Firefox.
 
 **Completion criteria:**
 - Storage read failures are handled without unhandled promise rejections.
