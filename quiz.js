@@ -490,6 +490,16 @@ function hideQuizLoadingScreen() {
 }
 
 async function showQuizLoadingError(message, type = 'error') {
+  // Early session validation can fail before initSession() consumes the initial
+  // timestamp, so adopt it here to preserve the first-paint minimum duration.
+  if (!quizLoadingStartedAt) {
+    const initialStartedAt = window.__quizInitialLoadingStartedAt;
+    if (Number.isFinite(initialStartedAt) && initialStartedAt > 0) {
+      quizLoadingStartedAt = initialStartedAt;
+      window.__quizInitialLoadingStartedAt = null;
+    }
+  }
+
   // Let the first-paint loading screen satisfy its minimum visibility before
   // exposing the error message; keep the message visible briefly before redirecting.
   const elapsed = quizLoadingStartedAt
