@@ -4819,6 +4819,9 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             results = await Promise.all(alternatives.map(uci =>
               sfQuery(record.beforeFen, { skill: 20, depth, searchMove: uci, timeoutMs: 180000 })
             ));
+            // The variation may have changed while the shared-worker rerun was
+            // queued. Do not let a stale result classify a removed record.
+            if (!analysisMode || !analysisMoves.includes(record)) return null;
           }
           if (new Set(results.map(result => result.completedDepth)).size !== 1) return null;
           if (results.some((result, index) => result.bestUci !== alternatives[index])) return null;
@@ -4873,15 +4876,22 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         }
 
         try {
-          const before = await reviewQuery(record.beforeFen, 14, 12, null, true);
-          if (!analysisMode || !analysisMoves.includes(record)) return;
           const sign = record.mover === 'w' ? 1 : -1;
-          const beforeEP = stockfishExpectedPoints(before, record.beforeFen, record.mover);
-          if (beforeEP === null) throw new Error('Valid Stockfish WDL data unavailable');
+          const isStalemate = !afterPosition.moves.length && !afterPosition.inCheck;
+          // Stalemate classification is based on the exhaustive alternative-move
+          // comparison below. A separate unrestricted before-position query is
+          // unnecessary and must not block a valid terminal classification.
+          let before = null;
+          let beforeEP = null;
+          if (!isStalemate) {
+            before = await reviewQuery(record.beforeFen, 14, 12, null, true);
+            if (!analysisMode || !analysisMoves.includes(record)) return;
+            beforeEP = stockfishExpectedPoints(before, record.beforeFen, record.mover);
+            if (beforeEP === null) throw new Error('Valid Stockfish WDL data unavailable');
+          }
 
           let afterEP;
           let after = null;
-          const isStalemate = !afterPosition.moves.length && !afterPosition.inCheck;
           if (isStalemate) {
             afterEP = 0.5;
           } else {
@@ -4891,9 +4901,9 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             if (afterEP === null) throw new Error('Valid post-move Stockfish WDL data unavailable');
           }
 
-          const isBest = before.bestUci === record.uci;
+          const isBest = before?.bestUci === record.uci;
           let cls = null;
-          const beforeForMover = sign * before.score / 100;
+          const beforeForMover = before ? sign * before.score / 100 : 0;
           const afterForMover = after ? sign * after.score / 100 : 0;
 
           if (isStalemate) {
