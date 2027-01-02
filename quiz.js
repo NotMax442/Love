@@ -425,13 +425,17 @@ function showQuizLoadingScreen() {
   const overlay = document.getElementById('loading-overlay');
   if (!overlay) return;
 
-  // Keep Medical Pulse as the default until all three concepts are complete.
-  // The query override provides a deterministic preview path for QA.
+  // Select independently for each loading operation. Each completed theme has equal weight;
+  // repeats are allowed. Explicit query values remain available for deterministic QA previews.
+  const animationOptions = ['medical-pulse', 'knowledge-journey', 'question-cards'];
   const requestedAnimation = new URLSearchParams(window.location.search).get('loadingAnimation');
+  const selectedAnimation = animationOptions.includes(requestedAnimation)
+    ? requestedAnimation
+    : animationOptions[Math.floor(Math.random() * animationOptions.length)];
   const visual = overlay.querySelector('.quiz-loading-visual');
   if (visual) {
-    visual.classList.toggle('is-knowledge-journey', requestedAnimation === 'knowledge-journey');
-    visual.classList.toggle('is-question-cards', requestedAnimation === 'question-cards');
+    visual.classList.toggle('is-knowledge-journey', selectedAnimation === 'knowledge-journey');
+    visual.classList.toggle('is-question-cards', selectedAnimation === 'question-cards');
   }
 
   overlay.classList.remove('hidden');
