@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const rawConfig = sessionStorage.getItem('activeSessionConfig');
   if (!rawConfig) {
-    window.location.href = './';
+    await showQuizLoadingError('Invalid or expired study session. Please start again.');
     return;
   }
 
@@ -353,9 +353,7 @@ async function initSession() {
         try { return rawMissed ? JSON.parse(rawMissed) : []; } catch (e) { return []; }
       })();
     if (!missedList || missedList.length === 0) {
-      hideQuizLoadingScreen();
-      showToast(getTranslation('no_missed_alert'), 'info');
-      window.location.href = './';
+      await showQuizLoadingError(getTranslation('no_missed_alert'), 'info');
       return;
     }
     userAnswers = new Array(missedList.length).fill(null);
@@ -409,13 +407,13 @@ async function initSession() {
       renderQuizQuestion();
     }
   } catch (error) {
-    showToast(getTranslation('load_error_alert', { path: subject }), 'error');
-    window.location.href = './';
+    await showQuizLoadingError(getTranslation('load_error_alert', { path: subject }));
+    return;
   }
   } catch (error) {
     console.error('Could not initialize study session:', error);
-    showToast(getTranslation('load_error_alert', { path: subject }), 'error');
-    window.location.href = './';
+    await showQuizLoadingError(getTranslation('load_error_alert', { path: subject }));
+    return;
   } finally {
     hideQuizLoadingScreen();
   }
@@ -437,17 +435,26 @@ function showQuizLoadingScreen() {
   // Select independently for each loading operation. Each completed theme has equal weight;
   // repeats are allowed. Explicit query values remain available for deterministic QA previews.
   const animationOptions = ['medical-pulse', 'knowledge-journey', 'question-cards'];
+  const initialAnimation = window.__quizInitialLoadingAnimation;
   const requestedAnimation = new URLSearchParams(window.location.search).get('loadingAnimation');
-  const selectedAnimation = animationOptions.includes(requestedAnimation)
-    ? requestedAnimation
-    : animationOptions[Math.floor(Math.random() * animationOptions.length)];
+  const selectedAnimation = animationOptions.includes(initialAnimation)
+    ? initialAnimation
+    : animationOptions.includes(requestedAnimation)
+      ? requestedAnimation
+      : animationOptions[Math.floor(Math.random() * animationOptions.length)];
+  window.__quizInitialLoadingAnimation = null;
+  document.documentElement.removeAttribute('data-quiz-loading-animation');
   const visual = overlay.querySelector('.quiz-loading-visual');
   if (visual) {
     visual.classList.toggle('is-knowledge-journey', selectedAnimation === 'knowledge-journey');
     visual.classList.toggle('is-question-cards', selectedAnimation === 'question-cards');
   }
 
-  quizLoadingStartedAt = performance.now();
+  const initialStartedAt = window.__quizInitialLoadingStartedAt;
+  quizLoadingStartedAt = Number.isFinite(initialStartedAt) && initialStartedAt > 0
+    ? initialStartedAt
+    : performance.now();
+  window.__quizInitialLoadingStartedAt = null;
   overlay.classList.remove('hidden');
 }
 
@@ -480,6 +487,22 @@ function hideQuizLoadingScreen() {
     quizLoadingHideTimer = null;
   }
   quizLoadingStartedAt = 0;
+}
+
+async function showQuizLoadingError(message, type = 'error') {
+  // Let the first-paint loading screen satisfy its minimum visibility before
+  // exposing the error message; keep the message visible briefly before redirecting.
+  const elapsed = quizLoadingStartedAt
+    ? performance.now() - quizLoadingStartedAt
+    : QUIZ_LOADING_MIN_DURATION;
+  const remaining = Math.max(0, QUIZ_LOADING_MIN_DURATION - elapsed + 50);
+  hideQuizLoadingScreen();
+  if (remaining > 0) {
+    await new Promise(resolve => setTimeout(resolve, remaining));
+  }
+  showToast(message, type);
+  await new Promise(resolve => setTimeout(resolve, 2600));
+  window.location.href = './';
 }
 
 function prepareShuffledQuestion(q) {
