@@ -2083,6 +2083,9 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
               }
             };
 
+            // Reset the shared engine hash before each independent review search.
+            sfWorker.postMessage('setoption name Clear Hash');
+            sfWorker.postMessage('ucinewgame');
             sfWorker.postMessage('setoption name UCI_ShowWDL value true');
             sfWorker.postMessage(`setoption name Skill Level value ${skill}`);
             sfWorker.postMessage(`position fen ${fen}`);
@@ -2174,6 +2177,10 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             }
           };
           timer = setTimeout(() => { try { slot.worker.postMessage('stop'); } catch { } slot.worker.terminate(); const i = reviewWorkers.indexOf(slot); if (i >= 0) reviewWorkers.splice(i, 1); finish(new Error('Review timed out')); }, 180000);
+          // Reset search history between jobs so prior transposition-table entries
+          // cannot influence independent forced-move comparisons.
+          slot.worker.postMessage('setoption name Clear Hash');
+          slot.worker.postMessage('ucinewgame');
           slot.worker.postMessage('setoption name UCI_ShowWDL value true');
           slot.worker.postMessage('setoption name Skill Level value 20');
           slot.worker.postMessage('position fen ' + fen);
