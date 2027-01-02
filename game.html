@@ -4798,16 +4798,16 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           const afterForMover = after ? sign * after.score / 100 : 0;
 
           if (isStalemate) {
-            const ownPieces = afterPosition.board.filter(piece => piece && piece[0] === record.mover && piece[1] !== 'K');
-            const hasPawnOrHeavy = ownPieces.some(piece => ['P', 'R', 'Q'].includes(piece[1]));
-            const hasMoreThanOneMinor = ownPieces.filter(piece => ['B', 'N'].includes(piece[1])).length > 1;
-            const lacksMatingMaterial = !hasPawnOrHeavy && !hasMoreThanOneMinor;
+            // Material count alone cannot prove that a player has no mating
+            // chances: a lone minor piece can participate in a mating net.
+            // Award Best only when Stockfish explicitly reports a forced mate
+            // against the mover from the pre-stalemate position.
             const opponentHasForcedMate = Number.isFinite(before.mate) && sign * before.mate < 0;
-            if (beforeEP < 0.5 && (lacksMatingMaterial || opponentHasForcedMate)) {
+            if (beforeEP < 0.5 && opponentHasForcedMate) {
               cls = { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
             } else if (beforeEP < 0.5) {
-              // Do not invent a lower-quality label for an unproven saving-stalemate case.
-              throw new Error('Insufficient evidence that this is a qualifying saving endgame stalemate');
+              // Do not infer a saving endgame from material count or WDL alone.
+              throw new Error('Insufficient engine evidence that this is a qualifying saving endgame stalemate');
             }
           }
 
