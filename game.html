@@ -2016,7 +2016,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         const wdl = result?.wdl;
         if (!wdl || ![wdl.win, wdl.draw, wdl.loss].every(Number.isFinite)) return null;
         const total = wdl.win + wdl.draw + wdl.loss;
-        if (total <= 0) return null;
+        if (total !== 1000) return null;
         const sideToMove = fen.trim().split(/\s+/)[1];
         if (sideToMove !== 'w' && sideToMove !== 'b') return null;
         const sideToMovePoints = (wdl.win + 0.5 * wdl.draw) / total;
@@ -4829,7 +4829,8 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           // Great means a critical best move that crosses the losing/equal/winning
           // boundary. Chess.com also considers the only good move; this local,
           // rating-independent approximation starts with verified best moves.
-          if (!cls && after && isBest && afterEP - beforeEP >= 0.05 &&
+          // Allow a tiny tolerance for IEEE 754 representation at the exact +0.05 boundary.
+          if (!cls && after && isBest && afterEP - beforeEP >= 0.05 - 1e-9 &&
               ((beforeEP < 0.5 && afterEP >= 0.5) || (beforeEP <= 0.5 && afterEP > 0.5))) {
             cls = { tag: 'great', label: 'Great', badge: '!', color: '#60a5fa' };
           }
