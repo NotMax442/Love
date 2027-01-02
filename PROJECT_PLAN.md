@@ -127,8 +127,12 @@ This file is the persistent project plan and handoff reference for future develo
 - Display the classification badge at the top-right corner of the moved piece on its destination square.
 - When that same piece is moved again, replace the previous badge with the new move's classification. When navigating backward/forward through the variation, show the classification belonging to the move that produced the displayed position.
 - Keep analysis isolated from the actual game history and game state.
-- Support Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Blunder, and Miss where the engine evidence supports the label. Book and Tricky require separate opening-book / tactical heuristics and must not be assigned speculatively.
-- Do not claim parity with Chess.com's proprietary Expected Points classification system.
+- Use Chess.com's **publicly documented Classification V2** as the design reference, rather than the project's earlier independent heuristics. The documented model converts engine evaluation into Expected Points (0.00 = certain loss, 0.50 = even, 1.00 = certain win), then classifies the mover's Expected Points loss: Best = 0; Excellent = 0–0.02; Good = 0.02–0.05; Inaccuracy = 0.05–0.10; Mistake = 0.10–0.20; Blunder = 0.20–1.00. Exact boundary handling must be defined consistently in implementation.
+- Chess.com's published special criteria: Brilliant is a best/nearly-best good piece sacrifice, where the player is not left in a bad position and was not already completely winning; Great is a critical move that changes the course of the game (e.g. losing to equal, equal to winning, or the only good move); Tricky is a Good move or Inaccuracy that creates a difficult problem for the opponent (rating-relative); Miss is failing to capitalize on an opponent's mistake and missing a chance to reach a winning position. Chess.com also uses Book for conventional opening moves.
+- For Free Move, implement only classifications that can be supported by available local evidence. Book requires a verified opening database; Tricky requires an opponent-difficulty / rating-relative model. Do not invent either when those inputs are unavailable.
+- Brilliant and Great must use the documented concepts above; remove the existing custom heuristics when the replacement is implemented and tested. Keep the user's separately approved terminal stalemate rules, but integrate them with the same evaluation framework.
+- Chess.com's Expected Points depend on both engine evaluation and player rating. Free Move currently displays players as Unrated, so the implementation must not silently assume a rating or claim exact parity. Rating input/default behavior remains an explicit design decision before implementation.
+- Public documentation does not disclose Chess.com's complete Expected Points conversion function, rating calibration, or all implementation details. Implement a transparent, locally computed approximation and label it as Chess.com-inspired, not an exact reproduction.
 
 **Additional terminal-position classification requirements (2027-01-02) — USER-APPROVED, NOT IMPLEMENTED OR TESTED:**
 - A legal move that delivers checkmate should receive **Best**, rather than the current unavailable em-dash state.
@@ -139,6 +143,13 @@ This file is the persistent project plan and handoff reference for future develo
 - **Brilliant stalemate:** award Brilliant only when the player is losing, faces imminent mate (for example mate in one or a forced mating sequence soon), and a genuine sacrifice is objectively necessary to force the actual stalemate. The sacrificed piece need not have a particular value; necessity and the saving result are the criteria.
 - In an already drawn position, classify according to the available winning/drawing chances and the move's evaluation impact. A stalemate is not automatically Best or Blunder.
 - Implement terminal-position handling as a separate layer. Preserve the existing Brilliant heuristic for ordinary non-terminal moves. If the engine cannot establish the required result or sacrifice necessity, do not invent a classification.
+
+**Classification-model decision (2027-01-02):**
+- User approved adopting Chess.com's documented classification philosophy as the standard for TestforUHS Free Move. This supersedes the earlier project-specific Brilliant/Great heuristics.
+- Evidence source: Chess.com Help Center, “How are moves classified? What is a 'blunder' or 'brilliant,' etc.?” (Classification V2). It documents Expected Points cutoffs (Best 0; Excellent 0–0.02; Good 0.02–0.05; Inaccuracy 0.05–0.10; Mistake 0.10–0.20; Blunder 0.20–1.00) and special criteria for Brilliant, Great, Tricky, and Miss. It states Expected Points are based on engine evaluation and player rating.
+- Current Free Move review UI labels both players “Unrated”. Therefore a rating-neutral implementation cannot be chosen without an explicit policy. Do not assume a 1200 rating or any other rating. Ask whether Free Move should expose a rating selector, use a clearly disclosed fixed baseline, or use an unrated rating-independent approximation.
+- Book requires a verified opening database; Tricky is rating-relative and requires a defensible opponent-difficulty model. Do not assign these labels until those dependencies exist.
+- No application code changed for this decision. Implementation remains blocked on the Expected Points rating policy and the already-recorded Brilliant stalemate attribution question.
 
 **Terminal-classification implementation investigation (2027-01-02):**
 - Inspected `game.html` on the current `development` branch (branch HEAD `f10363f094e03ff7bf0853b430926ca5571eba9d`; `game.html` blob `2aad8f92bee34fe44823095ccaaf04e7e240aa49`). No application files were changed.
