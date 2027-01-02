@@ -118,7 +118,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
 
-**Status:** IMPLEMENTED ON DEVELOPMENT — focused Chromium/Firefox QA PASS WITH LIMITATIONS; Great/Miss transition logic and winning-player stalemate regression verified; saving-stalemate semantic proof remains inconclusive because the forced-mate mock fixtures contradict the existence of a legal move to stalemate; Brilliant stalemate attribution remains deferred  
+**Status:** IMPLEMENTATION UPDATED ON DEVELOPMENT — Expected-Points stalemate handling and best-continuation Miss detection added; independent QA pending; Brilliant sacrifice detection and Great 'only good move' analysis remain incomplete  
 **Priority:** Medium / analysis UX  
 **Affected file:** `game.html`
 
@@ -169,6 +169,15 @@ This file is the persistent project plan and handoff reference for future develo
 - Bundled `stockfish-18-lite-single.js` source contains the `UCI_ShowWDL` option string; independent browser QA subsequently confirmed actual Stockfish 18 WDL emission in Chromium (145 lines) and Firefox (146 lines), with all observed triplets summing to 1000.
 - Source-level validation: all 7 inline JavaScript blocks in `game.html` parsed successfully with V8 `new Function`. Pure-function checks verified WDL parsing, white/black perspective conversion (0.75 / 0.25 for a 600/300/100 WDL triplet), and threshold boundaries. These are syntax/unit checks only, not browser/runtime QA.
 - **Independent QA (2027-01-02): PASS WITH LIMITATIONS** on exact development HEAD `4720c0e1c62762527b33b24de0285cdf66db4d5f`. Environment: Linux `6.12.105+`, Node.js `v18.20.4`, Playwright `1.49.0`, Chromium `131.0.6778.33`, Firefox `132.0`; desktop `1280×800`, tablet landscape `1024×768`, tablet portrait `768×1024`, and mobile `390×844`. Actual Stockfish 18 WDL output was observed in both browsers (145 Chromium lines, 146 Firefox lines; all WDL triplets summed to 1000). Parsing, perspective, and threshold tests passed (25/25). Checkmate by both colors received Best; a winning-player forced stalemate was penalized as Blunder. Same-piece badge replacement, responsive badge placement, standard-variant guard, cache namespace, and no-error checks passed. Runtime Great/Miss transitions, losing saving-stalemate cases, and live missing/malformed-WDL fault injection were not exercised. The tested implementation's material-count shortcut for saving stalemate was identified as insufficiently reliable and has been removed in follow-up commit `841d2ee87036f3e3bf1056a8828718cabde158ac`; targeted retest is pending. Gemini remained read-only. No staging push.
+
+
+**Classification-alignment implementation update (2027-01-02):**
+- User delegated the implementation choices with the explicit goal of matching Chess.com Classification V2 as closely as the available evidence permits.
+- Changed `game.html`: actual stalemate now uses the same Expected-Points-loss calculation as ordinary moves, with terminal result fixed at 0.50 EP. This removes the contradictory requirement for a pre-move forced-mate score when a legal immediate drawing move exists. A draw from a losing/equal position is not penalized; a draw that throws away a winning position is classified by the EP loss.
+- Great now uses the documented critical-outcome transition (best move crossing the 0.50 losing/equal/winning boundary); removed the unsupported extra 0.05 EP minimum. The “only good move” case is not yet implemented because it requires evaluating alternatives.
+- Miss now compares the played move with the engine's best continuation: when the best continuation reaches at least 0.70 EP for the mover but the played move ends at 0.50 EP or lower, classify Miss. The 0.70 threshold is a rating-independent local approximation, not a published Chess.com cutoff.
+- Existing ordinary Brilliant heuristic remains unchanged for this incremental update. A robust sacrifice detector and multi-move sacrifice-to-stalemate attribution remain future work. Tricky and Book remain unavailable until rating-relative difficulty and verified opening-book evidence exist.
+- **Testing:** source change only at this point; independent Chromium/Firefox QA required before staging. Prior QA results remain historical evidence for the previous implementation and do not validate this update. No staging or production deployment.
 
 **Initial implementation (2027-01-02):**
 - Commit: `98d1898386806a15508e481513c99ded2097350c` — `Classify Free Move attempts on the board`.
