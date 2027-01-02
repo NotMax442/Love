@@ -681,7 +681,9 @@ async function downloadProfessorOfflinePackage(profName) {
 }
 
 // UPDATE NOTIFICATION SYSTEM
-const APP_VERSION = "1.1.0";
+const APP_VERSION = window.location.hostname.toLowerCase() === "love-staging-5tw.pages.dev"
+  ? "2.0.0"
+  : "2.0";
 let patchNotesEN = "";
 let patchNotesKM = "";
 let currentModalLang = "EN";
