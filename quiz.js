@@ -463,11 +463,13 @@ function hideQuizLoadingScreen() {
   if (remaining > 0) {
     // Multiple completion paths may request hiding; keep one timer for this loading cycle.
     if (quizLoadingHideTimer === null) {
+      // Small scheduling margin prevents browser timer jitter from exposing the
+      // overlay for fractionally less than the required minimum duration.
       quizLoadingHideTimer = setTimeout(() => {
         overlay.classList.add('hidden');
         quizLoadingHideTimer = null;
         quizLoadingStartedAt = 0;
-      }, remaining);
+      }, remaining + 50);
     }
     return;
   }
