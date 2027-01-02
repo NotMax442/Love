@@ -310,3 +310,5 @@ This file is the persistent project plan and handoff reference for future develo
 - Both Chess files now declare production release version `2.0`; staging patch constant remains `64`.
 - Candidate has not been assigned to any branch. `main`, `test`, and the current staging deployment remain unchanged.
 - Required next gate: independent Gemini read-only verification of exact candidate SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`, especially the production version label and regression smoke tests for the already-passed bot and multiplayer flows. Only after a PASS and final user confirmation may `main` be advanced.
+
+- **Candidate fetchability fix (2027-01-02):** Published the existing candidate commit to temporary branch `release/v2.0-candidate` (no new commit and no tree change). Verified branch tip is exactly `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`, with the expected first/second parents and production version labels `2.0` in both Chess files. Verified `main`, `test`, and `development` branch heads were unchanged by this operation. Gemini can now fetch the exact candidate. Do not promote `main` until candidate QA passes.
