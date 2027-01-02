@@ -118,7 +118,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
 
-**Status:** IMPLEMENTED ON DEVELOPMENT — Great outcome-transition and 'only good move' approximations passed targeted Chromium QA with limitations; terminal stalemate comparison passed with limitations; conservative multi-move Brilliant saving-sacrifice detector newly implemented, browser QA pending  
+**Status:** IMPLEMENTED ON DEVELOPMENT — Great outcome-transition and 'only good move' approximations passed targeted Chromium QA with limitations; terminal stalemate comparison passed with limitations; multi-move Brilliant saving-sacrifice detector implemented; real-Stockfish Chromium positive QA PASS WITH LIMITATIONS on the pre-tie-fix commit; tied-alternative robustness correction now implemented and targeted QA pending  
 **Priority:** Medium / analysis UX  
 **Affected file:** `game.html`
 
@@ -799,4 +799,15 @@ This file is the persistent project plan and handoff reference for future develo
 - Existing capture tracking, promotion identity tracking, continuation-best checks, depth/WDL validation, cursor isolation, and classification-token race protection are unchanged.
 - This is still a finite-depth Stockfish heuristic, not mathematical proof of forced mate/stalemate or exact Chess.com parity. A strongest alternative with no explicit mate score, mate beyond five moves, invalid WDL, or incomplete evidence must not earn Brilliant.
 - **Required QA:** independently test a genuine positive fixture using real Stockfish 18 Lite WASM; verify the strongest alternative's forced-mate evidence and every alternative's EP; retest all three prior defects, negative controls, fault injection, UI attribution, state integrity, and performance. The prior Gemini positive fixture was not achieved, so this implementation is not yet runtime-verified.
+- No changes to `main` or `test`; no staging push or production deployment.
+
+
+**Brilliant detector tied-alternative robustness correction (2027-01-02): IMPLEMENTED ON DEVELOPMENT — TARGETED QA PENDING**
+- User approved a conservative correction after review of Gemini's positive QA report: when multiple legal alternatives tie for the highest mover-perspective Expected Points, every equally strong alternative must independently show mate against the sacrificing player within five moves. A single first-match mate result is insufficient because another equally strong alternative could be a drawing or non-mating resource.
+- Commit `335c404ac15f52f60fd8a181d4fce168a71ae7fc` — `Require all tied strongest alternatives to confirm mate`; changed `game.html` only.
+- `analysisBestAlternativeExpectedPoints()` now collects every alternative whose Expected Points exactly equals the maximum and returns evidence for all of them when detailed evidence is requested. The Brilliant detector rejects the candidate unless the tied strongest set is non-empty and every member has a finite mate score, the correct losing sign for the mover, and mate distance no greater than five.
+- A detailed-evidence request with no alternative legal moves now returns `null`; the existing non-detailed numeric helper behavior remains `0.5`.
+- Prior Gemini report on parent commit `d09fdd604c5297a6a5fc0bf2bd2c04544a65fb91` demonstrated a genuine real-Stockfish positive fixture and passed the prior detector's Chromium E2E, three real-Stockfish regressions, mocked tie-unrelated gates, and prior cursor/promotion/classification-race retests. That report did **not** test this new tied-alternative correction.
+- **Required targeted QA:** rerun the real-Stockfish positive fixture and confirm the existing single-strongest-alternative case still awards Brilliant to the sacrifice; add mocked controls where the strongest alternatives tie and (a) all show mate within five, (b) one has no mate score, (c) one shows mate beyond five, and (d) tied alternatives disagree on mate direction. Confirm any failed tied member suppresses Brilliant. Also test no-alternative detailed return, ordinary numeric return, WDL/depth/UCI validation, badge attribution/navigation, cursor/promotion/classification races, and no page errors/unhandled rejections.
+- The previous Gemini environment could not run Firefox; retain that browser limitation. The earlier positive fixture and regression results apply to parent commit only, not this correction. No syntax/runtime QA has yet been run on `335c404ac15f52f60fd8a181d4fce168a71ae7fc`.
 - No changes to `main` or `test`; no staging push or production deployment.
