@@ -324,3 +324,12 @@ This file is the persistent project plan and handoff reference for future develo
 - Gemini final candidate QA: **PASS** on exact SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5`; parent order, version declarations, candidate diff, syntax checks, Chess lobby, loading randomizer, and Stockfish bot smoke test passed. Multiplayer was not directly retested on the candidate; its code is byte-for-byte identical to the staging parent that previously passed live two-browser testing.
 - **Production promotion completed (2027-01-02):** `main` was advanced by fast-forward to the exact candidate SHA `6ad7b70826cc1fbe72a3ea2ed455ad90135abfa5` using an expected-old-SHA lease. Verified `main` points to that SHA and retains both parents in the intended order. The candidate branch was retained. Live production deployment still requires separate website verification.
 - This reconciliation step is complete. The current release-notes and main-site versioning update is tracked in the `Main-site v2.0 release notes and versioning` section above. Do not change `main` for that staging update.
+
+
+## 10. Patch-note heading rendering fix
+
+- **Issue confirmed on staging screenshot:** English patch notes displayed literal `###` before section headings.
+- **Root cause:** `home.js` parser only recognized exactly `## `, while both English and Khmer release-note files use `### ` for section headings.
+- **Fix on development:** Update `parseSimpleMarkdown()` to recognize both `##` and `###` heading markers while retaining the existing heading presentation.
+- **Scope checked:** Both `english-update.txt` and `khmer-update.txt` use consistent `###` section-heading syntax; no wording changes are required.
+- **QA status:** Code change recorded; browser/runtime verification is still pending.
