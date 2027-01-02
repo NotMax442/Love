@@ -245,7 +245,23 @@ This file is the persistent project plan and handoff reference for future develo
 2. HOME-002 saved missed-question deletion failure handling is independently QA-verified and resolved.
 3. The minimum 3-second Quiz loading visibility update is independently QA-verified and resolved. Review the broader project roadmap with the user before selecting the next task. Staging pushes are authorized by the user; preserve the required version-bump and verification workflow for each deployment.
 
+### First-paint Quiz loading visibility
+
+**Status: IMPLEMENTED — independent browser QA pending; not approved for staging**
+
+- User-reported defect: the Quiz/Study page briefly displayed underlying page content before the loading overlay appeared. The previous overlay markup started with the `hidden` class and only became visible when `initSession()` later called `showQuizLoadingScreen()`.
+- Implementation commits:
+  - `20cb0e11488145ea136aa3fa426c9a8c274b53bb` — `Show Quiz loading screen on first paint` (`quiz.html`).
+  - `b7396bb1a3493ce19444c3f4a64ac594e587a55a` — `Coordinate first-paint loading and session errors` (`quiz.js`).
+- Moved the loading overlay to the first element inside `body` and removed its initial `hidden` class, so it covers the page from the initial document render.
+- Added a small synchronous head script that selects one of the three loading themes before the body is parsed, honors deterministic `loadingAnimation` preview parameters, records the initial start timestamp, and exposes the theme to first-paint CSS. The first `showQuizLoadingScreen()` call consumes this same selection and timestamp; subsequent loading operations continue using the existing independent equal-probability selection.
+- Invalid/expired session state and question-loading failures now keep the overlay visible through the minimum duration, then show the existing localized error/toast (or an explicit invalid-session message) before redirecting, rather than redirecting underneath an opaque overlay before the user can see the message.
+- Source-level checks confirmed the overlay is immediately after the body opening, is initially visible, all three themes have first-paint CSS selection, the initial animation/timestamp are consumed by JavaScript, and error branches await the visible error flow.
+- **Testing status:** No syntax check or browser/runtime test has yet been run on these commits. Independent QA is required in Chromium and Firefox. Verify first paint with slow network/CPU throttling and screenshots or a MutationObserver/paint trace; no underlying-page content may be visible before the overlay. Verify all three initial themes and deterministic previews, valid fast/slow sessions, invalid/missing session, empty missed-question list, question-load failure, error message visibility before redirect, minimum 3,000ms visibility, and regressions across Study/Quiz/Retry Missed/Resume and mobile/desktop.
+- **Release rule:** Do not push this implementation to `test` until independent QA passes. On the eventual staging push, increment both `chess.html` and `game.html` staging patch versions and preserve production versions.
+
 ## 7. Recent decisions and history
+- 2027-01-02: Implemented first-paint Quiz loading visibility on development commits `20cb0e11488145ea136aa3fa426c9a8c274b53bb` (`quiz.html`) and `b7396bb1a3493ce19444c3f4a64ac594e587a55a` (`quiz.js`). The overlay is first in the body and initially visible; the initial animation and start time are selected in the head before body parsing. Invalid-session and question-load error flows now show the error after the minimum loading visibility before redirecting. Independent Chromium/Firefox QA pending; no staging push.
 
 - 2027-01-02: Minimum 3,000ms Quiz loading visibility passed corrective independent QA on exact development HEAD `3eae1c70110b220f583d8bdf8378f72a8beae219`, including timing-margin commit `6810ff84c96983ccfe3e5a35e38026d1f586622a`. All 20/20 fast-load measurements in Chromium and Firefox were `3049–3052ms`; slow-load completion, duplicate timer handling, new-cycle cancellation, all four operations, all three previews, responsive checks, and error monitoring passed. Marked complete; no staging push.
 - 2027-01-02: HOME-002 passed independent QA on exact development HEAD `08b16eebbe5f439af53a8b1c843e39835e804dd2`, including application commit `d39ee5a774304299b3fc5989ecfa5607bcd7a157`. Successful deletion, false result, rejected repository promise, rejected fallback localStorage removal, mixed professor outcomes, and normal Home regression passed in Chromium and Firefox at desktop and mobile viewports. `node --check home.js` passed; zero unhandled promise rejections and zero uncaught page errors. Marked HOME-002 RESOLVED.
