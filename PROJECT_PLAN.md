@@ -116,6 +116,27 @@ This file is the persistent project plan and handoff reference for future develo
 
 **Resolution:** HOME-002 is resolved within the tested deletion-failure scope.
 
+### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
+
+**Status:** IMPLEMENTED ON DEVELOPMENT — syntax and independent browser QA pending  
+**Priority:** Medium / analysis UX  
+**Affected file:** `game.html`
+
+**Confirmed behavior requirements (2027-01-02):**
+- In Free Move / variation analysis, evaluate every attempted move against the engine's best move from the position before it, using the resulting position after it.
+- Display the classification badge at the top-right corner of the moved piece on its destination square.
+- When that same piece is moved again, replace the previous badge with the new move's classification. When navigating backward/forward through the variation, show the classification belonging to the move that produced the displayed position.
+- Keep analysis isolated from the actual game history and game state.
+- Support Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Blunder, and Miss where the engine evidence supports the label. Book and Tricky require separate opening-book / tactical heuristics and must not be assigned speculatively.
+- Do not claim parity with Chess.com's proprietary Expected Points classification system.
+
+**Initial implementation (2027-01-02):**
+- Commit: `98d1898386806a15508e481513c99ded2097350c` — `Classify Free Move attempts on the board`.
+- Changed `game.html` only. Each variation move now retains its before/after FEN, mover, UCI, classification state, and resulting classification. Before/after positions are evaluated through the existing Stockfish review worker/cache at depth 14.
+- The current position displays a compact badge on the moved piece's top-right corner; pending analysis shows an ellipsis. Classifications are stored per variation move, so navigating the variation can restore the relevant badge and moving the piece again displays the newer move's label.
+- Added conservative heuristics for Brilliant (best move plus a non-pawn piece offer that the engine's best reply declines), Great (best move changing a materially losing evaluation to approximately equal or better), and Miss (a clear winning opportunity in the root evaluation is not retained). These are project heuristics, not Chess.com-equivalent definitions. Standard labels use the existing `classifyMove()` thresholds.
+- **Not yet verified:** syntax, browser rendering/positioning, rapid consecutive moves, promotion, undo/redo variation navigation, engine-unavailable behavior, and special-label precision. Do not deploy to staging until independent QA passes.
+
 ## 6. Next planned work
 
 ### Loading-animation concepts and selection
