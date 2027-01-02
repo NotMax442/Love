@@ -118,7 +118,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
 
-**Status:** IMPLEMENTED ON DEVELOPMENT — focused Chromium/Firefox QA PASS WITH LIMITATIONS; Great threshold refinement committed after QA; Brilliant sacrifice detection and Great 'only good move' analysis remain incomplete  
+**Status:** IMPLEMENTED ON DEVELOPMENT — Great threshold floating-point defect corrected; targeted Chromium QA retest pending; Firefox QA unavailable in the latest Windows sandbox; Brilliant sacrifice detection and Great 'only good move' analysis remain incomplete  
 **Priority:** Medium / analysis UX  
 **Affected file:** `game.html`
 
@@ -176,7 +176,8 @@ This file is the persistent project plan and handoff reference for future develo
 - Verified results include saving/equal/winning stalemate, checkmate by both colors, Great losing-to-equal and equal-to-winning transitions, Miss best-continuation evaluation and exact 0.70 boundary.
 - QA identified that Great was awarded for a tiny `0.499 → 0.501` transition (+0.002 EP), which is likely too sensitive to WDL rounding and insufficient evidence of a genuinely critical move. QA also confirmed that the documented “only good move” Great criterion is not implemented.
 - Follow-up refinement on development: require both a qualifying 0.50 boundary crossing and at least +0.05 Expected Points improvement for Great. This preserves tested +0.05 and +0.10 examples while rejecting the +0.002 boundary noise. This 0.05 buffer is a conservative local safeguard, not a published Chess.com threshold.
-- The new Great-threshold refinement is **not yet browser-tested**. Re-run B1–B5 in Chromium and Firefox before considering this classification update complete. “Only good move” remains deferred pending legal-alternative evaluation.
+- Targeted QA on exact development HEAD `58c8e1d91f060e44b0e040343f15b0f1bf06dfc1` returned **FAIL**: Chromium found that nominal `0.45 → 0.50` (+0.05) was rejected because IEEE 754 subtraction produced `0.04999999999999999`. Tiny transitions (`+0.002`, `+0.04`, and `0.45 → 0.499`) were correctly rejected; other tested Great, Miss, EP threshold, variation-integrity, and error-handling cases passed. Firefox could not launch in the Windows sandbox (`NS_ERROR_FAILURE`), so no Firefox result is available for this run. The report also found that `stockfishExpectedPoints()` itself accepted a non-1000 WDL total if called directly, despite the parser rejecting such input.
+- **Corrective implementation committed on development:** `d22a22381effe29d92be158592e82acbf0df73d3` — `Fix Great Expected Points floating-point boundary`. Changed `game.html` to use a `1e-9` tolerance on the minimum +0.05 EP transition and to reject any WDL total other than exactly 1000 inside `stockfishExpectedPoints()`. Targeted Chromium regression QA and Firefox QA remain pending; do not mark this fix verified until tested. “Only good move” remains deferred pending legal-alternative evaluation.
 - No staging or production deployment.
  
 **Classification-alignment implementation update (2027-01-02):**
