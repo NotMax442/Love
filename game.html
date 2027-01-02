@@ -4798,17 +4798,12 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           const afterForMover = after ? sign * after.score / 100 : 0;
 
           if (isStalemate) {
-            // Material count alone cannot prove that a player has no mating
-            // chances: a lone minor piece can participate in a mating net.
-            // Award Best only when Stockfish explicitly reports a forced mate
-            // against the mover from the pre-stalemate position.
-            const opponentHasForcedMate = Number.isFinite(before.mate) && sign * before.mate < 0;
-            if (beforeEP < 0.5 && opponentHasForcedMate) {
-              cls = { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
-            } else if (beforeEP < 0.5) {
-              // Do not infer a saving endgame from material count or WDL alone.
-              throw new Error('Insufficient engine evidence that this is a qualifying saving endgame stalemate');
-            }
+            // Stalemate is a draw (0.50 Expected Points). Classify it by the
+            // same Expected-Points-loss model as every other move: a draw that
+            // improves or preserves the mover's expected result is Best; a
+            // draw that throws away a winning position is penalized.
+            // Do not require a forced-mate score here: an immediately available
+            // legal stalemate is itself proof that the side can avoid being mated.
           }
 
           // Preserve the existing conservative Brilliant sacrifice heuristic pending
@@ -4831,14 +4826,44 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             }
           }
 
-          // Great and Miss use conservative Expected-Points transitions;
-          // ordinary move-quality labels use Expected-Points loss below.
-          if (!cls && after && isBest && afterEP - beforeEP >= 0.05 &&
+          // Great means a critical best move that crosses the losing/equal/winning
+          // boundary. Chess.com also considers the only good move; this local,
+          // rating-independent approximation starts with verified best moves.
+          if (!cls && after && isBest &&
               ((beforeEP < 0.5 && afterEP >= 0.5) || (beforeEP <= 0.5 && afterEP > 0.5))) {
             cls = { tag: 'great', label: 'Great', badge: '!', color: '#60a5fa' };
           }
-          if (!cls && after && beforeEP >= 0.7 && afterEP <= 0.5) {
-            cls = { tag: 'miss', label: 'Miss', badge: '?', color: '#e879f9' };
+
+          // Miss means the opponent left a winning opportunity and the player
+          // failed to take it, ending equal or worse. Compare the played move
+          // with the engine's best continuation, not merely the pre-move score.
+          if (!cls && after && !isBest && before.bestUci && afterEP <= 0.5) {
+            const savedCursor = analysisCursor;
+            let bestAfterFen = null;
+            try {
+              analysisCursor = moveIndex;
+              bestAfterFen = analysisWith(() => {
+                const bestMove = uciToMove(before.bestUci);
+                if (!bestMove) return null;
+                const legal = genLegalMoves(turn);
+                const move = legal.find(candidate =>
+                  candidate.from === bestMove.from &&
+                  candidate.to === bestMove.to &&
+                  (candidate.promo || null) === (bestMove.promo || null)
+                );
+                if (!move) return null;
+                applyMoveRaw(move);
+                return boardToFEN();
+              });
+            } finally { analysisCursor = savedCursor; }
+            if (bestAfterFen) {
+              const bestAfter = await reviewQuery(bestAfterFen, 14, 11, null, true);
+              if (!analysisMode || !analysisMoves.includes(record)) return;
+              const bestContinuationEP = stockfishExpectedPoints(bestAfter, bestAfterFen, record.mover);
+              if (bestContinuationEP !== null && bestContinuationEP >= 0.7) {
+                cls = { tag: 'miss', label: 'Miss', badge: '?', color: '#e879f9' };
+              }
+            }
           }
           if (!cls) {
             const expectedPointsLoss = Math.max(0, beforeEP - afterEP);
