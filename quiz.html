@@ -293,11 +293,11 @@
       font-size: 7px; line-height: 1; font-weight: 800; letter-spacing: .025em;
     }
     .question-sort-card-anatomy { --sort-x: -82px; --sort-tilt: -4deg; }
-    .question-sort-card-physiology { --sort-x: 0px; --sort-tilt: 2deg; animation-delay: -3.6s; }
-    .question-sort-card-clinical { --sort-x: 82px; --sort-tilt: 4deg; animation-delay: -1.8s; }
+    .question-sort-card-physiology { --sort-x: 0px; --sort-tilt: 2deg; animation-delay: 1.8s; }
+    .question-sort-card-clinical { --sort-x: 82px; --sort-tilt: 4deg; animation-delay: 3.6s; }
     .question-sort-bin-anatomy { animation: questionBinPulse 5.4s ease-in-out infinite; }
-    .question-sort-bin-physiology { animation: questionBinPulse 5.4s ease-in-out -3.6s infinite; }
-    .question-sort-bin-clinical { animation: questionBinPulse 5.4s ease-in-out -1.8s infinite; }
+    .question-sort-bin-physiology { animation: questionBinPulse 5.4s ease-in-out 1.8s infinite; }
+    .question-sort-bin-clinical { animation: questionBinPulse 5.4s ease-in-out 3.6s infinite; }
     @keyframes questionCardSort {
       0%, 5% { opacity: 0; transform: translate(0, 0) scale(.88) rotate(0); }
       12%, 23% { opacity: 1; transform: translate(0, 0) scale(1) rotate(-2deg); }
