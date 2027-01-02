@@ -4797,7 +4797,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       // A draw is Best only when no alternative produces a better Expected-Points
       // result. This avoids the logically inconsistent requirement that the same
       // pre-move position be both immediately drawable and scored as forced mate.
-      async function analysisBestAlternativeExpectedPoints(record, moveIndex) {
+      async function analysisBestAlternativeExpectedPoints(record, moveIndex, returnDetails = false) {
         try {
           const savedCursor = analysisCursor;
           let alternatives = [];
@@ -4830,7 +4830,15 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             stockfishExpectedPoints(result, record.beforeFen, record.mover)
           );
           if (expectedPoints.some(value => value === null)) return null;
-          return Math.max(...expectedPoints);
+          const bestAlternativeIndex = expectedPoints.indexOf(Math.max(...expectedPoints));
+          const bestAlternative = results[bestAlternativeIndex];
+          const evidence = {
+            expectedPoints: expectedPoints[bestAlternativeIndex],
+            mate: bestAlternative.mate,
+            bestUci: alternatives[bestAlternativeIndex],
+            completedDepth: bestAlternative.completedDepth
+          };
+          return returnDetails ? evidence : evidence.expectedPoints;
         } catch (_) {
           return null;
         }
@@ -4892,20 +4900,26 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             const before = await reviewQuery(candidate.beforeFen, 14, 12, null, true);
             if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
             const moverSign = candidate.mover === 'w' ? 1 : -1;
-            // Require an explicit near-term mate against the mover, not merely
-            // a low WDL or centipawn evaluation.
-            if (!Number.isFinite(before.mate) || moverSign * before.mate >= 0 ||
-                Math.abs(before.mate) > 5 || before.bestUci !== candidate.uci) continue;
+            // The candidate must be Stockfish's best root move. Do not require
+            // this unrestricted search to report mate: the candidate itself is
+            // the saving move, so its score should reflect the saved result.
+            if (before.bestUci !== candidate.uci) continue;
 
             const after = await reviewQuery(candidate.afterFen, 14, 12, null, true);
             if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
             const afterEP = stockfishExpectedPoints(after, candidate.afterFen, candidate.mover);
             if (afterEP === null || afterEP < 0.5) continue;
 
-            // Every alternative to the sacrifice must remain below a draw.
-            const bestAlternativeEP = await analysisBestAlternativeExpectedPoints(candidate, candidateIndex);
+            // Compare every non-sacrifice legal move. The strongest alternative
+            // must still be below a draw and must show mate against the mover
+            // within five moves. This preserves the imminent-mate requirement
+            // without asking the same root search to score the saving move as
+            // both best and forced mate against its own player.
+            const bestAlternative = await analysisBestAlternativeExpectedPoints(candidate, candidateIndex, true);
             if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
-            if (bestAlternativeEP === null || bestAlternativeEP >= 0.5) continue;
+            if (bestAlternative === null || bestAlternative.expectedPoints >= 0.5) continue;
+            if (!Number.isFinite(bestAlternative.mate) || moverSign * bestAlternative.mate >= 0 ||
+                Math.abs(bestAlternative.mate) > 5) continue;
 
             // The actual continuation must follow Stockfish's best move at each
             // subsequent position and end in the actual stalemate being reviewed.
