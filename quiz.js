@@ -431,6 +431,7 @@ function showQuizLoadingScreen() {
   const visual = overlay.querySelector('.quiz-loading-visual');
   if (visual) {
     visual.classList.toggle('is-knowledge-journey', requestedAnimation === 'knowledge-journey');
+    visual.classList.toggle('is-question-cards', requestedAnimation === 'question-cards');
   }
 
   overlay.classList.remove('hidden');
