@@ -2003,13 +2003,43 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         } finally { sfInitPending = false; }
       }
 
+      function parseStockfishWdl(line) {
+        const match = line.match(/\bwdl\s+(\d+)\s+(\d+)\s+(\d+)/);
+        if (!match) return null;
+        const win = Number(match[1]), draw = Number(match[2]), loss = Number(match[3]);
+        const total = win + draw + loss;
+        if (![win, draw, loss].every(Number.isFinite) || total <= 0) return null;
+        return { win, draw, loss };
+      }
+
+      function stockfishExpectedPoints(result, fen, perspectiveColor) {
+        const wdl = result?.wdl;
+        if (!wdl || ![wdl.win, wdl.draw, wdl.loss].every(Number.isFinite)) return null;
+        const total = wdl.win + wdl.draw + wdl.loss;
+        if (total <= 0) return null;
+        const sideToMove = fen.trim().split(/\s+/)[1];
+        if (sideToMove !== 'w' && sideToMove !== 'b') return null;
+        const sideToMovePoints = (wdl.win + 0.5 * wdl.draw) / total;
+        return sideToMove === perspectiveColor ? sideToMovePoints : 1 - sideToMovePoints;
+      }
+
+      function classifyExpectedPointsLoss(loss) {
+        if (!Number.isFinite(loss)) return null;
+        if (loss <= 0.000001) return { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
+        if (loss <= 0.02) return { tag: 'excellent', label: 'Excellent', badge: '✓', color: '#81b64c' };
+        if (loss <= 0.05) return { tag: 'good', label: 'Good', badge: '✓', color: '#a7d17b' };
+        if (loss <= 0.10) return { tag: 'inacc', label: 'Inaccuracy', badge: '?!', color: '#f6d365' };
+        if (loss <= 0.20) return { tag: 'mistake', label: 'Mistake', badge: '?', color: '#f59e0b' };
+        return { tag: 'blunder', label: 'Blunder', badge: '??', color: '#eb6150' };
+      }
+
       function sfQuery(fen, opts = {}) {
         return new Promise((resolve, reject) => {
           if (!sfReady || !sfWorker) { reject(new Error('SF not ready')); return; }
           const run = () => {
             sfBusy = true;
             let lastScore = 0; // centipawns from White's perspective
-            let lastMate = null;
+            let lastMate = null, lastWdl = null;
             let done = false, timedOut = false, gotScore = false, completedDepth = 0;
             const sideToMove = fen.split(' ')[1];
             const depth = opts.depth || 10;
@@ -2021,7 +2051,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
               sfActiveHandler = null;
               sfBusy = false;
               if (timedOut || !gotScore) reject(new Error(timedOut ? 'Stockfish analysis timed out' : 'No evaluation returned'));
-              else resolve({ bestUci, score: lastScore, mate: lastMate, completedDepth });
+              else resolve({ bestUci, score: lastScore, mate: lastMate, wdl: lastWdl, completedDepth });
               if (sfQueue.length) sfQueue.shift()();
             };
 
@@ -2029,6 +2059,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
 
             sfActiveHandler = line => {
               if (line.startsWith('info ') && line.includes(' score ') && !/\b(lowerbound|upperbound)\b/.test(line) && !/\bmultipv (?!1\b)\d+/.test(line)) {
+                lastWdl = parseStockfishWdl(line) || lastWdl;
                 const dm = line.match(/\bdepth (\d+)/);
                 if (dm) completedDepth = Math.max(completedDepth, Number(dm[1]));
                 const mCp = line.match(/score cp (-?\d+)/);
@@ -2051,6 +2082,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
               }
             };
 
+            sfWorker.postMessage('setoption name UCI_ShowWDL value true');
             sfWorker.postMessage(`setoption name Skill Level value ${skill}`);
             sfWorker.postMessage(`position fen ${fen}`);
             sfWorker.postMessage(`go depth ${depth}${opts.searchMove ? " searchmoves " + opts.searchMove : ""}`);
@@ -2119,17 +2151,18 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           slot.busy = true;
           const { fen, depth, searchMove, resolve, reject } = job;
           const side = fen.split(' ')[1];
-          let score = 0, mate = null, got = false, finished = false, completedDepth = 0;
+          let score = 0, mate = null, wdl = null, got = false, finished = false, completedDepth = 0;
           let timer;
           const finish = (err, bestUci) => {
             if (finished) return;
             finished = true; clearTimeout(timer); slot.handler = null; slot.fail = null; slot.busy = false;
-            if (err) reject(err); else resolve({ score, mate, bestUci, completedDepth });
+            if (err) reject(err); else resolve({ score, mate, wdl, bestUci, completedDepth });
             pumpReviewWorkers();
           };
           slot.fail = err => finish(err);
           slot.handler = line => {
             if (line.startsWith('info ') && line.includes(' score ') && !/\b(lowerbound|upperbound)\b/.test(line) && !/\bmultipv (?!1\b)\d+/.test(line)) {
+              wdl = parseStockfishWdl(line) || wdl;
               const dm = line.match(/\bdepth (\d+)/); if (dm) completedDepth = Math.max(completedDepth, Number(dm[1]));
               const cm = line.match(/score cp (-?\d+)/), mm = line.match(/score mate (-?\d+)/);
               if (mm) { const v = Number(mm[1]); mate = v === 0 ? (side === 'w' ? -0.5 : 0.5) : (side === 'w' ? v : -v); score = mate > 0 ? 19000 - Math.abs(mate) * 100 : -19000 + Math.abs(mate) * 100; got = true; }
@@ -2140,6 +2173,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             }
           };
           timer = setTimeout(() => { try { slot.worker.postMessage('stop'); } catch { } slot.worker.terminate(); const i = reviewWorkers.indexOf(slot); if (i >= 0) reviewWorkers.splice(i, 1); finish(new Error('Review timed out')); }, 180000);
+          slot.worker.postMessage('setoption name UCI_ShowWDL value true');
           slot.worker.postMessage('setoption name Skill Level value 20');
           slot.worker.postMessage('position fen ' + fen);
           slot.worker.postMessage('go depth ' + depth + (searchMove ? ' searchmoves ' + searchMove : ''));
@@ -2149,7 +2183,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       // Persistent review cache. Keep rule-relevant FEN fields (including halfmove clock),
       // discard only the display move number, and isolate records by engine version.
       const REVIEW_ENGINE_VERSION = 'stockfish-18-lite-single';
-      const REVIEW_DB_NAME = 'uhs-chess-position-evaluations-v1';
+      const REVIEW_DB_NAME = 'uhs-chess-position-evaluations-v2-wdl';
       const REVIEW_DB_LIMIT = 50000;
       let reviewDBPromise;
       let reviewWrites = 0;
@@ -2213,7 +2247,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             if (!old || old.depth < depth) {
               store.put({
                 key, depth: result.completedDepth, score: result.score, mate: result.mate ?? null,
-                bestUci: result.bestUci ?? null, source: result.source || 'stockfish', lastUsed: Date.now()
+                bestUci: result.bestUci ?? null, wdl: result.wdl ?? null, source: result.source || 'stockfish', lastUsed: Date.now()
               });
             }
           };
@@ -2312,8 +2346,8 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         return task;
       }
 
-      function reviewQuery(fen, depth, priority = 0, searchMove = null) {
-        const positionKey = reviewPositionKey(fen) + (searchMove ? "|forced:" + searchMove : "");
+      function reviewQuery(fen, depth, priority = 0, searchMove = null, requireWdl = false) {
+        const positionKey = reviewPositionKey(fen) + (searchMove ? "|forced:" + searchMove : "") + (requireWdl ? '|wdl-v1' : '');
         const key = depth + '|' + positionKey;
         if (reviewCache.has(key)) {
           const entry = reviewCache.get(key);
@@ -2332,10 +2366,10 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         }
         const promise = (async () => {
           const saved = await readSavedReview(positionKey, depth);
-          if (saved) {  return { score: saved.score, mate: saved.mate, bestUci: saved.bestUci, completedDepth: saved.depth, source: saved.source || 'stockfish' }; }
+          if (saved && (!requireWdl || saved.wdl)) { return { score: saved.score, mate: saved.mate, wdl: saved.wdl || null, bestUci: saved.bestUci, completedDepth: saved.depth, source: saved.source || 'stockfish' }; }
           
           // Never send live-game positions, background prefetches, or forced lines to Lichess.
-          if (gameOver && priority >= 1 && !searchMove && Date.now() >= cloudNext) {
+          if (!requireWdl && gameOver && priority >= 1 && !searchMove && Date.now() >= cloudNext) {
             // Give an immediately available cloud result a short head start, but never
             // hold local Stockfish behind the serialized cloud queue or network timeout.
             let timer;
@@ -2361,6 +2395,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             }
           }
           if (result.completedDepth < depth) throw new Error('Engine returned insufficient depth');
+          if (requireWdl && !result.wdl) throw new Error('Stockfish WDL output unavailable');
           saveReview(positionKey, depth, result);
           return result;
         })();
@@ -4700,55 +4735,115 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         if(changed&&analysisMode)renderBoard();
       }
       async function analysisClassifyMove(record) {
-        if(!sfReady){if(sfFailed){record.classificationState='unavailable';if(analysisMode&&analysisMoves.includes(record))renderBoard();}return;}
+        if (!analysisMode || !analysisMoves.includes(record)) return;
+        const moveIndex = analysisMoves.indexOf(record);
+        const savedCursor = analysisCursor;
+        let afterPosition;
         try {
-          const [before,after]=await Promise.all([
-            reviewQuery(record.beforeFen,14,12),
-            reviewQuery(record.afterFen,14,12)
-          ]);
-          if(!analysisMode||!analysisMoves.includes(record))return;
-          const sign=record.mover==='w'?1:-1;
-          const beforeForMover=sign*before.score/100;
-          const afterForMover=sign*after.score/100;
-          const isBest=before.bestUci===record.uci;
-          let cls=null;
+          analysisCursor = moveIndex + 1;
+          afterPosition = analysisWith(() => ({
+            moves: genLegalMoves(turn),
+            inCheck: inCheck(turn),
+            board: board.slice()
+          }));
+        } finally { analysisCursor = savedCursor; }
 
-          // Special labels use conservative, explicit heuristics. They are not claimed
-          // to reproduce Chess.com's proprietary rating- and Expected-Points model.
-          if(isBest) {
-            const moveIndex=analysisMoves.indexOf(record);
-            const savedCursor=analysisCursor;
-            let sacrifice=null;
-            try {
-              analysisCursor=moveIndex+1;
-              sacrifice=analysisWith(()=>{
-                const moved=board[record.to];
-                if(!moved||moved[0]!==record.mover||moved[1]==='P'||moved[1]==='K')return false;
-                const canBeTaken=genLegalMoves(turn).some(reply=>reply.to===record.to&&!reply.ep);
-                const bestReply=uciToMove(after.bestUci);
-                return canBeTaken&&bestReply?.to!==record.to;
-              });
-            } finally { analysisCursor=savedCursor; }
-            if(sacrifice&&afterForMover>=-0.2&&beforeForMover<5) {
-              cls={tag:'brilliant',label:'Brilliant',badge:'!!',color:'#a78bfa'};
-            } else if(beforeForMover<=-1.5&&afterForMover>=-0.3) {
-              cls={tag:'great',label:'Great',badge:'!',color:'#60a5fa'};
+        // Terminal outcomes are resolved from the local legal-move generator.
+        // A checkmating move is Best even though Stockfish has no post-mate score.
+        if (!afterPosition.moves.length && afterPosition.inCheck) {
+          record.classification = { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
+          record.classificationState = 'ready';
+          if (analysisCursor > 0 && analysisMoves[analysisCursor - 1] === record) renderBoard();
+          return;
+        }
+
+        if (!sfReady) {
+          if (sfFailed) {
+            record.classificationState = 'unavailable';
+            if (analysisCursor > 0 && analysisMoves[analysisCursor - 1] === record) renderBoard();
+          }
+          return;
+        }
+
+        try {
+          const before = await reviewQuery(record.beforeFen, 14, 12, null, true);
+          if (!analysisMode || !analysisMoves.includes(record)) return;
+          const sign = record.mover === 'w' ? 1 : -1;
+          const beforeEP = stockfishExpectedPoints(before, record.beforeFen, record.mover);
+          if (beforeEP === null) throw new Error('Valid Stockfish WDL data unavailable');
+
+          let afterEP;
+          let after = null;
+          const isStalemate = !afterPosition.moves.length && !afterPosition.inCheck;
+          if (isStalemate) {
+            afterEP = 0.5;
+          } else {
+            after = await reviewQuery(record.afterFen, 14, 12, null, true);
+            if (!analysisMode || !analysisMoves.includes(record)) return;
+            afterEP = stockfishExpectedPoints(after, record.afterFen, record.mover);
+            if (afterEP === null) throw new Error('Valid post-move Stockfish WDL data unavailable');
+          }
+
+          const isBest = before.bestUci === record.uci;
+          let cls = null;
+          const beforeForMover = sign * before.score / 100;
+          const afterForMover = after ? sign * after.score / 100 : 0;
+
+          if (isStalemate) {
+            const ownPieces = afterPosition.board.filter(piece => piece && piece[0] === record.mover && piece[1] !== 'K');
+            const hasPawnOrHeavy = ownPieces.some(piece => ['P', 'R', 'Q'].includes(piece[1]));
+            const hasMoreThanOneMinor = ownPieces.filter(piece => ['B', 'N'].includes(piece[1])).length > 1;
+            const lacksMatingMaterial = !hasPawnOrHeavy && !hasMoreThanOneMinor;
+            const opponentHasForcedMate = Number.isFinite(before.mate) && sign * before.mate < 0;
+            if (beforeEP < 0.5 && (lacksMatingMaterial || opponentHasForcedMate)) {
+              cls = { tag: 'best', label: 'Best', badge: '★', color: '#81b64c' };
+            } else if (beforeEP < 0.5) {
+              // Do not call a non-endgame stalemate save Best without evidence
+              // that the mover cannot still pursue a mating continuation.
+              cls = { tag: 'excellent', label: 'Excellent', badge: '✓', color: '#81b64c' };
             }
           }
-          if(!cls&&beforeForMover>=2.5&&afterForMover<=0.5) {
-            cls={tag:'miss',label:'Miss',badge:'?',color:'#e879f9'};
+
+          // Preserve the existing conservative Brilliant sacrifice heuristic pending
+          // a stronger, independently validated sacrifice-necessity model.
+          if (!cls && after && isBest) {
+            const savedAnalysisCursor = analysisCursor;
+            let sacrifice = null;
+            try {
+              analysisCursor = moveIndex + 1;
+              sacrifice = analysisWith(() => {
+                const moved = board[record.to];
+                if (!moved || moved[0] !== record.mover || moved[1] === 'P' || moved[1] === 'K') return false;
+                const canBeTaken = genLegalMoves(turn).some(reply => reply.to === record.to && !reply.ep);
+                const bestReply = uciToMove(after.bestUci);
+                return canBeTaken && bestReply?.to !== record.to;
+              });
+            } finally { analysisCursor = savedAnalysisCursor; }
+            if (sacrifice && afterForMover >= -0.2 && beforeForMover < 5) {
+              cls = { tag: 'brilliant', label: 'Brilliant', badge: '!!', color: '#a78bfa' };
+            }
           }
-          if(!cls) {
-            const loss=Math.max(0,sign*(before.score-after.score));
-            cls=classifyMove(loss,before.score,after.score,record.mover,isBest);
+
+          // Great and Miss retain their existing conservative tactical triggers;
+          // ordinary move-quality labels use Expected Points loss below.
+          if (!cls && after && isBest && beforeForMover <= -1.5 && afterForMover >= -0.3) {
+            cls = { tag: 'great', label: 'Great', badge: '!', color: '#60a5fa' };
           }
-          record.classification=cls;
-          record.classificationState='ready';
-          if(analysisCursor>0&&analysisMoves[analysisCursor-1]===record)renderBoard();
-        } catch(error) {
-          if(analysisMode&&analysisMoves.includes(record)) {
-            record.classificationState='unavailable';
-            if(analysisCursor>0&&analysisMoves[analysisCursor-1]===record)renderBoard();
+          if (!cls && after && beforeForMover >= 2.5 && afterForMover <= 0.5) {
+            cls = { tag: 'miss', label: 'Miss', badge: '?', color: '#e879f9' };
+          }
+          if (!cls) {
+            const expectedPointsLoss = Math.max(0, beforeEP - afterEP);
+            cls = classifyExpectedPointsLoss(expectedPointsLoss);
+          }
+          if (!cls) throw new Error('Move classification could not be determined');
+          record.classification = cls;
+          record.classificationState = 'ready';
+          if (analysisCursor > 0 && analysisMoves[analysisCursor - 1] === record) renderBoard();
+        } catch (error) {
+          if (analysisMode && analysisMoves.includes(record)) {
+            record.classificationState = 'unavailable';
+            if (analysisCursor > 0 && analysisMoves[analysisCursor - 1] === record) renderBoard();
           }
         }
       }
