@@ -710,3 +710,22 @@ This file is the persistent project plan and handoff reference for future develo
 - **Fix on development:** Update `parseSimpleMarkdown()` to recognize both `##` and `###` heading markers while retaining the existing heading presentation.
 - **Scope checked:** Both `english-update.txt` and `khmer-update.txt` use consistent `###` section-heading syntax; no wording changes are required.
 - **QA status:** Code change recorded; browser/runtime verification is still pending. The fix is prepared for staging with Chess staging patch `1.1.66` in both `chess.html` and `game.html`.
+
+### Free Move promotion coverage and Great-comparison performance QA (2027-01-02)
+
+**Status: PASS WITH LIMITATIONS — preserve current classification implementation; no optimization justified by current measurements.**
+
+- Independent QA tested exact development HEAD `a606bda683e56228d02df44e30fd5ac11a8725c6`; `game.html` blob `d9435ef575b448502f9b30d9743f21a825f291e9`.
+- QA used an isolated read-only `git archive` snapshot and an in-memory HTTP-response-only hook. No repository files, refs, commits, or deployments changed during QA.
+- **Promotion runtime coverage:** Real Stockfish 18 Lite WASM in Chromium `161.0.8219.4`. Corrected white fixture `k7/4P3/8/8/8/8/8/4K3 w - - 0 1` and separate black fixture `4k3/8/8/8/8/8/4p3/K7 b - - 0 1` were reported valid. All eight promotions (Q/R/B/N for both colors) applied correctly, produced the expected piece, restored accurately on backward/forward analysis navigation, and completed classification without move-record or variation corruption.
+- **Performance benchmark:** Real `stockfish-18-lite-single` WASM, depth 12, five cold trials each, fresh browser context/worker and cleared review cache. Exact legal-move counts were reported as 20, 30, and 40. Comparison times (ms):
+  - 20 moves: 445, 457, 462, 448, 432; median 448; max 462; median startup 277.
+  - 30 moves: 404, 369, 415, 409, 430; median 409; max 430; median startup 268.
+  - 40 moves: 584, 608, 621, 543, 601; median 601; max 621; median startup 271.
+- All 15 trials reportedly completed at depth 12 with valid WDL and matching forced UCI results; zero timeouts, worker errors, or depth reruns.
+- **Observed nondeterminism:** The 30-move position's `isOnlyGood` result differed in one of five cold trials (false once, true four times), attributed in the QA report to Stockfish WASM search variation near the 0.05 Expected-Points threshold. This is a known observation, not proof of a defect; the threshold remains a local approximation and classification may be sensitive near its boundary.
+- Regression checks for EP thresholds, Great transitions, invalid WDL, wrong forced UCI, inconsistent depth, variation integrity, and history isolation were not rerun in this benchmark session; QA reports prior runtime verification against the identical `game.html` blob SHA.
+- Chromium runtime passed with zero uncaught page errors and zero unhandled rejections. Firefox runtime remained blocked by the Windows sandbox failing at `browserContext.newPage()`.
+- Benchmark limitations: one modern desktop Windows host, headless Chromium, selected opening/early-middlegame positions only. Low-end/mobile hardware and complex tactical middlegames were not measured.
+- **Decision:** Keep the current classification logic unchanged. The observed desktop timings (median 409–601 ms; maximum 621 ms) showed no demonstrated user-facing latency failure. Do not add move-count caps or reduce search depth without evidence of a real performance problem on target devices.
+- No application code was changed, and no staging or production deployment was performed.
