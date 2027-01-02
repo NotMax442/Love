@@ -80,11 +80,11 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Loading-animation concepts and selection
 
-**Status: IN PROGRESS — Knowledge Journey QA passed; Question Cards design/implementation now underway** IN PROGRESS — motion-path syntax corrected; awaiting independent browser QA retest
+**Status: IN PROGRESS — Knowledge Journey QA passed; Question Cards implementation awaiting independent browser QA**
 
 **The three selected themes:**
 1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
-2. **Knowledge Journey** — current work; baseline implementation requires geometry and animation fixes before design refinements can be considered complete.
+2. **Knowledge Journey** — completed and independently QA-passed.
 3. **Question Cards** — current concept in development; medical-study cards are sorted into category trays.
 
 **Confirmed design and behavior requirements (2027-01-01):**
@@ -95,13 +95,21 @@ This file is the persistent project plan and handoff reference for future develo
 - Each concept has an equal selection probability (1/3).
 - Consecutive operations may select the same animation; do not force alternation or prevent repeats.
 - Keep Medical Pulse intact. Do not replace it with Knowledge Journey or Question Cards.
-- Develop and polish one concept at a time, starting with Knowledge Journey.
+- Develop and polish one concept at a time. Medical Pulse and Knowledge Journey are complete; Question Cards is the current concept.
 
 **Question Cards visual direction (confirmed 2027-01-02):**
 - Use medical-study themed cards being sorted into clear category trays/slots.
 - The animation should communicate sorting at a glance: a card emerges, moves into its matching category, and settles before the next card is sorted.
 - Keep the visual compact and minimal, with simple medical/learning symbols and short category labels rather than dense or tiny question text.
 - Loop continuously until loading ends, and provide a clear static reduced-motion presentation.
+
+**Question Cards initial implementation (2027-01-02):**
+- Added a compact sorting scene in `quiz.html` with three medical-study category trays: Anatomy, Physiology, and Clinical.
+- Added three illustrated study cards (Bone, Heart, and Care) that appear from a central source position, move into their matching trays, settle, and fade before repeating.
+- Added staggered card/bin timing to communicate sequential sorting, plus a static reduced-motion layout with all cards settled in their matching trays.
+- Added deterministic preview selection in `quiz.js` via `?loadingAnimation=question-cards`. Medical Pulse remains the default; Knowledge Journey preview remains available.
+- Application commits: `72baebc2b01658a1b3cee7b84660a16bb274bd86` (scene markup/styles), `8197544d096f119567e74f8525d1c11715821232` (preview selection), and `05f13fc2890ec89d999315bcdb0525ee8d096a59` (stagger sorting sequence).
+- **Testing status:** Not yet tested. This is an initial implementation only; syntax, CSS, and browser/runtime behavior remain unverified. No staging push has been made.
 
 **Knowledge Journey visual direction (confirmed 2027-01-02):**
 - Depict a simple, friendly side-view stickman student.
@@ -171,15 +179,15 @@ This file is the persistent project plan and handoff reference for future develo
 - Offline CDN and site-presence endpoint failures were environment limitations and not attributed to this animation.
 
 **Next actions:**
-1. Preserve Medical Pulse as the default and retain the deterministic `?loadingAnimation=knowledge-journey` preview override.
-2. Implement and independently QA-test Question Cards using the confirmed medical-card sorting direction. Add a deterministic `?loadingAnimation=question-cards` preview override.
+1. Independently QA-test the initial Question Cards implementation on the exact latest development commit, including sorting order, card/tray alignment, loop timing, reduced motion, themes, responsive layout, and loading lifecycle.
+2. Fix any reproducible defects in small increments and retest.
 3. After Question Cards is implemented and independently QA-passed, implement equal-probability random selection (1/3 each) across Study, Quiz, Retry Missed, and Resume; repeats remain allowed.
 4. Do not push to staging or production without explicit authorization.
 
 ## 7. Recent decisions and history
 
 - 2027-01-02: Knowledge Journey final QA passed on development commit `3fa9c8670bf2a6fd2ce8fd9e9ae89b822a13c99c` in Chromium `131.0.6778.33` and Firefox `132.0`. Unitless CSS motion path works; measured foot-to-path alignment stayed within `±0.1px`; landmark interactions, reduced-motion pose, eight viewports, themes, and loading lifecycle passed. Slow strolling cadence remains an optional non-blocking polish observation. No staging push has been made.
-- 2027-01-02: Started Question Cards. User selected cards being sorted and confirmed a medical-study theme. The design direction is cards sorting into clear medical-study category trays, with simple symbols, short labels, a continuous loop, and reduced-motion support.
+- 2027-01-02: Started Question Cards. User selected cards being sorted and confirmed a medical-study theme. Initial implementation added Anatomy, Physiology, and Clinical trays with Bone, Heart, and Care cards; sequential sorting, reduced-motion layout, and a deterministic preview override. Browser QA is pending.
 - 2027-01-02: Confirmed Knowledge Journey should use a simple illustrated winding trail and have the stickman briefly interact with landmarks. Proposed three-landmark sequence: book → medical cross → graduation cap; subtle perspective scaling remains desired.
 - 2027-01-01: Medical Pulse final QA passed on commit `7b5276fd3959f378df8617b5f74f2a9eb2569f3b`; animation marked complete.
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
