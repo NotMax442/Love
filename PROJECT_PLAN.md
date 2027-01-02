@@ -332,4 +332,4 @@ This file is the persistent project plan and handoff reference for future develo
 - **Root cause:** `home.js` parser only recognized exactly `## `, while both English and Khmer release-note files use `### ` for section headings.
 - **Fix on development:** Update `parseSimpleMarkdown()` to recognize both `##` and `###` heading markers while retaining the existing heading presentation.
 - **Scope checked:** Both `english-update.txt` and `khmer-update.txt` use consistent `###` section-heading syntax; no wording changes are required.
-- **QA status:** Code change recorded; browser/runtime verification is still pending.
+- **QA status:** Code change recorded; browser/runtime verification is still pending. The fix is prepared for staging with Chess staging patch `1.1.66` in both `chess.html` and `game.html`.
