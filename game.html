@@ -2015,6 +2015,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
       function stockfishExpectedPoints(result, fen, perspectiveColor) {
         const wdl = result?.wdl;
         if (!wdl || ![wdl.win, wdl.draw, wdl.loss].every(Number.isFinite)) return null;
+        if (wdl.win < 0 || wdl.draw < 0 || wdl.loss < 0) return null;
         const total = wdl.win + wdl.draw + wdl.loss;
         if (total !== 1000) return null;
         const sideToMove = fen.trim().split(/\s+/)[1];
