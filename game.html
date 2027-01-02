@@ -4793,6 +4793,46 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         }
       }
 
+      // For an actual stalemate, compare the draw against every other legal move.
+      // A draw is Best only when no alternative produces a better Expected-Points
+      // result. This avoids the logically inconsistent requirement that the same
+      // pre-move position be both immediately drawable and scored as forced mate.
+      async function analysisBestAlternativeExpectedPoints(record, moveIndex) {
+        try {
+          const savedCursor = analysisCursor;
+          let alternatives = [];
+          try {
+            analysisCursor = moveIndex;
+            alternatives = analysisWith(() => genLegalMoves(turn)
+              .map(move => reviewMoveUci(move))
+              .filter(uci => uci && uci !== record.uci));
+          } finally { analysisCursor = savedCursor; }
+          if (!alternatives.length) return 0.5;
+
+          const depth = 14;
+          let results = await Promise.all(alternatives.map(uci =>
+            reviewQuery(record.beforeFen, depth, 12, uci, true)
+          ));
+          if (!analysisMode || !analysisMoves.includes(record)) return null;
+
+          if (new Set(results.map(result => result.completedDepth)).size !== 1) {
+            results = await Promise.all(alternatives.map(uci =>
+              sfQuery(record.beforeFen, { skill: 20, depth, searchMove: uci, timeoutMs: 180000 })
+            ));
+          }
+          if (new Set(results.map(result => result.completedDepth)).size !== 1) return null;
+          if (results.some((result, index) => result.bestUci !== alternatives[index])) return null;
+
+          const expectedPoints = results.map(result =>
+            stockfishExpectedPoints(result, record.beforeFen, record.mover)
+          );
+          if (expectedPoints.some(value => value === null)) return null;
+          return Math.max(...expectedPoints);
+        } catch (_) {
+          return null;
+        }
+      }
+
       async function analysisClassifyMove(record) {
         if (!analysisMode || !analysisMoves.includes(record)) return;
         const moveIndex = analysisMoves.indexOf(record);
