@@ -289,3 +289,15 @@ This file is the persistent project plan and handoff reference for future develo
 - 2027-01-01: `home.js` storage-rejection observation recorded as a separate deferred reliability item. No fix has been implemented or verified.
 - 2027-01-01: Confirmed the three selected loading themes are Medical Pulse, Knowledge Journey, and Question Cards. Once all three are complete, select randomly with equal 1/3 probability for Study, Quiz, Retry Missed, and Resume; consecutive repeats are allowed. Each animation loops until loading finishes.
 - 2027-01-01: Agreed to use this file as the living project plan and handoff reference.
+
+## 7. Production v2 reconciliation (2027-01-02)
+
+**Status: APPROVED IN PRINCIPLE — awaiting targeted Gemini QA before promotion**
+
+- User approved using the exact staging tree as the production release source while preserving the existing `main` history as the first parent of a reconciliation merge commit; `test` will be the second parent.
+- Production Chess release label must be `v2.0` in both `chess.html` and `game.html`. Keep staging at `v1.1.64`; do not change the staging release label.
+- Live HTTPS Service Worker upgrade/offline testing is not a production-promotion blocker by user decision.
+- Gemini must independently test live Chess bot-start and real multiplayer functionality before production promotion. The previous staging QA did not verify live Firebase/PeerJS multiplayer or live Stockfish startup.
+- Do not move `main` until targeted Gemini QA passes and the reconciled production candidate has been reviewed. No production branch changes have been authorized for this step.
+- Latest verified refs: `development` = `1c4639c8435b9ee38547835cabe9e6077d79b63d`; `test` = same SHA; `main` = `b43a77038b4959cf4cabf18425643a1018b2cf7b`.
+- Latest `main` vs `test` comparison: diverged; `test` ahead by 220 commits and `main` ahead by 25; merge base `4d31af7b4d0225920b2a7024f373cf8057777f1e`.
