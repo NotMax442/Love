@@ -118,7 +118,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
 
-**Status:** IMPLEMENTED ON DEVELOPMENT — Great outcome-transition and 'only good move' approximations are present; targeted independent QA pending for the new all-legal-move comparison; saving-stalemate semantics and Brilliant sacrifice detection remain incomplete  
+**Status:** IMPLEMENTED ON DEVELOPMENT — Great outcome-transition and 'only good move' approximations passed targeted Chromium QA with limitations; saving-stalemate semantics and Brilliant sacrifice detection remain incomplete  
 **Priority:** Medium / analysis UX  
 **Affected file:** `game.html`
 
@@ -225,6 +225,18 @@ This file is the persistent project plan and handoff reference for future develo
 - Forced-move comparisons request the same engine depth and WDL data. If cached results have unequal completed depths, the comparison is rerun through the local Stockfish worker at one depth. Missing, malformed, mismatched, or incomplete results fail closed: no Great label is added, and ordinary Expected-Points classification continues.
 - Great is evaluated before the existing Brilliant heuristic, as approved. The 0.05 EP criterion is a project approximation; it is not a published Chess.com threshold. The existing Great boundary-transition threshold remains unchanged.
 - **Testing status:** implementation is committed on `development`. A V8 syntax parse of all seven inline JavaScript blocks in `game.html` passed. This is a syntax check only; browser/runtime QA has not yet been reported. Request targeted independent QA for unique-good-move positive/negative cases, forced-search depth consistency, promotion/castling legal-move enumeration, analysis-state integrity, and regression of existing Great/Brilliant/Miss classifications. No staging or production deployment.
+
+
+**Independent QA — Great "only good move" classification (2027-01-02): PASS WITH LIMITATIONS**
+- Exact tested `origin/development` HEAD: `9afd2e8f750a56690bc9d200259518956677c525`; application implementation commit: `90e2abb46957c8d0190a755856be5a1f284433e6`. Gemini used an isolated read-only archive snapshot and an in-memory QA hook. Its local repository remained clean on `test` at `58c3a7e8615c3c45af1246bc2846ec2e9fde823d`; no repository, branch, commit, staging, or production changes were made.
+- Environment: Windows 10.0.26300 x64, Node.js `v24.11.1`, Playwright `1.66.1`, Chromium `161.0.8219.4`. Firefox `162.0.1` was BLOCKED at `browserContext.newPage` because the browser context/page closed in the Windows sandbox.
+- All seven inline classic JavaScript blocks passed syntax parsing. Source inspection confirmed all legal root moves are enumerated, forced with UCI `searchmoves`, compared using WDL at consistent completed depth, and rejected if WDL is missing/invalid, returned UCI mismatches, or the selected move is not the engine's best. Great runs before Brilliant.
+- Real Stockfish 18 Lite WASM positive test: FEN `6k1/6pp/8/8/8/8/5rPP/6K1 w - - 0 1`, six legal moves, selected `g1f2`, all alternatives at 0.00 EP, selected move at 0.50 EP, depth 12, elapsed 250ms; classified Great. Because this position may also satisfy the boundary-transition criterion, a separate mocked isolated positive test exercised `analysisIsOnlyGoodMove()` directly: selected EP 0.80 vs alternatives 0.74, six forced searches, Great.
+- Negative controls passed 8/8: two moves within 0.05 EP; exact 0.05 boundary; selected move not engine best; missing WDL; malformed WDL; mismatched depths; wrong forced UCI; failed forced search. Ordinary EP thresholds passed 11/11. Great outcome-transition regression passed 4/4, including rejection of 0.499→0.501 and 0.47→0.51. Variation integrity passed: delayed e4 classification restored correctly after e5 and navigation, without changing actual game history.
+- White kingside/queenside castling and en passant UCI enumeration passed. Promotion runtime coverage is NOT VERIFIED: the supplied FEN was invalid for promotion because the Black king occupied e8 and blocked the pawn's destination. Source inspection confirmed lowercase UCI promotion suffix formatting, but this does not replace a valid runtime promotion test.
+- Responsive Chromium checks passed at 1280×800, 1024×768, 768×1024, and 390×844; no horizontal overflow. Chromium reported zero uncaught page errors and zero unhandled promise rejections.
+- Performance limitation: the six-legal-move real-engine test took 250ms. The 20-legal-move test was mocked and took 63ms, so it is not a real-engine latency benchmark. The algorithm can request N depth-12 forced searches for N legal moves when the boundary-transition path does not apply; 30–50 legal moves may therefore be expensive. Real high-mobility middlegame latency remains unmeasured.
+- **Disposition:** accept the Great implementation as **PASS WITH LIMITATIONS**, not full browser-matrix completion. Before staging consideration, fix the promotion fixture and run real-engine latency measurements in high-mobility positions. Do not change the 0.05 EP criterion based on this report. Firefox remains unverified due to environment blockage. No staging or production deployment.
 
 ## 6. Next planned work
 
