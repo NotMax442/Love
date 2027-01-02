@@ -4677,9 +4677,68 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
         } catch(e){if(analysisMode&&epoch===analysisEpoch)renderAll();}},250);
       }
       function analysisPlay(m) {
+        const beforeFen=analysisWith(()=>boardToFEN());
+        const mover=analysisWith(()=>turn);
         const san=analysisWith(()=>computeSAN(m,genLegalMoves(turn)));
-        analysisMoves=analysisMoves.slice(0,analysisCursor);analysisMoves.push({...m,san});analysisCursor++;
+        analysisMoves=analysisMoves.slice(0,analysisCursor);
+        const record={...m,san,mover,beforeFen,afterFen:'',uci:reviewMoveUci(m),classification:null,classificationState:'pending'};
+        analysisMoves.push(record);analysisCursor++;
+        record.afterFen=analysisWith(()=>boardToFEN());
+        analysisClassifyMove(record);
         analysisSelected=-1;analysisTargets=[];analysisEvaluate();renderAll();
+      }
+      async function analysisClassifyMove(record) {
+        if(!sfReady){record.classificationState='unavailable';return;}
+        try {
+          const [before,after]=await Promise.all([
+            reviewQuery(record.beforeFen,14,12),
+            reviewQuery(record.afterFen,14,12)
+          ]);
+          if(!analysisMode||!analysisMoves.includes(record))return;
+          const sign=record.mover==='w'?1:-1;
+          const beforeForMover=sign*before.score/100;
+          const afterForMover=sign*after.score/100;
+          const isBest=before.bestUci===record.uci;
+          let cls=null;
+
+          // Special labels use conservative, explicit heuristics. They are not claimed
+          // to reproduce Chess.com's proprietary rating- and Expected-Points model.
+          if(isBest) {
+            const moveIndex=analysisMoves.indexOf(record);
+            const savedCursor=analysisCursor;
+            let sacrifice=null;
+            try {
+              analysisCursor=moveIndex+1;
+              sacrifice=analysisWith(()=>{
+                const moved=board[record.to];
+                if(!moved||moved[0]!==record.mover||moved[1]==='P'||moved[1]==='K')return false;
+                const canBeTaken=genLegalMoves(turn).some(reply=>reply.to===record.to&&!reply.ep);
+                const bestReply=uciToMove(after.bestUci);
+                return canBeTaken&&bestReply?.to!==record.to;
+              });
+            } finally { analysisCursor=savedCursor; }
+            if(sacrifice&&afterForMover>=-0.2&&beforeForMover<5) {
+              cls={tag:'brilliant',label:'Brilliant',badge:'!!',color:'#a78bfa'};
+            } else if(beforeForMover<=-1.5&&afterForMover>=-0.3) {
+              cls={tag:'great',label:'Great',badge:'!',color:'#60a5fa'};
+            }
+          }
+          if(!cls&&beforeForMover>=2.5&&afterForMover<=0.5) {
+            cls={tag:'miss',label:'Miss',badge:'?',color:'#e879f9'};
+          }
+          if(!cls) {
+            const loss=Math.max(0,sign*(before.score-after.score));
+            cls=classifyMove(loss,before.score,after.score,record.mover,isBest);
+          }
+          record.classification=cls;
+          record.classificationState='ready';
+          if(analysisCursor>0&&analysisMoves[analysisCursor-1]===record)renderBoard();
+        } catch(error) {
+          if(analysisMode&&analysisMoves.includes(record)) {
+            record.classificationState='unavailable';
+            if(analysisCursor>0&&analysisMoves[analysisCursor-1]===record)renderBoard();
+          }
+        }
       }
       function analysisClick(sq) {
         const pos=analysisWith(()=>({piece:board[sq],turn,moves:genLegalMoves(turn)}));
@@ -5007,6 +5066,17 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           if (p) {
             const pd = document.createElement('div');
             pd.className = 'piece'; pd.innerHTML = PIECE_SVGS[p];
+            const classifiedMove=analysisMode&&analysisCursor>0?analysisMoves[analysisCursor-1]:null;
+            if(classifiedMove&&classifiedMove.to===sq&&classifiedMove.classificationState!=='unavailable') {
+              const cls=classifiedMove.classification;
+              const badge=document.createElement('span');
+              badge.textContent=cls?.badge||'…';
+              badge.title=cls?cls.label+' move':'Analyzing move quality';
+              badge.setAttribute('aria-label',badge.title);
+              badge.style.cssText='position:absolute;top:-5px;right:-6px;z-index:5;min-width:18px;height:18px;padding:0 3px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:'+(cls?.color||'#64748b')+';color:'+(cls?.tag==='inacc'?'#332800':'#fff')+';font:800 10px/1 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;';
+              pd.style.position='relative';
+              pd.appendChild(badge);
+            }
             div.appendChild(pd);
           }
           if (targetsMap.has(sq) && (!fogActive() || (!fogHandoff && fogMask.has(sq)))) {
