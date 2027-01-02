@@ -4897,12 +4897,13 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
           const afterForMover = after ? sign * after.score / 100 : 0;
 
           if (isStalemate) {
-            // Stalemate is a draw (0.50 Expected Points). Classify it by the
-            // same Expected-Points-loss model as every other move: a draw that
-            // improves or preserves the mover's expected result is Best; a
-            // draw that throws away a winning position is penalized.
-            // Do not require a forced-mate score here: an immediately available
-            // legal stalemate is itself proof that the side can avoid being mated.
+            // Compare the actual draw with every other legal move from the
+            // pre-stalemate position. If no alternative scores above 0.50 EP,
+            // the stalemate preserves the best available result. If another
+            // move can win, classify the lost opportunity using its EP margin.
+            const bestAlternativeEP = await analysisBestAlternativeExpectedPoints(record, moveIndex);
+            if (bestAlternativeEP === null) throw new Error('Unable to verify alternative moves before stalemate');
+            cls = classifyExpectedPointsLoss(Math.max(0, bestAlternativeEP - 0.5));
           }
 
           // Great covers the documented critical-outcome transitions and the
