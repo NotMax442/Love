@@ -108,6 +108,14 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Loading-animation concepts and selection
 
+**Status: COMPLETE — three themes and equal-probability random selection independently QA-passed; minimum display duration update implemented, QA pending**
+
+**Minimum loading visibility update (2027-01-02):**
+- Commit: `4230410340839dfc4ac21bd0d36a4ea95617420a` — `Keep Quiz loading visible for at least three seconds`.
+- Changed `quiz.js` only. The loading overlay now remains visible for a minimum of 3,000ms from the time it is shown. If question loading finishes sooner, the overlay is hidden after the remaining minimum duration; if loading takes longer, it remains visible until the existing completion path requests hiding.
+- The implementation guards against duplicate hide requests by keeping one pending timer per loading cycle. Starting a new loading cycle clears any pending hide timer and resets the start timestamp.
+- **Independent QA pending.** Verify fast completion stays visible for at least 3 seconds, slow completion remains visible until completion, all Study/Quiz/Retry Missed/Resume paths behave correctly, repeated hide requests do not shorten the delay, and no timer or overlay leaks occur. Test both browsers and desktop/mobile viewports before marking complete.
+
 **Status: COMPLETE — all three loading concepts and equal-probability random selection independently QA-passed**
 
 **The three selected themes:**
@@ -228,10 +236,11 @@ This file is the persistent project plan and handoff reference for future develo
 **Next actions:**
 1. Treat the three loading themes and their equal-probability random selection as complete. Reopen this work only if a new reproducible defect is reported.
 2. HOME-002 saved missed-question deletion failure handling is independently QA-verified and resolved.
-3. No further active development priority is currently specified in this plan. Review the broader project roadmap with the user before selecting the next task. Staging pushes are authorized by the user; preserve the required version-bump and verification workflow for each deployment.
+3. Independently QA the 3-second minimum loading visibility update before marking it complete. After QA, review the broader project roadmap with the user before selecting the next task. Staging pushes are authorized by the user; preserve the required version-bump and verification workflow for each deployment.
 
 ## 7. Recent decisions and history
 
+- 2027-01-02: Implemented a 3,000ms minimum Quiz loading-overlay duration in `quiz.js` on development commit `4230410340839dfc4ac21bd0d36a4ea95617420a`. Fast operations now wait out the remaining minimum display time; slow operations remain visible until the existing completion path. Independent QA pending.
 - 2027-01-02: HOME-002 passed independent QA on exact development HEAD `08b16eebbe5f439af53a8b1c843e39835e804dd2`, including application commit `d39ee5a774304299b3fc5989ecfa5607bcd7a157`. Successful deletion, false result, rejected repository promise, rejected fallback localStorage removal, mixed professor outcomes, and normal Home regression passed in Chromium and Firefox at desktop and mobile viewports. `node --check home.js` passed; zero unhandled promise rejections and zero uncaught page errors. Marked HOME-002 RESOLVED.
 - 2027-01-02: HOME-001 storage-read hardening passed independent QA on exact development HEAD `3c8d9078a82ecd9d1bf00e35212fa465dfd3e6c3` in Chromium and Firefox. Normal behavior, individual and combined storage rejection scenarios, mixed success/failure, and all-read-failure scenarios passed at desktop and mobile viewports; `node --check home.js` passed, with zero unhandled promise rejections and zero uncaught page errors. Marked HOME-001 RESOLVED within its read-path scope. The separate `saveMissedQuestions(...).then(...)` write-rejection path was not in scope or tested.
 - 2027-01-02: Random loading-animation selection QA passed on exact development HEAD `96bcd3188f4660ab1e1e3da1bd69e944da1ac56d` in Chromium `131.0.6778.33` and Firefox `132.0`. All 12 deterministic boundaries, 30,000-draw distribution sanity check, preview overrides/fallbacks, all four operation lifecycles, rejection cleanup, repeated selections, and three-theme regressions passed; `node --check quiz.js` passed and no uncaught page errors occurred. Loading-animation work is marked complete. No staging push.
