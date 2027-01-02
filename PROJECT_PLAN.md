@@ -118,7 +118,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
 
-**Status:** INITIAL INDEPENDENT QA PASS WITH LIMITATIONS — failure-state corrections implemented on development; corrective QA pending  
+**Status:** CORRECTIVE INDEPENDENT QA PASS WITH LIMITATIONS — failure-state corrections verified in browser; targeted runtime timing and special-move/visual coverage remain pending  
 **Priority:** Medium / analysis UX  
 **Affected file:** `game.html`
 
@@ -139,7 +139,11 @@ This file is the persistent project plan and handoff reference for future develo
 - Basic classification, same-piece badge replacement, different-piece badge placement, variation navigation, branch replacement, rapid-move async handling, original-game-state integrity, four viewport sizes, and engine-unavailable behavior passed in both browsers. No uncaught page errors, unhandled promise rejections, or application console errors were reported.
 - QA identified two failure-state defects: pending ellipses could remain indefinitely if Stockfish failed after a move, and unavailable classifications were silently hidden. It also noted that special moves, board flipping, light-theme contrast, and promotion badge overlap were not exercised.
 - **Corrective implementation (2027-01-02):** mark every pending variation classification unavailable when Stockfish startup or a running worker fails; render a neutral em-dash badge with an accessible title explaining that Stockfish could not evaluate the move. A direct attempt to classify a move after the engine has already failed also triggers a board refresh. Brilliant heuristic intentionally unchanged pending stronger position-specific evidence.
-- **Corrective QA pending:** run syntax checks and independent browser tests, including deterministic engine failure after a pending move and confirmation that the unavailable indicator replaces the ellipsis. Also test the remaining special moves and visual cases. Do not deploy to staging until corrective QA passes.
+- **Corrective independent QA (2027-01-02): PASS WITH LIMITATIONS** on exact development HEAD `af9c5f1fb462c7cd56b180b9b34c320fba46dc69`, including correction `b959a29c44f97b4d63b9e785a97d359f7df457f3`. Environment: Linux `6.12.105+`, Node.js `v18.20.4`, Playwright `1.49.0`, Chromium `131.0.6778.33`, Firefox `132.0`.
+- Startup failure and already-unavailable engine states rendered the neutral em-dash badge with the explanatory title/ARIA label in both browsers. Multiple pending moves all transitioned to unavailable and restored correctly while navigating backward. Normal classification regression (Best, Blunder, Good), badge replacement, branching, navigation, and original-game-state isolation passed. Four viewport sizes passed; 0 page errors, unhandled promise rejections, or application console errors were reported.
+- **Still inconclusive:** a deterministic post-`uciok` runtime worker failure while a classification is actively pending; Chromium's simulated failure arrived after classification completed, while Firefox's arrived before `uciok` and exercised startup fallback instead. Code inspection confirms the post-`uciok` error handler calls `analysisMarkPendingUnavailable()`, but that precise transition lacks direct browser evidence.
+- **Still untested:** castling, en passant, promotion, captures, check/checkmate, board flipping, and light/dark theme badge contrast. Promotion badge positioning also remains unverified.
+- **Release decision:** the corrective failure-state behavior has meaningful browser evidence, but the targeted runtime race and remaining chess/visual coverage should be tested before staging. No staging push or production change has been made.
 
 ## 6. Next planned work
 
