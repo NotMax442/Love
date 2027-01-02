@@ -4807,7 +4807,7 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
               .map(move => reviewMoveUci(move))
               .filter(uci => uci && uci !== record.uci));
           } finally { analysisCursor = savedCursor; }
-          if (!alternatives.length) return 0.5;
+          if (!alternatives.length) return returnDetails ? null : 0.5;
 
           const depth = 14;
           let results = await Promise.all(alternatives.map(uci =>
@@ -4830,13 +4830,17 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             stockfishExpectedPoints(result, record.beforeFen, record.mover)
           );
           if (expectedPoints.some(value => value === null)) return null;
-          const bestAlternativeIndex = expectedPoints.indexOf(Math.max(...expectedPoints));
-          const bestAlternative = results[bestAlternativeIndex];
+          const strongestExpectedPoints = Math.max(...expectedPoints);
+          const strongestIndices = expectedPoints
+            .map((value, index) => value === strongestExpectedPoints ? index : -1)
+            .filter(index => index !== -1);
           const evidence = {
-            expectedPoints: expectedPoints[bestAlternativeIndex],
-            mate: bestAlternative.mate,
-            bestUci: alternatives[bestAlternativeIndex],
-            completedDepth: bestAlternative.completedDepth
+            expectedPoints: strongestExpectedPoints,
+            strongestAlternatives: strongestIndices.map(index => ({
+              mate: results[index].mate,
+              bestUci: alternatives[index],
+              completedDepth: results[index].completedDepth
+            }))
           };
           return returnDetails ? evidence : evidence.expectedPoints;
         } catch (_) {
@@ -4918,8 +4922,17 @@ body:not(.match-in-progress) #chessModePanels > #onlineControls.active { visibil
             const bestAlternative = await analysisBestAlternativeExpectedPoints(candidate, candidateIndex, true);
             if (!analysisMode || !analysisMoves.includes(candidate) || !analysisMoves.includes(terminalRecord)) return null;
             if (bestAlternative === null || bestAlternative.expectedPoints >= 0.5) continue;
-            if (!Number.isFinite(bestAlternative.mate) || moverSign * bestAlternative.mate >= 0 ||
-                Math.abs(bestAlternative.mate) > 5) continue;
+            // If multiple alternatives tie for the highest Expected Points,
+            // every tied strongest line must independently show mate against
+            // the sacrificing player within five moves. Do not select only the
+            // first tied result, which could hide an equally strong escape.
+            if (!Array.isArray(bestAlternative.strongestAlternatives) ||
+                !bestAlternative.strongestAlternatives.length ||
+                !bestAlternative.strongestAlternatives.every(alternative =>
+                  Number.isFinite(alternative.mate) &&
+                  moverSign * alternative.mate < 0 &&
+                  Math.abs(alternative.mate) <= 5
+                )) continue;
 
             // The actual continuation must follow Stockfish's best move at each
             // subsequent position and end in the actual stalemate being reviewed.
