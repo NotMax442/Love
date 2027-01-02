@@ -118,7 +118,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### CHESS-ANALYSIS-001 — Classify Free Move attempts on the board
 
-**Status:** INDEPENDENT QA PASS WITH LIMITATIONS — core and targeted special-move behavior verified; terminal-position classification enhancement is specified but not implemented; board-flip coverage remains unavailable  
+**Status:** IMPLEMENTATION DESIGN IN PROGRESS — terminal-state path inspected; sacrifice semantics need clarification; no application code changed  
 **Priority:** Medium / analysis UX  
 **Affected file:** `game.html`
 
@@ -140,6 +140,14 @@ This file is the persistent project plan and handoff reference for future develo
 - In an already drawn position, classify according to the available winning/drawing chances and the move's evaluation impact. A stalemate is not automatically Best or Blunder.
 - Implement terminal-position handling as a separate layer. Preserve the existing Brilliant heuristic for ordinary non-terminal moves. If the engine cannot establish the required result or sacrifice necessity, do not invent a classification.
 
+**Terminal-classification implementation investigation (2027-01-02):**
+- Inspected `game.html` on the current `development` branch (branch HEAD `f10363f094e03ff7bf0853b430926ca5571eba9d`; `game.html` blob `2aad8f92bee34fe44823095ccaaf04e7e240aa49`). No application files were changed.
+- Current `analysisClassifyMove(record)` requests Stockfish evaluations for both `beforeFen` and `afterFen`. For checkmate/stalemate, the after-position has no legal moves; the review worker can return `bestmove (none)` without a score, causing the query to reject and the classification to become unavailable.
+- Existing local board-state helpers (`analysisWith`, `genLegalMoves`, `inCheck`) can distinguish checkmate from stalemate in the exact variation position without changing the real game state. Existing post-game review code also has terminal-score handling, but this is not currently connected to Free Move classification.
+- Proposed implementation direction: detect terminal after-positions before requesting a normal after-position engine search; assign Best to a move that actually delivers checkmate; for stalemate, compare the draw result against the engine's best achievable pre-move outcome and only award Best for a defensible saving endgame. Penalize a draw that throws away a winning continuation. Keep the normal-move Brilliant heuristic unchanged.
+- **Open design question:** the user-approved Brilliant-stalemate rule requires an objectively necessary sacrifice, but a move that immediately produces stalemate leaves the opponent no legal reply and therefore cannot be captured afterward. Clarify whether the sacrifice is the final move that directly produces stalemate (e.g. a material concession as part of that move) or an earlier move in a forced variation that ultimately secures stalemate. Do not implement the Brilliant stalemate condition until this is defined.
+- No implementation, syntax check, or browser test has been performed for these new terminal-classification rules.
+ 
 **Initial implementation (2027-01-02):**
 - Commit: `98d1898386806a15508e481513c99ded2097350c` — `Classify Free Move attempts on the board`.
 - Changed `game.html` only. Each variation move now retains its before/after FEN, mover, UCI, classification state, and resulting classification. Before/after positions are evaluated through the existing Stockfish review worker/cache at depth 14.
@@ -328,6 +336,7 @@ This file is the persistent project plan and handoff reference for future develo
 - Approved for staging. Before the staging ref update, increment the staging patch in both chess.html and game.html.
 
 ## 7. Recent decisions and history
+- 2027-01-02: Inspected the current Free Move terminal-classification path on development HEAD `f10363f094e03ff7bf0853b430926ca5571eba9d`. Confirmed that terminal after-positions are currently sent to normal Stockfish review queries, which can return no score and leave the badge unavailable. Documented a design direction to detect checkmate/stalemate locally before normal evaluation; no application code changed. Brilliant stalemate sacrifice semantics need clarification before implementation.
 - 2027-01-02: User clarified and approved terminal-position classification requirements for Free Move: checkmate = Best; actual saving stalemate in a genuinely losing endgame = Best; Brilliant only for an objectively necessary sacrifice that forces stalemate while facing imminent mate; speculative stalemate opportunities do not automatically earn Best; throwing away a winning continuation or allowing stalemate while winning is penalized according to evaluation loss. These requirements are documented under CHESS-ANALYSIS-001 and are not yet implemented or tested.
 - 2027-01-02: Final targeted Free Move QA passed with limitations on exact development HEAD `c2205ea36d7915d64b1b259e8615f1798fb19278`. Both Chromium and Firefox passed white/black castling, all four white promotions, en passant, captures, check, check response, terminal UI handling, theme visibility, responsive positioning, and controlled post-`uciok` worker failure. Board flipping and black promotion remain untested. Checkmate/stalemate currently show unavailable badges; desired terminal classification semantics are now specified separately. No repository changes or deployments occurred during QA.
 - 2027-01-02: Implemented first-paint Quiz loading visibility on development commits `20cb0e11488145ea136aa3fa426c9a8c274b53bb` (`quiz.html`), `b7396bb1a3493ce19444c3f4a64ac594e587a55a`, and `c083f91ffc3920c5df0be2b5f56a63dbb0f1a36d` (`quiz.js`). The overlay is first in the body and initially visible; the initial animation and start time are selected in the head before body parsing. Invalid-session and question-load error flows now show the error after the minimum loading visibility before redirecting; early session-validation failures adopt the initial timestamp too. Independent Chromium/Firefox QA pending; no staging push.
