@@ -80,7 +80,7 @@ This file is the persistent project plan and handoff reference for future develo
 
 ### Loading-animation concepts and selection
 
-**Status: IN PROGRESS — all three loading concepts independently QA-passed; random selection implemented, independent selection QA pending**
+**Status: COMPLETE — all three loading concepts and equal-probability random selection independently QA-passed**
 
 **The three selected themes:**
 1. **Medical Pulse** — completed and QA-passed; keep as a selectable animation.
@@ -123,7 +123,12 @@ This file is the persistent project plan and handoff reference for future develo
 - Commit: `f7971aaa80a7ae1b7e6403be86d7ca461f8bf439` — `Randomize completed Quiz loading animations`.
 - Changed `quiz.js` only. Each call to `showQuizLoadingScreen()` now selects from `medical-pulse`, `knowledge-journey`, and `question-cards` using `Math.floor(Math.random() * 3)`, giving each entry an equal one-third interval under the standard uniform `Math.random()` contract.
 - Selection occurs independently on every loading operation; consecutive repeats are allowed. Explicit `?loadingAnimation=medical-pulse`, `?loadingAnimation=knowledge-journey`, and `?loadingAnimation=question-cards` query values remain deterministic QA previews. Unrecognized or absent values use random selection.
-- **Testing status:** Implementation change only. Syntax and browser/runtime selection tests have not yet been run on this commit. Independent QA must verify all three choices, all four supported operation types, deterministic preview overrides, and no regression to loading cleanup. No staging push has been made.
+- **Independent random-selection QA (2027-01-02): PASS** on exact development commit `96bcd3188f4660ab1e1e3da1bd69e944da1ac56d`, which includes application commit `f7971aaa80a7ae1b7e6403be86d7ca461f8bf439`. Environment: Linux `6.12.105+`, Node.js `v18.20.4`, Playwright `1.49.0` (Python `3.11.2`), Chromium `131.0.6778.33`, Firefox `132.0`. Remote and local HEAD matched; working tree was clean.
+- Source inspection confirmed exactly three equally sized selection intervals, valid preview overrides bypassing randomness, invalid/empty/absent preview values using randomness, stale theme classes cleared on each call, and all four operation types sharing the same selection path.
+- All 12 deterministic boundary tests passed in both browsers, including exact `1/3`, `2/3`, and `1 - Number.EPSILON / 2`; each selection made exactly one random call. A 30,000-draw sanity check yielded Medical Pulse 33.05%, Knowledge Journey 33.10%, and Question Cards 33.85%, all within the predefined 32%–34.7% range.
+- All three valid preview values and absent, invalid, and empty query cases passed. Study, Quiz, Retry Missed, and Resume passed end-to-end loading lifecycle checks, as did rejection cleanup. Deterministic double and triple consecutive repeats passed, confirming repeats are allowed and no alternation is enforced.
+- Medical Pulse, Knowledge Journey, and Question Cards regression checks passed in both browsers. `node --check quiz.js` passed (exit code 0); zero uncaught page errors were reported. External AdSense and local static-server POST failures were identified as test-environment noise, not loading-system defects.
+- **No staging push has been made.**
 
 **Knowledge Journey visual direction (confirmed 2027-01-02):**
 - Depict a simple, friendly side-view stickman student.
@@ -193,13 +198,13 @@ This file is the persistent project plan and handoff reference for future develo
 - Offline CDN and site-presence endpoint failures were environment limitations and not attributed to this animation.
 
 **Next actions:**
-1. Independently retest the Question Cards corrective implementation on the exact latest development commit in Chromium and Firefox, focusing on visible tray labels/icons while cards settle, full `PHYSIOLOGY` label fit, card alignment/corner clearance, and continuously moving reduced-motion behavior. Re-run the broader responsive, theme, looping, loading-lifecycle, and regression checks.
-2. Fix any reproducible defects in small increments and retest.
-3. Independently QA-test the random selection implementation, including the three equal-probability branches, deterministic preview overrides, and Study, Quiz, Retry Missed, and Resume operation paths; repeats must remain allowed.
-4. Do not push to staging or production without explicit authorization.
+1. Treat the three loading themes and their equal-probability random selection as complete. Reopen this work only if a new reproducible defect is reported.
+2. Continue with the next project priority in `PROJECT_PLAN.md`; the deferred `HOME-001` storage-rejection hardening remains low priority.
+3. Do not push to staging or production without explicit authorization.
 
 ## 7. Recent decisions and history
 
+- 2027-01-02: Random loading-animation selection QA passed on exact development HEAD `96bcd3188f4660ab1e1e3da1bd69e944da1ac56d` in Chromium `131.0.6778.33` and Firefox `132.0`. All 12 deterministic boundaries, 30,000-draw distribution sanity check, preview overrides/fallbacks, all four operation lifecycles, rejection cleanup, repeated selections, and three-theme regressions passed; `node --check quiz.js` passed and no uncaught page errors occurred. Loading-animation work is marked complete. No staging push.
 - 2027-01-02: Question Cards initial independent QA returned FAIL on commit `1e7a757551a5a0f7380bae3426a2d5d41f306cae` in Chromium `131.0.6778.33` and Firefox `132.0`. Main defect: settled opaque cards obscured all tray labels/icons; additional minor findings were `PHYSIO` copy and 1.6–1.8px vertical offset/tight tilt clearance. Reduced-motion static pose matched the old plan but conflicted with the user's preference for continued animation.
 - 2027-01-02: Implemented Question Cards corrections in `quiz.html` on commit `20932d06a72668205364af8b8968e04859732653`: larger trays with separate label/icon space, smaller lower-settling cards, full `PHYSIOLOGY` label, and a gentle continuous 5.4-second sorting loop under reduced-motion settings. Independent QA passed on `b9508cf577de2514e16e8b29ca3d9fcd80c2b2d7` in Chromium and Firefox; no staging push.
 - 2027-01-02: Knowledge Journey final QA passed on development commit `3fa9c8670bf2a6fd2ce8fd9e9ae89b822a13c99c` in Chromium `131.0.6778.33` and Firefox `132.0`. Unitless CSS motion path works; measured foot-to-path alignment stayed within `±0.1px`; landmark interactions, reduced-motion pose, eight viewports, themes, and loading lifecycle passed. Slow strolling cadence remains an optional non-blocking polish observation. No staging push has been made.
